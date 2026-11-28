@@ -100,6 +100,31 @@ impl Engine {
         self.mark_rotated_for_cost(id)
     }
 
+    // ts: Engine.rotateCard and Engine.markRotated, for a First One location rotated as an
+    // effect, once `canRotateCard` has allowed it
+    pub(crate) fn rotate_location_for_effect(
+        &mut self,
+        id: &str,
+        actor: &str,
+    ) -> EngineResult<()> {
+        guard(
+            self.context.effect_application.is_some(),
+            "rotateCard: during an effect",
+        )?;
+        let card = self
+            .state
+            .instances
+            .get(id)
+            .ok_or(EngineError::Invariant("rotateCard: the card"))?;
+        let cost = self.host_rotate_influence_cost(card)?;
+        if cost > 0.0
+            && let Some(error) = self.pay_influence(actor, cost)?
+        {
+            return rejected(error);
+        }
+        self.mark_rotated_for_cost(id)
+    }
+
     // ts: Engine.markRotated, with the rest of Engine.rotateCard
     fn mark_rotated_for_cost(&mut self, id: &str) -> EngineResult<()> {
         let card = self

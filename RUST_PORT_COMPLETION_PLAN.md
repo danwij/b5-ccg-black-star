@@ -671,6 +671,32 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. Event reversal (Not Meant to Be).
   3. The damage events' sources and rotation costs, then sponsorship action events.
 
+**Phase 2 gameplay spine, milestone 24 (the remaining `sponsor` stops), done (2026-11-28):** built on `2677aeba`, in parallel with milestone 23 (the `play` answer). Code commit `e1bb6f14`.
+
+- **Attachment legality** (`engine/attachment_legality.rs`): `enhancementAttachmentLegal` and `enhancementHostLegal`, used by the sponsorship price (recalled, cost from the host, host discounts), `enhancementSponsorLegal` and `canSponsor`. A shadow-tech attachment from hand that passes the cheap refusals is guarded, and `ancientSponsorshipAvailable` now refuses when a legal host exists.
+- **First One locations** (`engine/marked_plays.rs`): the offer, its `elder-location-rotate` answer, the influence gain (with the persisted record under a gain limit) and the pump's automatic answer. Contacts and mages stay guarded.
+- **Other stops:** the Multiple Homeworld replacement options (listed, not resolved), `agendaRoundEnter` (a species choice and a Forging threshold are guarded), the ambassador mark on a location's entry, and the filtering of used typed sponsorship discounts.
+- **Shared helpers changed:** `rotate_location_for_effect` added to `card_payment.rs`; `record_benefit_with` (the `persist` flag) added in `conflict_rewards.rs`, where `additional_conflict_income_forbidden` is now `pub(crate)`; the flow list and one dispatch block in `declarations.rs`; the `elder-location-rotate` step in `pump.rs`; `assist.rs::assistant_for` now `pub(crate)`; `attachment_and_replacement_guards` (`action_options.rs`) now takes the collected options.
+- **Harness.** New probes: `enhancementAttachmentLegal`, `homeworldReplacementLegal`, `agendaRoundEnter`, `elderRotation`, and `sponsorAnswer`, `sponsorAnswerDestination`, `sponsorAnswerFaction`, which sponsor a hand card and answer the prompts. The last two give the card a catalog definition that opens the prompt.
+- **Result** (`.b5-experiments/spine-20261125/spine24-20261127/wide1` in the `spine-sponsor-rest-1b810b` worktree, the same 54 files and 2,118 tests, without milestone 23, `@b5/*` aliased to the worktree):
+  - 2,117 tests passed. The planner test `public-action-sandbox` native follow-up recruit failed and the file passed alone with the shadow, 49 of 49 (`flake1`);
+  - setup 9,346 of 9,346; match starts 1,828 of 1,832, as before;
+  - gameplay commands compared: 7,374, of which 6,211 match (was 6,109); 0 divergences, projections included;
+  - `sponsor` 612 of 718 (was 512); `play` 0 of 376; `activate` 275 of 326; `pass` 170 of 197; `attack:` 836 of 951; `lead` 14 of 14; `declare` prompt answers 256 of 270; `monitoredDeal` 10 of 10;
+  - no sampled command answered `sponsor-pick`, `sponsor-destination`, `enhance-faction`, `elder-location-rotate` or a response prompt; only the probes reach those answers;
+  - probes: `sponsorAnswer` 16,875 of 16,881 match and 6 are guards, `sponsorAnswerDestination` 4,881 of 5,568 and 687 (the card's own entry op), `sponsorAnswerFaction` 5,568 of 5,568, `beginSponsor` 5,659 of 5,662 and its readied variant the same, `finishSponsor` 11,475 of 11,475 and its variant, `elderRotation` 1,932 of 1,932, `enhancementAttachmentLegal` 216 of 216, `homeworldReplacementLegal` 23 of 23, `agendaRoundEnter` 7 of 9 and 2; no probe diverged.
+- **Frontier** of `sponsor` (106): `beginSponsor: an enhancement host` 67, `promptAttachEnhancementToCharacter` 10, an agenda round occurrence on a mark 5, `offerAcolyte` 4, a source restriction 4, a recent unrest increase 3, others 2 or less.
+- **Frontier** of `play` (376): all `resolveActionNative` for another action.
+- **Frontier** of all gameplay commands (1,163): another action 438, playing an aftermath 245, `withNativeCharacterActor` 68, `beginSponsor: an enhancement host` 67, attacks outside a conflict 38, `contingencyActionLegal` 23, an ability field 21, `per-source actions` 16.
+- **Validation** (five files, the new probes only, after every command). The clean run reached the sponsor-pick, destination and faction-enhancement answers (`probes2.flows.jsonl`) and reported nothing (`probes3`). Planted errors in the three sponsorship answers, the host-control refusal, the agenda round data and the First One gain were each reported by their probe (`mutation1`, also 16 commands). The homeworld probe first missed its planted error because it only ever saw empty answers; after it was rewritten it reported 191 of 191 calls (`mutation2`). The sources were restored and checked by hash. Clippy, plain, `--all-targets` and `--all-features -D warnings`, reported nothing, and `cargo test` passed 153 tests.
+- **A divergence from earlier code.** `phase4-enhancement-policies` (not in the sample), "Invisibility blocks the real attack command", diverges on the `attack:` command's commitments (Rust keeps 1, TypeScript 2). A kernel built from `2677aeba` diverges identically (`base-enhancement2`).
+- **Rejection messages.** The two new ones (the First One rotation answer) were compared with TypeScript's by hand.
+- **Unverified:** no planted error covers the host-dependent prices, the typed discount filter, the ambassador mark, the pump's automatic answer or the persisted gain-limit record. Most clauses of attachment legality have no case that is known to reach them. No full gate ran.
+- **Trial merge with milestone 23** (`cdcb88c6`, `git merge-tree`, nothing merged): the one conflict among code files is `tools/kernel-parity/shadow-probes.ts` (keep both probe sets). The merged Rust tree passed `cargo clippy --all-targets` and 153 tests. This section was written after the trial, so this file may conflict too.
+- **Proposed next parts:**
+  1. The enhancement host choice and the attach prompts (77 of the remaining `sponsor` stops).
+  2. The `attack:` divergence under Invisibility.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.

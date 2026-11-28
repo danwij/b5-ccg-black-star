@@ -1,8 +1,8 @@
 //! Whether a card in hand may be sponsored (`Engine.canSponsor` and the checks under it), and what
 //! each sponsoring source can afford (`Engine.sponsorAffordable`).
 //!
-//! Still stubbed as `Unsupported` here: attachment legality (`enhancementAttachmentLegal`) and a
-//! few stats reads (`effectiveInfluenceRating`, `powerOf`).
+//! Still stubbed as `Unsupported` here: a few stats reads (`effectiveInfluenceRating`,
+//! `powerOf`). Attachment legality is `attachment_legality.rs`.
 
 use super::{
     Engine,
@@ -71,15 +71,6 @@ fn mentions_influence(text: &str, side: MarkName) -> bool {
 }
 
 impl Engine {
-    // ts: Engine.enhancementAttachmentLegal is not translated
-    fn enhancement_attachment_legal_stub(
-        &self,
-        _source: &CardInstance,
-        _host: &CardInstance,
-    ) -> EngineResult<bool> {
-        Err(EngineError::Unsupported("enhancementAttachmentLegal"))
-    }
-
     // ts: Engine.isTechnoMage
     pub(crate) fn is_techno_mage(&self, card: &CardInstance) -> EngineResult<bool> {
         let primary = self.def(card)?.primary_type;
@@ -152,7 +143,7 @@ impl Engine {
             match host {
                 Some(host) => {
                     if host.controller_seat != sponsor.controller_seat
-                        || !self.enhancement_attachment_legal_stub(source, host)?
+                        || !self.enhancement_attachment_legal(source, host)?
                     {
                         return Ok(false);
                     }
@@ -161,7 +152,7 @@ impl Engine {
                     let mut any = false;
                     for target in self.state.instances.values() {
                         if target.controller_seat == sponsor.controller_seat
-                            && self.enhancement_attachment_legal_stub(source, target)?
+                            && self.enhancement_attachment_legal(source, target)?
                         {
                             any = true;
                             break;
@@ -1838,7 +1829,7 @@ impl Engine {
         if enhancement.is_some_and(|e| e.attach_to.is_some()) {
             let mut any = false;
             for host in state.instances.values() {
-                if self.enhancement_attachment_legal_stub(card, host)? {
+                if self.enhancement_attachment_legal(card, host)? {
                     any = true;
                     break;
                 }
@@ -2114,7 +2105,11 @@ impl Engine {
             || rule.block_fleet_repair.is_some();
         if rule.attach_to.is_some() {
             for host in self.state.instances.values() {
-                self.enhancement_attachment_legal_stub(card, host)?;
+                if self.enhancement_attachment_legal(card, host)? {
+                    return Err(EngineError::Unsupported(
+                        "ancientSponsorshipAvailable: an attachment host",
+                    ));
+                }
             }
         }
         if target

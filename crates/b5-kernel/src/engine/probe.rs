@@ -30,6 +30,7 @@ pub const METHODS: &[&str] = &[
     "activeParticipantPolicies",
     "aftermathLegal",
     "agendaRoundControlAllowed",
+    "agendaRoundEnter",
     "agendaRoundObserve",
     "agendaRoundSources",
     "agendaVictoryHomeAllowances",
@@ -86,6 +87,8 @@ pub const METHODS: &[&str] = &[
     "drawRound",
     "drawsForbidden",
     "effectiveBabylonInfluence",
+    "elderRotation",
+    "enhancementAttachmentLegal",
     "enhancementSponsorLegal",
     "entryPolicies",
     "eventActionLegal",
@@ -113,6 +116,7 @@ pub const METHODS: &[&str] = &[
     "freeDrawCounts",
     "hasActivePreeminence",
     "highestBid",
+    "homeworldReplacementLegal",
     "hostTextBlanked",
     "identityAllows",
     "inPlay",
@@ -191,6 +195,9 @@ pub const METHODS: &[&str] = &[
     "setDeckOrder",
     "sharedActivationAvailable",
     "sponsorAffordable",
+    "sponsorAnswer",
+    "sponsorAnswerDestination",
+    "sponsorAnswerFaction",
     "sponsorBaseCost",
     "sponsorCost",
     "sponsorInstanceCost",
@@ -363,6 +370,17 @@ fn mutate<T: Serialize>(
     Ok(serde_json::json!({ "result": json(result)?, "state": json(&copy.state)? }))
 }
 
+/// The three `sponsorAnswer` probes differ only in the arguments the harness gives them.
+fn sponsor_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<Value, ProbeError> {
+    let seat = arguments.text(0)?;
+    let id = arguments.card(1)?.id.clone();
+    let definition: Option<String> = arguments.parsed(2)?;
+    let (pick, steps) = (arguments.parsed(3)?, arguments.parsed(4)?);
+    mutate(engine, |copy| {
+        copy.probe_sponsor_answer(seat, &id, definition.as_deref(), pick, steps)
+    })
+}
+
 /// Run `method` (its TypeScript name) with JSON `args` and return the result as JSON.
 pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, ProbeError> {
     let arguments = Arguments {
@@ -455,6 +473,27 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let seat = arguments.text(0)?;
             let id = arguments.card(1)?.id.clone();
             mutate(engine, |copy| copy.probe_sponsor(seat, &id, None, false))
+        }
+        "sponsorAnswer" => sponsor_answer(engine, &arguments),
+        "sponsorAnswerDestination" => sponsor_answer(engine, &arguments),
+        "sponsorAnswerFaction" => sponsor_answer(engine, &arguments),
+        "agendaRoundEnter" => {
+            let id = arguments.card(0)?.id.clone();
+            mutate(engine, |copy| copy.probe_agenda_round_enter(&id))
+        }
+        "elderRotation" => {
+            let pick = arguments.parsed(0)?;
+            mutate(engine, |copy| copy.probe_elder_rotation(pick))
+        }
+        "enhancementAttachmentLegal" => {
+            json(engine.enhancement_attachment_legal(arguments.card(0)?, arguments.card(1)?)?)
+        }
+        "homeworldReplacementLegal" => {
+            let replacement = arguments.card(0)?.id.clone();
+            let target = arguments.card(1)?.id.clone();
+            mutate(engine, |copy| {
+                copy.probe_homeworld_replacement(&replacement, &target)
+            })
         }
         "beginSponsorReadied" => {
             let seat = arguments.text(0)?;

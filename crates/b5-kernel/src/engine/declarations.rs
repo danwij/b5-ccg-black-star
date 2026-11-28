@@ -738,6 +738,7 @@ impl Engine {
                     | "sponsor-pick"
                     | "sponsor-destination"
                     | "enhance-faction"
+                    | "elder-location-rotate"
                     | "response"
                     | "activate-choice"
                     | "activate-target"
@@ -799,6 +800,14 @@ impl Engine {
                 .map(|(key, value)| (key.clone(), value.clone()))
                 .collect();
             return self.finish_sponsor_choice(actor, &resume, &option);
+        }
+        if flow == Some("elder-location-rotate") {
+            let resume: Map<String, Value> = pending
+                .resume
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+            return self.finish_elder_location_rotate(actor, &option, &resume);
         }
         if flow == Some("response") {
             let trigger = pending.resume.get("trigger").and_then(Value::as_str);

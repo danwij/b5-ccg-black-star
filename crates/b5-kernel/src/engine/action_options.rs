@@ -15,7 +15,7 @@ use super::{
     sponsor_costs::Price,
 };
 use crate::model::{
-    ActivatedBehavior, Behavior, CardInstance, CardType,
+    ActivatedBehavior, Behavior, CardInstance, CardType, IdentityClass,
     ConflictBehaviorLateConflictKind,
     ConflictEntryPoliciesKind, ConflictStateOrigin,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
@@ -468,7 +468,7 @@ impl Engine {
         self.build_options(seat, &mut collected)?;
         self.promotion_options(seat, &mut collected)?;
         self.character_action_options(actor, &mut collected)?;
-        self.attachment_and_replacement_guards(actor)?;
+        self.attachment_and_replacement_guards(actor, &mut collected)?;
         self.attack_and_assist_options(actor, &mut collected)?;
         self.initiated_conflict_options(actor, &mut collected)?;
         self.mercenary_bid_options(seat, &mut collected)?;
@@ -1661,8 +1661,13 @@ impl Engine {
         )
     }
 
-    /// Contingency actions, homeworld replacement, character replacement and the open Psi bid.
-    fn attachment_and_replacement_guards(&self, actor: &str) -> EngineResult<()> {
+    /// The homeworld replacements, with the guards for contingency actions, character
+    /// replacement and the open Psi bid.
+    fn attachment_and_replacement_guards(
+        &self,
+        actor: &str,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
         // contingencyActionLegal
         for card in self.character_action_sources(actor, None)? {
             guard(
@@ -1676,16 +1681,26 @@ impl Engine {
             )?;
         }
         let hand = self.hand(actor)?;
-        // homeworldReplacementLegal
-        for card in &hand {
-            guard(
-                self.behaves(card, |b| {
-                    b.location
-                        .as_ref()
-                        .is_some_and(|l| l.multiple_homeworld.is_some())
-                })?,
-                "homeworldReplacementLegal",
-            )?;
+        for replacement in &hand {
+            if !self.behaves(replacement, |b| {
+                b.location
+                    .as_ref()
+                    .is_some_and(|l| l.multiple_homeworld == Some(true))
+            })? {
+                continue;
+            }
+            for target in self.state.instances.values() {
+                if self.homeworld_replacement_legal(actor, target, replacement)? {
+                    collected.push(
+                        format!("replace-homeworld:{}:{}", target.id, replacement.id),
+                        format!(
+                            "Replace {} with {} for free; transfer attached cards.",
+                            self.def(target)?.name,
+                            self.def(replacement)?.name
+                        ),
+                    );
+                }
+            }
         }
         self.character_replacement_guard(actor, &hand)?;
         guard(
@@ -1698,6 +1713,66 @@ impl Engine {
             })?,
             "psi bid",
         )
+    }
+
+    /// The probe `homeworldReplacementLegal`: the replacement in its owner's hand and the target
+    /// in play as the owner's racial Homeworld.
+    pub(crate) fn probe_homeworld_replacement(
+        &mut self,
+        replacement: &str,
+        target: &str,
+    ) -> EngineResult<bool> {
+        let card = self.instance_mut(replacement)?;
+        card.zone = ZoneName::Hand;
+        let owner = card.owner_seat.clone();
+        let race = faction(&self.state, &owner)?.race.clone();
+        let card = self.instance_mut(target)?;
+        card.zone = ZoneName::Support;
+        card.controller_seat = owner.clone();
+        card.racial_homeworld_race = Some(race);
+        let card = |id: &str| {
+            self.state
+                .instances
+                .get(id)
+                .ok_or(EngineError::Invariant("a probed homeworld: a card"))
+        };
+        self.homeworld_replacement_legal(&owner, card(target)?, card(replacement)?)
+    }
+
+    // ts: Engine.homeworldReplacementLegal, for a Multiple Homeworld replacement from hand
+    pub(crate) fn homeworld_replacement_legal(
+        &self,
+        actor: &str,
+        target: &CardInstance,
+        replacement: &CardInstance,
+    ) -> EngineResult<bool> {
+        if self.zone_seat(replacement) != actor
+            || replacement.zone != ZoneName::Hand
+            || !self.identity_allows(self.def(replacement)?.as_ref(), None)?
+            || !self.in_play(target)
+        {
+            return Ok(false);
+        }
+        let definition = self.def(target)?;
+        if definition.primary_type != CardType::Location
+            || definition.identity_class == IdentityClass::Multiple
+        {
+            return Ok(false);
+        }
+        let own = &faction(&self.state, &target.controller_seat)?.race;
+        if self.racial_homeworld_race(target)?.as_deref() != Some(own.as_str()) {
+            return Ok(false);
+        }
+        // `homeworldEntryLegal` without the replaced card
+        for card in self.state.instances.values() {
+            if card.id != target.id
+                && self.in_play(card)
+                && self.racial_homeworld_race(card)?.as_deref() == Some(own.as_str())
+            {
+                return Ok(false);
+            }
+        }
+        Ok(true)
     }
 
     /// `canFreeReplace` and `canNamedReplace`: neither holds without a naming route between the

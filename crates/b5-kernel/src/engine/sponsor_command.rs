@@ -14,7 +14,7 @@ use super::{
 };
 use crate::model::{
     AgendaBehaviorAgendaRoundPolicy, CardInstance, CardType, ContinuityCardPolicy,
-    NativeCharacterActionKind, OngoingCardPolicy, PremonitionReplaysResumeStackType,
+    MarkName, NativeCharacterActionKind, OngoingCardPolicy, PremonitionReplaysResumeStackType,
     SponsorOrPromote, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
@@ -330,6 +330,99 @@ impl Engine {
             Some(sponsor) => self.finish_sponsor(actor, instance_id, sponsor, actor),
             None => self.begin_sponsor(actor, instance_id, None),
         }
+    }
+
+    /// The probe `sponsorAnswer`: `beginSponsor` on the readied board, then answers to the
+    /// sponsorship and First One prompts it opens, at option `pick`, at most `steps` times.
+    /// A `definition` replaces the card's, and a mark it needs in the destination faction is
+    /// first given to every ambassador.
+    pub(crate) fn probe_sponsor_answer(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        definition: Option<&str>,
+        pick: usize,
+        steps: usize,
+    ) -> EngineResult<Vec<String>> {
+        self.state.pending = None;
+        self.probe_ready_board();
+        if let Some(definition) = definition {
+            self.instance_mut(instance_id)?.definition_id = definition.to_owned();
+            let card = self
+                .state
+                .instances
+                .get(instance_id)
+                .ok_or(EngineError::Invariant("a probed sponsorship: the card"))?;
+            let need = self.behavior(card)?.and_then(|b| {
+                b.character
+                    .as_ref()
+                    .and_then(|c| c.sponsor_into_faction_with_marks.as_ref())
+                    .map(|need| need.mark)
+            });
+            if let Some(mark) = need {
+                let ambassadors: Vec<String> = self
+                    .state
+                    .factions
+                    .iter()
+                    .filter_map(|seat| self.ambassador_card(seat))
+                    .map(|card| card.id.clone())
+                    .collect();
+                for id in ambassadors {
+                    let marks = &mut self.instance_mut(&id)?.marks;
+                    match mark {
+                        MarkName::Conspiracy => marks.conspiracy = Some(1),
+                        MarkName::Destiny => marks.destiny = Some(1),
+                        MarkName::Doom => marks.doom = Some(1),
+                        MarkName::Strife => marks.strife = Some(1),
+                        MarkName::Shadow => marks.shadow = Some(1),
+                        MarkName::Vorlon => marks.vorlon = Some(1),
+                    }
+                }
+            }
+        }
+        self.begin_sponsor(actor, instance_id, None)?;
+        let mut answered = Vec::new();
+        for _ in 0..steps {
+            let Some(pending) = self.state.pending.as_ref() else {
+                break;
+            };
+            let Some(flow) = pending.flow().filter(|flow| {
+                matches!(
+                    *flow,
+                    "sponsor-pick"
+                        | "sponsor-destination"
+                        | "enhance-faction"
+                        | "elder-location-rotate"
+                )
+            }) else {
+                break;
+            };
+            let flow = flow.to_owned();
+            let listed = pending.options.len();
+            if listed == 0 {
+                break;
+            }
+            let option = pending
+                .options
+                .get(pick % listed)
+                .ok_or(EngineError::Invariant("a probed sponsorship: an option"))?;
+            let chooser = pending.chooser_seat.clone();
+            let mut args = crate::model::JsRecord::new();
+            args.insert(
+                "decisionId".to_owned(),
+                Value::from(pending.decision_id.as_str()),
+            )?;
+            args.insert("optionIds".to_owned(), json!([option.id]))?;
+            if let Some(error) = self.submit_choice(&chooser, &args)? {
+                answered.push(error.message);
+                break;
+            }
+            answered.push(flow);
+        }
+        if let Some(flow) = self.state.pending.as_ref().and_then(|p| p.flow()) {
+            answered.push(format!("open:{flow}"));
+        }
+        Ok(answered)
     }
 
     // ts: Engine.finishSponsor

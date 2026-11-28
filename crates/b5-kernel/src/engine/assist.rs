@@ -61,7 +61,7 @@ fn assistant_titles(name: &str) -> Vec<(&str, bool)> {
 
 impl Engine {
     // ts: Engine.assistantFor
-    fn assistant_for(&self, seat: &FactionState, source: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn assistant_for(&self, seat: &FactionState, source: &CardInstance) -> EngineResult<bool> {
         let Some(ambassador) = self.ambassador_card(seat) else {
             return Ok(false);
         };

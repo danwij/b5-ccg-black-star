@@ -684,10 +684,24 @@ impl Engine {
         }
         self.prompt_verdict_tension()?;
         self.pump_board_reconciles()?;
-        if matches!(
-            self.pending_flow(),
-            Some("elder-location-rotate" | "conquest-response")
-        ) {
+        // A First One location prompt waits for its seat unless the answer is determined.
+        if let Some(pending) = self
+            .state
+            .pending
+            .as_ref()
+            .filter(|pending| pending.flow() == Some("elder-location-rotate"))
+        {
+            let Some(auto) = self.auto_option(pending)? else {
+                return Ok(true);
+            };
+            let Some(pending) = self.state.pending.take() else {
+                return Err(EngineError::Invariant("pump: the pending choice vanished"));
+            };
+            let chooser = pending.chooser_seat.clone();
+            self.resolve_option(&chooser, pending, &[auto])?;
+            return Ok(false);
+        }
+        if self.pending_flow() == Some("conquest-response") {
             return unsupported("autoOption");
         }
         self.conquest_threats()?;
