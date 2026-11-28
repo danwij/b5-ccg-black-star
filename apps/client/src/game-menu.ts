@@ -1,9 +1,9 @@
 import { bindTouchTaps } from "./touch-tap";
 
-export type GameMenuChoice = "leave" | "concede" | null;
+export type GameMenuChoice = "leave" | "concede" | "music" | null;
 
 /** Canvas menu with an invisible keyboard/screen-reader bridge. */
-export function gameMenu(background: HTMLElement, canConcede = true, signal?: AbortSignal): Promise<GameMenuChoice> {
+export function gameMenu(background: HTMLElement, canConcede = true, signal?: AbortSignal, musicEnabled?: boolean): Promise<GameMenuChoice> {
   if (signal?.aborted) return Promise.resolve(null);
   return new Promise(resolve => {
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -15,7 +15,7 @@ export function gameMenu(background: HTMLElement, canConcede = true, signal?: Ab
     bridge.setAttribute("role", "dialog"); bridge.setAttribute("aria-modal", "true");
     bridge.setAttribute("aria-label", canConcede ? "Game menu. Leaving saves the game for reconnect. Conceding ends the game and counts as a loss." : "Game menu. Leaving saves the game for reconnect.");
     Object.assign(bridge.style, { position: "fixed", left: "-10000px", width: "1px", height: "1px" });
-    const controls = ([ ["leave", "Leave table · resume later"], ["concede", "Concede game · take a loss"], [null, "Keep playing"] ] as const)
+    const controls = ([ ...(musicEnabled === undefined ? [] : [["music", `Match music: ${musicEnabled ? "On" : "Off"}`] as const]), ["leave", "Leave table · resume later"], ["concede", "Concede game · take a loss"], [null, "Keep playing"] ] as const)
       .filter(([value]) => canConcede || value !== "concede")
       .map(([value, label]) => {
         const button = document.createElement("button"); button.textContent = label;
@@ -39,7 +39,7 @@ export function gameMenu(background: HTMLElement, canConcede = true, signal?: Ab
       if (done) return;
       touch?.cancel();
       const width = window.visualViewport?.width || window.innerWidth, height = window.visualViewport?.height || window.innerHeight;
-      const dpr = window.devicePixelRatio || 1, w = Math.min(440, width - 16), h = Math.min(306, height - 16);
+      const dpr = window.devicePixelRatio || 1, w = Math.min(440, width - 16), h = Math.min(controls.length > 3 ? 356 : 306, height - 16);
       const x = (width - w) / 2, y = (height - h) / 2;
       canvas.width = Math.ceil(width * dpr); canvas.height = Math.ceil(height * dpr);
       canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
@@ -51,7 +51,7 @@ export function gameMenu(background: HTMLElement, canConcede = true, signal?: Ab
       ctx.font = "15px Arial"; ctx.fillStyle = "#c8d2c4";
       const words = (canConcede ? "Leave to resume later, or concede to end this game now. Conceding counts as a loss." : "Leave the table and reconnect later to resume playing.").split(" ");
       let line = "", lineY = y + 60;
-      if (h >= 290) {
+      if (h >= 90 + controls.length * 50) {
         for (const word of words) {
           if (line && ctx.measureText(`${line} ${word}`).width > w - 32) { ctx.fillText(line, x + 16, lineY); lineY += 19; line = word; }
           else line += `${line ? " " : ""}${word}`;

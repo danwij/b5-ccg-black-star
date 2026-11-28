@@ -8590,10 +8590,7 @@ export class Engine {
         (sides[conflict.initiatorSeat] ?? 0) >= best &&
         leaders.length === 1 &&
         leaders[0][0] === conflict.initiatorSeat;
-      conflict.contested = Object.keys(sides).filter(side =>
-        conflict.commitments.some(entry => entry.sideSeat === side && this.commitmentContests(entry)) ||
-        this.activeStrengthAdjustments(conflict).some(effect => effect.sideSeat === side) ||
-        (side === conflict.initiatorSeat && conflict.initiationAutomaticSupport)).length > 1;
+      conflict.contested = this.multiSideContested(conflict, sides);
       conflict.rewardThresholdMet = conflict.won;
       const conflictCard = conflict.cardInstanceId ? this.state.instances[conflict.cardInstanceId] : undefined;
       if(!conflict.declarationBlankedAtReveal && getBehavior(conflict.behaviorId)?.conflict?.resolutionPackage==="micro-helper" && leaders.length===1){
@@ -33547,6 +33544,13 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
   }
 
   /** Same per-side sum scoreConflict uses, without writing the resolution snapshot. */
+  private multiSideContested(conflict: ConflictState, sides: Record<string, number>): boolean {
+    return Object.keys(sides).filter(side =>
+      conflict.commitments.some(entry => entry.sideSeat === side && this.commitmentContests(entry)) ||
+      this.activeStrengthAdjustments(conflict).some(effect => effect.sideSeat === side) ||
+      (side === conflict.initiatorSeat && conflict.initiationAutomaticSupport)).length > 1;
+  }
+
   private liveMultiSideTotals(conflict: ConflictState): Record<string, number> {
     const sides: Record<string, number> = getBehavior(conflict.behaviorId)?.conflict?.rankedResolution?Object.fromEntries(activeFactions(this.state).map(f=>[f.seatId,0])):{};
     const manifest=this.ongoingManifestSupport(conflict);if(manifest)sides[conflict.initiatorSeat]=manifest;
@@ -33713,9 +33717,12 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     const targetLabel = this.publicConflictTargetLabel(conflict, revealAll ? conflict.initiatorSeat : you);
     if (conflict.status !== "initiated") return { ...(targetLabel ? { targetLabel } : {}), participants };
     if (!numbers) return { ...(targetLabel ? { targetLabel } : {}), standing: { concealed: true }, participants };
-    if (conflict.multiSide) return { ...(targetLabel ? { targetLabel } : {}), standing: { concealed: false, sides: this.liveMultiSideTotals(conflict) }, participants };
+    if (conflict.multiSide) {
+      const sides = this.liveMultiSideTotals(conflict);
+      return { ...(targetLabel ? { targetLabel } : {}), standing: { concealed: false, sides, contested: this.multiSideContested(conflict, sides) }, participants };
+    }
     const totals = this.conflictStrength(conflict);
-    return { ...(targetLabel ? { targetLabel } : {}), standing: { concealed: false, support: totals.support, opposition: totals.opposition, requiredMargin: this.publicRequiredMargin(conflict) }, participants };
+    return { ...(targetLabel ? { targetLabel } : {}), standing: { concealed: false, contested: this.conflictIsContested(conflict, totals.opposingParticipants), support: totals.support, opposition: totals.opposition, requiredMargin: this.publicRequiredMargin(conflict) }, participants };
   }
 
   private publicConflictStrength(conflict: ConflictState): SeatObservation["conflicts"][number]["currentStrength"] {
@@ -33947,6 +33954,8 @@ if(card.sponsorActionMode==="leaders-burn")return this.sponsorCost(seat,this.def
     return {
       recipient,
       manifest: this.state.manifest,
+      ...(this.state.attackHistory?.length ? { attacks: { count: this.state.attackHistory.length,
+        active: Boolean(this.state.attackContext || this.state.coordinatedAttack?.contexts.length) } } : {}),
       ...(you && this.state.submittedDeckLists?.[you] ? { ownDeckList: structuredClone(this.state.submittedDeckLists[you]) } : {}),
       ...(you&&includeDeckKnowledge?{deckKnowledge:this.projectDeckKnowledge(you,card=>visible(card)&&(card.revealedHandKey===card.secretKey||card.publicDeclarationKey===card.secretKey||inspected(card)||!card.faceDown||card.controllerSeat===you||card.neutralized||this.zoneSeat(card)===you&&card.zone==="hand"))}:{}),
       version: this.state.version,

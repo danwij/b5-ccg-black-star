@@ -20,6 +20,7 @@ import { requestRoomCode } from "./room-code-dialog";
 import { gameMenu } from "./game-menu";
 import { MechanicLabScreen, type LabStartRequest } from "./mechanic-lab-screen";
 import { MatchSession } from "./match-session";
+import { MatchMusic, MatchMusicCue, type MusicLevel } from "./match-music";
 import { MoveSubtitles } from "./move-subtitles";
 import { matchResult } from "./match-result";
 import { MatchResultOverlay } from "./match-result-overlay";
@@ -93,6 +94,16 @@ let bridgeField: HTMLTextAreaElement | null = null;
 let inspectFace: OwnerCardFace | null = null;
 
 const home = new HomeScreen();
+const matchMusic = new MatchMusic();
+let musicEnabled = true;
+try { musicEnabled = localStorage.getItem("b5.match.music") !== "off"; } catch { /* Session preference only. */ }
+let musicLevel: MusicLevel | null = null;
+function syncMusic(): void { matchMusic.setLevel(musicEnabled && !document.hidden ? musicLevel : null); }
+const musicCue = new MatchMusicCue(level => { musicLevel = level; syncMusic(); });
+const unlockMusic = () => { if (musicEnabled) matchMusic.unlock(); };
+window.addEventListener("pointerup", unlockMusic, true);
+window.addEventListener("keydown", unlockMusic, true);
+document.addEventListener("visibilitychange", syncMusic);
 const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer, version) => void startSelectedPractice(player, computer, version), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face) });
 const lobby = new LobbyScreen();
 let joinCodePending = false;
@@ -528,6 +539,7 @@ async function openInspector(card: OwnerCardFace, actions: typeof inspectorActio
 }
 
 function disposeSession(): void {
+  musicCue.stop();
   gameMenuAbort?.abort();
   monitoredUI.update(undefined);
   resultOverlay.show(null);
@@ -557,9 +569,15 @@ function leaveMatch(): void {
     const current = session;
     const menu = new AbortController();
     gameMenuAbort = menu;
-    void gameMenu(a11y, current.canFinishGame(), menu.signal).then(choice => {
+    void gameMenu(a11y, current.canFinishGame(), menu.signal, musicEnabled).then(choice => {
       gameMenuAbort = null;
       if (session !== current) return;
+      if (choice === "music") {
+        musicEnabled = !musicEnabled;
+        try { localStorage.setItem("b5.match.music", musicEnabled ? "on" : "off"); } catch { /* Session preference only. */ }
+        unlockMusic();
+        syncMusic();
+      }
       if (choice === "concede") current.finishGame();
       else if (choice === "leave") leaveSavedMatch();
     });
@@ -983,6 +1001,7 @@ async function refresh(): Promise<void> {
 }
 
 async function setMode(next: AppMode): Promise<void> {
+  if (mode === "table" && next !== "table") musicCue.stop();
   if (mode === "replay" && next !== "replay") replayScreen.deactivate();
   if (next === "table") practiceSetup.busy = false;
   if (mode === "practice" && next !== "practice") practiceSetup.clearHover();
@@ -1053,6 +1072,7 @@ function bindSessionListeners(): MatchSession {
       void refresh();
     },
     onObservation: (observation) => {
+      musicCue.update(observation);
       const choice = session?.choiceObservation(), submission = choice && choiceSubmission(choice);
       if (choice && submission && paintChoiceSubmission(choice, submission.optionIds)) return;
       if (boardTargetChoice && (boardTargetChoice.version !== observation.version || boardTargetChoice.seat !== observation.recipient ||

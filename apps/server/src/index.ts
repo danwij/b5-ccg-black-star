@@ -58,6 +58,7 @@ const STATIC_TYPES: Record<string, string> = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".ogg": "audio/ogg",
   ".ico": "image/x-icon",
   ".json": "application/json",
   ".woff2": "font/woff2",
