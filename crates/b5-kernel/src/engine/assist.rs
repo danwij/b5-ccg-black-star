@@ -1,12 +1,12 @@
 //! The Ambassador's Assistant options of the action menu (gameplay spine, milestone 15):
-//! `canAssist`, `assistantTargets` and the previews of what assisting would give. A Non-Aligned
-//! faction's species ambassadors are reported as untranslated, and so is assisting itself.
+//! `canAssist`, `assistantTargets` and the previews of what assisting would give. The answer
+//! itself is in `minor_actions`.
 
 use super::{
     Engine,
     blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
-    helpers::{faction, safe_integer},
+    helpers::{controlled, faction, safe_integer},
     sponsor_costs::Price,
 };
 use crate::model::{
@@ -136,39 +136,58 @@ impl Engine {
         Ok(false)
     }
 
-    // ts: Engine.assistantTargets, as Engine.canAssist asks it
-    /// The faction ambassador when `source` may assist it. A Non-Aligned assistant would add
-    /// species ambassadors, which are not translated.
-    fn assistant_targets(
+    // ts: Engine.nonAlignedAssistant
+    pub(crate) fn non_aligned_assistant(
         &self,
-        seat: &FactionState,
+        actor: &str,
         source: &CardInstance,
-    ) -> EngineResult<Option<&CardInstance>> {
-        // ts: Engine.nonAlignedAssistant
-        if seat.race == "Non-Aligned"
-            && source.controller_seat == seat.seat_id
+    ) -> EngineResult<bool> {
+        Ok(faction(&self.state, actor)?.race == "Non-Aligned"
+            && source.controller_seat == actor
             && self.effective_bold_traits(source)?.iter().any(|name| {
                 assistant_titles(name)
                     .iter()
                     .any(|(race, home)| !home && race.eq_ignore_ascii_case("Non-Aligned"))
-            })
-        {
-            return Err(EngineError::Unsupported("assistantTargets: a species ambassador"));
+            }))
+    }
+
+    // ts: Engine.assistantTargets
+    /// The faction ambassador when `source` may assist it, then, for a Non-Aligned assistant,
+    /// the faction's species ambassadors.
+    fn assistant_targets(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        if self.def(source)?.primary_type != CardType::Character || !self.in_play(source) {
+            return Ok(Vec::new());
         }
-        let Some(ambassador) = self
-            .state
-            .factions
-            .iter()
-            .find(|entry| entry.seat_id == seat.seat_id)
-            .and_then(|entry| self.ambassador_card(entry))
-        else {
-            return Ok(None);
-        };
-        Ok((self.in_play(ambassador) && self.assistant_for(seat, source)?).then_some(ambassador))
+        let seat = faction(&self.state, actor)?;
+        let ambassador = self.ambassador_card(seat);
+        let mut targets = Vec::new();
+        if let Some(ambassador) = ambassador
+            && self.in_play(ambassador)
+            && self.assistant_for(seat, source)?
+        {
+            targets.push(ambassador);
+        }
+        if self.non_aligned_assistant(actor, source)? {
+            for card in controlled(&self.state.instances, actor) {
+                if ambassador.is_none_or(|ambassador| card.id != ambassador.id)
+                    && self.in_play(card)
+                    && self.def(card)?.primary_type == CardType::Character
+                    && self.loyal_to(card, Some("Non-Aligned"))?
+                    && self.species_ambassador(card)?
+                {
+                    targets.push(card);
+                }
+            }
+        }
+        Ok(targets)
     }
 
     // ts: Engine.assistantImprovement
-    fn assistant_improvement(&self, source: &CardInstance) -> EngineResult<f64> {
+    pub(crate) fn assistant_improvement(&self, source: &CardInstance) -> EngineResult<f64> {
         let mut dedicated = 1.0;
         for card in self.state.instances.values() {
             if card.attached_to.as_deref() == Some(source.id.as_str())
@@ -193,8 +212,12 @@ impl Engine {
         Ok(dedicated + extra)
     }
 
-    // ts: Engine.assistantAbilityBonuses, the amounts
-    fn assistant_ability_bonuses(&self, source: &CardInstance) -> EngineResult<Value> {
+    // ts: Engine.assistantAbilityBonuses
+    /// Whether the printed Diplomacy bonus applies, and the amount for each ability.
+    pub(crate) fn assistant_boost_amounts(
+        &self,
+        source: &CardInstance,
+    ) -> EngineResult<(bool, Value)> {
         let dedicated = self.assistant_improvement(source)?;
         let printed = if dedicated == 1.0 && !self.host_text_blanked(source)? {
             self.behavior(source)?
@@ -205,20 +228,23 @@ impl Engine {
             None
         };
         let number = |value: f64| safe_integer(value, "an assistant bonus");
-        Ok(json!({
-            "diplomacy": number(printed.unwrap_or(dedicated))?,
-            "intrigue": number(dedicated)?,
-            "psi": 0,
-            "leadership": number(dedicated)?,
-        }))
+        Ok((
+            printed.is_some(),
+            json!({
+                "diplomacy": number(printed.unwrap_or(dedicated))?,
+                "intrigue": number(dedicated)?,
+                "psi": 0,
+                "leadership": number(dedicated)?,
+            }),
+        ))
     }
 
-    // ts: Engine.canAssist, with the target
-    pub(crate) fn assistant_ambassador(
+    // ts: Engine.canAssist, with its targets
+    pub(crate) fn assistable_targets(
         &self,
         actor: &str,
         source: &CardInstance,
-    ) -> EngineResult<Option<&CardInstance>> {
+    ) -> EngineResult<Vec<&CardInstance>> {
         if self.def(source)?.primary_type != CardType::Character
             || !self.in_play(source)
             || self.character_action_rotated(source)?
@@ -226,9 +252,9 @@ impl Engine {
             || source.neutralized_at_turn == Some(self.state.turn)
             || self.action_banned(source, "assist")?
         {
-            return Ok(None);
+            return Ok(Vec::new());
         }
-        self.assistant_targets(faction(&self.state, actor)?, source)
+        self.assistant_targets(actor, source)
     }
 
     // ts: Engine.collectActionOptions, the two assist options of one ambassador
@@ -277,7 +303,7 @@ impl Engine {
         }
         let preview = json!({
             "ambassadorRef": ambassador.id,
-            "abilityBonuses": self.assistant_ability_bonuses(assistant)?,
+            "abilityBonuses": self.assistant_boost_amounts(assistant)?.1,
             "discountedRecruitment": recruitment,
         });
         // Preserve existing faction-ambassador choices; other recipients carry an entry generation.

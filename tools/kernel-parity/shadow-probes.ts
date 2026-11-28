@@ -101,6 +101,156 @@ const playProbe = (method: "beginPlay" | "finishPlay", ready: boolean) => (copy:
   if (ready) readyBoard(copy);
   return (method === "beginPlay" ? internal(copy).beginPlay!(actor, card.id) : internal(copy).finishPlay!(actor, card.id, target)) ?? null;
 };
+// The smaller Action Round answers. Arguments are the seat, the kind of answer, the subject card,
+// another card, the definitions that replace theirs, and the option picked.
+const actionPhase = (engine: Engine) => engine.state.phase === "action" && engine.state.status === "playing";
+const actionCall = (actor: string, kind: string, subject: CardInstance, other: CardInstance | null = null,
+  definition: string | null = null, otherDefinition: string | null = null, pick = 0): ProbeArgument[] =>
+  [same(actor), same(kind), { ts: subject, rust: subject.id }, other ? { ts: other, rust: other.id } : same(null), same(definition), same(otherDefinition), same(pick)];
+const definitionsWhere = (engine: Engine, wanted: (definition: CardDefinition, behavior: ReturnType<typeof getBehavior>) => unknown, limit: number) =>
+  [...catalog(engine).values()].filter(entry => wanted(entry, sponsorBehavior(engine, entry))).slice(0, limit);
+const handOf = (engine: Engine, seatId: string) => Object.values(engine.state.instances).filter(card => card.zone === "hand" && card.ownerSeat === seatId);
+const boardOf = (engine: Engine, seatId: string) => characterCards(engine).filter(card => card.controllerSeat === seatId);
+const assistCalls = (engine: Engine): ProbeArgument[][] => !actionPhase(engine) ? [] : engine.state.factions.flatMap(seat => {
+  const race = seat.race.toLowerCase();
+  const titled = definitionsWhere(engine, entry => entry.primaryType === "character" && entry.boldTraits.some(trait => {
+    const text = trait.toLowerCase();
+    return text.includes("assistant") && (text.includes(race) || seat.psiCorps && text.includes("psi corps"));
+  }), 2);
+  const assistants = boardOf(engine, seat.seatId).filter(card => card.id !== seat.ambassadorInstanceId).slice(0, 2);
+  return assistants.flatMap(card => [null, ...titled.map(entry => entry.id)].flatMap(definition =>
+    [0, 1, 2].map(pick => actionCall(seat.seatId, "assist", card, null, definition, null, pick))));
+}).slice(0, 48);
+const healCalls = (engine: Engine): ProbeArgument[][] => !actionPhase(engine) ? [] : characterCards(engine).slice(0, 8)
+  .flatMap(card => [0, 1, 2].map(pick => actionCall(card.controllerSeat, "heal", card, null, null, null, pick)));
+const promoteCalls = (engine: Engine): ProbeArgument[][] => !actionPhase(engine) ? [] : characterCards(engine)
+  .filter(card => card.zone === "support").slice(0, 8)
+  .flatMap(card => [0, 1].map(pick => actionCall(card.controllerSeat, "promote", card, null, null, null, pick)));
+const placeCalls = (engine: Engine): ProbeArgument[][] => {
+  if (!actionPhase(engine)) return [];
+  const contingencies = definitionsWhere(engine, entry => entry.primaryType === "contingency", 200);
+  const spread = contingencies.filter((_, index) => index % Math.max(1, Math.floor(contingencies.length / 8)) === 0);
+  return engine.state.factions.flatMap(seat => handOf(engine, seat.seatId).slice(0, 1).flatMap(card =>
+    spread.flatMap(definition => [0, 1].map(pick => actionCall(seat.seatId, "place", card, null, definition.id, null, pick))))).slice(0, 48);
+};
+// A free replacement names the hand card on the target. A paid one gives the pair catalog
+// definitions with a naming route.
+const replaceCalls = (engine: Engine): ProbeArgument[][] => {
+  if (!actionPhase(engine)) return [];
+  const e = internal(engine);
+  const named = definitionsWhere(engine, (entry, behavior) => entry.primaryType === "character" && behavior?.character?.canReplaceNamed?.length, 12)
+    .flatMap(entry => {
+      const wanted = sponsorBehavior(engine, entry)!.character!.canReplaceNamed![0]!.toLowerCase();
+      const target = [...catalog(engine).values()].find(other => other.primaryType === "character" && other.name.toLowerCase() === wanted);
+      return target ? [[entry.id, target.id] as const] : [];
+    });
+  return engine.state.factions.flatMap(seat => {
+    const hand = handOf(engine, seat.seatId).filter(card => e.def(card).primaryType === "character").slice(0, 2);
+    const board = boardOf(engine, seat.seatId).slice(0, 3);
+    const free = hand.flatMap(card => board.map(target => actionCall(seat.seatId, "replace-free", card, target)));
+    const paid = hand.slice(0, 1).flatMap(card => board.slice(0, 2).flatMap(target =>
+      named.map(([incoming, outgoing]) => actionCall(seat.seatId, "replace", card, target, incoming, outgoing))));
+    return [...free, ...paid];
+  }).slice(0, 64);
+};
+const homeworldCalls = (engine: Engine): ProbeArgument[][] => !actionPhase(engine) ? [] : homeworldReplacements(engine).slice(0, 12)
+  .map(([card, target]) => actionCall((card!.ts as CardInstance).ownerSeat, "replace-homeworld", card!.ts as CardInstance, target!.ts as CardInstance));
+const dutyCalls = (engine: Engine): ProbeArgument[][] => {
+  if (!actionPhase(engine)) return [];
+  const duties = definitionsWhere(engine, (_, behavior) => behavior?.enhancement?.actionInfluenceDutyCost, 3);
+  return engine.state.factions.flatMap(seat => handOf(engine, seat.seatId).slice(0, 1).flatMap(card =>
+    duties.map(definition => actionCall(seat.seatId, "action-duty", card, null, definition.id))));
+};
+const agendaRevealCalls = (engine: Engine): ProbeArgument[][] => {
+  if (!actionPhase(engine)) return [];
+  const agendas = definitionsWhere(engine, entry => entry.primaryType === "agenda", 60);
+  const spread = agendas.filter((_, index) => index % Math.max(1, Math.floor(agendas.length / 10)) === 0);
+  return engine.state.factions.slice(0, 2).flatMap(seat => handOf(engine, seat.seatId).slice(0, 1).flatMap(card =>
+    spread.map(definition => actionCall(seat.seatId, "reveal-agenda", card, null, definition.id))));
+};
+const contingencyRevealCalls = (engine: Engine): ProbeArgument[][] => {
+  if (!actionPhase(engine)) return [];
+  const returning = definitionsWhere(engine, (_, behavior) => behavior?.contingency?.actionReveal, 3);
+  return engine.state.factions.flatMap(seat => handOf(engine, seat.seatId).slice(0, 1).flatMap(card =>
+    boardOf(engine, seat.seatId).slice(0, 2).flatMap(host => returning.map(definition => actionCall(seat.seatId, "reveal-action", card, host, definition.id)))));
+};
+const actionAnswer = (copy: Engine, actor: string, kind: string, card: CardInstance, otherCard: CardInstance | null,
+  definition: string | null, otherDefinition: string | null, pick: number) => {
+  const e = internal(copy);
+  copy.state.pending = null;
+  readyBoard(copy);
+  const subject = copy.state.instances[card.id]!, other = otherCard ? copy.state.instances[otherCard.id]! : undefined;
+  if (definition !== null) subject.definitionId = definition;
+  if (other && otherDefinition !== null) other.definitionId = otherDefinition;
+  let option: string;
+  switch (kind) {
+    case "assist": {
+      const mode = ["abilities", "discount", "neither"][pick] ?? "abilities";
+      option = other ? `assist:${subject.id}:${mode}:${other.id}:${other.entryGeneration}` : `assist:${subject.id}:${mode}`;
+      break;
+    }
+    case "heal":
+      if (pick === 0) subject.normalDamage = 2;
+      else { subject.neutralized = true; subject.severeDamage = pick === 1 ? 1 : 0; }
+      option = `heal:${subject.id}`;
+      break;
+    case "promote": option = `promote:${subject.id}`; break;
+    case "place": option = `place:${subject.id}`; break;
+    case "replace-free":
+      other!.freeReplaceWithName = e.def(subject).name;
+      other!.marks.destiny = 2;
+      option = `replace-free:${other!.id}:${subject.id}`;
+      break;
+    case "replace":
+      other!.marks.destiny = 2;
+      other!.normalDamage = 1;
+      option = `replace:${other!.id}:${subject.id}`;
+      break;
+    case "replace-homeworld": {
+      const race = copy.state.factions.find(seat => seat.seatId === subject.ownerSeat)!.race;
+      subject.zone = "hand";
+      other!.zone = "support";
+      other!.controllerSeat = subject.ownerSeat;
+      other!.racialHomeworldRace = race;
+      option = `replace-homeworld:${other!.id}:${subject.id}`;
+      break;
+    }
+    case "action-duty":
+      subject.zone = "support";
+      subject.enhancedFactionSeat = actor;
+      subject.faceDown = false;
+      option = `action-duty:${subject.id}:${subject.entryGeneration}`;
+      break;
+    case "reveal-agenda":
+      subject.zone = "agenda";
+      subject.faceDown = true;
+      option = `reveal-agenda:${subject.id}`;
+      break;
+    default:
+      subject.zone = "support";
+      subject.controllerSeat = actor;
+      subject.faceDown = true;
+      subject.attachedTo = other!.id;
+      delete subject.contingencyHostGeneration;
+      option = `reveal-action:${subject.id}:${subject.entryGeneration}:${other!.entryGeneration}`;
+  }
+  e.resolveActionNative!(actor, option, false);
+  const answered: string[] = [];
+  for (let step = 0; step < 3; step++) {
+    const pending = copy.state.pending as PendingChoice | null;
+    const flow = String(pending?.resume.flow);
+    if (!pending || !["sponsor-pick", "attach-contingency"].includes(flow) || !pending.options.length) break;
+    const chosen = pending.options[pick % pending.options.length]!;
+    const error = e.submitChoice!(pending.chooserSeat, { decisionId: pending.decisionId, optionIds: [chosen.id] }) as { message: string } | null;
+    if (error) { answered.push(error.message); break; }
+    answered.push(flow);
+  }
+  const open = (copy.state.pending as PendingChoice | null)?.resume.flow;
+  if (open) answered.push(`open:${String(open)}`);
+  return answered;
+};
+const actionAnswerSpec = (method: string, calls: ProbeSpec["calls"]): ProbeSpec =>
+  ({ method, variantOf: "resolveActionNative", mutates: true, calls, run: actionAnswer });
 // Sponsorships and their answers. Arguments are the seat, the card, a definition that replaces the
 // card's, the option picked and the number of answers.
 const sponsorAnswers = (engine: Engine): ProbeArgument[][] => sponsorStarts(engine).slice(0, 8)
@@ -787,6 +937,16 @@ export const PROBES: readonly ProbeSpec[] = [
     calls: sponsorSwaps(behavior => behavior?.character?.sponsorIntoFactionWithMarks) },
   { method: "sponsorAnswerFaction", variantOf: "beginSponsor", mutates: true, run: answerSponsorship,
     calls: sponsorSwaps(behavior => behavior?.enhancement?.targetFaction) },
+  // An Action Round answer on the readied board, with the prompts it opens.
+  actionAnswerSpec("assistAnswer", assistCalls),
+  actionAnswerSpec("healAnswer", healCalls),
+  actionAnswerSpec("promoteAnswer", promoteCalls),
+  actionAnswerSpec("placeAnswer", placeCalls),
+  actionAnswerSpec("replaceAnswer", replaceCalls),
+  actionAnswerSpec("homeworldAnswer", homeworldCalls),
+  actionAnswerSpec("actionDutyAnswer", dutyCalls),
+  actionAnswerSpec("agendaRevealAnswer", agendaRevealCalls),
+  actionAnswerSpec("contingencyRevealAnswer", contingencyRevealCalls),
   // beginActivate on the readied board, then answers to the activation prompts it opens, the lists
   // starting at option `pick`. With `stale`, the source changes entry before the first answer.
   { method: "activationAnswer", variantOf: "beginActivate", mutates: true,

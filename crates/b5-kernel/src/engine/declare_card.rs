@@ -342,7 +342,7 @@ impl Engine {
     }
 
     // ts: Engine.payShadowCardSurcharge
-    fn pay_shadow_card_surcharge(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+    pub(crate) fn pay_shadow_card_surcharge(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         let definition = self.def(card)?.into_owned();
         let seat = faction(&self.state, actor)?;

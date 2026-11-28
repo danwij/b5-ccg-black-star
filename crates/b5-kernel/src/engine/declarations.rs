@@ -738,6 +738,7 @@ impl Engine {
                     | "sponsor-pick"
                     | "sponsor-destination"
                     | "enhance-faction"
+                    | "attach-contingency"
                     | "elder-location-rotate"
                     | "response"
                     | "activate-choice"
@@ -800,6 +801,14 @@ impl Engine {
                 .map(|(key, value)| (key.clone(), value.clone()))
                 .collect();
             return self.finish_sponsor_choice(actor, &resume, &option);
+        }
+        if flow == Some("attach-contingency") {
+            let resume: Map<String, Value> = pending
+                .resume
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+            return self.finish_contingency_choice(actor, &resume, &option);
         }
         if flow == Some("elder-location-rotate") {
             let resume: Map<String, Value> = pending

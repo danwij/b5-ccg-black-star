@@ -464,7 +464,7 @@ impl Engine {
         self.zone_action_guards(actor)?;
         self.character_recovery_plans_guard(actor)?;
         self.hand_options(actor, seat, &mut collected)?;
-        self.promotion_options_guard(actor)?;
+        self.duty_options(actor, &mut collected)?;
         self.build_options(seat, &mut collected)?;
         self.promotion_options(seat, &mut collected)?;
         self.character_action_options(actor, &mut collected)?;
@@ -1275,17 +1275,21 @@ impl Engine {
         Ok(Some(refs))
     }
 
-    /// `actionDutySources`, `freePromotionLocations` and `responseCustomActions`.
-    fn promotion_options_guard(&self, actor: &str) -> EngineResult<()> {
-        guard(
-            self.any_live_behavior(|_, behavior| {
-                behavior
-                    .enhancement
-                    .as_ref()
-                    .is_some_and(|e| e.action_influence_duty_cost.is_some())
-            })?,
-            "actionDutySources",
-        )?;
+    /// The faction action duties, with the guards for `freePromotionLocations` and
+    /// `responseCustomActions`.
+    fn duty_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        for source in self.state.instances.values() {
+            if let Some(cost) = self.payable_action_duty(actor, source)? {
+                collected.push(
+                    format!("action-duty:{}:{}", source.id, source.entry_generation),
+                    format!(
+                        "Apply {} influence for {}",
+                        number_to_string(cost),
+                        self.def(source)?.name
+                    ),
+                );
+            }
+        }
         for card in controlled(&self.state.instances, actor) {
             if card.zone != ZoneName::Support {
                 continue;
@@ -1661,24 +1665,28 @@ impl Engine {
         )
     }
 
-    /// The homeworld replacements, with the guards for contingency actions, character
+    /// The contingency reveals and homeworld replacements, with the guards for character
     /// replacement and the open Psi bid.
     fn attachment_and_replacement_guards(
         &self,
         actor: &str,
         collected: &mut Collected,
     ) -> EngineResult<()> {
-        // contingencyActionLegal
         for card in self.character_action_sources(actor, None)? {
-            guard(
-                card.face_down
-                    && self.behaves(card, |b| {
-                        b.contingency
-                            .as_ref()
-                            .is_some_and(|c| c.action_reveal.is_some())
-                    })?,
-                "contingencyActionLegal",
-            )?;
+            if self.contingency_action_legal(actor, card)?
+                && let Some(host) = card
+                    .attached_to
+                    .as_deref()
+                    .and_then(|id| self.state.instances.get(id))
+            {
+                collected.push(
+                    format!(
+                        "reveal-action:{}:{}:{}",
+                        card.id, card.entry_generation, host.entry_generation
+                    ),
+                    format!("Reveal {}", self.def(card)?.name),
+                );
+            }
         }
         let hand = self.hand(actor)?;
         for replacement in &hand {
@@ -1856,17 +1864,18 @@ impl Engine {
             self.special_attack_guard(attacker)?;
         }
         for assistant in self.state.instances.values() {
-            let Some(ambassador) = self.assistant_ambassador(actor, assistant)? else {
-                continue;
-            };
-            for option in self.assist_options(actor, assistant, ambassador, &collected.options)? {
-                self.character_action_offer(
-                    collected,
-                    assistant,
-                    option,
-                    NativeCharacterActionKind::Effect,
-                    None,
-                )?;
+            for ambassador in self.assistable_targets(actor, assistant)? {
+                for option in
+                    self.assist_options(actor, assistant, ambassador, &collected.options)?
+                {
+                    self.character_action_offer(
+                        collected,
+                        assistant,
+                        option,
+                        NativeCharacterActionKind::Effect,
+                        None,
+                    )?;
+                }
             }
         }
         Ok(())

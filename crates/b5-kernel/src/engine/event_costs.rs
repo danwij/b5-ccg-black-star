@@ -170,7 +170,7 @@ impl Engine {
     }
 
     // ts: Engine.zathrasNextCardCost
-    fn zathras_next_card_cost(&self, actor: &str, definition: Option<&CardDefinition>) -> f64 {
+    pub(crate) fn zathras_next_card_cost(&self, actor: &str, definition: Option<&CardDefinition>) -> f64 {
         if definition.is_some_and(|definition| {
             definition.printed_cost.is_none()
                 || definition.undefined_influence_cost.unwrap_or(false)
@@ -197,7 +197,7 @@ impl Engine {
     }
 
     // ts: Engine.nextCardSaving
-    fn next_card_saving(&self, actor: &str) -> f64 {
+    pub(crate) fn next_card_saving(&self, actor: &str) -> f64 {
         let plays = self.zathras_play_count(actor);
         2.0 * length(
             self.active_turn_rules(TurnRuleKind::NextCardSaving)

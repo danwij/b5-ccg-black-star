@@ -486,11 +486,11 @@ impl Engine {
     }
 
     // ts: Engine.agendaRoundReveal
-    fn agenda_round_reveal(&mut self, card_id: &str, actor: &str) -> EngineResult<()> {
+    pub(crate) fn agenda_round_reveal(&mut self, card_id: &str, actor: &str) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         if card.face_down && !self.recurring_free_reveal(card) {
             let fee = self.agenda_round_fee(actor)?;
-            if let Some(error) = self.pay_influence_outside_actions(actor, fee)? {
+            if let Some(error) = self.pay_influence(actor, fee)? {
                 return Err(EngineError::Rejected(error));
             }
         }
@@ -499,7 +499,7 @@ impl Engine {
 
     // ts: Engine.copyEntryShadowPay
     /// A copied Shadow War permission source is not translated.
-    fn copy_entry_shadow_pay(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+    pub(crate) fn copy_entry_shadow_pay(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         let admitted = card
             .shadow_of_shadow_admission

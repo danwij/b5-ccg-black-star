@@ -303,7 +303,11 @@ impl Engine {
         if changed_source || changed_sponsor {
             return rejected("The sponsorship choice changed.");
         }
-        guard(resume.get("mode").is_some(), "sponsor-pick: a Drakh or promotion")?;
+        match resume.get("mode").and_then(Value::as_str) {
+            Some("promote") => return self.finish_promote(actor, &instance_id, option),
+            Some("drakh") => return unsupported("sponsorDrakh"),
+            _ => {}
+        }
         let destination = resume
             .get("destinationSeat")
             .and_then(Value::as_str)

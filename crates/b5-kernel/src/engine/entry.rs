@@ -1,5 +1,6 @@
-//! A sponsored card entering play (gameplay spine, milestone 21): `enterPlay` for the method
-//! `sponsor`, from a hand card. A clause only particular cards reach is `Unsupported`.
+//! A card entering play from a hand: `enterPlay` for the methods `sponsor` (gameplay spine,
+//! milestone 21) and `replace` (milestone 26). A clause only particular cards reach is
+//! `Unsupported`.
 //!
 //! The other entry methods are not translated.
 
@@ -32,24 +33,39 @@ fn yes(flag: Option<bool>) -> bool {
     flag == Some(true)
 }
 
+/// The translated `enterPlay` methods, with the arguments only one of them passes.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum EntryMethod<'a> {
+    Sponsor { sponsor_id: Option<&'a str> },
+    /// `explicit` is TypeScript's `explicitNamedEntry`: a free replacement.
+    Replace { explicit: bool },
+}
+
+impl EntryMethod<'_> {
+    fn sponsored(self) -> bool {
+        matches!(self, Self::Sponsor { .. })
+    }
+}
+
 impl Engine {
-    // ts: Engine.enterPlay, its checks for a sponsored card
-    fn sponsored_entry_checks(
+    // ts: Engine.enterPlay, its checks
+    fn entry_checks(
         &self,
         card: &CardInstance,
         controller: &str,
         sponsoring: &str,
+        method: EntryMethod<'_>,
     ) -> EngineResult<()> {
         if !self.round_control_allowed(controller, card)? {
             return rejected("This faction cannot control that card.");
         }
         // `payAidEntryRemainder`: only a fee still owed pays.
         let definition = self.def(card)?;
-        let owed = self.aid_entry_fee(
-            sponsoring,
-            &definition,
-            card.sponsorship_host_id.as_deref(),
-        )?;
+        let owed = if method.sponsored() {
+            self.aid_entry_fee(sponsoring, &definition, card.sponsorship_host_id.as_deref())?
+        } else {
+            0.0
+        };
         let paid = card
             .aid_entry_paid
             .as_ref()
@@ -57,7 +73,21 @@ impl Engine {
                 prior.turn == self.state.turn && prior.generation == card.entry_generation
             })
             .map_or(0.0, |prior| prior.amount as f64);
-        guard(owed > paid, "payAidEntryRemainder: a fee")?;
+        guard(
+            method.sponsored() && owed > paid,
+            "payAidEntryRemainder: a fee",
+        )?;
+        if !method.sponsored()
+            && self
+                .behavior(card)?
+                .and_then(|b| b.character.as_ref().and_then(|c| c.character_policy))
+                .as_ref()
+                .and_then(js_name)
+                .as_deref()
+                == Some("sprach")
+        {
+            return rejected("Kevin Sprach must be sponsored.");
+        }
         if self.plague_bans(&definition)? {
             return rejected("That species cannot enter play after Plague.");
         }
@@ -112,6 +142,8 @@ impl Engine {
             .state
             .banned_identity_keys
             .contains(&definition.identity_key)
+            && !(matches!(method, EntryMethod::Replace { explicit: true })
+                && definition.name == "Jeffrey Sinclair")
         {
             return rejected("That card identity cannot reenter play.");
         }
@@ -137,7 +169,9 @@ impl Engine {
             return rejected("That racial Homeworld cannot enter play.");
         }
         let seat = faction(&self.state, controller)?;
-        if character.is_some_and(|c| yes(c.drakh_ambassador)) && !seat.drakh {
+        if character.is_some_and(|c| yes(c.drakh_ambassador))
+            && (!method.sponsored() || !seat.drakh)
+        {
             return rejected("Drakh Ambassador cards must be sponsored into a Drakh faction.");
         }
         if self.is_zathras(&definition) {
@@ -163,7 +197,7 @@ impl Engine {
         {
             return rejected("This character requires a different faction race.");
         }
-        if !self.sponsor_quota_allows(sponsoring, card)? {
+        if method.sponsored() && !self.sponsor_quota_allows(sponsoring, card)? {
             return rejected("This player already sponsored a live copy of this group.");
         }
         guard(
@@ -181,10 +215,12 @@ impl Engine {
             character.is_some_and(|c| yes(c.chrysalis_required)),
             "enterPlay: Chrysalis",
         )?;
-        if character.is_some_and(|c| yes(c.replace_entry_only)) {
+        if method.sponsored() && character.is_some_and(|c| yes(c.replace_entry_only)) {
             return rejected("This character may enter only through replacement.");
         }
-        if let Some(need) = character.and_then(|c| c.entry_faction_marks_required.as_ref()) {
+        if method.sponsored()
+            && let Some(need) = character.and_then(|c| c.entry_faction_marks_required.as_ref())
+        {
             guard(need.mark == MarkName::Conspiracy, "sponsorshipConspiracy")?;
             if !self.entry_mark_requirement_met(controller, need, None)? {
                 return rejected("Required entry marks are missing.");
@@ -238,59 +274,77 @@ impl Engine {
         sponsoring: &str,
         sponsor_id: Option<&str>,
     ) -> EngineResult<()> {
+        let method = EntryMethod::Sponsor { sponsor_id };
+        self.enter_play_by(id, zone, controller, sponsoring, method)
+    }
+
+    // ts: Engine.enterPlay
+    pub(crate) fn enter_play_by(
+        &mut self,
+        id: &str,
+        zone: ZoneName,
+        controller: &str,
+        sponsoring: &str,
+        method: EntryMethod<'_>,
+    ) -> EngineResult<()> {
         let card = self
             .state
             .instances
             .get(id)
             .ok_or(EngineError::Invariant("enterPlay: the card"))?;
-        self.sponsored_entry_checks(card, controller, sponsoring)?;
+        self.entry_checks(card, controller, sponsoring, method)?;
         let behavior = self.behavior(card)?;
         let b = behavior.as_deref();
         let definition = self.def(card)?.into_owned();
-        self.consume_sponsor_discounts(sponsoring, &definition)?;
+        if method.sponsored() {
+            self.consume_sponsor_discounts(sponsoring, &definition)?;
+        }
         self.remember_character_controllers()?;
         self.move_zone(id, zone)?;
         self.instance_mut(id)?.controller_seat = controller.to_owned();
         self.remember_character_controllers()?;
-        self.sponsored_entry_records(id, controller, sponsoring, &definition)?;
+        self.entry_records(id, controller, sponsoring, &definition, method)?;
         let primary = definition.primary_type;
-        let sponsor_generation = sponsor_id
-            .and_then(|sponsor| self.state.instances.get(sponsor))
-            .map(|sponsor| (sponsor.id.clone(), sponsor.entry_generation));
-        let character_enhancement = primary == CardType::Enhancement
-            && definition
-                .subtypes
-                .iter()
-                .any(|kind| kind.to_lowercase() == "character");
-        if character_enhancement && let Some((sponsor, _)) = &sponsor_generation {
-            let source = self
-                .state
-                .instances
-                .get(sponsor)
-                .ok_or(EngineError::Invariant("enterPlay: the sponsor"))?;
-            guard(
-                self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.character.as_ref().is_some_and(|c| {
-                            yes(c.sponsored_character_enhancements_irrevocable)
-                        })
-                    }),
-                "enterPlay: an irrevocable enhancement",
-            )?;
-            self.instance_mut(sponsor)?.source_chaos_discount = None;
+        if let EntryMethod::Sponsor { sponsor_id } = method {
+            let sponsor_generation = sponsor_id
+                .and_then(|sponsor| self.state.instances.get(sponsor))
+                .map(|sponsor| (sponsor.id.clone(), sponsor.entry_generation));
+            let character_enhancement = primary == CardType::Enhancement
+                && definition
+                    .subtypes
+                    .iter()
+                    .any(|kind| kind.to_lowercase() == "character");
+            if character_enhancement && let Some((sponsor, _)) = &sponsor_generation {
+                let source = self
+                    .state
+                    .instances
+                    .get(sponsor)
+                    .ok_or(EngineError::Invariant("enterPlay: the sponsor"))?;
+                guard(
+                    self.in_play(source)
+                        && !self.host_text_blanked(source)?
+                        && self.behavior(source)?.is_some_and(|b| {
+                            b.character.as_ref().is_some_and(|c| {
+                                yes(c.sponsored_character_enhancements_irrevocable)
+                            })
+                        }),
+                    "enterPlay: an irrevocable enhancement",
+                )?;
+                self.instance_mut(sponsor)?.source_chaos_discount = None;
+            }
         }
-        self.reset_entering_card(id, controller)?;
-        self.sponsored_entry_effects(id, controller, sponsoring, &definition, b, sponsor_id)
+        self.reset_entering_card(id, controller, method)?;
+        self.entry_effects(id, controller, sponsoring, &definition, b, method)
     }
 
     /// The footing allowance, the sponsored history and the ISA fleet Chaos.
-    fn sponsored_entry_records(
+    fn entry_records(
         &mut self,
         id: &str,
         controller: &str,
         sponsoring: &str,
         definition: &CardDefinition,
+        method: EntryMethod<'_>,
     ) -> EngineResult<()> {
         let race = &faction(&self.state, controller)?.race;
         if definition.primary_type == CardType::Fleet
@@ -310,6 +364,9 @@ impl Engine {
                     "enterPlay: a limited fleet footing",
                 )?;
             }
+        }
+        if !method.sponsored() {
+            return Ok(());
         }
         let record = literal(json!({
             "definitionId": self
@@ -344,7 +401,12 @@ impl Engine {
     }
 
     /// The fields an entry resets, and the new entry generation.
-    fn reset_entering_card(&mut self, id: &str, controller: &str) -> EngineResult<()> {
+    fn reset_entering_card(
+        &mut self,
+        id: &str,
+        controller: &str,
+        method: EntryMethod<'_>,
+    ) -> EngineResult<()> {
         let card = self
             .state
             .instances
@@ -410,7 +472,8 @@ impl Engine {
         {
             applications.generation += 1;
         }
-        if let Some(shared) = card.valarius_faction.as_mut()
+        if method.sponsored()
+            && let Some(shared) = card.valarius_faction.as_mut()
             && shared.generation == generation
         {
             shared.generation += 1;
@@ -454,21 +517,30 @@ impl Engine {
         card.loyalty_race = None;
         card.printed_delta = printed_delta;
         card.zeroed = false;
-        card.last_entry_method = Some(CardInstanceLastEntryMethod::Sponsor);
+        card.last_entry_method = Some(if method.sponsored() {
+            CardInstanceLastEntryMethod::Sponsor
+        } else {
+            CardInstanceLastEntryMethod::Replace
+        });
         Ok(())
     }
 
     /// Everything after the reset: the type's own entry steps, uniqueness and the card's own
     /// sponsorship effects.
-    fn sponsored_entry_effects(
+    fn entry_effects(
         &mut self,
         id: &str,
         controller: &str,
         sponsoring: &str,
         definition: &CardDefinition,
         b: Option<&crate::model::Behavior>,
-        sponsor_id: Option<&str>,
+        method: EntryMethod<'_>,
     ) -> EngineResult<()> {
+        let sponsored = method.sponsored();
+        let sponsor_id = match method {
+            EntryMethod::Sponsor { sponsor_id } => sponsor_id,
+            EntryMethod::Replace { .. } => None,
+        };
         let primary = definition.primary_type;
         let character = b.and_then(|b| b.character.as_ref());
         let enhancement = b.and_then(|b| b.enhancement.as_ref());
@@ -485,15 +557,16 @@ impl Engine {
         let card = self.instance_mut(id)?;
         card.fleet_mode = None;
         card.construction_tokens = None;
-        if b.and_then(|b| b.fleet.as_ref())
-            .is_some_and(|f| yes(f.sponsor_mode_choice))
+        if sponsored
+            && b.and_then(|b| b.fleet.as_ref())
+                .is_some_and(|f| yes(f.sponsor_mode_choice))
         {
             self.prompt_fleet_mode(id, controller)?;
         }
         let turn = self.state.turn;
         let card = self.instance_mut(id)?;
-        card.sponsored_at_turn = Some(turn);
-        card.sponsored_by_seat = Some(sponsoring.to_owned());
+        card.sponsored_at_turn = sponsored.then_some(turn);
+        card.sponsored_by_seat = sponsored.then(|| sponsoring.to_owned());
         card.chosen_effect_race = None;
         card.chosen_attack_target_label = None;
         if primary == CardType::Location {
@@ -549,7 +622,8 @@ impl Engine {
         if location.is_some_and(|l| yes(l.loyalty_to_controller_on_entry)) {
             self.instance_mut(id)?.loyalty_race = Some(race.clone());
         }
-        if character.is_some_and(|c| yes(c.on_sponsored_loyalty_to_controller))
+        if sponsored
+            && character.is_some_and(|c| yes(c.on_sponsored_loyalty_to_controller))
             && definition.printed_race.as_deref() != Some("Drakh")
         {
             self.instance_mut(id)?.loyalty_race = Some(race.clone());
@@ -571,23 +645,27 @@ impl Engine {
             "enterPlay: host marks",
         )?;
         guard(
-            b.and_then(|b| js_name(&b.final_event_copy_kind)).as_deref() == Some("premonition"),
+            sponsored
+                && b.and_then(|b| js_name(&b.final_event_copy_kind)).as_deref()
+                    == Some("premonition"),
             "initializePremonition",
         )?;
-        if let Some(ops) = enhancement.and_then(|e| e.on_sponsored.as_ref())
+        if sponsored
+            && let Some(ops) = enhancement.and_then(|e| e.on_sponsored.as_ref())
             && !ops.is_empty()
         {
             self.apply_ops(controller, id, ops, &[])?;
         }
         guard(
-            enhancement.is_some_and(|e| yes(e.something_in_air)),
+            sponsored && enhancement.is_some_and(|e| yes(e.something_in_air)),
             "reconcileAirTensions",
         )?;
         guard(
-            enhancement.is_some_and(|e| yes(e.presidential_coup)),
+            sponsored && enhancement.is_some_and(|e| yes(e.presidential_coup)),
             "enterPlay: Presidential Coup",
         )?;
-        if let Some(ops) = group.and_then(|g| g.on_sponsored.as_ref())
+        if sponsored
+            && let Some(ops) = group.and_then(|g| g.on_sponsored.as_ref())
             && !ops.is_empty()
         {
             self.apply_ops(controller, id, ops, &[])?;
@@ -598,8 +676,11 @@ impl Engine {
                 && sponsor_id == faction(&self.state, controller)?.ambassador_instance_id.as_deref(),
             "enterPlay: an ambassador sponsor promotion",
         )?;
-        self.complete_character_entry(id, controller, b)?;
-        if primary == CardType::Character {
+        // A replacement completes its entry after its transfers.
+        if sponsored {
+            self.complete_character_entry(id, controller, b)?;
+        }
+        if sponsored && primary == CardType::Character {
             self.sponsored_race_loss_guard(id)?;
         }
         guard(
@@ -611,10 +692,11 @@ impl Engine {
             "enterPlay: named cards removed on entry",
         )?;
         guard(
-            character.is_some_and(|c| c.on_sponsor_drakh_search.is_some()),
+            sponsored && character.is_some_and(|c| c.on_sponsor_drakh_search.is_some()),
             "enterPlay: a Drakh search",
         )?;
-        if let Some(character) = character
+        if sponsored
+            && let Some(character) = character
             && let Some(ops) = character.on_sponsored.as_ref()
             && !ops.is_empty()
         {
@@ -627,10 +709,16 @@ impl Engine {
             }
         }
         guard(
-            character.and_then(|c| js_name(&c.leaders_world_character)).as_deref() == Some("kosh"),
+            sponsored
+                && character
+                    .and_then(|c| js_name(&c.leaders_world_character))
+                    .as_deref()
+                    == Some("kosh"),
             "enterPlay: Kosh",
         )?;
-        self.sponsored_entry_reactions(id, sponsoring)?;
+        if sponsored {
+            self.sponsored_entry_reactions(id, sponsoring)?;
+        }
         guard(
             group.is_some_and(|g| yes(g.choose_effect_race_on_entry)),
             "enterPlay: an affected race",
@@ -653,7 +741,7 @@ impl Engine {
     // ts: Engine.agendaRoundEnter
     /// A species or race choice is a rule decision that pauses the command, which is not
     /// translated.
-    fn agenda_round_enter(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn agenda_round_enter(&mut self, id: &str) -> EngineResult<()> {
         let card = self
             .state
             .instances
@@ -835,7 +923,7 @@ impl Engine {
     }
 
     // ts: Engine.completeCharacterEntry
-    fn complete_character_entry(
+    pub(crate) fn complete_character_entry(
         &mut self,
         id: &str,
         actor: &str,

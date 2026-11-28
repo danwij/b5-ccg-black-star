@@ -121,14 +121,19 @@ impl Engine {
             .ok_or(EngineError::Invariant("promptAction: no seat"))?;
         self.state.action_opportunity_seat = Some(seat_id.clone());
         self.state.active_seat = Some(seat_id.clone());
-        // actionDutySources marks the duty offered.
-        if self.any_in_play_behavior(|behavior| {
-            behavior
-                .enhancement
-                .as_ref()
-                .is_some_and(|enhancement| enhancement.action_influence_duty_cost.is_some())
-        })? {
-            return unsupported("actionDutySources");
+        // The seat's faction duties are offered with this opportunity.
+        let mut duties = Vec::new();
+        for source in self.state.instances.values() {
+            if self.action_duty_cost(&seat_id, source)?.is_some() {
+                duties.push(source.id.clone());
+            }
+        }
+        let turn = self.state.turn;
+        for id in duties {
+            self.instance_mut(&id)?
+                .action_duty_offered
+                .get_or_insert_default()
+                .insert(seat_id.clone(), turn)?;
         }
         self.offer_action(&seat_id)
     }

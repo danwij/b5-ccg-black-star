@@ -304,7 +304,7 @@ impl Engine {
     }
 
     // ts: Engine.attachedMarkTotal, without `raw`
-    fn attached_mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
+    pub(crate) fn attached_mark_total(&self, card: &CardInstance, mark: MarkName) -> EngineResult<f64> {
         let turn = self.state.turn;
         let temporary = |card: &CardInstance| -> f64 {
             card.temporary_mark_grants

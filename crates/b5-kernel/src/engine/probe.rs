@@ -7,6 +7,7 @@
 //! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
 //! the methods both sides know.
 
+use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
     CardDefinition, CardInstance, CardType, ConflictState, ConflictStateStatus, FactionState,
@@ -20,6 +21,7 @@ use std::{error::Error, fmt};
 pub const METHODS: &[&str] = &[
     "abilityDevelopmentPreview",
     "abilityDevelopmentPreviewBoard",
+    "actionDutyAnswer",
     "actionOpportunityOptions",
     "actionOptions",
     "actionOptionsReadied",
@@ -29,6 +31,7 @@ pub const METHODS: &[&str] = &[
     "activeIsaMembers",
     "activeParticipantPolicies",
     "aftermathLegal",
+    "agendaRevealAnswer",
     "agendaRoundControlAllowed",
     "agendaRoundEnter",
     "agendaRoundObserve",
@@ -40,6 +43,7 @@ pub const METHODS: &[&str] = &[
     "ancientSponsorshipAvailable",
     "anyContingencyMatches",
     "appliedSponsorshipDiscount",
+    "assistAnswer",
     "assumeSinclairReplacement",
     "attack",
     "attackMonitored",
@@ -74,6 +78,7 @@ pub const METHODS: &[&str] = &[
     "chrysalisWaiver",
     "completeVerdictReveal",
     "conflictStrength",
+    "contingencyRevealAnswer",
     "continuityKind",
     "continuitySources",
     "conversionDeclarationAllowed",
@@ -115,7 +120,9 @@ pub const METHODS: &[&str] = &[
     "forgetDeckOrder",
     "freeDrawCounts",
     "hasActivePreeminence",
+    "healAnswer",
     "highestBid",
+    "homeworldAnswer",
     "homeworldReplacementLegal",
     "hostTextBlanked",
     "identityAllows",
@@ -156,12 +163,14 @@ pub const METHODS: &[&str] = &[
     "participationTextAllows",
     "paymentSpendable",
     "permanentElder",
+    "placeAnswer",
     "planningCardView",
     "planningCardViewHarmed",
     "playDefinitionAllowed",
     "politicalRace",
     "politicsMaximumUnrest",
     "politicsReconcile",
+    "promoteAnswer",
     "promotionCost",
     "promotionPermission",
     "promotionRestriction",
@@ -185,6 +194,7 @@ pub const METHODS: &[&str] = &[
     "reconcileServiceAttachments",
     "recordBabylonMilestone",
     "removeInstance",
+    "replaceAnswer",
     "resist",
     "resolveDeclare",
     "responseEventLegal",
@@ -381,6 +391,21 @@ fn sponsor_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<Value, P
     })
 }
 
+/// The smaller Action Round answers differ only in the arguments the harness gives them.
+fn action_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<Value, ProbeError> {
+    let optional = |index| -> Result<Option<String>, ProbeError> { arguments.parsed(index) };
+    let probe = ActionAnswerProbe {
+        actor: arguments.text(0)?.to_owned(),
+        kind: arguments.text(1)?.to_owned(),
+        subject: arguments.card(2)?.id.clone(),
+        other: optional(3)?,
+        definition: optional(4)?,
+        other_definition: optional(5)?,
+        pick: arguments.parsed(6)?,
+    };
+    mutate(engine, |copy| copy.probe_action_answer(&probe))
+}
+
 /// Run `method` (its TypeScript name) with JSON `args` and return the result as JSON.
 pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, ProbeError> {
     let arguments = Arguments {
@@ -477,6 +502,15 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "sponsorAnswer" => sponsor_answer(engine, &arguments),
         "sponsorAnswerDestination" => sponsor_answer(engine, &arguments),
         "sponsorAnswerFaction" => sponsor_answer(engine, &arguments),
+        "actionDutyAnswer" => action_answer(engine, &arguments),
+        "agendaRevealAnswer" => action_answer(engine, &arguments),
+        "assistAnswer" => action_answer(engine, &arguments),
+        "contingencyRevealAnswer" => action_answer(engine, &arguments),
+        "healAnswer" => action_answer(engine, &arguments),
+        "homeworldAnswer" => action_answer(engine, &arguments),
+        "placeAnswer" => action_answer(engine, &arguments),
+        "promoteAnswer" => action_answer(engine, &arguments),
+        "replaceAnswer" => action_answer(engine, &arguments),
         "agendaRoundEnter" => {
             let id = arguments.card(0)?.id.clone();
             mutate(engine, |copy| copy.probe_agenda_round_enter(&id))
@@ -636,9 +670,9 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "agendaRoundObserve" => mutate(engine, Engine::agenda_round_observe),
         "canHeal" => json(engine.can_heal(arguments.card(0)?)?),
         "canAssist" => json(
-            engine
-                .assistant_ambassador(arguments.text(0)?, arguments.card(1)?)?
-                .is_some(),
+            !engine
+                .assistable_targets(arguments.text(0)?, arguments.card(1)?)?
+                .is_empty(),
         ),
         "outsideAttackTargets" => {
             let attacker = arguments.card(0)?;
