@@ -326,7 +326,8 @@ const answerSponsorship = (copy: Engine, actor: string, card: CardInstance, defi
   for (let step = 0; step < steps; step++) {
     const pending = copy.state.pending as PendingChoice | null;
     const flow = String(pending?.resume.flow);
-    if (!pending || !["sponsor-pick", "sponsor-destination", "enhance-faction", "elder-location-rotate"].includes(flow)) break;
+    if (!pending || !["sponsor-pick", "sponsor-destination", "enhance-faction", "elder-location-rotate",
+      "sponsor-enhancement-host", "attach-enhancement", "acolyte-use", "acolyte-discard"].includes(flow)) break;
     const option = pending.options[pick % pending.options.length];
     if (!option) break;
     const error = e.submitChoice!(pending.chooserSeat, { decisionId: pending.decisionId, optionIds: [option.id] }) as { message: string } | null;
@@ -339,6 +340,49 @@ const answerSponsorship = (copy: Engine, actor: string, card: CardInstance, defi
 };
 // Each enhancement in hand or in play with each card on the board, at most 64 pairs spread over
 // the enhancements.
+// One hand card of each seat given each kind of attaching enhancement the catalog has.
+const hostSwaps = (engine: Engine): ProbeArgument[][] => [
+  "character", "location", "fleet", "any-in-play",
+].flatMap(kind => sponsorSwaps(behavior => behavior?.enhancement?.attachTo === kind)(engine))
+  .concat(sponsorSwaps(behavior => behavior?.enhancement?.sponsorCostFromHost)(engine))
+  .concat(sponsorSwaps(behavior => behavior?.enhancement?.namedHostSponsorDiscount)(engine))
+  .concat(sponsorSwaps(behavior => behavior?.enhancement?.squadron)(engine));
+// A character of the seat given an Acolyte definition, and a hand card given a character of the
+// race it discounts. Arguments are the seat, the card, the Acolyte, its definition, the card's
+// definition, the option picked and the number of answers.
+const acolyteCalls = (engine: Engine): ProbeArgument[][] => {
+  const starts = sponsorStarts(engine);
+  const definitions = [...catalog(engine).values()];
+  const acolyte = definitions.find(entry => sponsorBehavior(engine, entry)?.character?.optionalSponsorDiscount?.actions.includes("sponsor"));
+  const race = acolyte && sponsorBehavior(engine, acolyte)?.character?.optionalSponsorDiscount?.race;
+  // Several candidates: a card that needs marks or is already in play cannot be sponsored.
+  const subjects = definitions.filter(entry => entry.primaryType === "character" && entry.printedRace === race
+    && entry.identityKey !== acolyte?.identityKey && entry.identityClass !== "unique" && Number(entry.printedCost) >= 2
+    && !sponsorBehavior(engine, entry)?.character?.characterPolicy).slice(0, 4);
+  if (!acolyte) return [];
+  return [...new Map(starts.map(start => [start[0]!.rust, start])).values()].flatMap(([actor, card]) => {
+    const seat = (actor!.ts as string);
+    const source = characterCards(engine).find(c => c.controllerSeat === seat && c.id !== card!.rust);
+    if (!source) return [];
+    return subjects.flatMap(subject => [[0, 0], [0, 3], [1, 3], [1, 6], [2, 6]].map(([pick, steps]) =>
+      [actor!, card!, { ts: source, rust: source.id }, same(acolyte.id), same(subject.id), same(pick), same(steps)]));
+  });
+};
+const answerAcolyteSponsorship = (copy: Engine, actor: string, card: CardInstance, source: CardInstance,
+  sourceDefinition: string, definition: string, pick: number, steps: number) => {
+  copy.state.instances[source.id]!.definitionId = sourceDefinition;
+  return answerSponsorship(copy, actor, card, definition, pick, steps);
+};
+// A card of another seat made a Seeds of Destruction agenda. Arguments are the acting seat, the
+// card and the definition.
+const seedsCalls = (engine: Engine): ProbeArgument[][] => {
+  const definition = [...catalog(engine).values()].find(entry => sponsorBehavior(engine, entry)?.agenda?.agendaRoundPolicy === "seeds");
+  if (!definition || engine.state.status !== "playing") return [];
+  return engine.state.factions.flatMap(seat => {
+    const card = Object.values(engine.state.instances).find(c => c.controllerSeat !== seat.seatId);
+    return card ? [[same(seat.seatId), { ts: card, rust: card.id }, same(definition.id)]] : [];
+  });
+};
 const attachmentPairs = (engine: Engine): ProbeArgument[][] => {
   const all = Object.values(engine.state.instances);
   const sources = all.filter(card => (card.zone === "hand" || card.zone === "support") && internal(engine).behavior!(card)
@@ -940,6 +984,23 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "finishSponsor", mutates: true, calls: sponsorFinishes, run: sponsorProbe("finishSponsor", false) },
   { method: "finishSponsorReadied", variantOf: "finishSponsor", mutates: true, calls: sponsorFinishes, run: sponsorProbe("finishSponsor", true) },
   { method: "enhancementAttachmentLegal", calls: attachmentPairs },
+  // Two occurrences in one action: the second adds nothing.
+  { method: "agendaRoundSeedsOccurrence", mutates: true, calls: seedsCalls,
+    run: (copy: Engine, target: string, card: CardInstance, definition: string) => {
+      const source = copy.state.instances[card.id]!;
+      source.zone = "agenda"; source.faceDown = false; source.neutralized = false; source.definitionId = definition;
+      copy.state.phase = "action"; copy.state.actionOpportunitySeat = target;
+      internal(copy).agendaRoundSeedsOccurrence!(target);
+      return internal(copy).agendaRoundSeedsOccurrence!(target) ?? null;
+    } },
+  { method: "sponsorAnswerHost", variantOf: "beginSponsor", mutates: true, calls: hostSwaps, run: answerSponsorship },
+  { method: "sponsorAnswerAcolyte", variantOf: "beginSponsor", mutates: true, calls: acolyteCalls, run: answerAcolyteSponsorship },
+  // An attachment of the pair, whether or not the source is in play.
+  { method: "applyAttachEnhancement", mutates: true, calls: attachmentPairs,
+    run: (copy: Engine, source: CardInstance, host: CardInstance) => {
+      copy.state.pending = null;
+      return internal(copy).applyAttachEnhancement!(source.controllerSeat, source.id, host.id, true) ?? null;
+    } },
   // homeworldReplacementLegal with the replacement in its owner's hand and the target in play as
   // the owner's racial Homeworld.
   { method: "homeworldReplacementLegal", mutates: true, calls: homeworldReplacements,

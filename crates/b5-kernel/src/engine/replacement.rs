@@ -742,7 +742,7 @@ impl Engine {
     }
 
     // ts: Engine.assignAmbassador, without retained mark providers
-    fn assign_ambassador(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+    pub(crate) fn assign_ambassador(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
         let card = self.instance(card_id)?;
         if !self.can_become_ambassador(actor, card)? {
             return rejected("That character cannot become your ambassador.");

@@ -1,0 +1,540 @@
+//! The enhancement host choice of a sponsorship and the attachment that follows the entry
+//! (gameplay spine milestone 28).
+//!
+//! Attachments with their own sub-prompts or card-specific entry effects are `Unsupported`.
+
+use super::{
+    Engine,
+    error::{EngineError, EngineResult},
+    helpers::faction,
+    sponsor_costs::{Price, js_name},
+};
+use crate::model::{
+    CardInstance, CardType, ContinuityCardPolicy, OngoingCardPolicy, js,
+    js::contains_word_ignore_ascii_case,
+};
+use serde_json::{Map, Value, json};
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition {
+        Err(EngineError::Unsupported(path))
+    } else {
+        Ok(())
+    }
+}
+
+fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.into()))
+}
+
+fn yes(value: Option<bool>) -> bool {
+    value == Some(true)
+}
+
+impl Engine {
+    // ts: Engine.beginSponsorWithBudgetQuote, the enhancement host block
+    /// Sets the card's sponsorship host from `chosen`, or opens the host choice. Returns whether
+    /// it prompted.
+    pub(crate) fn sponsorship_host_choice(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        chosen: Option<&str>,
+    ) -> EngineResult<bool> {
+        let card = self.instance(instance_id)?;
+        let behavior = self.behavior(card)?;
+        let Some(effect) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) else {
+            return Ok(false);
+        };
+        let shadow_tech = js_name(&effect.fleet_policy).as_deref() == Some("shadow-tech");
+        let recalled = js_name(&effect.response_policy).as_deref() == Some("recalled");
+        let named = effect.named_host_sponsor_discount.is_some();
+        if !(js_name(&effect.attach_to).as_deref() == Some("character")
+            || named
+            || shadow_tech
+            || recalled)
+        {
+            return Ok(false);
+        }
+        let mut hosts = Vec::new();
+        for host in self.state.instances.values() {
+            if self.enhancement_attachment_legal(card, host)? {
+                hosts.push(host);
+            }
+        }
+        if let Some(chosen) = chosen.filter(|id| !id.is_empty()) {
+            let Some(host) = hosts.iter().find(|host| host.id == chosen) else {
+                return rejected("That enhancement host is no longer legal.");
+            };
+            let (id, generation) = (host.id.clone(), host.entry_generation);
+            let card = self.instance_mut(instance_id)?;
+            card.sponsorship_host_id = Some(id);
+            card.sponsorship_host_generation = Some(generation);
+            return Ok(false);
+        }
+        let mut discounted = false;
+        for host in &hosts {
+            discounted |= self.enhancement_host_discount(actor, host)? > 0.0;
+        }
+        if !(discounted
+            || named
+            || yes(effect.sponsor_cost_from_host)
+            || yes(effect.variable_sponsor_application)
+            || shadow_tech
+            || recalled)
+        {
+            return Ok(false);
+        }
+        let seat = faction(&self.state, actor)?;
+        let mut options = Vec::new();
+        let mut generations = Map::new();
+        let mut costs = Map::new();
+        for host in hosts {
+            let price = self.sponsor_instance_cost(seat, card, Some(&host.id), None, 0.0)?;
+            let Price::Cost(cost) = price else {
+                continue;
+            };
+            if self.payment_spendable(seat)? < cost {
+                continue;
+            }
+            self.host_preview_guard(card)?;
+            let name = if host.face_down {
+                "Face-down card".to_owned()
+            } else {
+                self.def(host)?.name.clone()
+            };
+            options.push(json!({
+                "id": host.id,
+                "label": format!("{name}: {} influence", js::number_to_string(cost)),
+            }));
+            generations.insert(host.id.clone(), json!(host.entry_generation));
+            costs.insert(host.id.clone(), json!(crate::model::JsNumber(cost)));
+        }
+        if options.is_empty() {
+            return rejected("No affordable enhancement host.");
+        }
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "target",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose the enhancement target and cost.",
+            "publicPrompt": format!("{} is choosing an enhancement target.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("sponsor-enhancement-host"));
+        resume.insert("instanceId".to_owned(), json!(instance_id));
+        resume.insert("sourceGeneration".to_owned(), json!(card.entry_generation));
+        resume.insert("hostGenerations".to_owned(), Value::Object(generations));
+        resume.insert("hostCosts".to_owned(), Value::Object(costs));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    /// The previews a host option would carry: `eyeDevelopmentPreviews`, `supportAssetPreviews`,
+    /// `personalProtectionPreviews` and `attachedMarkPreviews`.
+    fn host_preview_guard(&self, source: &CardInstance) -> EngineResult<()> {
+        let Some(behavior) = self.behavior(source)? else {
+            return Ok(());
+        };
+        let half_psi = behavior
+            .group
+            .as_ref()
+            .and_then(|group| group.activated.as_ref())
+            .and_then(|activated| activated.sustained_boost.as_ref())
+            .is_some_and(|boost| boost.target_half_psi.is_some());
+        let enhancement = behavior.enhancement.as_ref();
+        guard(
+            half_psi
+                || enhancement.is_some_and(|e| {
+                    e.initiative_ability_snapshot.is_some() || e.personal_protection.is_some()
+                })
+                || matches!(
+                    behavior.id.as_str(),
+                    "enhancement.the-eye" | "enhancement.badge-gloves"
+                ),
+            "an enhancement host: option previews",
+        )
+    }
+
+    /// `ongoingConsent` for the two host flows: only another seat's Exodus fleet asks.
+    fn host_consent_guard(&self, actor: &str, option: &str) -> EngineResult<()> {
+        let id = option.rsplit(':').next().unwrap_or(option);
+        for card in self.state.instances.values() {
+            guard(
+                (card.id == id || card.id == option)
+                    && card.controller_seat != actor
+                    && self.in_play(card)
+                    && !self.host_text_blanked(card)?
+                    && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Exodus),
+                "ongoingConsent",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.resolveOptionNative, the `sponsor-enhancement-host` flow
+    pub(crate) fn finish_sponsor_host(
+        &mut self,
+        actor: &str,
+        resume: &Map<String, Value>,
+        option: &str,
+    ) -> EngineResult<()> {
+        self.host_consent_guard(actor, option)?;
+        let source = resume
+            .get("instanceId")
+            .and_then(Value::as_str)
+            .and_then(|id| self.state.instances.get(id));
+        let host = self.state.instances.get(option);
+        let legal = match (source, host) {
+            (Some(source), Some(host)) => {
+                let source_same = resume
+                    .get("sourceGeneration")
+                    .and_then(Value::as_i64)
+                    .is_none_or(|at| source.entry_generation == at);
+                let host_same = resume
+                    .get("hostGenerations")
+                    .and_then(Value::as_object)
+                    .is_none_or(|entries| {
+                        entries.get(option).and_then(Value::as_i64) == Some(host.entry_generation)
+                    });
+                let price_same = match resume.get("hostCosts").and_then(Value::as_object) {
+                    None => true,
+                    Some(costs) => {
+                        let seat = faction(&self.state, actor)?;
+                        let price = self.sponsor_instance_cost(
+                            seat,
+                            source,
+                            Some(&host.id),
+                            None,
+                            0.0,
+                        )?;
+                        match (price, costs.get(option).and_then(Value::as_f64)) {
+                            (Price::Cost(cost), Some(quoted)) => cost == quoted,
+                            _ => false,
+                        }
+                    }
+                };
+                (source_same && host_same && price_same).then(|| source.id.clone())
+            }
+            _ => None,
+        };
+        let Some(source) = legal else {
+            return rejected("That enhancement, host or quoted price changed.");
+        };
+        self.begin_sponsor_hosted(actor, &source, None, Some(option))
+    }
+
+    // ts: Engine.finishAttachEnhancement
+    pub(crate) fn finish_attach_enhancement(
+        &mut self,
+        actor: &str,
+        resume: &Map<String, Value>,
+        host_id: &str,
+    ) -> EngineResult<()> {
+        self.host_consent_guard(actor, host_id)?;
+        let instance_id = resume
+            .get("instanceId")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Unsupported("attach-enhancement: a resume field"))?;
+        let changed = |saved: Option<&Value>, id: &str| {
+            saved.and_then(Value::as_i64).is_some_and(|at| {
+                self.state
+                    .instances
+                    .get(id)
+                    .is_none_or(|card| card.entry_generation != at)
+            })
+        };
+        let targets = resume.get("targetGenerations").and_then(Value::as_object);
+        if changed(resume.get("sourceGeneration"), instance_id)
+            || changed(targets.and_then(|map| map.get(host_id)), host_id)
+        {
+            return rejected("That attachment choice refers to an earlier card entry.");
+        }
+        let open = super::zones::js_truthy(resume.get("openResponses"));
+        self.apply_attach_enhancement(actor, instance_id, host_id, open)
+    }
+
+    // ts: Engine.promptAttachEnhancement
+    pub(crate) fn prompt_attach_to_fleet(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        open_responses: bool,
+    ) -> EngineResult<()> {
+        let source = self.instance(instance_id)?;
+        let squadron = self
+            .behavior(source)?
+            .is_some_and(|b| b.enhancement.as_ref().is_some_and(|e| yes(e.squadron)));
+        let mut fleets = Vec::new();
+        for card in self.state.instances.values() {
+            if (self.def(card)?.primary_type == CardType::Fleet
+                || squadron && self.fighter_base_host(card)?)
+                && self.enhancement_attachment_legal(source, card)?
+            {
+                fleets.push(card);
+            }
+        }
+        match fleets.as_slice() {
+            [] => return rejected("That enhancement needs a fleet to attach to."),
+            [only]
+                if !(only.controller_seat != actor
+                    && self.in_play(only)
+                    && !self.host_text_blanked(only)?
+                    && self.ongoing_kind(only)? == Some(OngoingCardPolicy::Exodus)) =>
+            {
+                let only = only.id.clone();
+                return self.apply_attach_enhancement(actor, instance_id, &only, open_responses);
+            }
+            _ => {}
+        }
+        let mut options = Vec::new();
+        for fleet in fleets {
+            options.push(json!({ "id": fleet.id, "label": self.def(fleet)?.name }));
+        }
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "attach-enhancement",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose a fleet for this enhancement.",
+            "publicPrompt": format!("{} is attaching an enhancement.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("attach-enhancement"));
+        resume.insert("instanceId".to_owned(), json!(instance_id));
+        resume.insert("openResponses".to_owned(), json!(open_responses));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.promptAttachEnhancementToCharacter
+    pub(crate) fn prompt_attach_to_host(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        open_responses: bool,
+    ) -> EngineResult<()> {
+        let source = self.instance(instance_id)?;
+        let attach = self
+            .behavior(source)?
+            .and_then(|b| b.enhancement.as_ref().and_then(|e| js_name(&e.attach_to)));
+        let wanted = attach.as_deref().unwrap_or("character");
+        let mut hosts = Vec::new();
+        for card in self.state.instances.values() {
+            if (wanted == "any-in-play"
+                || js_name(&self.def(card)?.primary_type).as_deref() == Some(wanted))
+                && self.enhancement_attachment_legal(source, card)?
+            {
+                hosts.push(card);
+            }
+        }
+        match hosts.as_slice() {
+            [] => return rejected("That enhancement needs a matching host to attach to."),
+            [only] => {
+                let only = only.id.clone();
+                return self.apply_attach_enhancement(actor, instance_id, &only, open_responses);
+            }
+            _ => {}
+        }
+        self.host_preview_guard(source)?;
+        let mut options = Vec::new();
+        let mut generations = Map::new();
+        for host in hosts {
+            let label = if host.face_down {
+                "Face-down card".to_owned()
+            } else {
+                self.def(host)?.name.clone()
+            };
+            options.push(json!({ "id": host.id, "label": label }));
+            generations.insert(host.id.clone(), json!(host.entry_generation));
+        }
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "attach-enhancement",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose a host for this enhancement.",
+            "publicPrompt": format!("{} is attaching an enhancement.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("attach-enhancement"));
+        resume.insert("instanceId".to_owned(), json!(instance_id));
+        resume.insert("openResponses".to_owned(), json!(open_responses));
+        resume.insert("sourceGeneration".to_owned(), json!(source.entry_generation));
+        resume.insert("targetGenerations".to_owned(), Value::Object(generations));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.applyAttachEnhancement, without its sub-prompts
+    pub(crate) fn apply_attach_enhancement(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        host_id: &str,
+        open_responses: bool,
+    ) -> EngineResult<()> {
+        let (Some(card), Some(host)) = (
+            self.state.instances.get(instance_id),
+            self.state.instances.get(host_id),
+        ) else {
+            return rejected("That enhancement attachment is not legal.");
+        };
+        if card.controller_seat != actor || !self.enhancement_attachment_legal(card, host)? {
+            return rejected("That enhancement attachment is not legal.");
+        }
+        let behavior = self.behavior(card)?;
+        // A legal attachment has an enhancement behavior.
+        let effect = behavior
+            .as_ref()
+            .and_then(|b| b.enhancement.as_ref())
+            .ok_or(EngineError::Invariant("applyAttachEnhancement: the effect"))?;
+        let attach = js_name(&effect.attach_to);
+        let squadron = yes(effect.squadron);
+        let want = attach
+            .as_deref()
+            .or_else(|| squadron.then_some("fleet"));
+        let kind = self.def(host)?.primary_type;
+        if want == Some("fleet")
+            && kind != CardType::Fleet
+            && !(squadron && self.fighter_base_host(host)?)
+        {
+            return rejected("That enhancement attaches to fleets.");
+        }
+        if want == Some("location") && kind != CardType::Location {
+            return rejected("That enhancement attaches to locations.");
+        }
+        if want == Some("character") && kind != CardType::Character {
+            return rejected("That enhancement attaches to characters.");
+        }
+        // `enhancementAttachmentLegal` has already judged the host itself.
+        guard(
+            effect.personal_protection.is_some() && card.protected_character.is_none(),
+            "applyAttachEnhancement: a protected character",
+        )?;
+        guard(
+            effect.ambassador_race_sponsorship.is_some(),
+            "applyAttachEnhancement: a sponsorship race",
+        )?;
+        if yes(effect.exclusive_weapon) {
+            for other in self.state.instances.values() {
+                if other.id != card.id
+                    && other.attached_to.as_deref() == Some(host_id)
+                    && !other.neutralized
+                    && matches!(
+                        other.zone,
+                        crate::model::ZoneName::Support | crate::model::ZoneName::InnerCircle
+                    )
+                    && self
+                        .def(other)?
+                        .bold_traits
+                        .iter()
+                        .any(|name| contains_word_ignore_ascii_case(name, "weapon"))
+                {
+                    return rejected("May not be used with any other Weapon enhancement.");
+                }
+            }
+        }
+        guard(
+            effect.host_chosen_nonzero_ability_bonus.is_some_and(|n| js::truthy_number(n.0))
+                || effect.host_highest_ability_bonus.is_some(),
+            "applyAttachEnhancement: an ability choice",
+        )?;
+        guard(
+            !self.host_text_blanked(host)?
+                && self.behavior(host)?.is_some_and(|b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| yes(c.on_first_weapon_gain_strife))
+                })
+                && self
+                    .effective_bold_traits(card)?
+                    .iter()
+                    .any(|name| contains_word_ignore_ascii_case(name, "weapon")),
+            "applyAttachEnhancement: a first weapon",
+        )?;
+        let continuity = self.continuity_kind(card)?;
+        guard(
+            continuity.as_ref().and_then(js_name).as_deref() == Some("unsung"),
+            "attachWithMarkGain: a marks diversion",
+        )?;
+        let league = yes(effect.league_spokesbeing);
+        let unrest = effect
+            .host_controller_unrest_on_entry
+            .is_some_and(|amount| js::truthy_number(amount.0));
+        let linked = yes(effect.require_linked_location);
+        let council = effect.council_host_penalty.is_some();
+        let elder = yes(effect.sponsored_elder_loss_choice);
+        self.attach_with_mark_gain(instance_id, host_id)?;
+        let card = self.instance(instance_id)?;
+        let generation = card.entry_generation;
+        let counted = |name: &str| {
+            card.effect_counters
+                .as_ref()
+                .and_then(|counters| counters.get(name))
+                == Some(&generation)
+        };
+        let sponsored = js_name(&card.last_entry_method).as_deref() == Some("sponsor");
+        guard(
+            js_name(&self.response_kind(Some(card))?).as_deref() == Some("recalled")
+                && sponsored
+                && !counted("recalledEntry"),
+            "applyResponseCard: recalled",
+        )?;
+        guard(
+            unrest && !counted("attachmentEntry"),
+            "applyAttachEnhancement: host controller unrest",
+        )?;
+        guard(
+            open_responses && council && !counted("councilEntry"),
+            "applyAttachEnhancement: a council vote",
+        )?;
+        guard(
+            open_responses && elder && !counted("elderLossEntry"),
+            "applyAttachEnhancement: an elder loss choice",
+        )?;
+        guard(
+            open_responses
+                && continuity == Some(ContinuityCardPolicy::Cyborg)
+                && sponsored
+                && !counted("cyborgEntry"),
+            "applyContinuityCard: cyborg",
+        )?;
+        if league {
+            self.assign_ambassador(actor, host_id)?;
+        }
+        let global = self.instance(host_id)?.uncontrolled_global;
+        self.instance_mut(instance_id)?.uncontrolled_global = global;
+        self.refresh_ability_snapshot(instance_id)?;
+        self.reconcile_attached_mark_purges()?;
+        let host = self.instance(host_id)?;
+        let host_name = if host.face_down {
+            "a face-down card".to_owned()
+        } else {
+            self.def(host)?.name.clone()
+        };
+        let summary = format!(
+            "{} attaches to {host_name}.",
+            self.def(self.instance(instance_id)?)?.name
+        );
+        self.log("public", &summary, None)?;
+        guard(linked, "promptAttachLinkedLocation")?;
+        if open_responses {
+            self.open_character_sponsored_responses()?;
+        }
+        Ok(())
+    }
+}

@@ -56,7 +56,7 @@ impl Engine {
     // ts: Engine.refreshAbilitySnapshot
     /// Only a live initiative ability snapshot on a live host changes anything; that path is not
     /// translated yet.
-    fn refresh_ability_snapshot(&self, id: &str) -> EngineResult<()> {
+    pub(crate) fn refresh_ability_snapshot(&self, id: &str) -> EngineResult<()> {
         let Some(source) = self.state.instances.get(id) else {
             return Ok(());
         };

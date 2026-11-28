@@ -12,9 +12,10 @@ use super::{
     action_options::{Collected, activation_choices, activated_of, character_activated_choices},
     blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
-    helpers::{action_active, controlled, faction},
+    helpers::{action_active, active_factions, controlled, faction},
 };
 use crate::model::{
+    DirectedChangeRecordKind,
     AbilityName, ActivatedBehavior, CardActionRecordBoost, ConflictStateStatus,
     SustainedBoostSpec, ActivatedBehaviorTarget, Behavior, CardInstance, CardType,
     NativeCharacterActionKind, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
@@ -257,6 +258,97 @@ impl Engine {
             && self.defense_treaty_authority(actor, source)?)
     }
 
+    // ts: Engine.unrestIncreasedSinceAction
+    fn unrest_increased_since_action(
+        &self,
+        actor: &str,
+        seat_id: &str,
+        this_turn: bool,
+    ) -> EngineResult<bool> {
+        let last = faction(&self.state, actor)?.last_substantive_sequence;
+        let ordinal = self.state.action_ordinal.get(actor).copied().unwrap_or(0);
+        Ok(self.state.change_log.iter().any(|entry| {
+            entry.kind == DirectedChangeRecordKind::Unrest
+                && entry.unrest_seat_id.as_deref() == Some(seat_id)
+                && entry.amount > 0
+                && !entry.reversed
+                && (!this_turn || entry.turn.is_none_or(|turn| turn == self.state.turn))
+                && match entry.action_ordinals.as_ref() {
+                    Some(ordinals) => ordinals.get(actor).copied().unwrap_or(0) == ordinal,
+                    None => entry.sequence > last,
+                }
+        }))
+    }
+
+    /// The restrictions `activatedTargetLegal` reads from the source's own card: a used
+    /// transformer search, a Sheridan target, an extra conflict and a ship to return.
+    fn source_restriction_allows(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        behavior: Option<&Behavior>,
+        ability: &ActivatedBehavior,
+        target: Option<&CardInstance>,
+    ) -> EngineResult<bool> {
+        let Some(behavior) = behavior else {
+            return Ok(true);
+        };
+        if let Some(character) = behavior.character.as_ref() {
+            // ts: Engine.transformerSearchUsed
+            if character.transformer_search.is_some()
+                && self.state.source_actions.iter().flatten().any(|action| {
+                    action.source_id == source.id
+                        && action.game_use_key.as_deref() == Some("delenn-transformer-search")
+                })
+            {
+                return Ok(false);
+            }
+            if flag(character.target_sheridan) {
+                let Some(target) = target else {
+                    return Ok(false);
+                };
+                if !self.def(target)?.name.to_lowercase().contains("sheridan") {
+                    return Ok(false);
+                }
+            }
+            // An immediate declaration is not translated, but it needs a conflict card.
+            if flag(character.initiate_hand_conflict_extra) {
+                let mut conflict = false;
+                for card in self.state.instances.values() {
+                    conflict |= (card.zone == ZoneName::Discard
+                        || card.zone == ZoneName::Hand && self.zone_seat(card) == actor)
+                        && self.behavior(card)?.is_some_and(|b| b.conflict.is_some());
+                }
+                if !conflict {
+                    return Ok(false);
+                }
+                return Err(EngineError::Unsupported(
+                    "activatedTargetLegal: an extra conflict",
+                ));
+            }
+        }
+        // `shadowShipReturnPairs` needs the named ship in the discard pile.
+        if ability.target == ActivatedBehaviorTarget::NoneValue
+            && let Some(spec) = behavior
+                .location
+                .as_ref()
+                .and_then(|l| l.purge_mark_return_named.as_ref())
+        {
+            for card in self.state.instances.values() {
+                if card.owner_seat == actor
+                    && card.zone == ZoneName::Discard
+                    && self.def(card)?.name == spec.name
+                {
+                    return Err(EngineError::Unsupported(
+                        "activatedTargetLegal: a ship to return",
+                    ));
+                }
+            }
+            return Ok(false);
+        }
+        Ok(true)
+    }
+
     // ts: Engine.activatedTargetLegal, for a supported ability
     pub(super) fn activation_target_legal(
         &self,
@@ -273,20 +365,9 @@ impl Engine {
         )?;
         let behavior = self.behavior(source)?;
         let behavior = behavior.as_deref();
-        guard(
-            behavior.is_some_and(|b| {
-                b.character.as_ref().is_some_and(|c| {
-                    c.transformer_search.is_some()
-                        || c.target_sheridan.is_some()
-                        || c.initiate_hand_conflict_extra.is_some()
-                }) || (b
-                    .location
-                    .as_ref()
-                    .is_some_and(|l| l.purge_mark_return_named.is_some())
-                    && ability.target == ActivatedBehaviorTarget::NoneValue)
-            }),
-            "activatedTargetLegal: a source restriction",
-        )?;
+        if !self.source_restriction_allows(actor, source, behavior, ability, target)? {
+            return Ok(false);
+        }
         if !self.named_discards_available(actor, ability)? {
             return Ok(false);
         }
@@ -1322,10 +1403,25 @@ impl Engine {
                 return Ok(());
             }
         }
-        guard(
-            check.is_some_and(|c| flag(c.require_recent_unrest_increase)),
-            "activation options: a recent unrest increase",
-        )?;
+        if let Some(check) = check
+            && flag(check.require_recent_unrest_increase)
+        {
+            if self.host_text_blanked(card)? || card.neutralized_at_turn == Some(self.state.turn) {
+                return Ok(());
+            }
+            let seat = faction(&self.state, actor)?;
+            if self.payment_spendable(seat)? < check.influence_cost.map_or(0.0, |cost| cost.0) {
+                return Ok(());
+            }
+            let this_turn = flag(check.recent_unrest_this_turn);
+            let mut increased = false;
+            for entry in active_factions(&self.state) {
+                increased |= self.unrest_increased_since_action(actor, &entry.seat_id, this_turn)?;
+            }
+            if !increased {
+                return Ok(());
+            }
+        }
         let fleet_ability = behavior
             .fleet
             .as_ref()
