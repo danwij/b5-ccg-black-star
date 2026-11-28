@@ -3,7 +3,7 @@ import { availableFactionDecks } from "@b5/protocol";
 import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest } from "./account-ui";
 import { manageAdministration } from "./admin-ui";
-import { turnActionPrompt } from "./turn-action-prompt";
+import { ACTION_MENU, turnActionPrompt, type ActionObservation } from "./turn-action-prompt";
 import { choiceIsSelected, choiceSubmission } from "./choice-selection";
 import { bindTouchTaps } from "./touch-tap";
 import { CONFLICT_DETAILS_PREFIX, conflictDetailsCard, conflictInspectionCard, conflictParticipationChoices } from "./conflict-briefing";
@@ -167,7 +167,25 @@ function showLiveLoading(): void {
 
 let boardTargetChoice: { version: number; seat: string; decisionId?: string; source: string; options: ChoiceOption[]; prompt: string } | null = null;
 
+let actionMenu: { session: MatchSession | null; key: string; group: string } | undefined;
 function chooseMatchAction(id: string): void {
+  if (id.startsWith(ACTION_MENU)) {
+    const observation = tableObservation();
+    const prompt = observation && turnActionPrompt(observation);
+    if (prompt?.actionPhase && prompt.actions.some(action => action.id === id)) {
+      const group = id.slice(ACTION_MENU.length);
+      const previous = actionMenu?.group;
+      const trigger = document.activeElement instanceof HTMLElement ? document.activeElement.dataset : undefined;
+      const restoreFocus = trigger?.actionId === id || trigger?.liveAction === "legal:" + id;
+      actionMenu = {session, key:prompt.key, group};
+      void refresh().then(() => {
+        if (!restoreFocus || a11y.inert || inspectFace || actionMenu?.key !== prompt.key) return;
+        const next = CSS.escape(ACTION_MENU + (group ? "" : previous ?? ""));
+        a11y.querySelector<HTMLButtonElement>(`[data-action-id="${next}"],[data-live-action="legal:${next}"]`)?.focus({preventScroll:true});
+      });
+    }
+    return;
+  }
   if (id.startsWith(CONFLICT_DETAILS_PREFIX)) {
     const observation = tableObservation();
     if (!observation || !boardTargetChoice?.options.some(option => option.id === id)) return;
@@ -185,8 +203,11 @@ function chooseMatchAction(id: string): void {
   boardTargetChoice = null;
   void session?.chooseLegalAction(id);
 }
-function tableObservation() {
-  const observation = session?.choiceObservation();
+function tableObservation(): ActionObservation | undefined {
+  const projected = session?.choiceObservation() ?? undefined;
+  const key = projected && JSON.stringify([projected.recipient, projected.pending?.decisionId ?? projected.version]);
+  if (actionMenu && (session !== actionMenu.session || key !== actionMenu.key)) actionMenu = undefined;
+  const observation = projected && actionMenu?.group ? {...projected, actionMenuGroup:actionMenu.group} : projected;
   if (!observation || !boardTargetChoice || !observation.pending?.decision) return observation;
   if (boardTargetChoice.version !== observation.version) { boardTargetChoice = null; return observation; }
   const back = {id: "local:targets:back", label: "Back to actions", explanation: "Return without committing"};
@@ -343,9 +364,10 @@ function paintSocial(redrawBar = true): void {
   const view = socialView();
   tableChat.update(view, multiplayerHud.height || MATCH_HEADER_HEIGHT);
   const sheet = Boolean(view && tableChat.isOpen && !inspectFace && usesChatSheet(window.visualViewport?.width ?? window.innerWidth));
+  const sideChat = Boolean(view && tableChat.isOpen && !inspectFace && !sheet);
   const sheetChanged = canvas.inert !== sheet;
   canvas.inert = sheet; previewCanvas.inert = sheet; a11y.inert = sheet;
-  liveTable?.setChatSheetOpen(sheet); table?.setChatSheetOpen(sheet);
+  liveTable?.setChatSheetOpen(sheet,sideChat); table?.setChatSheetOpen(sheet,sideChat);
   if (sheetChanged && !sheet) syncLiveA11y();
   multiplayerHud.setSocial(view ? {
     chatOpen: tableChat.isOpen, unread: tableChat.unread, inCall: view.call.joined, micMuted: view.call.micMuted, micBlocked: view.call.micBlocked,
@@ -798,7 +820,7 @@ async function refresh(): Promise<void> {
           }, view, graphics, signal);
           if (generation !== liveGeneration || mode !== "table") { screen.dispose(); return; }
           liveTable = screen; liveLoading = false;
-          screen.setChatSheetOpen(previewCanvas.inert);
+          screen.setChatSheetOpen(previewCanvas.inert, tableChat.isOpen && !previewCanvas.inert && !inspectFace);
           clearPreviewGate();
           table?.dispose(); table = null;
           setPreviewVisible(true); screen.activate();
@@ -819,7 +841,7 @@ async function refresh(): Promise<void> {
     }
     const focusedAction = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.actionId : undefined;
     const screen = ensureTable();
-    screen.setChatSheetOpen(canvas.inert);
+    screen.setChatSheetOpen(canvas.inert, tableChat.isOpen && !canvas.inert && !inspectFace);
     stage.addChild(screen.root);
     await screen.show(width, height, choiceObservation, statusMessage, catalog, session.lobby?.lab ? {
       note: session.lobby.labNote || "Mechanic lab",
@@ -830,7 +852,13 @@ async function refresh(): Promise<void> {
     const resources = document.createElement("p");resources.textContent=playerResources(session.observation).map(resourceDescription).join("\n");a11y.append(resources);
     if (screen.isTurnPromptVisible()) {
       const prompt = turnActionPrompt(choiceObservation), source = prompt?.source;
-      if (prompt?.borderRaid && prompt.question) {
+      for (const item of prompt?.actions.filter(action => action.id.startsWith(ACTION_MENU)) ?? []) {
+        const button = document.createElement("button"); button.dataset.actionId = item.id;
+        button.textContent = [item.label,item.detail].filter(Boolean).join(". ");
+        button.onclick = () => chooseMatchAction(item.id); a11y.append(button);
+        if (focusedAction === item.id) button.focus();
+      }
+      if ((prompt?.borderRaid || prompt?.actionPhase) && prompt.question) {
         const summary = document.createElement("p"); summary.textContent = prompt.question; a11y.append(summary);
       }
       if (source) {

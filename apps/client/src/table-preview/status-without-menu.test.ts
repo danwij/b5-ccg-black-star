@@ -25,7 +25,12 @@ it("sizes and refreshes public status without a desktop command menu", () => {
     expect(widget.panel.widthInPixels).toBeLessThan(640);
     expect(widget.panel.heightInPixels).toBeLessThan(800);
     expect(widget.panel.isVisible).toBe(true);
-    expect(widget.unrestRows.size).toBe(0);
+    expect(widget.unrestRows.size).toBe(1);
+    Object.assign(Reflect.get(screen,"canvas"), {clientHeight:180});
+    call("fitStatusWidget"); expect(widget.collapsed).toBe(true);
+    Object.assign(Reflect.get(screen,"canvas"), {clientHeight:800});
+    call("fitStatusWidget"); expect(widget.collapsed).toBe(false);
+    screen.perform("politics"); expect(widget.collapsed).toBe(true);
     screen.perform("politics");
     expect(widget.unrestRows.get("you")!.value.text).toBe("1");
     faction.unrest = 4; call("syncLiveControls");

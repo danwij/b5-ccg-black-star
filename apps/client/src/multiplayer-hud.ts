@@ -73,7 +73,7 @@ export class MultiplayerHud {
   private dismissedNotice = "";
   private noticeObscured = false;
   setNoticeObscured(value: boolean) { if (value !== this.noticeObscured) { this.noticeObscured = value; this.draw(); } }
-  private politicsOpen=false;private politicsPage=0;
+  private politicsOpen?: boolean;private politicsPage=0;
   private viewed?:string;private follow=true;private paused=false;private expanded=false;private orderDetails=false;private page=0;
   constructor(private catalog:readonly OwnerCardFace[],private select:(seat:string)=>void,private toggle:()=>void,private inspect:(ref:string)=>void){
     Object.assign(this.bar.style,{position:'absolute',top:'0',left:'0',zIndex:'7',display:'none',touchAction:'manipulation',cursor:'pointer'});
@@ -119,11 +119,14 @@ export class MultiplayerHud {
     const ranks=new Map((o.initiative??[]).map((id,i)=>[id,i]));
     const roster=[...o.factions].sort((a,b)=>(ranks.get(a.seatId)??Infinity)-(ranks.get(b.seatId)??Infinity)).slice(this.rosterPage*rosterSize,(this.rosterPage+1)*rosterSize);
     const cols=width<600?2:Math.min(5,o.factions.length),rows=Math.ceil(rosterSize/cols),rosterBottom=48+rows*72,top=rosterBottom+(largePhone?44:width<600?18*Math.ceil(o.factions.length/2)+8:0);
-    const politics=factionPolitics(o);if(!politics.length)this.politicsOpen=false;
+    const politics=factionPolitics(o);
     const politicsPages=Math.max(1,Math.ceil(politics.length/2));
     this.politicsPage=(this.politicsPage||0)%politicsPages;
     const politicsColumns=width>=900?2:1;
-    const politicsHeight=this.politicsOpen?48+Math.ceil(Math.min(2,politics.length)/politicsColumns)*96:0;
+    const fullPoliticsHeight=48+Math.ceil(Math.min(2,politics.length)/politicsColumns)*96;
+    const politicsVisible=politics.length>0 && !this.expanded && !this.orderDetails &&
+      (this.politicsOpen ?? (window.innerHeight-MATCH_HEADER_HEIGHT-top-64-fullPoliticsHeight>=240));
+    const politicsHeight=politicsVisible?fullPoliticsHeight:0;
     const plaques=conflictPlaques(o);
     const active=(o.conflicts??[]).filter(conflict=>plaques.some(plaque=>plaque.id===conflict.id));
     const pageSize=Math.max(1,Math.min(3,Math.floor((window.innerHeight-top-180)/94)));this.page%=Math.max(1,Math.ceil(active.length/pageSize));
@@ -183,12 +186,12 @@ export class MultiplayerHud {
         }else text(`${i+1}. ${name}: initiative ${entry.rating}, D/I/P/L ${entry.abilities.join('/')} - ${reason}`,8,top+100+i*24,width-16);});
     }
     const splitControls=politics.length>0||this.expanded&&active.length>pageSize||this.orderDetails&&width<600;
-    button(`Conflicts: ${active.length} · ${this.expanded?'Collapse':'Expand'}`,8,top+16,Math.min(250,splitControls?width/2-16:width-16),44,()=>{this.expanded=!this.expanded;if(this.expanded){this.orderDetails=false;this.politicsOpen=false;}this.page=0;this.draw();});
+    button(`Conflicts: ${active.length} · ${this.expanded?'Collapse':'Expand'}`,8,top+16,Math.min(250,splitControls?width/2-16:width-16),44,()=>{this.expanded=!this.expanded;if(this.expanded)this.orderDetails=false;this.page=0;this.draw();});
     if(politics.length&&!this.orderDetails&&!this.expanded){
-      const label=this.politicsOpen?'Close politics':o.civilWarRaces?.length?'Politics · Civil war':'Faction politics';
-      button(label,width<600?width/2:270,top+16,Math.min(240,width<600?width/2-8:width-278),44,()=>{this.politicsOpen=!this.politicsOpen;this.draw();});
+      const label=politicsVisible?'Close politics':o.civilWarRaces?.length?'Politics · Civil war':'Faction politics';
+      button(label,width<600?width/2:270,top+16,Math.min(240,width<600?width/2-8:width-278),44,()=>{this.politicsOpen=!politicsVisible;this.draw();});
     }
-    if(this.politicsOpen){
+    if(politicsVisible){
       text('Each arrow points toward the other faction.',8,top+114,width-16);
       if(politicsPages>1)button(`Pairs ${this.politicsPage+1}/${politicsPages} · Next`,Math.max(8,width-188),top+64,180,36,()=>{this.politicsPage=(this.politicsPage+1)%politicsPages;this.draw();});
       politics.slice(this.politicsPage*2,this.politicsPage*2+2).forEach((pair,i)=>{
@@ -229,9 +232,9 @@ export class MultiplayerHud {
     const lines = notice.body.flatMap(paragraph => wrapChatText(s => c.measureText(s).width, paragraph, width - 32));
     const height = 112 + lines.length * 19;
     const maxTop = Math.max(MATCH_HEADER_HEIGHT, window.innerHeight - height - (mobile ? 60 : 8));
-    const overviewHeight = mobile && !notice.own ? playerResourceLayout(window.innerWidth, playerResources(o)).height + 44 : 84;
-    const top = mobile && notice.own ? maxTop : Math.min(maxTop, MATCH_HEADER_HEIGHT + overviewHeight);
-    Object.assign(this.canvas.style, {display:"block", left:`${mobile || notice.own ? margin : window.innerWidth - width - margin}px`, top:`${top}px`, width:`${width}px`,height:`${height}px`});
+    const overviewHeight = mobile ? playerResourceLayout(window.innerWidth, playerResources(o)).height + 44 : 84;
+    const top = Math.min(maxTop, MATCH_HEADER_HEIGHT + overviewHeight);
+    Object.assign(this.canvas.style, {display:"block", left:`${mobile || notice.own ? margin : (window.innerWidth - width) / 2}px`, top:`${top}px`, width:`${width}px`,height:`${height}px`});
     if (this.canvas.width !== Math.round(width * ratio)) this.canvas.width = Math.round(width * ratio);
     if (this.canvas.height !== Math.round(height * ratio)) this.canvas.height = Math.round(height * ratio);
     c.setTransform(ratio,0,0,ratio,0,0); c.clearRect(0,0,width,height);

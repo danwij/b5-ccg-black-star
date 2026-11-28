@@ -1,6 +1,8 @@
-import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
+import { CanvasTextMetrics, Container, Graphics, Sprite, Texture, Text, TextStyle } from "pixi.js";
 import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
+import { actionSheetLayout, actionSheetImage } from "./action-phase-sheet";
+import { DESKTOP_CHAT_WIDTH } from "./table-chat-layout";
 import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
@@ -45,6 +47,7 @@ export type TableLabView = {
 export class TableScreen {
   /** Draw pending intent over the current table, without awaiting art or re-layout. */
   showChoiceSubmission(prompt: string, refs: ReadonlySet<string>): void {
+    this.cancelActionArt?.(); this.cancelActionArt = undefined;
     if (!this.layout) return;
     this.stopTurnAttention();
     this.overlay.removeChildren();
@@ -52,7 +55,7 @@ export class TableScreen {
     const placed = [...this.layout.ownHand, ...this.layout.ownBoard, ...this.layout.opponents.flatMap(lane => lane.board)];
     for (const entry of placed) if (refs.has(entry.card.viewRef))
       this.overlay.addChild(new Graphics().roundRect(entry.x - 4, entry.y - 4, entry.w + 8, entry.h + 8, 6).stroke({width:4,color:0xf5cf72}));
-    const width = Math.min(480, Math.max(1, this.viewportWidth - 24)), x = 12, y = this.resourcesBottom + 12;
+    const width = Math.min(480, Math.max(1, this.viewportWidth - 24)), x = (this.viewportWidth - width)/2, y = this.resourcesBottom + 12;
     this.overlay.addChild(new Graphics().roundRect(x, y, width, 64, 8).fill(0x102018).stroke({width:2,color:0xf5cf72}));
     const text = new Text({text:prompt,style:{fill:"#fff0b8",fontSize:16,wordWrap:true,wordWrapWidth:width-24}});
     text.position.set(x+12,y+12);this.overlay.addChild(text);
@@ -89,6 +92,7 @@ export class TableScreen {
   private currentTurnPrompt = "";
   private currentPromptSource: { viewRef: string; name: string } | undefined;
   private turnPromptPageIndex = 0;
+  private cancelActionArt?: () => void;
   private turnPromptVisible = false;
   private turnAttentionFrame: number | null = null;
   private redraw: (() => void) | null = null;
@@ -101,7 +105,9 @@ export class TableScreen {
     return this.layout ? tutorialAreas2d(area, this.layout, this.resourceRects, width) : [];
   }
 
-  setChatSheetOpen(open: boolean): void {
+  private sideChatOpen = false;
+  setChatSheetOpen(open: boolean, side = false): void {
+    if (this.sideChatOpen !== side) { this.sideChatOpen = side; this.redraw?.(); }
     if (this.overlay.visible === !open) return;
     this.overlay.visible = !open;
     this.handlers.onRender?.();
@@ -420,6 +426,7 @@ export class TableScreen {
 
   private drawTurnPrompt(width: number, height: number, observation: SeatObservation, catalog: readonly OwnerCardFace[] = []): void {
     this.stopTurnAttention();
+    this.cancelActionArt?.(); this.cancelActionArt = undefined;
     const prompt = turnActionPrompt(observation);
     this.currentPromptSource = prompt?.source;
     if (this.currentTurnPrompt !== prompt?.key) this.turnPromptPageIndex = 0;
@@ -427,7 +434,7 @@ export class TableScreen {
     this.turnPromptVisible = Boolean(prompt && prompt.key !== this.dismissedTurnPrompt &&
       (!prompt.startCollapsed || prompt.key === this.expandedTurnPrompt) && !this.browsingDiscardSeat);
     if (!prompt || this.browsingDiscardSeat) return;
-    const board = { x: 0, y: this.resourcesBottom, w: width, h: height - this.resourcesBottom };
+    const board = { x: 0, y: this.resourcesBottom, w: width - (this.sideChatOpen ? DESKTOP_CHAT_WIDTH + 20 : 0), h: height - this.resourcesBottom };
     const handTop = this.layout?.ownHand[0]?.y;
     if (width < 900 && handTop && handTop - board.y > 280) board.h = handTop - board.y;
     const token = this.renderToken;
@@ -441,7 +448,7 @@ export class TableScreen {
       });
     };
     if (!this.turnPromptVisible) {
-      const rect = prompt.sponsorSheet ? layoutTurnActionPrompt(board, 1, 124, width < 900) : this.decisionDock.place(prompt.key, board, [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")], prompt.commit ? 320 : 200);
+      const rect = prompt.sponsorSheet ? layoutTurnActionPrompt(board, 1, 124, width < 900, width / 2) : this.decisionDock.place(prompt.key, board, [...this.getCardRects(), ...this.hits.filter(hit => hit.band === "chrome")], prompt.commit ? 320 : 200);
       const showWidth = prompt.commit ? rect.w - 108 : rect.w;
       this.overlay.addChild(new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 6).fill(0x1a3348));
       if (prompt.attention) this.drawTurnAttention({ ...rect, w: showWidth });
@@ -467,9 +474,34 @@ export class TableScreen {
       }
       return;
     }
+    if (prompt.actionPhase) {
+      const sheet=actionSheetLayout(prompt, board, width<900, width/2, this.turnPromptPageIndex);
+      const rect=sheet.rect; this.turnPromptPageIndex=sheet.page;
+      this.hits.push({...rect,id:"turn-prompt:panel",label:prompt.label??"Action phase",kind:"menu",band:"chrome"});
+      let sprite: Sprite | undefined;
+      const cancel=actionSheetImage(sheet,prompt,ref=>{
+        const card=[...observation.hand,...observation.cards].find(c=>c.viewRef===ref && !c.hidden);
+        return card && matchCardFace(card,catalog);
+      },canvas=>{
+        if (this.renderToken!==token || this.root.destroyed) return;
+        if (!sprite) {
+          sprite=new Sprite(Texture.from(canvas,true)); sprite.eventMode="none";
+          sprite.position.set(rect.x,rect.y); sprite.width=rect.w; sprite.height=rect.h;
+          this.overlay.addChild(sprite);
+        } else sprite.texture.source.update();
+        this.handlers.onRender?.();
+      });
+      this.cancelActionArt=()=>{cancel();sprite?.destroy({texture:true,textureSource:true});};
+      for(const item of sheet.controls) {
+        const legal=item.id.startsWith("legal:");
+        this.hits.push({id:legal?"action:"+item.id.slice(6):item.id,label:item.label,
+          kind:legal?"action":"menu",band:"chrome",x:rect.x+item.x,y:rect.y+item.y,w:item.w,h:item.h});
+      }
+      return;
+    }
     const page = turnPromptPage(prompt, board, this.turnPromptPageIndex);
     this.turnPromptPageIndex = page.page;
-    const rect = layoutTurnActionPrompt(board, page.actions.length, page.height, width < 900);
+    const rect = layoutTurnActionPrompt(board, page.actions.length, page.height, width < 900, width / 2);
     const panel = new Graphics().roundRect(rect.x, rect.y, rect.w, rect.h, 8)
       .fill(0x142431).stroke({ width: 1, color: 0x577182 });
     this.overlay.addChild(panel);
@@ -657,7 +689,13 @@ export class TableScreen {
     this.chrome.addChild(note);
   }
 
+  private overPrompt(x: number, y: number): boolean {
+    const panel = this.turnPromptVisible && this.hits.find(hit => hit.id === "turn-prompt:panel");
+    return Boolean(panel && x >= panel.x && x < panel.x+panel.w && y >= panel.y && y < panel.y+panel.h);
+  }
+
   touchTarget(x: number, y: number): string | null {
+    if (this.overPrompt(x,y)) return hitTable(this.hits, x, y)?.id ?? null;
     if(!this.browsingDiscardSeat && y>=this.resourcesTop && y<this.resourcesBottom)return "resources";
     const settings = this.hits.find(hit => hit.id === "menu:graphics");
     if (settings && x >= settings.x && y >= settings.y && x < settings.x + settings.w && y < settings.y + settings.h) return settings.id;
@@ -665,9 +703,9 @@ export class TableScreen {
   }
 
   handlePointer(x: number, y: number): void {
-    if(!this.browsingDiscardSeat && y>=this.resourcesTop && y<this.resourcesBottom)return;
+    if(!this.overPrompt(x,y) && !this.browsingDiscardSeat && y>=this.resourcesTop && y<this.resourcesBottom)return;
     const settings = this.hits.find(hit => hit.id === "menu:graphics");
-    if (settings && x >= settings.x && y >= settings.y && x < settings.x + settings.w && y < settings.y + settings.h) {
+    if (settings && !this.overPrompt(x,y) && x >= settings.x && y >= settings.y && x < settings.x + settings.w && y < settings.y + settings.h) {
       this.handlers.onGraphics?.(); return;
     }
     const hit = hitTable(this.hits, x, y);
@@ -726,6 +764,7 @@ export class TableScreen {
   }
 
   dispose(): void {
+    this.cancelActionArt?.(); this.cancelActionArt = undefined;
     this.stopTurnAttention();
     this.renderToken += 1;
     this.redraw = null;

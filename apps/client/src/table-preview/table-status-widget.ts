@@ -12,6 +12,7 @@ export class TableStatusWidget {
   readonly tension = new TensionTable();
   readonly unrestHeading = new TextBlock("faction-unrest-heading", "FACTION UNREST");
   readonly unrestRows = new Map<string, { name: TextBlock; value: TextBlock }>();
+  collapsed = false;
   private readonly plaques = new Map<InfluenceFaction, { image: Image; value: number | null }>();
   constructor() {
     const panel = this.panel;
@@ -44,11 +45,19 @@ export class TableStatusWidget {
   }
 
   update(tension: TensionTableView, values: GlobalInfluenceValues, showPlaques = true,
-    factions: readonly PlayerResources[] = [], summary = false): void {
+    factions: readonly PlayerResources[] = [], summary = false, space?: { width: number; height: number }): void {
     this.tension.update(tension);
-    this.tension.panel.isVisible = !summary && tension.races.length > 0;
-    const width = summary ? 306 : Math.max(224, this.tension.panel.widthInPixels + 24);
+    const factionLabel = (f: PlayerResources) => `${f.seat === "player" ? "You · " : ""}${f.race ? f.race + " · " : ""}${f.name}`;
+    const labelWidth = Math.min(300, Math.max(0, ...factions.map(f => Math.ceil(factionLabel(f).length * 6.8) + 76)));
+    const fullWidth = Math.max(224, this.tension.panel.widthInPixels + 24, labelWidth);
     const gridBottom = tension.races.length ? this.tension.panel.heightInPixels + 24 : 12;
+    const fullPlaqueHeight = Math.min(240, fullWidth - 24) * 248 / 660 + 8;
+    const fullHeight = gridBottom + (factions.length ? 32 + factions.length * 24 : 0) + (showPlaques ? order.length * fullPlaqueHeight : 0) + 4;
+    this.collapsed = summary || Boolean(space && (fullHeight > space.height || fullWidth > space.width));
+    summary = this.collapsed;
+    if (summary) factions = [];
+    const width = summary ? 306 : fullWidth;
+    this.tension.panel.isVisible = !summary && tension.races.length > 0;
     this.unrestHeading.text = summary ? "Politics  ▾" : "FACTION UNREST";
     this.unrestHeading.isVisible = summary || factions.length > 0;
     this.unrestHeading.topInPixels = summary ? 2 : gridBottom;
@@ -71,7 +80,7 @@ export class TableStatusWidget {
         row.name.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
         this.unrestRows.set(faction.seatId, row);
       }
-      const name = `${faction.seat === "player" ? "You · " : ""}${faction.race ? `${faction.race} · ` : ""}${faction.name}`;
+      const name = factionLabel(faction);
       const limit = Math.max(1, Math.floor((width - 76) / 6.8));
       row.name.text = name.length > limit ? `${name.slice(0, limit - 1)}…` : name;
       row.name.leftInPixels = 12; row.name.widthInPixels = width - 76;

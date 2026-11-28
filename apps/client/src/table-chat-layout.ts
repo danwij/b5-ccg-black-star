@@ -18,6 +18,7 @@ export type TableChatLayout = {
 };
 
 export const CHAT_HEADER = 44;
+export const DESKTOP_CHAT_WIDTH = 360;
 export const usesChatSheet = (width: number): boolean => width < 1040;
 
 /**
@@ -28,7 +29,7 @@ export const usesChatSheet = (width: number): boolean => width < 1040;
 export function tableChatLayout(width: number, height: number, top: number, inCall: boolean, pendingDecision = false): TableChatLayout {
   const margin = 8, pad = 10, gap = 6;
   const compact = usesChatSheet(width);
-  const w = Math.max(1, Math.min(compact ? width : 360, width - margin * 2));
+  const w = Math.max(1, Math.min(compact ? width : DESKTOP_CHAT_WIDTH, width - margin * 2));
   const h = Math.max(1, Math.min(440, height - top - margin * 2));
   const inner = Math.max(1, w - pad * 2);
   // Call controls are icons in the header, right-aligned before the close button, so they cost no rows.

@@ -17,6 +17,7 @@ export interface TurnActionPrompt {
   /** Changes when the displayed question or available answers change. */
   contentKey?: string;
   compact?: boolean;
+  actionPhase?: { player: string; portrait?: string; turn: number; influence?: number; group?: string };
   sponsorSheet?: string;
   conflict?: boolean;
   borderRaid?: ReturnType<typeof borderRaidSummary>;
@@ -28,8 +29,59 @@ export interface TurnActionPrompt {
   question?: string;
   source?: { viewRef: string; name: string };
   inspectionCards?: Array<{ viewRef: string; name: string }>;
-  actions: Array<{ id: string; label: string; viewRef?: string; showFace?: boolean; selected?: boolean }>;
+  actions: Array<{ id: string; label: string; viewRef?: string; showFace?: boolean; selected?: boolean; detail?: string; artRef?: string }>;
   commit?: { id: string; label: string; disabled: boolean };
+}
+
+export const ACTION_MENU = "local:action-menu:";
+const actionGroups = {
+  hand: "Play from hand",
+  influence: "Build influence",
+  conflict: "Act in a conflict",
+  cards: "Use cards in play",
+  other: "Faction actions",
+};
+type ActionGroup = keyof typeof actionGroups;
+export type ActionObservation = SeatObservation & { actionMenuGroup?: string };
+
+function actionPhasePrompt(o: ActionObservation, mercenary: boolean): TurnActionPrompt | null {
+  if (!o.legalActions.length) return null;
+  const cards = [...(o.hand ?? []), ...(o.cards ?? [])].filter(card => !card.hidden && card.zone !== "discard" && card.zone !== "deck");
+  const groups = new Map<ActionGroup, { options: TurnActionPrompt["actions"]; names: Set<string> }>();
+  const pass = o.legalActions.find(action => action.id === "pass");
+  for (const {id, label} of o.legalActions) {
+    if (id === "pass") continue;
+    const verb = id.split(":", 1)[0];
+    const source = cards.find(card => actionReferencesCard(id, card.viewRef));
+    const group: ActionGroup = verb === "build" ? "influence" :
+      ["support","oppose","attack","lead","racial-command","anti-psi"].includes(verb) ? "conflict" :
+      source?.zone === "hand" ? "hand" : source ? "cards" : "other";
+    let entries = groups.get(group);
+    if (!entries) { entries = { options: [], names: new Set() }; groups.set(group, entries); }
+    const parts = /^([^.]{1,38})\. (.{1,46})$/.exec(label);
+    entries.options.push({id, label:parts?.[1] ?? label, detail:parts?.[2], artRef:source?.viewRef});
+    entries.names.add(source?.name || label.split(". ")[0].replace(/\.$/, ""));
+  }
+  const selected = o.actionMenuGroup as ActionGroup | undefined;
+  const active = selected && groups.get(selected);
+  const actions: TurnActionPrompt["actions"] = active
+    ? [{id: ACTION_MENU, label: "‹  All actions"}, ...active.options]
+    : (Object.keys(actionGroups) as ActionGroup[]).flatMap(group => {
+      const entries = groups.get(group);
+      if (!entries) return [];
+      const names = [...entries.names];
+      const example = names.slice(0,2).join(" · ");
+      return [{id:ACTION_MENU + group, label:actionGroups[group], artRef:entries.options.find(a => a.artRef)?.artRef, detail:
+        group === "influence" && entries.options[0].detail ? entries.options[0].detail :
+        example.length > 46 ? example.slice(0,43) + "…" : example + (names.length > 2 ? "…" : "")}];
+    });
+  const seat = o.factions?.find(f => f.seatId === o.recipient);
+  const question = [`Turn ${o.turn}`, seat && `${seat.availableInfluence} influence available`].filter(Boolean).join("   ·   ");
+  return { key: JSON.stringify([o.recipient, o.pending?.decisionId ?? o.version]),
+    label: active && selected ? actionGroups[selected] : mercenary ? "Mercenary action" : "Action phase",
+    question, actions, actionPhase:{player:seat?.displayName ?? "Your turn", portrait:seat?.ambassadorViewRef ?? undefined, turn:o.turn, influence:seat?.availableInfluence, group:active && selected || undefined}, compact:true, startCollapsed:false, attention:true,
+    commit:pass && {id:pass.id,label:pass.label === "Pass" ? "Pass this action" : pass.label,disabled:false},
+    contentKey:JSON.stringify([question, actions, pass, selected, mercenary]) };
 }
 
 /** Only offer actions already authorized by the current recipient's projection. */
@@ -39,6 +91,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const decision = pending?.decision;
   const sustain = decision?.kind === "sustain";
   const routine = decision?.kind === "action" || decision?.kind === "mercenary-action";
+  if (routine) return actionPhasePrompt(observation, decision?.kind === "mercenary-action");
   const sourceRef = decision?.sourceCardRef ?? decision?.sourceRef;
   const sourceCard = sourceRef ? [...(observation.cards ?? []), ...(observation.hand ?? []), ...(decision?.sourceCard ? [decision.sourceCard] : [])]
     .find(card => card.viewRef === sourceRef && !card.hidden) : undefined;
@@ -52,8 +105,6 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   const offered = observation.legalActions
     .filter(action => !decision?.borderRaidTargets || action.id.startsWith("local:selection:toggle:"))
     .filter(action => !commit || action.id !== commit.id)
-    .filter(action => !routine || ![...(observation.cards ?? []), ...(observation.hand ?? [])].some(card =>
-      !card.hidden && card.zone !== "discard" && card.zone !== "deck" && actionReferencesCard(action.id, card.viewRef)))
     .filter(action => (decision?.kind !== "hand-discard" && decision?.kind !== "discard") || !observation.hand.some(card => action.id === card.viewRef || action.id === `discard:${card.viewRef}`))
     .map(({ id, label }) => ({ id, label, ...(id.startsWith("local:selection:toggle:") ? {selected:choiceIsSelected(observation,id)} : {}) }));
   const hasConflictDetails = offered.some(action => action.id.startsWith(CONFLICT_DETAILS_PREFIX));
@@ -73,7 +124,7 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
   // Do not auto-answer even when only one legal option exists.
   const boardFirst = !hasConflictDetails && (decision?.kind === "target" || decision?.kind === "sponsor-pick") &&
     cards.some(card => !card.hidden && card.zone !== "deck" && card.zone !== "discard" && cardTargetOption(observation, card.viewRef));
-  const compact = !sustain && (routine || boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3));
+  const compact = !sustain && (boardFirst || Boolean(decision?.optional && decision.min === 1 && decision.max === 1 && actions.length <= 3));
   const detailIds = offered.filter(a => a.id.startsWith(CONFLICT_DETAILS_PREFIX)).map(a => a.id.slice(CONFLICT_DETAILS_PREFIX.length));
   const conflictId = decision?.conflictId ?? (detailIds.length === 1 ? detailIds[0] : undefined);
   const conflict = conflictId && conflictPlaques(observation).find(p => p.id === conflictId);
@@ -101,11 +152,10 @@ export function turnActionPrompt(observation: SeatObservation): TurnActionPrompt
     sponsorSheet = [`Choose a sponsor for ${source.name}`, [price, balance].filter(Boolean).join(" · "), rotates ? "The chosen sponsor rotates." : ""].filter(Boolean).join("\n");
   }
   const label = decision?.borderRaidTargets ? "Border Raid · Choose target" : conflict ? conflict.text.split("\n")[0] : sustain ? "Sustain actions" : decision?.kind === "sponsor-pick" ? "Choose sponsor" :
-    decision?.kind === "action" || decision?.kind === "mercenary-action" ? "Your action" :
     decision?.kind === "target" ? "Choose target" : "Decision pending";
   return { key: JSON.stringify([observation.recipient, pending?.decisionId ?? observation.version]),
     contentKey: JSON.stringify([source, question, actions, commit, inspectionCards, sponsorSheet]), sponsorSheet, borderRaid, conflict: Boolean(conflict), compact, ...(sustain ? { sustain } : {}),
-    startCollapsed: routine || boardFirst, attention: routine,
+    startCollapsed: boardFirst,
     label, source, question, actions, ...(inspectionCards?.length ? { inspectionCards } : {}), ...(commit ? { commit } : {}) };
 }
 
@@ -175,7 +225,7 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
   const commitHeight = prompt.commit ? 48 : 0;
   const rows = Math.max(1, Math.floor((board.h - 24 - top - 44 - commitHeight) / rowHeight));
   const size = rows * columns;
-  const pages = Math.ceil(prompt.actions.length / size);
+  const pages = Math.max(1, Math.ceil(prompt.actions.length / size));
   const page = Math.max(0, Math.min(requestedPage, pages - 1));
   const choiceHeight = Math.ceil(Math.min(size, prompt.actions.length) / columns) * rowHeight;
   const actionsTop = raid ? noteTop + 28 : top;
@@ -186,6 +236,12 @@ export function turnPromptPage(prompt: TurnActionPrompt, board: PromptRect, requ
 }
 
 export interface PromptRect { x: number; y: number; w: number; h: number }
+
+/** A short phone can borrow space above the board while keeping the bottom navigation clear. */
+export function fitActionPhaseBoard(board: PromptRect, needed: number): PromptRect {
+  const extra = Math.min(board.y, Math.max(0, needed + 8 - board.h));
+  return {...board, y:board.y - extra, h:board.h + extra};
+}
 
 /** Keep a decision dock stable while cards move; reconsider on resize or a new decision. */
 export class DecisionDockPlacement {
@@ -213,9 +269,9 @@ export function layoutDecisionDock(board: PromptRect, obstacles: readonly Prompt
   return candidates.reduce((best, rect) => overlap(rect) < overlap(best) ? rect : best);
 }
 
-/** Anchor to the left rail on desktop and the bottom of the playable area on phones. */
-export function layoutTurnActionPrompt(board: PromptRect, count: number, height?: number, compact = board.w < 900): PromptRect {
+/** Center on the table when possible, shifting just enough to clear the reserved side panel. */
+export function layoutTurnActionPrompt(board: PromptRect, count: number, height?: number, compact = board.w < 900, centerX = board.x + board.w / 2): PromptRect {
   const w = Math.min(360, Math.max(1, board.w - 24));
   const h = height ?? 100 + Math.ceil(count / 2) * 52;
-  return {x: board.x + (compact ? (board.w - w) / 2 : 12), y: board.y + Math.max(0, compact ? board.h - h - 8 : (board.h - h) / 2), w, h};
+  return {x: Math.min(board.x + board.w - w, Math.max(board.x, centerX - w / 2)), y: board.y + Math.max(0, compact ? board.h - h - 8 : (board.h - h) / 2), w, h};
 }
