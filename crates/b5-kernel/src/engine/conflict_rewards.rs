@@ -37,12 +37,61 @@ fn positive(amount: Option<JsNumber>) -> Option<f64> {
     amount.map(|amount| amount.0).filter(|amount| *amount > 0.0)
 }
 
+// The fields TypeScript keeps of a discarded entry.
+pub(crate) const DISCARDED_ENTRY_FIELDS: [&str; 46] = [
+    "faceDown",
+    "storedOnInstanceId",
+    "leaderOf",
+    "additionalLeaderOf",
+    "ongoingPromotion",
+    "aftermathOrigin",
+    "teamPlayerDiscount",
+    "designatedPlayer",
+    "designatedRace",
+    "protectedCharacter",
+    "namedEvent",
+    "zone",
+    "controllerSeat",
+    "attachedTo",
+    "sponsorshipInvestment",
+    "hostAbilitySelection",
+    "hostAbilitySnapshot",
+    "chosenSponsorshipRace",
+    "linkedInstanceId",
+    "continuous",
+    "printedDelta",
+    "enhancedFactionSeat",
+    "isaEnhancementRelay",
+    "uncontrolledGlobal",
+    "combatRestrictions",
+    "sustainedAbility",
+    "neutralizedAtGeneration",
+    "readySkips",
+    "entryGeneration",
+    "chaos",
+    "convertedCardType",
+    "convertedSubtypes",
+    "conversionMargin",
+    "readyCounterRound",
+    "readyHealingRound",
+    "effectCounters",
+    "resolutionDamageTurn",
+    "agendaQualificationReadyRound",
+    "actionStartPaymentTurn",
+    "actionDutyPaid",
+    "actionDutyOffered",
+    "discardOnDrawTurn",
+    "drawPenaltyTurn",
+    "councilPenaltyActive",
+    "racialHomeworldRace",
+    "loyaltyRace",
+];
+
 /// The named guard for a reward op that is not translated.
 fn reward_op_path(op: &str) -> &'static str {
     match op {
         "continuityCard" => "applyOps: continuityCard",
         "neutralizeTarget" => "applyOps: neutralizeTarget",
-        "rotateTargetIfReady" => "applyOps: rotateTargetIfReady",
         "dealSevereDamage" => "applyOps: dealSevereDamage",
         "protectionExchange" => "applyOps: protectionExchange",
         "conditionAftermath" => "applyOps: conditionAftermath",
@@ -715,6 +764,9 @@ impl Engine {
                             || kind == "gainBabylonInfluence"
                             || kind == "loseBabylonInfluence"
                             || kind == "powerBonus"
+                            || kind == "dealDamage"
+                            || kind == "playerIntervention"
+                            || kind == "rotateTargetIfReady"
                         }),
                     "applyOps: card targets",
                 )?;
@@ -729,6 +781,9 @@ impl Engine {
                         | "scheduleDrawObligation"
                         | "discardEnhancementReversibly"
                         | "promoteReversibly"
+                        | "conflictStrength"
+                        | "playerIntervention"
+                        | "scheduleTemporaryInfluence"
                 )
             ) {
                 self.check_shadow_war_threshold()?;
@@ -886,6 +941,113 @@ impl Engine {
         Ok(())
     }
 
+    // ts: Engine.applyApplicableOps, rotateTargetIfReady
+    /// Only a character: a fleet's or location's rotation has restrictions of its own.
+    fn rotate_target_if_ready(
+        &mut self,
+        actor: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Ok(());
+        };
+        if card.rotated || card.neutralized {
+            return Ok(());
+        }
+        guard(
+            self.def(card)?.primary_type != CardType::Character,
+            "rotateTargetIfReady: not a character",
+        )?;
+        if !self.can_rotate_card_for_cost(card)? {
+            return Ok(());
+        }
+        let id = card.id.clone();
+        self.rotate_location_for_effect(&id, actor)?;
+        if !truthy(op.get("record").and_then(Value::as_bool)) {
+            return Ok(());
+        }
+        let card = self.instance(&id)?;
+        let record = json!({
+            "kind": "forcedRotation",
+            "seatId": card.controller_seat,
+            "amount": 1,
+            "targetInstanceId": card.id,
+            "targetEntryGeneration": card.entry_generation,
+            "effectSequence": card.rotation_sequence,
+            "effectTurn": self.state.turn,
+        });
+        self.record_benefit(record)
+    }
+
+    // ts: Engine.applyApplicableOps, dealDamage
+    /// Damage of an attack, which resistance reduces, is not translated.
+    fn deal_effect_damage(
+        &mut self,
+        op: &Value,
+        targets: &[String],
+        amount: f64,
+    ) -> EngineResult<()> {
+        guard(
+            truthy(op.get("attack").and_then(Value::as_bool)),
+            "dealDamage: an attack",
+        )?;
+        let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return Err(EngineError::Rejected("Damage needs a target.".to_owned()));
+        };
+        let id = card.id.clone();
+        let amount = if card.neutralized { 0.0 } else { amount };
+        let before = card.normal_damage;
+        self.add_direct_damage(&id, amount)?;
+        let card = self.instance(&id)?;
+        let record = json!({
+            "kind": "damage",
+            "seatId": card.controller_seat,
+            "amount": card.normal_damage - before,
+            "targetInstanceId": card.id,
+            "targetEntryGeneration": card.entry_generation,
+        });
+        self.record_benefit(record)?;
+        self.check_neutralization(&id)
+    }
+
+    // ts: Engine.applyApplicableOps, scheduleTemporaryInfluence
+    fn schedule_temporary_influence(
+        &mut self,
+        actor: &str,
+        op: &Value,
+        amount: f64,
+    ) -> EngineResult<()> {
+        if amount <= 0.0 {
+            return Ok(());
+        }
+        let amount = safe_integer(amount, "scheduled influence")?;
+        let id = format!("scheduled-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let mut grant = serde_json::Map::new();
+        grant.insert("id".to_owned(), Value::from(id.as_str()));
+        grant.insert("turn".to_owned(), Value::from(self.state.turn + 1));
+        grant.insert("amount".to_owned(), Value::from(amount));
+        if op.get("countsForInitiative").and_then(Value::as_bool) == Some(false) {
+            grant.insert("countsForInitiative".to_owned(), Value::from(false));
+        }
+        let grant = literal(Value::Object(grant))?;
+        let index = self.seat_index(actor)?;
+        self.state
+            .factions
+            .get_mut(index)
+            .ok_or(EngineError::Invariant("a seat is missing"))?
+            .scheduled_influence
+            .get_or_insert_default()
+            .push(grant);
+        self.record_benefit(json!({
+            "kind": "scheduledInfluence",
+            "seatId": actor,
+            "amount": amount,
+            "ruleEffectId": id,
+        }))
+    }
+
     // ts: Engine.applyApplicableOps, discardEnhancementReversibly
     /// A stored contingency is not translated.
     fn discard_enhancement_reversibly(
@@ -893,55 +1055,6 @@ impl Engine {
         actor: &str,
         targets: &[String],
     ) -> EngineResult<()> {
-        // The fields TypeScript keeps of the discarded entry.
-        const KEPT: [&str; 46] = [
-            "faceDown",
-            "storedOnInstanceId",
-            "leaderOf",
-            "additionalLeaderOf",
-            "ongoingPromotion",
-            "aftermathOrigin",
-            "teamPlayerDiscount",
-            "designatedPlayer",
-            "designatedRace",
-            "protectedCharacter",
-            "namedEvent",
-            "zone",
-            "controllerSeat",
-            "attachedTo",
-            "sponsorshipInvestment",
-            "hostAbilitySelection",
-            "hostAbilitySnapshot",
-            "chosenSponsorshipRace",
-            "linkedInstanceId",
-            "continuous",
-            "printedDelta",
-            "enhancedFactionSeat",
-            "isaEnhancementRelay",
-            "uncontrolledGlobal",
-            "combatRestrictions",
-            "sustainedAbility",
-            "neutralizedAtGeneration",
-            "readySkips",
-            "entryGeneration",
-            "chaos",
-            "convertedCardType",
-            "convertedSubtypes",
-            "conversionMargin",
-            "readyCounterRound",
-            "readyHealingRound",
-            "effectCounters",
-            "resolutionDamageTurn",
-            "agendaQualificationReadyRound",
-            "actionStartPaymentTurn",
-            "actionDutyPaid",
-            "actionDutyOffered",
-            "discardOnDrawTurn",
-            "drawPenaltyTurn",
-            "councilPenaltyActive",
-            "racialHomeworldRace",
-            "loyaltyRace",
-        ];
         let missing = || {
             EngineError::Rejected("Choose a card in play or a stored contingency.".to_owned())
         };
@@ -960,7 +1073,7 @@ impl Engine {
             .map_err(|error| EngineError::Unrepresentable(format!("a card: {error}")))?;
         let mut discarded = serde_json::Map::new();
         if let Some(fields) = written.as_object_mut() {
-            for name in KEPT {
+            for name in DISCARDED_ENTRY_FIELDS {
                 if let Some(value) = fields.remove(name) {
                     discarded.insert(name.to_owned(), value);
                 }
@@ -1176,6 +1289,25 @@ impl Engine {
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
             "removeDamage" => self.remove_damage_by_repair(op, targets, amount()?),
+            "reverseEventPlay" => {
+                self.reverse_event_play(actor, targets.first().map(String::as_str), source_id)
+            }
+            "conflictStrength" => self.add_conflict_strength(actor, source_id, op, targets),
+            "playerIntervention" => {
+                let kind = op
+                    .get("kind")
+                    .and_then(Value::as_str)
+                    .ok_or(EngineError::Unsupported("playerIntervention: no kind"))?;
+                let target = targets
+                    .first()
+                    .ok_or(EngineError::Unsupported("playerIntervention: no target"))?;
+                self.begin_player_intervention(actor, source_id, kind, target)
+            }
+            "rotateTargetIfReady" => self.rotate_target_if_ready(actor, op, targets),
+            "dealDamage" => self.deal_effect_damage(op, targets, amount()?),
+            "scheduleTemporaryInfluence" => {
+                self.schedule_temporary_influence(actor, op, amount()?)
+            }
             "continuousAbility" => self.add_continuous_ability(source_id, op, targets),
             "printedAbility" => self.change_printed_ability(source_id, op, targets),
             "discardTarget" => self.discard_effect_target(targets),

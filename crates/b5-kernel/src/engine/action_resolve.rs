@@ -216,7 +216,7 @@ impl Engine {
         unsupported("resolveActionNative: an action other than pass")
     }
 
-    fn faction_mut(&mut self, seat_id: &str) -> EngineResult<&mut crate::model::FactionState> {
+    pub(crate) fn faction_mut(&mut self, seat_id: &str) -> EngineResult<&mut crate::model::FactionState> {
         self.state
             .factions
             .iter_mut()

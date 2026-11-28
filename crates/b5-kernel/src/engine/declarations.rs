@@ -722,6 +722,12 @@ impl Engine {
                     | "action"
                     | "aftermath"
                     | "aftermath-target"
+                    | "target"
+                    | "event-chosen-influence"
+                    | "event-strength-choice"
+                    | "event-rotation-cost"
+                    | "player-intervention-prevent"
+                    | "player-intervention-discard"
                     | "discard"
                     | "buy"
                     | "forfeit-pick"
@@ -779,6 +785,22 @@ impl Engine {
         }
         if flow == Some("activate-choice") {
             return self.finish_activation_choice(actor, &option, pending);
+        }
+        match flow {
+            Some("target") => return self.finish_play_target(actor, &option, pending),
+            Some("event-chosen-influence") => {
+                return self.finish_event_chosen_influence(actor, &option, pending);
+            }
+            Some("event-strength-choice" | "event-rotation-cost") => {
+                return self.finish_event_strength_choice(actor, &option, pending);
+            }
+            Some("player-intervention-prevent") => {
+                return self.finish_intervention_prevent(actor, &option, pending);
+            }
+            Some("player-intervention-discard") => {
+                return self.finish_intervention_discard(&option, pending);
+            }
+            _ => {}
         }
         if flow == Some("aftermath-target") {
             return self.finish_aftermath_target(actor, &option, pending);

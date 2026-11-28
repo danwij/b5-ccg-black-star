@@ -1173,10 +1173,10 @@ impl Engine {
             event.target_turn_gain_cost.is_some() || event.conflict_control.is_some(),
             "eventActionOption: a variable target quote",
         )?;
-        // The reversible target is rejected inside eventActionLegal.
         let reversible = event.target == EventBehaviorTarget::ReversibleEvent;
-        guard(reversible, "eligibleReversiblePlays")?;
-        let targets: Vec<&CardInstance> = if event.target_printed_cost_payment.is_some() {
+        let targets: Vec<&CardInstance> = if reversible {
+            Vec::new()
+        } else if event.target_printed_cost_payment.is_some() {
             self.ordinary_event_targets(actor, card, event)?
         } else {
             let mut kept = Vec::new();
@@ -1191,7 +1191,13 @@ impl Engine {
         for target in targets {
             quoted.push(self.event_influence_cost(actor, card, Some(&target.id))?);
         }
-        let high = if event.target_printed_cost_payment.is_some() && !quoted.is_empty() {
+        if reversible {
+            for play in self.eligible_reversible_plays(actor)? {
+                quoted.push(self.event_influence_cost(actor, card, Some(&play.id))?);
+            }
+        }
+        let quotes_targets = reversible || event.target_printed_cost_payment.is_some();
+        let high = if quotes_targets && !quoted.is_empty() {
             js::max_of(quoted.iter().copied())
         } else {
             self.event_influence_cost(actor, card, None)?
@@ -1227,6 +1233,9 @@ impl Engine {
         let mut option = Map::new();
         option.insert("id".to_owned(), Value::from(format!("play:{}", card.id)));
         option.insert("influenceCost".to_owned(), json!(JsNumber::from(low)));
+        if let Some(quotes) = self.reversal_previews(actor, card)? {
+            option.insert("reversalChoices".to_owned(), Value::Array(quotes));
+        }
         if let Some(refs) = target_refs {
             option.insert("targetRefs".to_owned(), json!(refs));
         }

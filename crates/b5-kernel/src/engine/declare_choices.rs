@@ -43,7 +43,7 @@ fn mark_value(marks: &PublicCardMarks, mark: MarkName) -> Option<i64> {
     }
 }
 
-fn set_mark(marks: &mut PublicCardMarks, mark: MarkName, value: i64) {
+pub(crate) fn set_mark(marks: &mut PublicCardMarks, mark: MarkName, value: i64) {
     let slot = match mark {
         MarkName::Conspiracy => &mut marks.conspiracy,
         MarkName::Destiny => &mut marks.destiny,
@@ -376,7 +376,7 @@ impl Engine {
     }
 
     // ts: Engine.purgeMarkBlocked
-    fn purge_mark_blocked(&self, mark: MarkName) -> EngineResult<bool> {
+    pub(crate) fn purge_mark_blocked(&self, mark: MarkName) -> EngineResult<bool> {
         for card in self.state.instances.values() {
             if matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
                 && !self.host_text_blanked(card)?

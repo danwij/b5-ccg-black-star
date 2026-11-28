@@ -818,7 +818,7 @@ impl Engine {
     }
 
     // ts: Engine.turnInfluenceGains
-    fn turn_influence_gains(&self, seat_id: &str) -> f64 {
+    pub(crate) fn turn_influence_gains(&self, seat_id: &str) -> f64 {
         self.state
             .operations
             .iter()
