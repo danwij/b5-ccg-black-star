@@ -7,6 +7,7 @@ use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{controlled, faction, literal},
+    sponsor_discounts::typed_sponsorship_matches,
     sponsor_costs::js_name,
 };
 use crate::model::{
@@ -208,13 +209,11 @@ impl Engine {
         let index = self.seat_index(sponsoring)?;
         let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
         seat.banked_sponsorship_discount = Some(0);
+        // A used discount goes, as does any from another turn.
         if let Some(grants) = seat.typed_sponsorship_discounts.as_mut() {
-            // A grant of this turn is filtered by `typedSponsorshipMatches`.
-            guard(
-                grants.iter().any(|grant| grant.turn == turn),
-                "typedSponsorshipMatches",
-            )?;
-            grants.clear();
+            grants.retain(|grant| {
+                grant.turn == turn && !typed_sponsorship_matches(definition, grant)
+            });
         }
         for grant in seat.sponsor_action_grants.iter_mut().flatten() {
             if grant.consumed != Some(true)
@@ -476,6 +475,9 @@ impl Engine {
         let location = b.and_then(|b| b.location.as_ref());
         let group = b.and_then(|b| b.group.as_ref());
         self.entry_marks_guards(id, controller, definition, b)?;
+        if primary == CardType::Agenda {
+            self.agenda_round_enter(id)?;
+        }
         guard(
             enhancement.and_then(|e| js_name(&e.mage_policy)).as_deref() == Some("take-over"),
             "enterPlay: Take Over",
@@ -503,10 +505,19 @@ impl Engine {
             if location.is_some_and(|l| yes(l.uncontrolled)) {
                 card.uncontrolled_global = Some(true);
             }
-            guard(
-                location.is_some_and(|l| l.on_entry_ambassador_mark.is_some()),
-                "enterPlay: an ambassador mark",
-            )?;
+            if let Some(mark) = location.and_then(|l| l.on_entry_ambassador_mark)
+                && self
+                    .ambassador_card(faction(&self.state, controller)?)
+                    .is_some()
+            {
+                let op = literal(json!({
+                    "op": "addMark",
+                    "mark": mark,
+                    "amount": 1,
+                    "toActorAmbassador": true,
+                }))?;
+                self.apply_ops(controller, id, &[op], &[])?;
+            }
             if let Some(replaced) = location.and_then(|l| l.replace_named_location.as_ref()) {
                 for other in self.state.instances.values() {
                     guard(
@@ -631,8 +642,61 @@ impl Engine {
         Ok(())
     }
 
-    /// `agendaRoundEnter`, `agendaVictoryEntry`, `aidMarkGained` and the Signs and Portents
-    /// reaction of `searchReactionCardPlayed`.
+    /// The probe `agendaRoundEnter`: the agenda face up.
+    pub(crate) fn probe_agenda_round_enter(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.instance_mut(id)?;
+        card.face_down = false;
+        card.agenda_round_data = None;
+        self.agenda_round_enter(id)
+    }
+
+    // ts: Engine.agendaRoundEnter
+    /// A species or race choice is a rule decision that pauses the command, which is not
+    /// translated.
+    fn agenda_round_enter(&mut self, id: &str) -> EngineResult<()> {
+        let card = self
+            .state
+            .instances
+            .get(id)
+            .ok_or(EngineError::Invariant("enterPlay: the card"))?;
+        let policy = self
+            .behavior(card)?
+            .and_then(|b| b.agenda.as_ref().and_then(|a| a.agenda_round_policy));
+        let Some(policy) = policy.filter(|_| !card.face_down) else {
+            return Ok(());
+        };
+        let generation = card.entry_generation;
+        let current = card
+            .agenda_round_data
+            .as_ref()
+            .filter(|data| data.generation == generation);
+        let mut data = match current {
+            Some(data) => data.clone(),
+            None => literal(json!({ "generation": generation }))?,
+        };
+        match policy {
+            AgendaBehaviorAgendaRoundPolicy::Chosen => guard(
+                data.species.as_deref().is_none_or(str::is_empty),
+                "agendaRoundEnter: a species choice",
+            )?,
+            AgendaBehaviorAgendaRoundPolicy::Forging => {
+                let reached = (self.effective_babylon_influence()?.0 / 5.0).floor();
+                guard(
+                    (data.threshold.unwrap_or(0) as f64) < reached,
+                    "agendaRoundForgingThreshold",
+                )?;
+                data.races.get_or_insert_default();
+            }
+            AgendaBehaviorAgendaRoundPolicy::Mobilization
+            | AgendaBehaviorAgendaRoundPolicy::Seeds
+            | AgendaBehaviorAgendaRoundPolicy::Seizing => {}
+        }
+        self.instance_mut(id)?.agenda_round_data = Some(data);
+        Ok(())
+    }
+
+    /// `agendaVictoryEntry`, `aidMarkGained` and the Signs and Portents reaction of
+    /// `searchReactionCardPlayed`.
     fn entry_marks_guards(
         &self,
         id: &str,
@@ -646,12 +710,6 @@ impl Engine {
             .get(id)
             .ok_or(EngineError::Invariant("enterPlay: the card"))?;
         if definition.primary_type == CardType::Agenda {
-            guard(
-                !card.face_down
-                    && b.and_then(|b| b.agenda.as_ref())
-                        .is_some_and(|a| a.agenda_round_policy.is_some()),
-                "agendaRoundEnter",
-            )?;
             let kind = self.continuity_kind(card)?.as_ref().and_then(js_name);
             guard(
                 !card.face_down && matches!(kind.as_deref(), Some("people-first" | "feast")),

@@ -9,6 +9,7 @@ use super::{
     sponsor_costs::{Price, babylon5_fleet, js_name, non_negative},
 };
 use crate::model::{
+    FactionStateTypedSponsorshipDiscounts,
     AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance, CardInstanceAlternatePrice,
     CardInstanceSponsorActionMode, CardType, ContinuityCardPolicy, FactionState,
     FactionStateScheduledInfluencePurpose, FactionStateSponsorActionGrantsKind, ResponseCardPolicy,
@@ -32,6 +33,27 @@ fn mentions_media(text: &str) -> bool {
                     .and_then(|after| after.chars().next()),
             )
     })
+}
+
+// ts: Engine.typedSponsorshipMatches
+pub(crate) fn typed_sponsorship_matches(
+    definition: &CardDefinition,
+    grant: &FactionStateTypedSponsorshipDiscounts,
+) -> bool {
+    let wanted = match grant.card_type {
+        Some(_) => CardType::Enhancement,
+        None => CardType::Character,
+    };
+    definition.primary_type == wanted
+        && present(grant.race.as_deref())
+            .is_none_or(|race| definition.printed_race.as_deref() == Some(race))
+        && present(grant.r#trait.as_deref()).is_none_or(|wanted| {
+            let wanted = wanted.to_lowercase();
+            definition
+                .bold_traits
+                .iter()
+                .any(|text| text.to_lowercase().contains(&wanted))
+        })
 }
 
 impl Engine {
@@ -541,28 +563,13 @@ impl Engine {
         Ok(total)
     }
 
-    // ts: Engine.typedSponsorshipMatches
+    /// The typed discounts of this turn that apply to a definition.
     fn typed_sponsorship_total(&self, seat: &FactionState, definition: &CardDefinition) -> f64 {
         seat.typed_sponsorship_discounts
             .iter()
             .flatten()
             .filter(|grant| grant.turn == self.state.turn)
-            .filter(|grant| {
-                let wanted = match grant.card_type {
-                    Some(_) => CardType::Enhancement,
-                    None => CardType::Character,
-                };
-                definition.primary_type == wanted
-                    && present(grant.race.as_deref())
-                        .is_none_or(|race| definition.printed_race.as_deref() == Some(race))
-                    && present(grant.r#trait.as_deref()).is_none_or(|wanted| {
-                        let wanted = wanted.to_lowercase();
-                        definition
-                            .bold_traits
-                            .iter()
-                            .any(|text| text.to_lowercase().contains(&wanted))
-                    })
-            })
+            .filter(|grant| typed_sponsorship_matches(definition, grant))
             .map(|grant| grant.amount as f64)
             .sum()
     }

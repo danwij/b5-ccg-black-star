@@ -1526,7 +1526,7 @@ impl Engine {
     }
 
     // ts: Engine.additionalConflictIncomeForbidden
-    fn additional_conflict_income_forbidden(&self) -> EngineResult<bool> {
+    pub(crate) fn additional_conflict_income_forbidden(&self) -> EngineResult<bool> {
         let Some(id) = self.context.conflict_reward_context_id.as_deref() else {
             return Ok(false);
         };
@@ -1867,6 +1867,15 @@ impl Engine {
     // ts: Engine.recordBenefit
     /// `partial` holds the operation's fields other than its ID, reversibility and contexts.
     pub(crate) fn record_benefit(&mut self, partial: Value) -> EngineResult<()> {
+        self.record_benefit_with(partial, false)
+    }
+
+    /// `recordBenefit` with its `persist` flag, which keeps a record outside any context.
+    pub(crate) fn record_benefit_with(
+        &mut self,
+        partial: Value,
+        persist: bool,
+    ) -> EngineResult<()> {
         let Value::Object(partial) = partial else {
             return Err(EngineError::Unrepresentable(
                 "recordBenefit: the record is not an object".to_owned(),
@@ -1874,7 +1883,8 @@ impl Engine {
         };
         let conflict_id = self.context.conflict_reward_context_id.clone();
         let power = partial.get("kind").and_then(Value::as_str) == Some("powerBonus");
-        if conflict_id.is_none() && !self.context.recording_event_effects && !power {
+        let recorded = persist || self.context.recording_event_effects || power;
+        if conflict_id.is_none() && !recorded {
             return Ok(());
         }
         let serial = self.state.next_serial;

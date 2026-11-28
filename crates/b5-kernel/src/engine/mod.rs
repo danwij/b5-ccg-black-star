@@ -19,6 +19,7 @@ mod agenda;
 mod agenda_rounds;
 mod anytime;
 mod assist;
+mod attachment_legality;
 mod attack;
 mod attack_command;
 mod attack_damage;

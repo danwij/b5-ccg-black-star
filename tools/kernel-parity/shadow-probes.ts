@@ -85,6 +85,68 @@ const sponsorProbe = (method: "beginSponsor" | "finishSponsor", ready: boolean) 
   if (ready) readyBoard(copy);
   return (method === "beginSponsor" ? internal(copy).beginSponsor!(actor, card.id) : internal(copy).finishSponsor!(actor, card.id, sponsor)) ?? null;
 };
+// Sponsorships and their answers. Arguments are the seat, the card, a definition that replaces the
+// card's, the option picked and the number of answers.
+const sponsorAnswers = (engine: Engine): ProbeArgument[][] => sponsorStarts(engine).slice(0, 8)
+  .flatMap(([actor, card]) => [[0, 0], [0, 3], [1, 3]].map(([pick, steps]) => [actor!, card!, same(null), same(pick), same(steps)]));
+const sponsorBehavior = (engine: Engine, definition: CardDefinition) => getBehavior(definition.behaviorRefsByRuleset[engine.state.manifest.rulesetId]);
+// One hand card of each seat given a catalog definition that opens a destination or faction
+// enhancement prompt, when the catalog has one.
+const sponsorSwaps = (wanted: (behavior: ReturnType<typeof getBehavior>) => unknown) => (engine: Engine): ProbeArgument[][] => {
+  const starts = sponsorStarts(engine);
+  if (!starts.length) return [];
+  const definition = [...catalog(engine).values()].find(entry => wanted(sponsorBehavior(engine, entry)));
+  if (!definition) return [];
+  return [...new Map(starts.map(start => [start[0]!.rust, start])).values()].flatMap(([actor, card]) =>
+    [[0, 0], [0, 1], [1, 3]].map(([pick, steps]) => [actor!, card!, same(definition.id), same(pick), same(steps)]));
+};
+const answerSponsorship = (copy: Engine, actor: string, card: CardInstance, definition: string | null, pick: number, steps: number) => {
+  const e = internal(copy);
+  copy.state.pending = null;
+  readyBoard(copy);
+  const subject = copy.state.instances[card.id]!;
+  if (definition !== null) {
+    subject.definitionId = definition;
+    const need = getBehavior(catalog(copy).get(definition)!.behaviorRefsByRuleset[copy.state.manifest.rulesetId])?.character?.sponsorIntoFactionWithMarks;
+    if (need) for (const seat of copy.state.factions) {
+      const ambassador = copy.state.instances[seat.ambassadorInstanceId ?? ""];
+      if (ambassador) ambassador.marks[need.mark] = 1;
+    }
+  }
+  e.beginSponsor!(actor, subject.id);
+  const answered: string[] = [];
+  for (let step = 0; step < steps; step++) {
+    const pending = copy.state.pending as PendingChoice | null;
+    const flow = String(pending?.resume.flow);
+    if (!pending || !["sponsor-pick", "sponsor-destination", "enhance-faction", "elder-location-rotate"].includes(flow)) break;
+    const option = pending.options[pick % pending.options.length];
+    if (!option) break;
+    const error = e.submitChoice!(pending.chooserSeat, { decisionId: pending.decisionId, optionIds: [option.id] }) as { message: string } | null;
+    if (error) { answered.push(error.message); break; }
+    answered.push(flow);
+  }
+  const open = (copy.state.pending as PendingChoice | null)?.resume.flow;
+  if (open) answered.push(`open:${String(open)}`);
+  return answered;
+};
+// Each enhancement in hand or in play with each card on the board, at most 64 pairs spread over
+// the enhancements.
+const attachmentPairs = (engine: Engine): ProbeArgument[][] => {
+  const all = Object.values(engine.state.instances);
+  const sources = all.filter(card => (card.zone === "hand" || card.zone === "support") && internal(engine).behavior!(card)
+    && (internal(engine).behavior!(card) as { enhancement?: unknown }).enhancement);
+  const hosts = all.filter(card => card.zone === "support" || card.zone === "innerCircle" || card.zone === "agenda");
+  return sources.slice(0, 8).flatMap(source => hosts.slice(0, 8).map(host => [{ ts: source, rust: source.id }, { ts: host, rust: host.id }]));
+};
+// Each Multiple Homeworld of the match with other locations, at most 16 pairs.
+const homeworldReplacements = (engine: Engine): ProbeArgument[][] => {
+  const replacements = cards(engine)
+    .filter(([card]) => (internal(engine).behavior!(card!.ts) as { location?: { multipleHomeworld?: boolean } } | undefined)?.location?.multipleHomeworld)
+    .slice(0, 4);
+  const locations = cards(engine).filter(([card]) => internal(engine).def(card!.ts).primaryType === "location");
+  return replacements.flatMap(([replacement]) => locations.filter(([target]) => target!.rust !== replacement!.rust)
+    .slice(0, 4).map(([target]) => [replacement!, target!]));
+};
 // Pairs of cards on the board of different controllers, attacker then target, at most 24.
 const attackPairs = (engine: Engine): ProbeArgument[][] => {
   const board = [...characterCards(engine), ...fleetCards(engine)];
@@ -656,6 +718,54 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "beginSponsorReadied", variantOf: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", true) },
   { method: "finishSponsor", mutates: true, calls: sponsorFinishes, run: sponsorProbe("finishSponsor", false) },
   { method: "finishSponsorReadied", variantOf: "finishSponsor", mutates: true, calls: sponsorFinishes, run: sponsorProbe("finishSponsor", true) },
+  { method: "enhancementAttachmentLegal", calls: attachmentPairs },
+  // homeworldReplacementLegal with the replacement in its owner's hand and the target in play as
+  // the owner's racial Homeworld.
+  { method: "homeworldReplacementLegal", mutates: true, calls: homeworldReplacements,
+    run: (copy: Engine, card: CardInstance, other: CardInstance) => {
+      const replacement = copy.state.instances[card.id]!, target = copy.state.instances[other.id]!;
+      replacement.zone = "hand";
+      target.zone = "support";
+      target.controllerSeat = replacement.ownerSeat;
+      target.racialHomeworldRace = copy.state.factions.find(seat => seat.seatId === replacement.ownerSeat)!.race;
+      return internal(copy).homeworldReplacementLegal!(replacement.ownerSeat, target, replacement);
+    } },
+  // agendaRoundEnter for each agenda with a round policy, face up and without its round data.
+  { method: "agendaRoundEnter", mutates: true,
+    calls: engine => cards(engine).filter(([card]) => (internal(engine).behavior!(card!.ts) as { agenda?: { agendaRoundPolicy?: string } } | undefined)?.agenda?.agendaRoundPolicy).slice(0, 8),
+    run: (copy: Engine, card: CardInstance) => {
+      const agenda = copy.state.instances[card.id]!;
+      agenda.faceDown = false;
+      delete agenda.agendaRoundData;
+      internal(copy).agendaRoundEnter!(agenda);
+      return null;
+    } },
+  // observeMarkedCardPlays with this turn's plays unobserved, then the First One location prompt
+  // answered at option `pick`.
+  { method: "elderRotation", variantOf: "observeMarkedCardPlays", mutates: true,
+    calls: engine => engine.state.status === "playing" ? [[same(0)], [same(1)]] : [],
+    run: (copy: Engine, pick: number) => {
+      const e = internal(copy);
+      copy.state.pending = null;
+      copy.state.observedMarkedPlays = [];
+      e.observeMarkedCardPlays!();
+      const answered: string[] = [];
+      for (let step = 0; step < 3; step++) {
+        const pending = copy.state.pending as PendingChoice | null;
+        if (!pending || pending.resume.flow !== "elder-location-rotate") break;
+        const option = pending.options[pick % pending.options.length]!;
+        const error = e.submitChoice!(pending.chooserSeat, { decisionId: pending.decisionId, optionIds: [option.id] }) as { message: string } | null;
+        if (error) { answered.push(error.message); break; }
+        answered.push(option.id);
+      }
+      return answered;
+    } },
+  // beginSponsor on the readied board, then answers to its prompts, at option `pick`.
+  { method: "sponsorAnswer", variantOf: "beginSponsor", mutates: true, calls: sponsorAnswers, run: answerSponsorship },
+  { method: "sponsorAnswerDestination", variantOf: "beginSponsor", mutates: true, run: answerSponsorship,
+    calls: sponsorSwaps(behavior => behavior?.character?.sponsorIntoFactionWithMarks) },
+  { method: "sponsorAnswerFaction", variantOf: "beginSponsor", mutates: true, run: answerSponsorship,
+    calls: sponsorSwaps(behavior => behavior?.enhancement?.targetFaction) },
   // beginActivate on the readied board, then answers to the activation prompts it opens, the lists
   // starting at option `pick`. With `stale`, the source changes entry before the first answer.
   { method: "activationAnswer", variantOf: "beginActivate", mutates: true,

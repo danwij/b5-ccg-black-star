@@ -10,7 +10,7 @@ use super::{
     sponsor_sources::is_zathras_character,
 };
 use crate::model::{
-    CardDefinition, CardInstance, CardType, CharacterBehaviorForeignAction,
+    AbilityName,    CardDefinition, CardInstance, CardType, CharacterBehaviorForeignAction,
     CharacterBehaviorNormalSponsorBy, ConflictPolicyKind, FactionState, MarkName,
     OngoingCardPolicy, ResponseCardPolicy, TurnRuleKind, ZoneName, js,
 };
@@ -135,6 +135,26 @@ impl Engine {
             .hand(seat_id)?
             .into_iter()
             .find(|card| card.definition_id == definition_id))
+    }
+
+    /// The hosts the hand copy of a definition may attach to, limited to `host_id` when given.
+    fn hand_copy_hosts(
+        &self,
+        seat_id: &str,
+        definition_id: &str,
+        host_id: Option<&str>,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let mut hosts = Vec::new();
+        if let Some(source) = self.hand_copy(seat_id, definition_id)? {
+            for host in self.state.instances.values() {
+                if host_id.is_none_or(|id| host.id == id)
+                    && self.enhancement_attachment_legal(source, host)?
+                {
+                    hosts.push(host);
+                }
+            }
+        }
+        Ok(hosts)
     }
 
     // ts: Engine.atWar
@@ -1434,10 +1454,16 @@ impl Engine {
             ));
         }
         if enhancement.and_then(|e| e.response_policy) == Some(ResponseCardPolicy::Recalled) {
-            return match self.hand_copy(&seat.seat_id, &definition.id)? {
-                Some(_) => Err(EngineError::Unsupported("enhancementAttachmentLegal")),
-                None => Ok(Price::Illegal),
-            };
+            let mut lowest: Option<f64> = None;
+            for host in self.hand_copy_hosts(&seat.seat_id, &definition.id, host_id)? {
+                let value = self.reader().current_ability(
+                    host,
+                    self.def(host)?.as_ref(),
+                    AbilityName::Military,
+                )?;
+                lowest = Some(lowest.map_or(value, |current| js::min(current, value)));
+            }
+            return Ok(lowest.map_or(Price::Illegal, Price::Cost));
         }
         if enhancement
             .and_then(|e| e.inherent_traits.as_ref())
@@ -1743,10 +1769,16 @@ impl Engine {
         }
         let mut cost = base_cost;
         if flag(enhancement.and_then(|e| e.sponsor_cost_from_host)) {
-            return match self.hand_copy(&seat.seat_id, &definition.id)? {
-                Some(_) => Err(EngineError::Unsupported("enhancementAttachmentLegal")),
-                None => Ok(Price::Illegal),
-            };
+            let mut lowest: Option<i64> = None;
+            for host in self.hand_copy_hosts(&seat.seat_id, &definition.id, host_id)? {
+                if let Some(value) = self.def(host)?.printed_cost {
+                    lowest = Some(lowest.map_or(value, |current| current.min(value)));
+                }
+            }
+            match lowest {
+                Some(value) => cost = value as f64,
+                None => return Ok(Price::Illegal),
+            }
         }
         if definition.primary_type == CardType::Enhancement {
             for source in controlled(&state.instances, &seat.seat_id) {
@@ -1879,22 +1911,28 @@ impl Engine {
         {
             cost -= seat.unrest as f64;
         }
-        let host_discount = 0.0;
+        let mut host_discount = 0.0;
         if enhancement
             .and_then(|e| e.attach_to.as_ref())
             .is_some_and(|attach| js_name(attach).as_deref() == Some("character"))
-            && self.hand_copy(&seat.seat_id, &definition.id)?.is_some()
         {
-            return Err(EngineError::Unsupported("enhancementAttachmentLegal"));
+            for host in self.hand_copy_hosts(&seat.seat_id, &definition.id, host_id)? {
+                host_discount = js::max(
+                    host_discount,
+                    self.enhancement_host_discount(&seat.seat_id, host)?,
+                );
+            }
         }
         if let Some(spec) = enhancement.and_then(|e| e.named_host_sponsor_discount.as_ref())
-            && self.hand_copy(&seat.seat_id, &definition.id)?.is_some()
+            && let Some(source) = self.hand_copy(&seat.seat_id, &definition.id)?
         {
             for host in state.instances.values() {
                 if host_id.is_none_or(|id| host.id == id)
                     && spec.names.contains(&self.def(host)?.name)
+                    && self.enhancement_attachment_legal(source, host)?
                 {
-                    return Err(EngineError::Unsupported("enhancementAttachmentLegal"));
+                    host_discount += spec.amount.0;
+                    break;
                 }
             }
         }
