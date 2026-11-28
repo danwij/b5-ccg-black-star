@@ -1,11 +1,9 @@
 import { CanvasLabelCache } from "./canvas-label-cache";
 import { callIconFill, drawCallIcon } from "./call-icons";
-import { paintAmbassadorFace } from './ambassador-crop';
+import { ambassadorIconUrl } from './ambassador-icon';
 import { conflictContributors } from './multiplayer-model';
-import type { SeatObservation } from '@b5/rules-api';
+import type { PublicCard, SeatObservation } from '@b5/rules-api';
 import type { OwnerCardFace } from '@b5/card-catalog/face';
-import { matchCardFace } from './public-card-face';
-import { cardImageUrl } from './card-assets';
 import { conflictInitiator, conflictPlaques } from './conflict-briefing';
 import { wrapChatText } from "./table-chat-layout";
 import { playerResources, resourceDescription } from "./player-resources";
@@ -106,6 +104,20 @@ export class MultiplayerHud {
   setSocial(social:HudSocial|null,redraw=true){const changed=this.social?.chatOpen!==social?.chatOpen;this.social=social;if(redraw&&this.observation)this.draw(changed);}
   /** Close the details so they do not sit under the chat panel. */
   collapse(){if(!this.pinned&&!this.hovered)return;this.pinned=false;this.hovered=false;this.draw();}
+  private drawPortrait(c: CanvasRenderingContext2D, card: PublicCard | undefined, x: number, y: number, size: number): boolean {
+    const url = ambassadorIconUrl(card, this.catalog);
+    if (!url) return false;
+    let image = this.images.get(url);
+    if (!image) {
+      image = new Image();
+      image.onload = () => this.draw(false);
+      this.images.set(url, image);
+      image.src = url;
+    }
+    if (!image.complete || !image.naturalWidth) return false;
+    c.drawImage(image, x, y, size, size);
+    return true;
+  }
   private draw(updateBridge=true){
     const o=this.observation;if(!o)return;
     const previousFocus=(document.activeElement as HTMLElement|null)?.dataset.multiplayerKey;
@@ -167,8 +179,7 @@ export class MultiplayerHud {
     const cards=new Map(o.cards.map(card=>[card.viewRef,card]));
     const portrait=(seat:string,x:number,y:number)=>{
       const f=o.factions.find(f=>f.seatId===seat),card=f?.ambassadorViewRef?cards.get(f.ambassadorViewRef):undefined;
-      const face=card&&!card.hidden?matchCardFace(card,this.catalog):undefined,url=face?cardImageUrl(face):null;
-      if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth){paintAmbassadorFace(c,img,face?.imageFile,x,y,32);return;}}
+      if(this.drawPortrait(c,card,x,y,32))return;
       c.fillStyle='#496071';c.beginPath();c.roundRect(x,y,32,32,6);c.fill();text(f?.displayName.slice(0,2)??'?',x+3,y+21,28);
     };
     const groupWidth = width / groups;
@@ -388,8 +399,8 @@ export class MultiplayerHud {
         if(speaking){c.strokeStyle='#9be28a';c.lineWidth=2;c.strokeRect(x+2,6,Math.max(1,slot-4),32);c.lineWidth=1;}
       }
       c.fillStyle='#fff1bc';c.fillText(String(i+1),x+3,26);
-      const icon=slot>=30?18:0,iconX=x+(i>=9?18:13),face=card&&!card.hidden?matchCardFace(card,this.catalog):undefined,url=face?cardImageUrl(face):null;
-      if(icon){c.fillStyle='#496071';c.beginPath();c.roundRect(iconX,13,icon,icon,Math.min(6,icon*.2));c.fill();if(url){let img=this.images.get(url);if(!img){img=new Image();img.onload=()=>this.draw();img.src=url;this.images.set(url,img);}if(img.complete&&img.naturalWidth)paintAmbassadorFace(c,img,face?.imageFile,iconX,13,icon);}}
+      const icon=slot>=30?18:0,iconX=x+(i>=9?18:13);
+      if(icon && !this.drawPortrait(c,card,iconX,13,icon)){c.fillStyle='#496071';c.beginPath();c.roundRect(iconX,13,icon,icon,Math.min(6,icon*.2));c.fill();}
       if(slot>=86){
         const offset=i>=9?40:34,limit=slot-offset-4,suffix=id===o.recipient?" (you)":"";
         const name=(card?.name??f?.displayName??id)+suffix,short=(f?.displayName??id)+suffix;
