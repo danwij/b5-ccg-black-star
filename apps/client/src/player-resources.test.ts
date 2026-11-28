@@ -52,6 +52,17 @@ it.each([[320,568],[568,320],[768,1024]])("renders every compact 3D seat above t
     expect(view.getActions()).toContainEqual({id:"power:seat-5",label:"Commander 5 with a very long name: Power 16; show calculation",disabled:false});
   }finally{hud.dispose();panel.dispose();}
 });
+it("releases the compact board inset when the match header shows faction resources",()=>{
+  const presentation=matchPresentation(observation(5),[]);
+  const view=new TablePreviewScreen({clientWidth:390,clientHeight:726} as HTMLCanvasElement,{onExit(){},onAccessibility(){},onContextLost(){}});
+  const panel=new Rectangle(),hud=new Rectangle();
+  Object.assign(view,{state:createDemoState([]),controlPanel:panel,phoneHud:hud,live:{matchHeaderVisible:true,presentation,status:"",actions:[],onAction(){}}});
+  try {
+    Reflect.get(view,"fitControlPanel").call(view);
+    expect(hud.isVisible).toBe(false);
+    expect(Reflect.get(view,"chromeLayout").call(view).board.y).toBe(0);
+  } finally { hud.dispose();panel.dispose(); }
+});
 it("blocks 2D card activation through the resource strip",()=>{
   const view=Object.create(TableScreen.prototype) as TableScreen,onInspect=vi.fn();
   Object.assign(view,{resourcesTop:0,resourcesBottom:52,browsingDiscardSeat:null,hits:[{id:"card:a",x:0,y:0,w:100,h:100,kind:"card",viewRef:"a"}],handlers:{onInspect}});

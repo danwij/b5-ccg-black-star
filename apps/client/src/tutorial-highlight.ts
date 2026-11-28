@@ -30,7 +30,8 @@ export class TutorialHighlight {
     document.body.append(this.canvas);
   }
   getRects(): readonly PanelRect[] { return this.targets; }
-  show(targets: readonly TutorialTarget[]): void {
+  show(targets: readonly TutorialTarget[], overHeader = false): void {
+    this.canvas.style.zIndex = overHeader ? "8" : "3";
     const width = window.innerWidth, height = window.innerHeight, dpr = window.devicePixelRatio || 1;
     this.targets = visibleTutorialTargets(targets, width, height);
     this.canvas.style.display = this.targets.length ? "block" : "none";

@@ -105,6 +105,8 @@ it.each([false,true])("animates only the minimized local action menu and cleans 
     pending:{decisionId:"action",youAreChooser:true,chooserSeat:"you",publicPrompt:"Your action",decision:{kind:"action",prompt:"Your action",options:[],min:1,max:1,optional:false}}} as unknown as SeatObservation;
   const draw = () => Reflect.get(screen,"drawTurnPrompt").call(screen,390,844,input);
   draw();
+  expect(screen.isTurnPromptVisible()).toBe(true);
+  screen.hideTurnPrompt(); draw();
   expect(screen.isTurnPromptVisible()).toBe(false);
   expect(render).toHaveBeenCalled();
   if(reduced) expect(request).not.toHaveBeenCalled();
