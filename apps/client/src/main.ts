@@ -100,7 +100,7 @@ let musicSave = Promise.resolve();
 let musicRevision = 0;
 const musicSaveError = "Could not save match music to your account. Please try again.";
 let musicLevel: MusicLevel | null = null;
-function syncMusic(): void { matchMusic.setLevel(musicEnabled && !document.hidden ? musicLevel : null); }
+function syncMusic(): void { matchMusic.setLevel(musicEnabled ? musicLevel : null); }
 const musicCue = new MatchMusicCue(level => { musicLevel = level; syncMusic(); });
 const unlockMusic = () => { if (musicEnabled) matchMusic.unlock(); };
 function toggleMatchMusic(): void {
@@ -125,7 +125,11 @@ function toggleMatchMusic(): void {
 }
 window.addEventListener("pointerup", unlockMusic, true);
 window.addEventListener("keydown", unlockMusic, true);
-document.addEventListener("visibilitychange", syncMusic);
+const syncMusicFocus = () => matchMusic.setForeground(!document.hidden && document.hasFocus());
+window.addEventListener("blur", () => matchMusic.setForeground(false));
+window.addEventListener("focus", syncMusicFocus);
+document.addEventListener("visibilitychange", syncMusicFocus);
+syncMusicFocus();
 const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer, version) => void startSelectedPractice(player, computer, version), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face) });
 const lobby = new LobbyScreen();
 let joinCodePending = false;

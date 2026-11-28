@@ -42,15 +42,24 @@ export class MatchMusic {
   private loading?: AbortController;
   private voices: { source: AudioBufferSourceNode; gain: GainNode }[] = [];
   private level: MusicLevel | null = null;
+  private foreground = true;
   private loopStart = 0;
   private releaseAccent?: () => void;
 
   /** Resume in the original user gesture, even when the server opens the match later. */
   unlock(): void {
-    if (typeof AudioContext === "undefined") return;
+    if (!this.foreground || typeof AudioContext === "undefined") return;
     this.context ??= new AudioContext({ sampleRate: 24000 });
     if (this.context.state !== "running") void this.context.resume().catch(() => {});
     this.start();
+  }
+
+  setForeground(foreground: boolean): void {
+    if (this.foreground === foreground) return;
+    this.foreground = foreground;
+    if (!foreground) this.releaseAccent?.();
+    this.applyLevel();
+    if (foreground && this.context && this.level !== null) this.unlock();
   }
 
   setLevel(level: MusicLevel | null): void {
@@ -73,7 +82,7 @@ export class MatchMusic {
       this.level = level;
       this.applyLevel();
       const attack = this.voices[2];
-      if (fromContested && level === 2 && attack && this.context?.state === "running") {
+      if (this.foreground && fromContested && level === 2 && attack && this.context?.state === "running") {
         this.playAttackAccent(this.context, attack.gain);
       }
     }
@@ -122,12 +131,12 @@ export class MatchMusic {
     this.voices.forEach(({ gain }, index) => {
       // All mixes share the same foundation. Complementary gains preserve its level,
       // and a new target starts from the current gain even halfway through a switch.
-      gain.gain.setTargetAtTime(index === this.level ? 1 : 0, gain.context.currentTime, .065);
+      gain.gain.setTargetAtTime(this.foreground && index === this.level ? 1 : 0, gain.context.currentTime, .065);
     });
   }
 
   private start(): void {
-    if (!this.context || this.level === null || this.loading || this.voices.length) return;
+    if (!this.foreground || !this.context || this.level === null || this.loading || this.voices.length) return;
     const request = new AbortController();
     this.loading = request;
     void this.load(this.context, request).catch(error => {
