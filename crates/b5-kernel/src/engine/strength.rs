@@ -589,7 +589,7 @@ impl Engine {
     }
 
     // ts: Engine.sideStandingPhrase
-    fn side_standing_phrase(
+    pub(crate) fn side_standing_phrase(
         &self,
         conflict: &ConflictState,
         role: SupportOrOppose,
@@ -662,7 +662,7 @@ impl Engine {
     }
 
     // ts: Engine.conflictShortName
-    fn conflict_short_name(&self, conflict: &ConflictState, actor: &str) -> EngineResult<String> {
+    pub(crate) fn conflict_short_name(&self, conflict: &ConflictState, actor: &str) -> EngineResult<String> {
         if conflict.face_down && conflict.initiator_seat != actor {
             return Ok("a face-down conflict".to_owned());
         }

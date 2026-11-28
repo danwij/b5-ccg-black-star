@@ -1,0 +1,915 @@
+//! Reversing an event play (Not Meant to Be; gameplay spine, milestone 27): which plays can be
+//! reversed, the menu and prompt previews, and the reversal of the recorded operations. An
+//! operation of a kind that is not translated is refused.
+
+use super::{
+    Engine,
+    conflict_rewards::DISCARDED_ENTRY_FIELDS,
+    error::{EngineError, EngineResult},
+    declare_choices::set_mark,
+    helpers::faction,
+};
+use crate::model::{
+    AbilityName, CardInstance, EventPlayRecord, OperationKind, OperationRecord, ZoneName,
+};
+use serde_json::{Value, json};
+
+fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
+    if condition {
+        Err(EngineError::Unsupported(path))
+    } else {
+        Ok(())
+    }
+}
+
+fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
+    Err(EngineError::Rejected(message.into()))
+}
+
+// ts: Engine.entryReversalOperation
+pub(crate) fn entry_reversal_operation(op: &OperationRecord) -> bool {
+    let origin = op
+        .entry_origin
+        .and_then(|origin| super::sponsor_costs::js_name(&origin));
+    let origin = origin.as_deref();
+    matches!(
+        op.kind,
+        OperationKind::MonitoredSource
+            | OperationKind::HandReductionReversal
+            | OperationKind::EventEntry
+            | OperationKind::EventRotation
+            | OperationKind::CardReturn
+    ) || op.kind == OperationKind::EventZoneChange && origin == Some("discard")
+        || origin == Some("hand")
+            && matches!(
+                op.kind,
+                OperationKind::HandDiscard | OperationKind::DiscardRetrieval
+            )
+}
+
+impl Engine {
+    fn operation(&self, id: &str) -> Option<&OperationRecord> {
+        self.state.operations.iter().find(|op| op.id == id)
+    }
+
+    // ts: Engine.eventIrreversibleReason
+    fn event_irreversible_reason(&self, play: &EventPlayRecord) -> EngineResult<Option<String>> {
+        let mut protected = false;
+        for id in &play.operation_ids {
+            if let Some(op) = self.operation(id)
+                && op.kind == OperationKind::MarkGrant
+                && op.amount > 0
+                && let Some(mark) = op.mark
+                && self.purge_mark_blocked(mark)?
+            {
+                protected = true;
+            }
+        }
+        if let Some(reason) = play.irreversible_reason.clone() {
+            return Ok(Some(reason));
+        }
+        if protected {
+            return Ok(Some("A granted mark cannot be purged (R2:p82:e6).".to_owned()));
+        }
+        if let Some(seat) = play
+            .irrevocable_while_target_drakh_seat
+            .as_deref()
+            .filter(|seat| !seat.is_empty())
+            && play.turn == Some(self.state.turn)
+            && faction(&self.state, seat)?.drakh
+        {
+            return Ok(Some("Irrevocable while targeting a Drakh player.".to_owned()));
+        }
+        Ok(None)
+    }
+
+    // ts: Engine.eligibleReversiblePlays
+    pub(crate) fn eligible_reversible_plays(
+        &self,
+        actor: &str,
+    ) -> EngineResult<Vec<&EventPlayRecord>> {
+        let since = self
+            .state
+            .last_chance_sequence
+            .get(actor)
+            .copied()
+            .unwrap_or(-1);
+        let mut plays = Vec::new();
+        for play in &self.state.event_plays {
+            if play.sequence > since
+                && !play.reversed
+                && self
+                    .event_irreversible_reason(play)?
+                    .is_none_or(|reason| reason.is_empty())
+            {
+                plays.push(play);
+            }
+        }
+        Ok(plays)
+    }
+
+    // ts: Engine.reversalChoices
+    pub(crate) fn reversal_choices(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+    ) -> EngineResult<Vec<&EventPlayRecord>> {
+        let mut plays = self.eligible_reversible_plays(actor)?;
+        plays.retain(|play| {
+            play.definition_id != card.definition_id
+                || play
+                    .operation_ids
+                    .iter()
+                    .any(|id| self.operation(id).is_some_and(entry_reversal_operation))
+        });
+        Ok(plays)
+    }
+
+    // ts: Engine.reversalOperationPreview
+    #[expect(
+        clippy::wildcard_enum_match_arm,
+        reason = "every other kind leaves the preview incomplete"
+    )]
+    fn reversal_operation_preview(&self, ids: &[String]) -> EngineResult<(Vec<Value>, bool)> {
+        let mut effects = Vec::new();
+        let mut fully = true;
+        for op in ids.iter().filter_map(|id| self.operation(id)) {
+            if op.reversed || !op.reversible {
+                continue;
+            }
+            let target = op
+                .target_instance_id
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id));
+            match op.kind {
+                OperationKind::GainInfluence => {
+                    let rating = faction(&self.state, &op.seat_id)?.influence_rating;
+                    effects.push(json!({
+                        "kind": "influence",
+                        "seatId": op.seat_id,
+                        "amount": -op.amount.min((rating - 3).max(0)),
+                    }));
+                }
+                OperationKind::LoseInfluence => effects.push(
+                    json!({ "kind": "influence", "seatId": op.seat_id, "amount": op.amount }),
+                ),
+                OperationKind::PowerBonus => effects.push(
+                    json!({ "kind": "power", "seatId": op.seat_id, "amount": -op.amount }),
+                ),
+                OperationKind::ShadowInfluence | OperationKind::VorlonInfluence => {
+                    let shadow = op.kind == OperationKind::ShadowInfluence;
+                    let recorded = self
+                        .state
+                        .temporary_elder_influence
+                        .iter()
+                        .flatten()
+                        .any(|entry| entry.operation_id.as_deref() == Some(op.id.as_str()));
+                    if op.temporary_elder != Some(true) || recorded {
+                        let total = if shadow {
+                            self.state.shadow_influence
+                        } else {
+                            self.state.vorlon_influence
+                        };
+                        effects.push(json!({
+                            "kind": "elder",
+                            "seatId": op.seat_id,
+                            "mark": if shadow { "shadow" } else { "vorlon" },
+                            "amount": -op.amount.min(total),
+                        }));
+                    }
+                }
+                OperationKind::MarkGrant if op.mark.is_some() => {
+                    let mark = op.mark.ok_or(EngineError::Invariant("a mark grant"))?;
+                    match target {
+                        Some(card)
+                            if self.in_play(card)
+                                && !card.face_down
+                                && op
+                                    .target_entry_generation
+                                    .is_none_or(|entry| card.entry_generation == entry) =>
+                        {
+                            if op.removed_printed.is_some_and(|amount| amount != 0) {
+                                fully = false;
+                            } else {
+                                let held = card.marks.get(mark).unwrap_or(0);
+                                effects.push(json!({
+                                    "kind": "mark",
+                                    "seatId": card.controller_seat,
+                                    "targetRef": card.id,
+                                    "mark": mark,
+                                    "amount": -op.amount.min(held),
+                                }));
+                            }
+                        }
+                        Some(card) if card.face_down => fully = false,
+                        _ => {}
+                    }
+                }
+                OperationKind::Damage | OperationKind::DamageRemoval => {
+                    if let Some(card) = target
+                        && self.in_play(card)
+                        && !card.face_down
+                        && Some(card.entry_generation) == op.target_entry_generation
+                    {
+                        let amount = if op.kind == OperationKind::DamageRemoval {
+                            op.amount
+                        } else {
+                            let held = if op.severe_damage == Some(true) {
+                                card.severe_damage
+                            } else {
+                                card.normal_damage
+                            };
+                            -op.amount.min(held)
+                        };
+                        effects.push(json!({
+                            "kind": "damage",
+                            "seatId": card.controller_seat,
+                            "targetRef": card.id,
+                            "amount": amount,
+                        }));
+                    }
+                }
+                _ => fully = false,
+            }
+        }
+        Ok((effects, fully))
+    }
+
+    // ts: Engine.reversalPreviews
+    /// `None` for an event that reverses nothing.
+    pub(crate) fn reversal_previews(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+    ) -> EngineResult<Option<Vec<Value>>> {
+        let reverses = self.behavior(card)?.is_some_and(|b| {
+            b.event
+                .as_ref()
+                .is_some_and(|e| e.ops.iter().any(|op| op.op() == "reverseEventPlay"))
+        });
+        if !reverses {
+            return Ok(None);
+        }
+        let mut quotes = Vec::new();
+        for play in self.reversal_choices(actor, card)? {
+            let (effects, fully) = self.reversal_operation_preview(&play.operation_ids)?;
+            let cost = self.event_influence_cost(actor, card, Some(&play.id))?;
+            quotes.push(json!({
+                "playId": play.id,
+                "influenceCost": super::participation::number(cost)?,
+                "fullyModeled": fully,
+                "effects": effects,
+            }));
+        }
+        Ok(Some(quotes))
+    }
+
+    // ts: Engine.reverseEventPlay
+    pub(crate) fn reverse_event_play(
+        &mut self,
+        actor: &str,
+        play_id: Option<&str>,
+        source_id: &str,
+    ) -> EngineResult<()> {
+        let found = self
+            .state
+            .event_plays
+            .iter()
+            .find(|play| Some(play.id.as_str()) == play_id && !play.reversed);
+        let Some(play) = found.cloned() else {
+            return rejected("That event play cannot be reversed.");
+        };
+        if let Some(reason) = self
+            .event_irreversible_reason(&play)?
+            .filter(|reason| !reason.is_empty())
+        {
+            return rejected(reason);
+        }
+        if !self
+            .eligible_reversible_plays(actor)?
+            .iter()
+            .any(|entry| entry.id == play.id)
+        {
+            return rejected("That event was not played since your last act.");
+        }
+        guard(
+            play.recycled_to_hand == Some(true),
+            "reverseEventPlay: a recycled event",
+        )?;
+        guard(
+            play.hand_reduction_seat.is_some(),
+            "reverseEventPlay: a hand reduction",
+        )?;
+        let mut recipients: Vec<String> = Vec::new();
+        for id in &play.operation_ids {
+            let Some(op) = self.operation(id) else {
+                continue;
+            };
+            if let Some(target) = op.target_instance_id.as_ref()
+                && !recipients.contains(target)
+            {
+                recipients.push(target.clone());
+            }
+            if op.reversed || !op.reversible {
+                continue;
+            }
+            if op.kind == OperationKind::GainInfluence {
+                let (seat, amount) = (op.seat_id.clone(), op.amount);
+                self.lose_rating(&seat, amount as f64, 3.0)?;
+                self.mark_reversed(id)?;
+                continue;
+            }
+            let start = self.state.operations.len();
+            self.reverse_benefit(id)?;
+            let turn = self.state.turn;
+            for gain in self.state.operations.iter_mut().skip(start) {
+                if gain.kind == OperationKind::GainInfluence {
+                    gain.source_instance_id = Some(source_id.to_owned());
+                    gain.effect_turn = Some(turn);
+                }
+            }
+        }
+        self.release_stale_leaderships(&play)?;
+        for id in &recipients {
+            if self.state.instances.get(id).is_some_and(|card| {
+                matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+            }) {
+                self.check_neutralization(id)?;
+            }
+        }
+        if let Some(entry) = self
+            .state
+            .event_plays
+            .iter_mut()
+            .find(|entry| entry.id == play.id)
+        {
+            entry.reversed = true;
+        }
+        self.discard_reversed_lasting_event(&play)?;
+        let name = self
+            .content
+            .definition(&play.definition_id)
+            .map_or_else(|| "an event".to_owned(), |definition| definition.name.clone());
+        let summary = format!("{} reverses {name} (Not Meant to Be).", self.name(actor));
+        self.log("public", &summary, None)
+    }
+
+    /// A reversed event that stayed in play until the end of the turn is discarded.
+    fn discard_reversed_lasting_event(&mut self, play: &EventPlayRecord) -> EngineResult<()> {
+        let Some(source) = play
+            .source_instance_id
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id))
+        else {
+            return Ok(());
+        };
+        let latest = self
+            .state
+            .event_plays
+            .iter()
+            .rev()
+            .find(|entry| entry.source_instance_id.as_deref() == Some(source.id.as_str()));
+        let stays = latest.is_some_and(|entry| entry.id == play.id)
+            && play.source_entry_generation == Some(source.entry_generation)
+            && self.behavior(source)?.is_some_and(|b| {
+                b.event
+                    .as_ref()
+                    .is_some_and(|e| e.stays_until_end_of_turn == Some(true))
+            })
+            && self.in_play(source);
+        if stays {
+            let id = source.id.clone();
+            self.remove_instance(&id, ZoneName::Discard)?;
+        }
+        Ok(())
+    }
+
+    fn mark_reversed(&mut self, id: &str) -> EngineResult<()> {
+        self.state
+            .operations
+            .iter_mut()
+            .find(|op| op.id == id)
+            .ok_or(EngineError::Invariant("a reversed operation is missing"))?
+            .reversed = true;
+        Ok(())
+    }
+
+    // ts: Engine.reverseBenefit, with eventRestorationGain and no seat to grant to
+    #[expect(
+        clippy::wildcard_enum_match_arm,
+        reason = "every other kind is refused"
+    )]
+    fn reverse_benefit(&mut self, id: &str) -> EngineResult<()> {
+        let Some(op) = self.operation(id).cloned() else {
+            return Ok(());
+        };
+        if op.reversed || !op.reversible {
+            return Ok(());
+        }
+        guard(
+            op.reaction_faction_ready_skip.is_some()
+                || op.reaction_attachment.is_some()
+                || op.reaction_retarget.is_some(),
+            "reverseBenefit: a reaction change",
+        )?;
+        let turn = self.state.turn;
+        let target = op.target_instance_id.as_deref();
+        let same_entry = |card: &CardInstance| {
+            op.target_entry_generation == Some(card.entry_generation)
+        };
+        let any_entry = |card: &CardInstance| {
+            op.target_entry_generation
+                .is_none_or(|entry| entry == card.entry_generation)
+        };
+        let live = target.and_then(|id| self.state.instances.get(id));
+        match op.kind {
+            OperationKind::LoseInfluence => {
+                self.gain_under_policies(
+                    &op.seat_id,
+                    op.amount as f64,
+                    None,
+                    None,
+                )?;
+                let applied = op.ordinary_applied.unwrap_or(0);
+                self.faction_mut(&op.seat_id)?.applied_influence += applied;
+            }
+            OperationKind::ForcedRotation => {
+                let restore = live.is_some_and(|card| {
+                    self.in_play(card)
+                        && same_entry(card)
+                        && op.effect_sequence == card.rotation_sequence
+                        && op.effect_turn == Some(turn)
+                });
+                if restore && let Some(id) = target {
+                    self.instance_mut(id)?.rotated = false;
+                }
+            }
+            OperationKind::ConflictStrength => {
+                if let Some(conflict) = self.state.conflicts.iter_mut().find(|c| {
+                    Some(c.id.as_str()) == op.target_conflict_id.as_deref()
+                }) {
+                    let kept = conflict
+                        .strength_adjustments
+                        .take()
+                        .unwrap_or_default()
+                        .into_iter()
+                        .filter(|effect| Some(effect.id.as_str()) != op.rule_effect_id.as_deref())
+                        .collect();
+                    conflict.strength_adjustments = Some(kept);
+                }
+            }
+            OperationKind::Damage if target.is_some() => {
+                if live.is_some_and(|card| same_entry(card) && self.in_play(card))
+                    && let Some(id) = target
+                {
+                    let card = self.instance_mut(id)?;
+                    if op.severe_damage == Some(true) {
+                        card.severe_damage = (card.severe_damage - op.amount).max(0);
+                    } else {
+                        card.normal_damage = (card.normal_damage - op.amount).max(0);
+                    }
+                }
+            }
+            OperationKind::DamageRemoval if target.is_some() => {
+                if live.is_some_and(|card| self.in_play(card) && same_entry(card))
+                    && let Some(id) = target
+                {
+                    let card = self.instance_mut(id)?;
+                    if op.severe_removal == Some(true) {
+                        card.severe_damage += op.amount;
+                    } else {
+                        card.normal_damage += op.amount;
+                        card.last_normal_damage_turn = Some(turn);
+                    }
+                    if op.repair_removal == Some(true) && op.effect_turn == Some(turn) {
+                        let removed = card.normal_damage_removed_this_turn.unwrap_or(0);
+                        card.normal_damage_removed_this_turn = Some((removed - op.amount).max(0));
+                    }
+                    self.check_neutralization(id)?;
+                }
+            }
+            OperationKind::HandDiscard if target.is_some() => {
+                let back = live.is_some_and(|card| {
+                    card.zone == ZoneName::Discard
+                        && card.owner_seat == op.seat_id
+                        && same_entry(card)
+                });
+                if back && let Some(id) = target {
+                    self.return_discarded_card(id, &op)?;
+                }
+            }
+            OperationKind::EventZoneChange if target.is_some() => {
+                self.reverse_zone_change(&op)?;
+            }
+            OperationKind::PowerBonus => {
+                self.faction_mut(&op.seat_id)?.power_bonus -= op.amount;
+            }
+            OperationKind::MarkGrant if op.mark.is_some() && target.is_some() => {
+                let mark = op.mark.ok_or(EngineError::Invariant("a mark grant"))?;
+                if live.is_some_and(any_entry)
+                    && let Some(id) = target
+                {
+                    let printed = op.removed_printed.unwrap_or(0);
+                    let card = self.instance_mut(id)?;
+                    let held = card.marks.get(mark).unwrap_or(0);
+                    set_mark(&mut card.marks, mark, (held - op.amount - printed).max(0));
+                    guard(printed != 0, "reverseBenefit: a purged printed mark")?;
+                }
+            }
+            OperationKind::ContinuousAbility
+                if op.ability.is_some()
+                    && target.is_some()
+                    && !(super::sponsor_costs::js_name(&op.until).as_deref()
+                        == Some("endOfTurn")
+                        && op.effect_turn.is_some_and(|effect| effect != turn)) =>
+            {
+                if live.is_some_and(any_entry)
+                    && let Some(id) = target
+                {
+                    let card = self.instance_mut(id)?;
+                    let index = card.continuous.iter().position(|modifier| {
+                        Some(modifier.ability) == op.ability
+                            && modifier.amount == op.amount
+                            && Some(&modifier.source_id) == op.source_instance_id.as_ref()
+                    });
+                    if let Some(index) = index {
+                        card.continuous.remove(index);
+                    }
+                }
+            }
+            OperationKind::PrintedAbility if op.ability.is_some() && target.is_some() => {
+                let ability = op.ability.ok_or(EngineError::Invariant("an ability"))?;
+                if live.is_some_and(any_entry)
+                    && let Some(id) = target
+                {
+                    let card = self.instance_mut(id)?;
+                    let delta = &mut card.printed_delta;
+                    let slot = match ability {
+                        AbilityName::Diplomacy => &mut delta.diplomacy,
+                        AbilityName::Intrigue => &mut delta.intrigue,
+                        AbilityName::Military => &mut delta.military,
+                        AbilityName::Psi => &mut delta.psi,
+                        AbilityName::Leadership => &mut delta.leadership,
+                    };
+                    *slot = Some(slot.unwrap_or(0) - op.amount);
+                }
+            }
+            OperationKind::ScheduledInfluence => {
+                let seat = self.faction_mut(&op.seat_id)?;
+                let rule = op.rule_effect_id.as_deref();
+                let spent = seat
+                    .scheduled_influence
+                    .iter()
+                    .flatten()
+                    .find(|grant| Some(grant.id.as_str()) == rule)
+                    .filter(|grant| {
+                        grant.activated == Some(true)
+                            && grant.purpose.is_none()
+                            && grant.turn == turn
+                    })
+                    .map(|grant| grant.remaining.unwrap_or(grant.amount));
+                if let Some(spent) = spent {
+                    seat.temporary_influence = (seat.temporary_influence - spent).max(0);
+                }
+                let kept = seat
+                    .scheduled_influence
+                    .take()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|grant| Some(grant.id.as_str()) != rule)
+                    .collect();
+                seat.scheduled_influence = Some(kept);
+            }
+            OperationKind::DrawObligation => {
+                let rule = op.rule_effect_id.as_deref();
+                let kept = self
+                    .state
+                    .draw_obligations
+                    .take()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|item| Some(item.id.as_str()) != rule)
+                    .collect();
+                self.state.draw_obligations = Some(kept);
+            }
+            OperationKind::TurnRule => {
+                guard(
+                    self.state.condition_rules.is_some()
+                        || self.state.world_gone_mad.is_some()
+                        || self.state.ongoing_duties.is_some()
+                        || self.state.ongoing_sponsor_bans.is_some(),
+                    "reverseBenefit: a lasting rule",
+                )?;
+                let rule = op.rule_effect_id.as_deref();
+                let kept = self
+                    .state
+                    .turn_rules
+                    .take()
+                    .unwrap_or_default()
+                    .into_iter()
+                    .filter(|effect| Some(effect.id.as_str()) != rule)
+                    .collect();
+                self.state.turn_rules = Some(kept);
+            }
+            OperationKind::ForcedApplication | OperationKind::EffectTextApplication => {
+                self.refund_effect_application(&op)?;
+            }
+            OperationKind::ShadowInfluence | OperationKind::VorlonInfluence => {
+                let temporary = self
+                    .state
+                    .temporary_elder_influence
+                    .iter()
+                    .flatten()
+                    .any(|entry| entry.operation_id.as_deref() == Some(op.id.as_str()));
+                if op.temporary_elder != Some(true) || temporary {
+                    let total = if op.kind == OperationKind::ShadowInfluence {
+                        &mut self.state.shadow_influence
+                    } else {
+                        &mut self.state.vorlon_influence
+                    };
+                    *total = (*total - op.amount).max(0);
+                }
+                if let Some(entries) = self.state.temporary_elder_influence.take() {
+                    let kept = entries
+                        .into_iter()
+                        .filter(|entry| entry.operation_id.as_deref() != Some(op.id.as_str()))
+                        .collect();
+                    self.state.temporary_elder_influence = Some(kept);
+                } else {
+                    // `this.state.temporaryElderInfluence = undefined?.filter(…)` leaves it unset.
+                    self.state.temporary_elder_influence = None;
+                }
+            }
+            OperationKind::BabylonInfluence => {
+                self.state.babylon5_influence =
+                    (self.state.babylon5_influence - op.amount).max(0);
+            }
+            _ => return Err(EngineError::Unsupported("reverseBenefit: another operation")),
+        }
+        self.mark_reversed(id)
+    }
+
+    /// A card an event promoted or discarded goes back, if it has not moved on since.
+    fn reverse_zone_change(&mut self, op: &OperationRecord) -> EngineResult<()> {
+        let Some(id) = op.target_instance_id.as_deref() else {
+            return Ok(());
+        };
+        let Some(target) = self.state.instances.get(id) else {
+            return Ok(());
+        };
+        let change = op
+            .zone_change
+            .and_then(|change| super::sponsor_costs::js_name(&change));
+        let discard = change.as_deref() == Some("discard");
+        let unchanged = Some(target.entry_generation) == op.target_entry_generation
+            && (Some(&target.controller_seat) == op.prior_controller.as_ref()
+                || discard
+                    && target.zone == ZoneName::Discard
+                    && target.controller_seat == target.owner_seat);
+        if !unchanged {
+            return Ok(());
+        }
+        if change.as_deref() == Some("promote")
+            && target.zone == ZoneName::InnerCircle
+            && let Some(zone) = op.zone_before
+        {
+            return self.move_zone(id, zone);
+        }
+        let Some(removed) = op.discarded_enhancement.as_ref() else {
+            return Ok(());
+        };
+        if !discard || target.zone != ZoneName::Discard {
+            return Ok(());
+        }
+        let saved = serde_json::to_value(removed)
+            .map_err(|error| EngineError::Unrepresentable(format!("a discarded entry: {error}")))?;
+        let held = |name: &str| saved.get(name).is_some_and(|value| !value.is_null());
+        guard(
+            held("storedOnInstanceId") || held("ongoingPromotion"),
+            "reverseBenefit: a stored or promoted entry",
+        )?;
+        let host = saved.get("attachedTo").and_then(Value::as_str);
+        if let Some(host) = host.filter(|host| !host.is_empty())
+            && !self.state.instances.get(host).is_some_and(|host| {
+                self.in_play(host) && Some(host.entry_generation) == op.restored_host_generation
+            })
+        {
+            return Ok(());
+        }
+        let zone: ZoneName = saved
+            .get("zone")
+            .cloned()
+            .ok_or(EngineError::Invariant("a discarded entry without a zone"))
+            .and_then(super::helpers::literal)?;
+        self.move_zone(id, zone)?;
+        // `Object.assign(target, removed)`: the fields removal cleared, over the card's own.
+        let mut card = serde_json::to_value(self.instance(id)?)
+            .map_err(|error| EngineError::Unrepresentable(format!("a card: {error}")))?;
+        // Every kept field is assigned, an absent one as undefined.
+        if let (Some(card), Value::Object(saved)) = (card.as_object_mut(), saved) {
+            for name in DISCARDED_ENTRY_FIELDS {
+                card.remove(name);
+            }
+            card.extend(saved);
+        }
+        *self.instance_mut(id)? = super::helpers::literal(card)?;
+        for child in op.discarded_children.iter().flatten() {
+            if self.state.instances.get(&child.id).is_some_and(|live| {
+                live.zone == ZoneName::Discard && live.entry_generation == child.generation
+            }) {
+                self.move_zone(&child.id, child.zone)?;
+            }
+        }
+        self.reconcile_attached_mark_purges()?;
+        if op
+            .entry_origin
+            .and_then(|origin| super::sponsor_costs::js_name(&origin))
+            .as_deref()
+            != Some("discard")
+        {
+            return Ok(());
+        }
+        let mut record = json!({
+            "kind": "eventEntry",
+            "entryOrigin": "discard",
+            "seatId": op.seat_id,
+            "amount": 1,
+            "targetInstanceId": id,
+            "targetEntryGeneration": self.instance(id)?.entry_generation,
+        });
+        if let (Some(source), Some(record)) = (&op.source_instance_id, record.as_object_mut()) {
+            record.insert("sourceInstanceId".to_owned(), Value::from(source.as_str()));
+        }
+        self.record_benefit(record)
+    }
+
+    /// A discarded leader must not resume leadership of a later fleet entry.
+    fn release_stale_leaderships(&mut self, play: &EventPlayRecord) -> EngineResult<()> {
+        let receipts: Vec<(String, i64)> = play
+            .operation_ids
+            .iter()
+            .filter_map(|id| self.operation(id))
+            .filter(|op| {
+                op.kind == OperationKind::EventZoneChange
+                    && op
+                        .zone_change
+                        .and_then(|change| super::sponsor_costs::js_name(&change))
+                        .as_deref()
+                        == Some("discard")
+            })
+            .filter_map(|op| {
+                Some((
+                    op.target_instance_id.clone()?,
+                    op.discarded_enhancement.as_ref()?.entry_generation,
+                ))
+            })
+            .collect();
+        for (leader_id, generation) in &receipts {
+            let Some(leader) = self.state.instances.get(leader_id) else {
+                continue;
+            };
+            if leader.entry_generation != *generation {
+                continue;
+            }
+            let valid = |fleet: &str| {
+                receipts
+                    .iter()
+                    .find(|(id, _)| id == fleet)
+                    .is_none_or(|(_, generation)| {
+                        self.state.instances.get(fleet).is_some_and(|card| {
+                            self.in_play(card) && card.entry_generation == *generation
+                        })
+                    })
+            };
+            let keeps = leader
+                .leader_of
+                .as_deref()
+                .is_none_or(&valid);
+            let additional = leader.additional_leader_of.as_ref().map(|fleets| {
+                fleets
+                    .iter()
+                    .filter(|fleet| valid(fleet))
+                    .cloned()
+                    .collect::<Vec<_>>()
+            });
+            let leader = self.instance_mut(leader_id)?;
+            if !keeps {
+                leader.leader_of = None;
+            }
+            if additional.is_some() {
+                leader.additional_leader_of = additional;
+            }
+        }
+        Ok(())
+    }
+
+    /// A discarded hand card goes back, concealed under a new key, and the return is recorded.
+    fn return_discarded_card(&mut self, id: &str, op: &OperationRecord) -> EngineResult<()> {
+        self.move_zone(id, ZoneName::Hand)?;
+        let key = format!("hand-{id}-{}", self.state.next_serial);
+        self.state.next_serial += 1;
+        let card = self.instance_mut(id)?;
+        card.face_down = true;
+        card.controller_seat = card.owner_seat.clone();
+        card.secret_key = key.clone();
+        let generation = card.entry_generation;
+        if op
+            .entry_origin
+            .and_then(|origin| super::sponsor_costs::js_name(&origin))
+            .as_deref()
+            != Some("hand")
+        {
+            return Ok(());
+        }
+        let mut record = json!({
+            "kind": "discardRetrieval",
+            "entryOrigin": "hand",
+            "seatId": op.seat_id,
+            "amount": 1,
+            "targetInstanceId": id,
+            "targetEntryGeneration": generation,
+            "retrievalHandKey": key,
+        });
+        if let (Some(source), Some(record)) = (&op.source_instance_id, record.as_object_mut()) {
+            record.insert("sourceInstanceId".to_owned(), Value::from(source.as_str()));
+        }
+        self.record_benefit(record)
+    }
+
+    /// The refund of an effect's own payment, which only a payment of this turn gets back.
+    fn refund_effect_application(&mut self, op: &OperationRecord) -> EngineResult<()> {
+        if op.effect_turn != Some(self.state.turn) {
+            return Ok(());
+        }
+        match op.application_payments.as_deref() {
+            Some(payments) if !payments.is_empty() => {
+                for payment in payments {
+                    self.refund_payment(
+                        &payment.payer,
+                        payment.ordinary,
+                        payment.temporary,
+                        &payment.restricted,
+                    )?;
+                }
+                Ok(())
+            }
+            _ => self.refund_payment(
+                &op.seat_id,
+                op.ordinary_applied.unwrap_or(0),
+                op.temporary_applied.unwrap_or(0),
+                op.restricted_applied.as_deref().unwrap_or_default(),
+            ),
+        }
+    }
+
+    fn refund_payment(
+        &mut self,
+        seat_id: &str,
+        ordinary: i64,
+        temporary: i64,
+        restricted: &[crate::model::IdAmount],
+    ) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let seat = self.faction_mut(seat_id)?;
+        seat.applied_influence = (seat.applied_influence - ordinary).max(0);
+        // ts: Engine.refundTemporaryInfluence
+        let mut refund = temporary;
+        for grant in seat.scheduled_influence.iter_mut().flatten() {
+            if grant.turn != turn
+                || grant.activated != Some(true)
+                || grant.purpose.is_some()
+                || refund <= 0
+            {
+                continue;
+            }
+            if grant.allowance_spent.is_some() {
+                return Err(EngineError::Unsupported("refundTemporaryInfluence: an allowance"));
+            }
+            if grant.suspended != Some(true) {
+                let remaining = grant.remaining.unwrap_or(grant.amount);
+                let restored = refund.min(grant.amount - remaining);
+                grant.remaining = Some(remaining + restored);
+                seat.temporary_influence += restored;
+                refund -= restored;
+            }
+        }
+        seat.temporary_influence += refund;
+        for paid in restricted {
+            if let Some(grant) = seat
+                .restricted_restorations
+                .iter_mut()
+                .flatten()
+                .find(|grant| grant.id == paid.id && grant.turn == turn)
+            {
+                let amount = paid
+                    .amount
+                    .to_safe_integer()
+                    .ok_or(EngineError::Unsupported("a restricted refund"))?;
+                let restored = amount.min(seat.applied_influence);
+                seat.applied_influence -= restored;
+                grant.remaining += restored;
+            }
+        }
+        Ok(())
+    }
+}

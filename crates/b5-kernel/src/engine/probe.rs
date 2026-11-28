@@ -169,6 +169,7 @@ pub const METHODS: &[&str] = &[
     "planningCardViewHarmed",
     "playAftermath",
     "playAftermathReadied",
+    "playAnswer",
     "playDefinitionAllowed",
     "politicalRace",
     "politicsMaximumUnrest",
@@ -541,6 +542,12 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "healAnswer" => action_answer(engine, &arguments),
         "homeworldAnswer" => action_answer(engine, &arguments),
         "placeAnswer" => action_answer(engine, &arguments),
+        "playAnswer" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let (pick, steps) = (arguments.parsed(2)?, arguments.parsed(3)?);
+            mutate(engine, |copy| copy.probe_play_answer(seat, &id, pick, steps))
+        }
         "promoteAnswer" => action_answer(engine, &arguments),
         "replaceAnswer" => action_answer(engine, &arguments),
         "agendaRoundEnter" => {

@@ -91,7 +91,7 @@ impl Engine {
     }
 
     // ts: Engine.isEffectiveEnhancement
-    fn is_effective_enhancement(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn is_effective_enhancement(&self, card: &CardInstance) -> EngineResult<bool> {
         let behavior = self.behavior(card)?;
         let enhancement = behavior
             .as_ref()
@@ -1117,10 +1117,8 @@ impl Engine {
         if !self.event_play_legal(seat_id, card)? {
             return Ok(false);
         }
-        if event.target != EventBehaviorTarget::ReversibleEvent {
-            return Ok(true);
-        }
-        Err(EngineError::Unsupported("reversalChoices"))
+        Ok(event.target != EventBehaviorTarget::ReversibleEvent
+            || !self.reversal_choices(seat_id, card)?.is_empty())
     }
 
     /// `targets.some(target => eventAdditionalTargetLegal(...))`.
@@ -1214,7 +1212,7 @@ impl Engine {
     }
 
     /// `paymentSpendable(faction(state, actor))`.
-    fn actor_spendable(&self, actor: &str) -> EngineResult<f64> {
+    pub(crate) fn actor_spendable(&self, actor: &str) -> EngineResult<f64> {
         self.payment_spendable(faction(&self.state, actor)?)
     }
 
@@ -1635,12 +1633,17 @@ impl Engine {
                 .instances
                 .get(seat.ambassador_instance_id.as_deref().unwrap_or(""));
             if js::truthy_str(behavior.rotate_ambassador_and_trait.as_deref()) {
-                if ambassador.is_none() {
+                let ready = match ambassador {
+                    Some(ambassador) => self.search_cost_character_ready(actor, ambassador)?,
+                    None => false,
+                };
+                if !ready {
                     return Ok(false);
                 }
-                return unsupported("searchCostCharacterReady");
             }
-            return unsupported("eventRotationCandidates");
+            if self.event_rotation_candidates(actor, behavior)?.is_empty() {
+                return Ok(false);
+            }
         }
         if behavior.target_own_participant_fleet.unwrap_or(false)
             || behavior.target_leaderless_opposing_fleet.unwrap_or(false)
@@ -1688,15 +1691,31 @@ impl Engine {
             .is_some_and(|m| js::truthy_number(m.0))
             || behavior.require_faction_enhancement.unwrap_or(false)
         {
-            let candidates = self
-                .state
-                .factions
-                .iter()
-                .any(|f| !f.eliminated && js::truthy_str(f.ambassador_instance_id.as_deref()));
-            if !candidates {
+            let gains = behavior
+                .target_turn_gain_cost
+                .is_some_and(|m| js::truthy_number(m.0));
+            let mut found = false;
+            for entry in &self.state.factions {
+                let Some(ambassador) = entry
+                    .ambassador_instance_id
+                    .as_deref()
+                    .filter(|id| !entry.eliminated && !id.is_empty())
+                    .and_then(|id| self.state.instances.get(id))
+                else {
+                    continue;
+                };
+                if self.event_additional_target_legal(actor, behavior, ambassador, None)?
+                    && (!gains
+                        || self.actor_spendable(actor)?
+                            >= self.event_influence_cost(actor, card, Some(&ambassador.id))?)
+                {
+                    found = true;
+                    break;
+                }
+            }
+            if !found {
                 return Ok(false);
             }
-            return unsupported("eventAdditionalTargetLegal");
         }
         if behavior.feint.unwrap_or(false) {
             return unsupported("feintConflicts");

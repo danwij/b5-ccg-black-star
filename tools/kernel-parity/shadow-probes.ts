@@ -337,6 +337,31 @@ const answerSponsorship = (copy: Engine, actor: string, card: CardInstance, defi
   if (open) answered.push(`open:${String(open)}`);
   return answered;
 };
+// Hand events played on a readied copy, then answers to their prompts. Arguments are the seat,
+// the card, the option picked and the number of answers.
+const playAnswers = (engine: Engine): ProbeArgument[][] => playStarts(engine).slice(0, 16)
+  .flatMap(([actor, card]) => [[0, 5], [1, 5], [3, 5], [0, 1]].map(([pick, steps]) => [actor!, card!, same(pick), same(steps)]));
+const answerPlay = (copy: Engine, actor: string, card: CardInstance, pick: number, steps: number) => {
+  const e = internal(copy);
+  copy.state.pending = null;
+  readyBoard(copy);
+  e.beginPlay!(actor, card.id);
+  const answered: string[] = [];
+  const flows = ["target", "event-chosen-influence", "event-strength-choice", "event-rotation-cost", "player-intervention-prevent", "player-intervention-discard"];
+  for (let step = 0; step < steps; step++) {
+    const pending = copy.state.pending as PendingChoice | null;
+    const flow = String(pending?.resume.flow);
+    if (!pending || !flows.includes(flow)) break;
+    const option = pending.options[pick % pending.options.length];
+    if (!option) break;
+    const error = e.submitChoice!(pending.chooserSeat, { decisionId: pending.decisionId, optionIds: [option.id] }) as { message: string } | null;
+    if (error) { answered.push(error.message); break; }
+    answered.push(flow);
+  }
+  const open = (copy.state.pending as PendingChoice | null)?.resume.flow;
+  if (open) answered.push(`open:${String(open)}`);
+  return answered;
+};
 // Each enhancement in hand or in play with each card on the board, at most 64 pairs spread over
 // the enhancements.
 const attachmentPairs = (engine: Engine): ProbeArgument[][] => {
@@ -934,6 +959,7 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "beginPlayReadied", variantOf: "beginPlay", mutates: true, calls: playStarts, run: playProbe("beginPlay", true) },
   { method: "finishPlay", mutates: true, calls: playFinishes, run: playProbe("finishPlay", false) },
   { method: "finishPlayReadied", variantOf: "finishPlay", mutates: true, calls: playFinishes, run: playProbe("finishPlay", true) },
+  { method: "playAnswer", variantOf: "beginPlay", mutates: true, calls: playAnswers, run: answerPlay },
   // A sponsorship on a copy: the prompt or the whole entry that follows.
   { method: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", false) },
   { method: "beginSponsorReadied", variantOf: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", true) },
