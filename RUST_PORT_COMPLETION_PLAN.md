@@ -803,6 +803,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   1. Event reversal choices and attacks outside a conflict.
   2. Casualty aftermaths (`prepareCasualtyAftermath`).
   3. The character replacement menu options (`canNamedReplace`) and `foreignCharacterActions`.
+- **Merged with milestone 27** (`.b5-experiments/spine-20261125/merge27-28-20261128/wide1`, the same 54 files and 2,118 tests, run in a clean worktree with `@b5/*` aliased to its own sources): setup 9,346 of 9,346; match starts 1,830 of 1,832; gameplay commands 6,868 of 7,374 (was 6,698 after the milestone 25 and 26 merge); 0 divergences, projections included; `play` 247 of 376; `sponsor` 703 of 718; `activate` 275 of 326; `aftermath` 174 of 248; `attack:` 836 of 951; `pass` 180 of 195; no probe divergence or Rust error. Clippy (plain and `--all-targets`) clean; `cargo test` 153 passed. 2,116 of 2,118 tests passed; the two failures were the `public-action-sandbox` planner tests (the native follow-up recruit and the lead-then-participate plan), which picked the weaker option. Alone with the shadow they failed again (47 of 49, `sandbox-alone`); alone without it all 49 passed (`sandbox-noshadow`). The merge changes no TypeScript, and milestone 28 had the file pass 49 of 49 with the shadow, so this is the known planner deadline flake under shadow overhead.
 
 Step 1 implemented this design:
 
