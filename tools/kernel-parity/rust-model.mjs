@@ -597,6 +597,11 @@ for (const def of live) {
   ].join("\n"));
 }
 
+// Structs whose optional struct-typed parts are boxed. A card instance has dozens of optional parts,
+// most of them absent on most cards; inline they make every `CardInstance` about 12 KB, which every
+// state copy moves once per card. Boxed, an absent part is 8 bytes.
+const BOXED_OPTIONAL_PARTS = new Set(["CardInstance"]);
+const kindOf = new Map(live.map(def => [def.id, def.kind]));
 const blocks = [];
 for (const def of live) {
   const name = nameOf.get(def.id);
@@ -604,7 +609,9 @@ for (const def of live) {
   if (def.kind === "struct") {
     const lines = [`/// ${origin}`, "#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]", "#[serde(deny_unknown_fields)]", `pub struct ${name} {`];
     for (const field of def.fields) {
-      const inner = rustType(field.ty, def.id);
+      let inner = rustType(field.ty, def.id);
+      if (BOXED_OPTIONAL_PARTS.has(name) && (field.optional || field.nullable) && field.ty.k === "def"
+        && kindOf.get(canonical(field.ty.id)) === "struct" && !inner.startsWith("Box<")) inner = `Box<${inner}>`;
       const attributes = [`rename = ${quote(field.name)}`];
       let type = inner;
       if (field.optional) {

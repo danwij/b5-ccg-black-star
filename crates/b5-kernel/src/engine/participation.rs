@@ -14,6 +14,7 @@
 //! so it is absent here, and the read-scope caches only memoize, so these translations compute
 //! directly.
 
+use super::content::BehaviorCow;
 use super::{
     Engine,
     blanking::unstuck_placeholder,
@@ -23,13 +24,12 @@ use super::{
     stat_reads::{conflict_targets_controller, leaders_for_fleet, led_fleet_ids},
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, Behavior, CardInstance, CardType, Commitment, CommitmentRole,
+    AbilityName, ActionGrantKind, CardInstance, CardType, Commitment, CommitmentRole,
     ConflictBehavior, ConflictBehaviorSearchOutcome, ConflictState, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementBehaviorAttachmentPolicy, MarkName, NativeCharacterActionKind, OngoingCardPolicy,
     ResponseCardPolicy, ShadowOrVorlon, SupportOrOppose, TurnRuleKind, ZoneName,
 };
 use serde_json::{Value, json};
-use std::borrow::Cow;
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
     if condition {
@@ -115,13 +115,13 @@ impl Chosen {
 // ts: getBehavior(conflict.behaviorId)
 pub(crate) fn printed_conflict(
     conflict: &ConflictState,
-) -> EngineResult<Option<Cow<'static, Behavior>>> {
+) -> EngineResult<Option<BehaviorCow>> {
     super::content::get_behavior(Some(&conflict.behavior_id))
 }
 
-pub(crate) fn conflict_part<'b>(
-    behavior: &'b Option<Cow<'static, Behavior>>,
-) -> Option<&'b ConflictBehavior> {
+pub(crate) fn conflict_part(
+    behavior: &Option<BehaviorCow>,
+) -> Option<&ConflictBehavior> {
     behavior.as_ref().and_then(|b| b.conflict.as_ref())
 }
 
@@ -430,7 +430,7 @@ impl Engine {
         &self,
         conflict: &ConflictState,
         recipient: &CardInstance,
-    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    ) -> EngineResult<Option<BehaviorCow>> {
         let source_id = match conflict.card_instance_id.as_deref().filter(|id| !id.is_empty()) {
             Some(id) => Some(id),
             None => conflict

@@ -189,9 +189,9 @@ impl Engine {
                 != Some(host_generation)
             {
                 let goal = if host_neutralized { "missed" } else { "acting" };
-                source.recovery_data = Some(literal::<CardInstanceRecoveryData>(
+                source.recovery_data = Some(Box::new(literal::<CardInstanceRecoveryData>(
                     json!({ "hostGeneration": host_generation, "goal": goal }),
-                )?);
+                )?));
             }
             if let Some(data) = source.recovery_data.as_mut() {
                 if host_neutralized && data.goal.as_deref() == Some("acting") {

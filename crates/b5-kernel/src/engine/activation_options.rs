@@ -364,7 +364,7 @@ impl Engine {
             "activatedTargetLegal: a continuity card",
         )?;
         let behavior = self.behavior(source)?;
-        let behavior = behavior.as_deref();
+        let behavior = behavior.as_deref().map(|behavior| &**behavior);
         if !self.source_restriction_allows(actor, source, behavior, ability, target)? {
             return Ok(false);
         }

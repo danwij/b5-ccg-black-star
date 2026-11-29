@@ -24,15 +24,27 @@ impl Engine {
                 EngineError::Rejected(format!("Missing definition {}.", card.definition_id))
             })?;
         let mut definition = self.reader().effective_instance_definition(card, base)?;
-        let reference = definition
-            .behavior_refs_by_ruleset
-            .get(&self.state.manifest.ruleset_id)
-            .map(String::as_str);
-        let group = get_behavior(reference)?
-            .and_then(|behavior| behavior.character.as_ref()?.personality_group.clone())
-            .filter(|group| !group.is_empty());
-        if let Some(group) = group {
-            definition.to_mut().personality_key = Some(group);
+        // The catalog's own printing with a personality group: borrow the copy the content made
+        // once (`Content::personalized`) instead of copying the definition on every read.
+        let personalized = matches!(&definition, Cow::Borrowed(read) if std::ptr::eq(*read, base))
+            .then(|| {
+                self.content
+                    .personalized(&self.state.manifest.ruleset_id, &card.definition_id)
+            })
+            .flatten();
+        if let Some(personalized) = personalized {
+            definition = Cow::Borrowed(personalized);
+        } else {
+            let reference = definition
+                .behavior_refs_by_ruleset
+                .get(&self.state.manifest.ruleset_id)
+                .map(String::as_str);
+            let group = get_behavior(reference)?
+                .and_then(|behavior| behavior.character.as_ref()?.personality_group.clone())
+                .filter(|group| !group.is_empty());
+            if let Some(group) = group {
+                definition.to_mut().personality_key = Some(group);
+            }
         }
         let unique = self
             .state

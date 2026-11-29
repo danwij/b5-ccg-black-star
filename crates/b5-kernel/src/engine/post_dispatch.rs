@@ -65,13 +65,13 @@ impl Engine {
                         .is_some_and(|start| play.sequence > start.sequence)
                 });
             let definition = source
-                .and_then(|source| source.event_definition_snapshot.clone())
+                .and_then(|source| source.event_definition_snapshot.as_deref().cloned())
                 .or_else(|| self.content.definition(&play.definition_id).cloned());
             let paid = source
                 .and_then(|source| source.event_application_actual.as_ref())
                 .map_or(play.influence_paid, |actual| actual.amount);
             let mut context = source
-                .and_then(|source| source.event_application_draft.clone())
+                .and_then(|source| source.event_application_draft.as_deref().cloned())
                 .unwrap_or(EventApplicationContext {
                     amount: paid,
                     effect_text_paid: None,

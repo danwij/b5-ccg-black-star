@@ -5,29 +5,69 @@ use crate::model::{Behavior, CardDefinition, JsNumber};
 use indexmap::IndexMap;
 use serde::Deserialize;
 use serde_json::{Map, Value};
-use std::{borrow::Cow, collections::HashMap, sync::OnceLock};
+use std::{
+    borrow::Cow,
+    collections::HashMap,
+    sync::{Mutex, OnceLock},
+};
 
 /// The match's card catalog, in the TypeScript `Map`'s insertion order.
 #[derive(Debug, Clone, Default)]
 pub struct Content {
     catalog: IndexMap<String, CardDefinition>,
+    /// Ruleset, then definition ID: the definition with its behavior's personality group as
+    /// `personalityKey` (`Engine.def`), for every definition whose behavior has one. Both inputs
+    /// are fixed content, so `def` borrows these instead of copying the definition on each read.
+    personalized: HashMap<String, HashMap<String, CardDefinition>>,
 }
 
 impl Content {
     /// Type a catalog as the resident addon receives it (`eventCatalog`).
     pub fn from_catalog(catalog: &Map<String, Value>) -> EngineResult<Self> {
-        let mut typed = IndexMap::with_capacity(catalog.len());
+        let mut typed: IndexMap<String, CardDefinition> = IndexMap::with_capacity(catalog.len());
         for (id, definition) in catalog {
             let definition = serde_json::from_value(definition.clone())
                 .map_err(|error| EngineError::InvalidContent(format!("catalog {id}: {error}")))?;
             typed.insert(id.clone(), definition);
         }
-        Ok(Self { catalog: typed })
+        let mut personalized: HashMap<String, HashMap<String, CardDefinition>> = HashMap::new();
+        for (id, definition) in &typed {
+            for (ruleset, reference) in definition.behavior_refs_by_ruleset.iter() {
+                // A reference `get_behavior` refuses gets no entry, so `def` still reports it.
+                let Ok(Some(behavior)) = get_behavior(Some(reference)) else {
+                    continue;
+                };
+                let Some(group) = behavior
+                    .character
+                    .as_ref()
+                    .and_then(|character| character.personality_group.clone())
+                    .filter(|group| !group.is_empty())
+                else {
+                    continue;
+                };
+                let mut copy = definition.clone();
+                copy.personality_key = Some(group);
+                personalized
+                    .entry(ruleset.clone())
+                    .or_default()
+                    .insert(id.clone(), copy);
+            }
+        }
+        Ok(Self {
+            catalog: typed,
+            personalized,
+        })
     }
 
     /// `catalog.get(id)`.
     pub fn definition(&self, id: &str) -> Option<&CardDefinition> {
         self.catalog.get(id)
+    }
+
+    /// The catalog definition `id` with its personality group applied under `ruleset`, when its
+    /// behavior there has one.
+    pub fn personalized(&self, ruleset: &str, id: &str) -> Option<&CardDefinition> {
+        self.personalized.get(ruleset)?.get(id)
     }
 
     /// Every definition in catalog order (`deps.catalog.values()`).
@@ -43,10 +83,15 @@ struct WirePack {
     behaviors: Vec<Behavior>,
 }
 
+/// A card's behavior as the engine reads it: borrowed from the rule pack, or built for the card.
+/// The behavior is boxed because `Behavior` holds every optional part inline (about 27 KB), and a
+/// `Cow<'static, Behavior>` moves all of it on every return even when it only borrows.
+pub type BehaviorCow = Cow<'static, Box<Behavior>>;
+
 // ts: behaviorRegistry (packages/card-behaviors/src/rule-pack.ts)
 /// Behaviors by ID and by alias, from the same pack the TypeScript build loads.
-fn registry() -> EngineResult<&'static HashMap<String, Behavior>> {
-    static REGISTRY: OnceLock<Result<HashMap<String, Behavior>, String>> = OnceLock::new();
+fn registry() -> EngineResult<&'static HashMap<String, Box<Behavior>>> {
+    static REGISTRY: OnceLock<Result<HashMap<String, Box<Behavior>>, String>> = OnceLock::new();
     REGISTRY
         .get_or_init(|| {
             let pack: WirePack = serde_json::from_str(include_str!(
@@ -58,7 +103,7 @@ fn registry() -> EngineResult<&'static HashMap<String, Behavior>> {
                 if behavior.id.is_empty() || by_id.contains_key(&behavior.id) {
                     return Err("Invalid or duplicate card behavior ID.".to_owned());
                 }
-                by_id.insert(behavior.id.clone(), behavior);
+                by_id.insert(behavior.id.clone(), Box::new(behavior));
             }
             let mut aliased = Vec::with_capacity(pack.aliases.len());
             for (alias, target) in pack.aliases {
@@ -201,10 +246,37 @@ fn safe_integer(digits: &str) -> Option<f64> {
 }
 
 // ts: getBehavior (packages/card-behaviors/src/index.ts)
-pub fn get_behavior(id: Option<&str>) -> EngineResult<Option<Cow<'static, Behavior>>> {
+/// A copied-text or priced generic-event reference builds a new behavior from the static pack;
+/// each distinct reference is built once and kept for the process, so later reads borrow it
+/// instead of copying a whole behavior. Plain references already borrow the pack.
+pub fn get_behavior(id: Option<&str>) -> EngineResult<Option<BehaviorCow>> {
     let Some(id) = id.filter(|id| !id.is_empty()) else {
         return Ok(None);
     };
+    if !id.starts_with("copied-text:") && !id.contains("@cost=") {
+        return compute_behavior(id);
+    }
+    // The pack is fixed for the process, so a built behavior never changes; the references come
+    // from the catalog, so the kept set is bounded by its distinct printings.
+    type Built = HashMap<String, Option<&'static Box<Behavior>>>;
+    static BUILT: OnceLock<Mutex<Built>> = OnceLock::new();
+    let built = BUILT.get_or_init(|| Mutex::new(HashMap::new()));
+    let poisoned = || EngineError::Invariant("the built behavior cache lock");
+    if let Some(kept) = built.lock().map_err(|_| poisoned())?.get(id) {
+        return Ok(kept.map(Cow::Borrowed));
+    }
+    // Built outside the lock: a copied-text reference reads its donor through `get_behavior`.
+    let kept: Option<&'static Box<Behavior>> = match compute_behavior(id)? {
+        None => None,
+        Some(Cow::Borrowed(behavior)) => Some(behavior),
+        Some(Cow::Owned(behavior)) => Some(Box::leak(Box::new(behavior))),
+    };
+    let mut built = built.lock().map_err(|_| poisoned())?;
+    Ok(built.entry(id.to_owned()).or_insert(kept).map(Cow::Borrowed))
+}
+
+/// `getBehavior` for a non-empty reference, building copied-text and priced behaviors anew.
+fn compute_behavior(id: &str) -> EngineResult<Option<BehaviorCow>> {
     let registry = registry()?;
     if let Some(spec) = id.strip_prefix("copied-text:") {
         // A malformed reference makes TypeScript's JSON.parse throw with an engine-specific message.

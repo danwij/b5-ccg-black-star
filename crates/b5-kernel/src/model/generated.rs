@@ -8023,55 +8023,55 @@ pub struct ConflictPolicyEffect {
 #[serde(deny_unknown_fields)]
 pub struct CardInstance {
     #[serde(rename = "directedEventPlan", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub directed_event_plan: Option<CardInstanceDirectedEventPlan>,
+    pub directed_event_plan: Option<Box<CardInstanceDirectedEventPlan>>,
     #[serde(rename = "eventDefinitionSnapshot", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub event_definition_snapshot: Option<CardDefinition>,
+    pub event_definition_snapshot: Option<Box<CardDefinition>>,
     #[serde(rename = "eventApplicationDraft", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub event_application_draft: Option<EventApplicationContext>,
+    pub event_application_draft: Option<Box<EventApplicationContext>>,
     #[serde(rename = "eventApplicationStart", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub event_application_start: Option<CardInstanceEventApplicationStart>,
+    pub event_application_start: Option<Box<CardInstanceEventApplicationStart>>,
     #[serde(rename = "eventApplicationActual", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub event_application_actual: Option<CardInstanceEventApplicationActual>,
+    pub event_application_actual: Option<Box<CardInstanceEventApplicationActual>>,
     #[serde(rename = "copiedApplication", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub copied_application: Option<CardInstanceCopiedApplication>,
+    pub copied_application: Option<Box<CardInstanceCopiedApplication>>,
     #[serde(rename = "premonitionStored", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub premonition_stored: Option<CardInstancePremonitionStored>,
+    pub premonition_stored: Option<Box<CardInstancePremonitionStored>>,
     #[serde(rename = "unstuckInTime", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub unstuck_in_time: Option<CardInstanceUnstuckInTime>,
+    pub unstuck_in_time: Option<Box<CardInstanceUnstuckInTime>>,
     #[serde(rename = "valariusFaction", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub valarius_faction: Option<CardInstanceValariusFaction>,
+    pub valarius_faction: Option<Box<CardInstanceValariusFaction>>,
     #[serde(rename = "loyaltyPendingBid", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub loyalty_pending_bid: Option<CardInstanceLoyaltyPendingBid>,
+    pub loyalty_pending_bid: Option<Box<CardInstanceLoyaltyPendingBid>>,
     #[serde(rename = "hiddenAgentTarget", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub hidden_agent_target: Option<String>,
     #[serde(rename = "copiedCard", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub copied_card: Option<CardInstanceCopiedCard>,
+    pub copied_card: Option<Box<CardInstanceCopiedCard>>,
     #[serde(rename = "psychedelicBeneficiary", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub psychedelic_beneficiary: Option<CardInstancePsychedelicBeneficiary>,
+    pub psychedelic_beneficiary: Option<Box<CardInstancePsychedelicBeneficiary>>,
     #[serde(rename = "psychedelicHostGeneration", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub psychedelic_host_generation: Option<i64>,
     #[serde(rename = "alienTransferStamp", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub alien_transfer_stamp: Option<String>,
     #[serde(rename = "defenseTreaty", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub defense_treaty: Option<CardInstanceDefenseTreaty>,
+    pub defense_treaty: Option<Box<CardInstanceDefenseTreaty>>,
     #[serde(rename = "entryPromotionApplications", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub entry_promotion_applications: Option<CardInstanceEntryPromotionApplications>,
+    pub entry_promotion_applications: Option<Box<CardInstanceEntryPromotionApplications>>,
     #[serde(rename = "leadersWorldHiveAttachments", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub leaders_world_hive_attachments: Option<CardInstanceLeadersWorldHiveAttachments>,
+    pub leaders_world_hive_attachments: Option<Box<CardInstanceLeadersWorldHiveAttachments>>,
     #[serde(rename = "leadersWorldHive", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub leaders_world_hive: Option<CardInstanceLeadersWorldHive>,
+    pub leaders_world_hive: Option<Box<CardInstanceLeadersWorldHive>>,
     #[serde(rename = "leadersWorldTheo", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub leaders_world_theo: Option<CardInstanceLeadersWorldTheo>,
+    pub leaders_world_theo: Option<Box<CardInstanceLeadersWorldTheo>>,
     #[serde(rename = "entryPromotionRumor", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub entry_promotion_rumor: Option<CardInstanceEntryPromotionRumor>,
+    pub entry_promotion_rumor: Option<Box<CardInstanceEntryPromotionRumor>>,
     #[serde(rename = "entryPromotionChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub entry_promotion_choice: Option<CardInstanceEntryPromotionChoice>,
+    pub entry_promotion_choice: Option<Box<CardInstanceEntryPromotionChoice>>,
     #[serde(rename = "plagueReturn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub plague_return: Option<CardInstancePlagueReturn>,
+    pub plague_return: Option<Box<CardInstancePlagueReturn>>,
     #[serde(rename = "entryPromotionPresident", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub entry_promotion_president: Option<CardInstanceEntryPromotionPresident>,
+    pub entry_promotion_president: Option<Box<CardInstanceEntryPromotionPresident>>,
     #[serde(rename = "combatSearchPlan", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub combat_search_plan: Option<CardInstanceCombatSearchPlan>,
+    pub combat_search_plan: Option<Box<CardInstanceCombatSearchPlan>>,
     #[serde(rename = "demonstrativeVictims", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub demonstrative_victims: Option<Vec<String>>,
     #[serde(rename = "shadowwatchSupport", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8079,51 +8079,51 @@ pub struct CardInstance {
     #[serde(rename = "masterRacePermission", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub master_race_permission: Option<Vec<CardInstanceMasterRacePermission>>,
     #[serde(rename = "oqmPayment", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub oqm_payment: Option<CardInstanceOqmPayment>,
+    pub oqm_payment: Option<Box<CardInstanceOqmPayment>>,
     #[serde(rename = "cyborgReconstruction", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub cyborg_reconstruction: Option<PublicCardAbilities>,
+    pub cyborg_reconstruction: Option<Box<PublicCardAbilities>>,
     #[serde(rename = "cyborgDamage", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub cyborg_damage: Option<JsNumber>,
     #[serde(rename = "fastTransport", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub fast_transport: Option<CardInstanceFastTransport>,
+    pub fast_transport: Option<Box<CardInstanceFastTransport>>,
     #[serde(rename = "continuityInjuryCovered", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub continuity_injury_covered: Option<bool>,
     #[serde(rename = "continuityObserverTarget", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub continuity_observer_target: Option<CardInstanceContinuityObserverTarget>,
+    pub continuity_observer_target: Option<Box<CardInstanceContinuityObserverTarget>>,
     #[serde(rename = "continuityWithinPayment", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub continuity_within_payment: Option<CardInstanceContinuityWithinPayment>,
+    pub continuity_within_payment: Option<Box<CardInstanceContinuityWithinPayment>>,
     #[serde(rename = "continuityInertia", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub continuity_inertia: Option<CardInstanceContinuityInertia>,
+    pub continuity_inertia: Option<Box<CardInstanceContinuityInertia>>,
     #[serde(rename = "continuityReturn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub continuity_return: Option<CardInstanceContinuityReturn>,
+    pub continuity_return: Option<Box<CardInstanceContinuityReturn>>,
     #[serde(rename = "continuityStops", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub continuity_stops: Option<CardInstanceContinuityStops>,
+    pub continuity_stops: Option<Box<CardInstanceContinuityStops>>,
     #[serde(rename = "continuityHeavyExempt", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub continuity_heavy_exempt: Option<Vec<CardInstanceContinuityHeavyExempt>>,
     #[serde(rename = "responseKulanLease", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub response_kulan_lease: Option<CardInstanceResponseKulanLease>,
+    pub response_kulan_lease: Option<Box<CardInstanceResponseKulanLease>>,
     #[serde(rename = "responseSelection", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub response_selection: Option<CardInstanceResponseSelection>,
+    pub response_selection: Option<Box<CardInstanceResponseSelection>>,
     #[serde(rename = "responseRecalled", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub response_recalled: Option<CardInstanceResponseRecalled>,
+    pub response_recalled: Option<Box<CardInstanceResponseRecalled>>,
     #[serde(rename = "universalAbility", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub universal_ability: Option<AbilityName>,
     #[serde(rename = "upgradeMarkPayment", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub upgrade_mark_payment: Option<IdGeneration>,
+    pub upgrade_mark_payment: Option<Box<IdGeneration>>,
     #[serde(rename = "seasonsExclusions", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub seasons_exclusions: Option<Vec<CardInstanceSeasonsExclusions>>,
     #[serde(rename = "recoveryEventChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub recovery_event_choice: Option<CardInstanceRecoveryEventChoice>,
+    pub recovery_event_choice: Option<Box<CardInstanceRecoveryEventChoice>>,
     #[serde(rename = "tacticalEventChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub tactical_event_choice: Option<CardInstanceTacticalEventChoice>,
+    pub tactical_event_choice: Option<Box<CardInstanceTacticalEventChoice>>,
     #[serde(rename = "majorAgendaGeneration", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub major_agenda_generation: Option<JsNumber>,
     #[serde(rename = "entryPolicyChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub entry_policy_choice: Option<CardInstanceEntryPolicyChoice>,
+    pub entry_policy_choice: Option<Box<CardInstanceEntryPolicyChoice>>,
     #[serde(rename = "eventIrreversibleReason", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub event_irreversible_reason: Option<String>,
     #[serde(rename = "factionEventChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub faction_event_choice: Option<CardInstanceFactionEventChoice>,
+    pub faction_event_choice: Option<Box<CardInstanceFactionEventChoice>>,
     #[serde(rename = "resignedTurns", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub resigned_turns: Option<JsNumber>,
     #[serde(rename = "eventReadyLocks", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8131,35 +8131,35 @@ pub struct CardInstance {
     #[serde(rename = "aftermathBans", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub aftermath_bans: Option<Vec<IdGenerationTurn>>,
     #[serde(rename = "participantTacticChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub participant_tactic_choice: Option<CardInstanceParticipantTacticChoice>,
+    pub participant_tactic_choice: Option<Box<CardInstanceParticipantTacticChoice>>,
     #[serde(rename = "entryEventChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub entry_event_choice: Option<CardInstanceEntryEventChoice>,
+    pub entry_event_choice: Option<Box<CardInstanceEntryEventChoice>>,
     #[serde(rename = "chrysalisChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub chrysalis_choice: Option<CardInstanceChrysalisChoice>,
+    pub chrysalis_choice: Option<Box<CardInstanceChrysalisChoice>>,
     #[serde(rename = "bluffRevealBan", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub bluff_reveal_ban: Option<CardInstanceBluffRevealBan>,
+    pub bluff_reveal_ban: Option<Box<CardInstanceBluffRevealBan>>,
     #[serde(rename = "assemblyChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub assembly_choice: Option<CardInstanceAssemblyChoice>,
+    pub assembly_choice: Option<Box<CardInstanceAssemblyChoice>>,
     #[serde(rename = "goodPressSelection", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub good_press_selection: Option<CardInstanceGoodPressSelection>,
+    pub good_press_selection: Option<Box<CardInstanceGoodPressSelection>>,
     #[serde(rename = "retrievedSponsorHalf", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub retrieved_sponsor_half: Option<CardInstanceRetrievedSponsorHalf>,
+    pub retrieved_sponsor_half: Option<Box<CardInstanceRetrievedSponsorHalf>>,
     #[serde(rename = "shadowWarSponsorship", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub shadow_war_sponsorship: Option<CardInstanceShadowWarSponsorship>,
+    pub shadow_war_sponsorship: Option<Box<CardInstanceShadowWarSponsorship>>,
     #[serde(rename = "changelingNet", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub changeling_net: Option<CardInstanceChangelingNet>,
+    pub changeling_net: Option<Box<CardInstanceChangelingNet>>,
     #[serde(rename = "droneFleetPlan", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub drone_fleet_plan: Option<CardInstanceDroneFleetPlan>,
+    pub drone_fleet_plan: Option<Box<CardInstanceDroneFleetPlan>>,
     #[serde(rename = "shadowOfShadowSelectedSource", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub shadow_of_shadow_selected_source: Option<CardInstanceShadowOfShadowSelectedSource>,
+    pub shadow_of_shadow_selected_source: Option<Box<CardInstanceShadowOfShadowSelectedSource>>,
     #[serde(rename = "shadowOfShadowAdmission", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub shadow_of_shadow_admission: Option<CardInstanceShadowOfShadowAdmission>,
+    pub shadow_of_shadow_admission: Option<Box<CardInstanceShadowOfShadowAdmission>>,
     #[serde(rename = "alwynAbility", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub alwyn_ability: Option<AbilityName>,
     #[serde(rename = "groupSuppressions", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub group_suppressions: Option<Vec<CardInstanceGroupSuppressions>>,
     #[serde(rename = "providedHostMarksState", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub provided_host_marks_state: Option<CardInstanceProvidedHostMarksState>,
+    pub provided_host_marks_state: Option<Box<CardInstanceProvidedHostMarksState>>,
     #[serde(rename = "providedAmbassadorMarks", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub provided_ambassador_marks: Option<JsRecord<CardInstanceProvidedHostMarksState>>,
     #[serde(rename = "publicDeclarationKey", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8169,7 +8169,7 @@ pub struct CardInstance {
     #[serde(rename = "contingencyHostGeneration", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub contingency_host_generation: Option<i64>,
     #[serde(rename = "politicalEventChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub political_event_choice: Option<CardInstancePoliticalEventChoice>,
+    pub political_event_choice: Option<Box<CardInstancePoliticalEventChoice>>,
     #[serde(rename = "sponsorshipInvestment", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub sponsorship_investment: Option<i64>,
     #[serde(rename = "quotedInvestment", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8183,7 +8183,7 @@ pub struct CardInstance {
     #[serde(rename = "actionStartPaymentTurn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub action_start_payment_turn: Option<JsNumber>,
     #[serde(rename = "abilityZeroUntilTurn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub ability_zero_until_turn: Option<PublicCardAbilities>,
+    pub ability_zero_until_turn: Option<Box<PublicCardAbilities>>,
     #[serde(rename = "actionDutyPaid", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub action_duty_paid: Option<JsRecord<i64>>,
     #[serde(rename = "actionDutyOffered", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8193,7 +8193,7 @@ pub struct CardInstance {
     #[serde(rename = "drawUpkeepTurn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub draw_upkeep_turn: Option<JsNumber>,
     #[serde(rename = "turnSponsorDiscount", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub turn_sponsor_discount: Option<CardInstanceTurnSponsorDiscount>,
+    pub turn_sponsor_discount: Option<Box<CardInstanceTurnSponsorDiscount>>,
     #[serde(rename = "replacementTreatmentPending", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub replacement_treatment_pending: Option<bool>,
     #[serde(rename = "rowRevision", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8201,21 +8201,21 @@ pub struct CardInstance {
     #[serde(rename = "discardedFromPlay", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub discarded_from_play: Option<bool>,
     #[serde(rename = "peaceTensionChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub peace_tension_choice: Option<CardInstancePeaceTensionChoice>,
+    pub peace_tension_choice: Option<Box<CardInstancePeaceTensionChoice>>,
     #[serde(rename = "tableDrawLossTurn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub table_draw_loss_turn: Option<JsNumber>,
     #[serde(rename = "medicalTreatment", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub medical_treatment: Option<CardInstanceMedicalTreatment>,
+    pub medical_treatment: Option<Box<CardInstanceMedicalTreatment>>,
     #[serde(rename = "medicalSelection", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub medical_selection: Option<CardInstanceMedicalSelection>,
+    pub medical_selection: Option<Box<CardInstanceMedicalSelection>>,
     #[serde(rename = "casualtySelection", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub casualty_selection: Option<CardInstanceCasualtySelection>,
+    pub casualty_selection: Option<Box<CardInstanceCasualtySelection>>,
     #[serde(rename = "neutralizationBlanking", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub neutralization_blanking: Option<Vec<CardInstanceNeutralizationBlanking>>,
     #[serde(rename = "lastDamageTurn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub last_damage_turn: Option<i64>,
     #[serde(rename = "normalDamageTaken", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub normal_damage_taken: Option<CardInstanceNormalDamageTaken>,
+    pub normal_damage_taken: Option<Box<CardInstanceNormalDamageTaken>>,
     #[serde(rename = "eventTreatmentTargets", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub event_treatment_targets: Option<Vec<IdGeneration>>,
     #[serde(rename = "conflictContingencyId", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8235,21 +8235,21 @@ pub struct CardInstance {
     #[serde(rename = "globalDrawUses", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub global_draw_uses: Option<Vec<CardInstanceGlobalDrawUses>>,
     #[serde(rename = "sponsorshipLocationUse", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub sponsorship_location_use: Option<CardInstanceSponsorshipLocationUse>,
+    pub sponsorship_location_use: Option<Box<CardInstanceSponsorshipLocationUse>>,
     #[serde(rename = "sourceChaosDiscount", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub source_chaos_discount: Option<CardInstanceSourceChaosDiscount>,
+    pub source_chaos_discount: Option<Box<CardInstanceSourceChaosDiscount>>,
     #[serde(rename = "sponsoredIrrevocable", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub sponsored_irrevocable: Option<CharacterSearchRequestDoomedTrace>,
+    pub sponsored_irrevocable: Option<Box<CharacterSearchRequestDoomedTrace>>,
     #[serde(rename = "chosenAttackTargetLabel", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub chosen_attack_target_label: Option<String>,
     #[serde(rename = "searchMagicSupport", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub search_magic_support: Option<CardInstanceBluffRevealBan>,
+    pub search_magic_support: Option<Box<CardInstanceBluffRevealBan>>,
     #[serde(rename = "politicsSideRace", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub politics_side_race: Option<String>,
     #[serde(rename = "politicsRefuge", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub politics_refuge: Option<Vec<CardInstancePoliticsRefuge>>,
     #[serde(rename = "colonyTextPermission", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub colony_text_permission: Option<CardInstanceColonyTextPermission>,
+    pub colony_text_permission: Option<Box<CardInstanceColonyTextPermission>>,
     #[serde(rename = "agendaVictoryHome", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub agenda_victory_home: Option<Vec<CardInstanceAgendaVictoryHome>>,
     #[serde(rename = "agendaVictoryHomeCaptureRevision", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8263,11 +8263,11 @@ pub struct CardInstance {
     #[serde(rename = "reactionOpposeOnly", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub reaction_oppose_only: Option<Vec<CardInstanceReactionOpposeOnly>>,
     #[serde(rename = "reactionEntryApplications", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub reaction_entry_applications: Option<CardInstanceReactionEntryApplications>,
+    pub reaction_entry_applications: Option<Box<CardInstanceReactionEntryApplications>>,
     #[serde(rename = "aidEntryPaid", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub aid_entry_paid: Option<CardInstanceTurnSponsorDiscount>,
+    pub aid_entry_paid: Option<Box<CardInstanceTurnSponsorDiscount>>,
     #[serde(rename = "unsungHostDiversions", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub unsung_host_diversions: Option<CardInstanceUnsungHostDiversions>,
+    pub unsung_host_diversions: Option<Box<CardInstanceUnsungHostDiversions>>,
     #[serde(rename = "contextualMarkGrants", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub contextual_mark_grants: Option<Vec<ContextualMarkGrant>>,
     #[serde(rename = "activeIsaAftermathPolicy", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8285,11 +8285,11 @@ pub struct CardInstance {
     #[serde(rename = "resolutionDamageTurn", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub resolution_damage_turn: Option<JsNumber>,
     #[serde(rename = "agendaRoundData", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub agenda_round_data: Option<CardInstanceAgendaRoundData>,
+    pub agenda_round_data: Option<Box<CardInstanceAgendaRoundData>>,
     #[serde(rename = "effectCounters", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub effect_counters: Option<JsRecord<i64>>,
     #[serde(rename = "isaEnhancementRelay", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub isa_enhancement_relay: Option<IsaEnhancementRelay>,
+    pub isa_enhancement_relay: Option<Box<IsaEnhancementRelay>>,
     #[serde(rename = "uncontrolledGlobal", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub uncontrolled_global: Option<bool>,
     #[serde(rename = "activationTargetUses", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8297,7 +8297,7 @@ pub struct CardInstance {
     #[serde(rename = "chosenSponsorshipRace", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub chosen_sponsorship_race: Option<String>,
     #[serde(rename = "hostAbilitySnapshot", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub host_ability_snapshot: Option<CardInstanceHostAbilitySnapshot>,
+    pub host_ability_snapshot: Option<Box<CardInstanceHostAbilitySnapshot>>,
     #[serde(rename = "constructionTokens", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub construction_tokens: Option<i64>,
     #[serde(rename = "fleetMode", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8325,9 +8325,9 @@ pub struct CardInstance {
     #[serde(rename = "selectedAttackId", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub selected_attack_id: Option<String>,
     #[serde(rename = "selectedParticipation", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub selected_participation: Option<CardInstanceSelectedParticipation>,
+    pub selected_participation: Option<Box<CardInstanceSelectedParticipation>>,
     #[serde(rename = "promotionFleetChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub promotion_fleet_choice: Option<CardInstancePromotionFleetChoice>,
+    pub promotion_fleet_choice: Option<Box<CardInstancePromotionFleetChoice>>,
     #[serde(rename = "abilityConversions", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub ability_conversions: Option<Vec<CardInstanceAbilityConversions>>,
     #[serde(rename = "rotationSequence", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8337,11 +8337,11 @@ pub struct CardInstance {
     #[serde(rename = "temporaryMarkGrants", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub temporary_mark_grants: Option<Vec<CardInstanceTemporaryMarkGrants>>,
     #[serde(rename = "hostAbilitySelection", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub host_ability_selection: Option<CardInstanceHostAbilitySelection>,
+    pub host_ability_selection: Option<Box<CardInstanceHostAbilitySelection>>,
     #[serde(rename = "aftermathControl", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub aftermath_control: Option<CardInstanceAftermathControl>,
+    pub aftermath_control: Option<Box<CardInstanceAftermathControl>>,
     #[serde(rename = "aftermathDevelopment", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub aftermath_development: Option<CardInstanceAftermathDevelopment>,
+    pub aftermath_development: Option<Box<CardInstanceAftermathDevelopment>>,
     #[serde(rename = "sponsorshipFactionDestination", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub sponsorship_faction_destination: Option<CardInstanceSponsorshipFactionDestination>,
     #[serde(rename = "sponsorshipHostId", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8349,27 +8349,27 @@ pub struct CardInstance {
     #[serde(rename = "sponsorshipHostGeneration", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub sponsorship_host_generation: Option<i64>,
     #[serde(rename = "purgedAttachedMarks", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub purged_attached_marks: Option<PublicCardMarks>,
+    pub purged_attached_marks: Option<Box<PublicCardMarks>>,
     #[serde(rename = "namedEvent", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub named_event: Option<String>,
     #[serde(rename = "teamPlayerDiscount", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub team_player_discount: Option<CardInstanceTeamPlayerDiscount>,
+    pub team_player_discount: Option<Box<CardInstanceTeamPlayerDiscount>>,
     #[serde(rename = "designatedPlayer", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub designated_player: Option<GenerationSeatId>,
+    pub designated_player: Option<Box<GenerationSeatId>>,
     #[serde(rename = "shadowPlay", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub shadow_play: Option<CardInstanceShadowPlay>,
+    pub shadow_play: Option<Box<CardInstanceShadowPlay>>,
     #[serde(rename = "vorlonPlay", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub vorlon_play: Option<CardInstanceShadowPlay>,
+    pub vorlon_play: Option<Box<CardInstanceShadowPlay>>,
     #[serde(rename = "protectedCharacter", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub protected_character: Option<CardInstanceProtectedCharacter>,
+    pub protected_character: Option<Box<CardInstanceProtectedCharacter>>,
     #[serde(rename = "ongoingPromotion", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub ongoing_promotion: Option<CardInstanceOngoingPromotion>,
+    pub ongoing_promotion: Option<Box<CardInstanceOngoingPromotion>>,
     #[serde(rename = "aftermathOrigin", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub aftermath_origin: Option<Box<CardInstanceAftermathOrigin>>,
     #[serde(rename = "textSuppressions", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub text_suppressions: Option<Vec<CardInstanceTextSuppressions>>,
     #[serde(rename = "sustainedAbility", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub sustained_ability: Option<CardActionRecordBoost>,
+    pub sustained_ability: Option<Box<CardActionRecordBoost>>,
     #[serde(rename = "combatRestrictions", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub combat_restrictions: Option<Vec<CardInstanceCombatRestrictions>>,
     #[serde(rename = "enhancedFactionSeat", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8377,7 +8377,7 @@ pub struct CardInstance {
     #[serde(rename = "designatedRace", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub designated_race: Option<String>,
     #[serde(rename = "purgedPrintedMarks", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub purged_printed_marks: Option<PublicCardMarks>,
+    pub purged_printed_marks: Option<Box<PublicCardMarks>>,
     #[serde(rename = "ignoreNormalDamageUntilEot", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub ignore_normal_damage_until_eot: Option<bool>,
     #[serde(rename = "id")]
@@ -8413,11 +8413,11 @@ pub struct CardInstance {
     #[serde(rename = "entryGeneration")]
     pub entry_generation: i64,
     #[serde(rename = "grantedSpecialAttack", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub granted_special_attack: Option<CardInstanceGrantedSpecialAttack>,
+    pub granted_special_attack: Option<Box<CardInstanceGrantedSpecialAttack>>,
     #[serde(rename = "specialRetaliations", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub special_retaliations: Option<Vec<CardInstanceSpecialRetaliations>>,
     #[serde(rename = "rotationPurpose", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub rotation_purpose: Option<CardInstanceRotationPurpose>,
+    pub rotation_purpose: Option<Box<CardInstanceRotationPurpose>>,
     #[serde(rename = "sponsorActionMode", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub sponsor_action_mode: Option<CardInstanceSponsorActionMode>,
     #[serde(rename = "sponsorActionEventId", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -8451,9 +8451,9 @@ pub struct CardInstance {
     #[serde(rename = "printedDelta")]
     pub printed_delta: PublicCardAbilities,
     #[serde(rename = "beginningTurnPsi", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub beginning_turn_psi: Option<CardInstanceBeginningTurnPsi>,
+    pub beginning_turn_psi: Option<Box<CardInstanceBeginningTurnPsi>>,
     #[serde(rename = "recoveryData", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub recovery_data: Option<CardInstanceRecoveryData>,
+    pub recovery_data: Option<Box<CardInstanceRecoveryData>>,
     #[serde(rename = "zeroed")]
     pub zeroed: bool,
     #[serde(rename = "resolutionDouble")]
@@ -8479,9 +8479,9 @@ pub struct CardInstance {
     #[serde(rename = "dustStartedZeroPsi")]
     pub dust_started_zero_psi: bool,
     #[serde(rename = "consultantDeployment", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub consultant_deployment: Option<CardInstanceConsultantDeployment>,
+    pub consultant_deployment: Option<Box<CardInstanceConsultantDeployment>>,
     #[serde(rename = "retainedDeckEntry", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub retained_deck_entry: Option<IdGeneration>,
+    pub retained_deck_entry: Option<Box<IdGeneration>>,
     #[serde(rename = "storedInstanceIds")]
     pub stored_instance_ids: Vec<String>,
     #[serde(rename = "storedOnInstanceId", deserialize_with = "required_nullable")]
@@ -8495,7 +8495,7 @@ pub struct CardInstance {
     #[serde(rename = "halfDamageAbilityFilterUntilEot", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub half_damage_ability_filter_until_eot: Option<Option<AbilityName>>,
     #[serde(rename = "racialEventChoice", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
-    pub racial_event_choice: Option<CardInstanceRacialEventChoice>,
+    pub racial_event_choice: Option<Box<CardInstanceRacialEventChoice>>,
     #[serde(rename = "attackDamageResistUntilEot", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub attack_damage_resist_until_eot: Option<i64>,
     #[serde(rename = "attackOutgoingBonusUntilEot", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]

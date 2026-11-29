@@ -7,6 +7,7 @@
 //! shared by every reader of one query. The read-scope caches are memoization and are not
 //! translated (see the crate README).
 
+use super::content::BehaviorCow;
 use super::{
     Engine,
     content::{Content, get_behavior},
@@ -14,7 +15,7 @@ use super::{
     helpers::action_active,
 };
 use crate::model::{
-    AbilityName, ActionGrantKind, Behavior, CardDefinition, CardInstance,
+    AbilityName, ActionGrantKind, CardDefinition, CardInstance,
     CardInstanceCopiedCardScope, CardType, ConflictStateStatus,
     EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, MarkName, MatchState,
     NextCardCostOrRestoreTextOrInterceptInfluence, ZoneName, js,
@@ -289,7 +290,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn card_behavior(
         &self,
         card: &'a CardInstance,
-    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    ) -> EngineResult<Option<BehaviorCow>> {
         let definition = self.effective_catalog_definition(card)?;
         let reference = definition
             .as_ref()

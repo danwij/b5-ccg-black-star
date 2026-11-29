@@ -216,7 +216,7 @@ impl Engine {
             let index = super::helpers::length_i64(index, "paymentReceipts")?;
             let sequence = self.state.sequence;
             let entry = self.instance_mut(instance_id)?;
-            entry.event_definition_snapshot = Some(definition);
+            entry.event_definition_snapshot = Some(Box::new(definition));
             entry.event_application_draft = None;
             let generation = entry.entry_generation;
             if entry
@@ -1781,8 +1781,8 @@ impl Engine {
             copied_from: None,
         };
         let card = self.instance_mut(card_id)?;
-        card.event_definition_snapshot = Some(definition.clone());
-        card.event_application_draft = Some(draft);
+        card.event_definition_snapshot = Some(Box::new(definition.clone()));
+        card.event_application_draft = Some(Box::new(draft));
         // Declared rotations are only an ambassador's, whose cost the guards above refuse.
         guard(set(event.rotate_ambassador_cost), "rotateAmbassadorCost")?;
         guard(

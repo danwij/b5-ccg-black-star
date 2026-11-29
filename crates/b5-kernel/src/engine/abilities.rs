@@ -873,7 +873,7 @@ impl<'a> Reader<'a> {
                 && active(source)
                 && !self.card_text_blanked(source)?
             {
-                cyborg += ability_of(source.cyborg_reconstruction.as_ref(), ability);
+                cyborg += ability_of(source.cyborg_reconstruction.as_deref(), ability);
             }
         }
         let printed = js::max(
