@@ -843,6 +843,21 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. The remaining reward ops and `applyOps` card targets.
   3. Negation windows (`offerCardPlayNegation`), then `combatEventAttacks` and neutralization from effects.
 
+**Phase 2 gameplay spine, milestone 30 (casualty aftermaths), done (2026-11-29):** built on `523bacc2`, in parallel with milestone 29 (event reversal choices).
+
+- **Translated** (`engine/casualty_aftermath.rs`): the soul hunter, martyr victim and Doom holder queries, `prepareCasualtyAftermath` with its three prompts, `finishCasualtyAftermathChoice`, `applyCasualtyAftermath` (martyr, harvest, emotions, renowned, hatred), `discardCasualty`, `casualtyPayers` and `casualtyTargetLegal`; the casualty settlement path of `finishAftermathPlay`; the casualty treatment legality of `eventPlayLegal`. New probes: `casualtyAftermath`, `casualtyBoard`, `casualtyTargetLegal`.
+- **Guarded:** playing a casualty treatment event still stops at `prepareCasualty` (casualty selection and treatment are not translated). `purgeMark` of Doom now stops only where Doom converted from Destiny exists; this also lets other Doom purges through.
+- **Result** (`.b5-experiments/spine-20261125/spine30-20261129/wide1` in the main checkout's experiments folder, the same 54 files and 2,118 tests, with the casualty prompts added to the structural flows): setup 9,346 of 9,346; match starts 1,830 of 1,832; gameplay 6,930 of 7,400 (was 6,868 of 7,374; the 26 added commands are casualty prompts); 0 divergences, projections included; `aftermath` 210 of 248 (was 174); `casualty-aftermath` 26 of 26; `play` 247, `sponsor` 703, `activate` 275 and `attack:` 836 unchanged. No probe divergence or Rust error. 2,116 tests passed; the two failures were the known `public-action-sandbox` planner flakes (alone without the shadow: `sandbox-noshadow.log`).
+- **Probes:** `casualtyAftermath` 4,334 of 5,040 matched, `casualtyBoard` 4,037 of 4,037, `casualtyTargetLegal` 16,689 of 16,689. The untranslated probe stops were `markNeutralized` 364, `offerCardPlayNegation` 240, `purgeableMarkTotal: a marked card` 50, `continuityCultureEligible` 32 and `protectCommandDamage` 4.
+- **Aftermath frontier** (38 commands): other reward ops 10, `combatAftermathSeats` 8, card targets 6, `markNeutralized` 2, a chosen mark or ability 2, `continuityCultureEligible` 2, eight others once each.
+- **Validation** (`mutation1`, `mutation2`, the casualty test file with every probe). Planted errors in the payer prompt text, the victims prompt minimum, the martyr and harvest Destiny amounts, the discard record, the Renowned leadership boost, the Shadow mark test, the payer count and the Hatred exemption were each reported as divergences. The source was restored and checked by hash. Clippy, plain and `--all-targets`, reported nothing, and `cargo test` passed 153 tests. The probe-name test passed; the golden-vector test of `shadow.test.ts` cannot run in the worktree (no `node_modules`).
+- **Unverified:** no planted error covers the answer rechecks, the Doom mark conversion choice, the Emotions damage, the casualty event legality or the widened Doom purge. No full gate ran, and `--all-features -D warnings` was not run.
+- **Merge with milestone 29:** expected overlaps are `probe.rs`, `shadow-probes.ts` and this file.
+- **Proposed next parts:**
+  1. Casualty treatments (`prepareCasualty`, selection and `applyCasualtyTreatment`).
+  2. The other aftermath reward ops and `combatAftermathSeats`.
+  3. Effect neutralization (`markNeutralized` outside an attack).
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.

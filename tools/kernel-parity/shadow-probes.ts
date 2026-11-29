@@ -143,6 +143,61 @@ const aftermathFinishes = (engine: Engine): ProbeArgument[][] => engine.state.co
     ...engine.state.factions.slice(0, 2).map(f => `seat:${f.seatId}`),
     ...characterCards(engine).slice(0, 2).map(c => c.id), ...fleetCards(engine).slice(0, 1).map(c => c.id)]
     .map(target => [same(card.ownerSeat), { ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }, same(target)])));
+// Casualty aftermaths (spine milestone 30): each kind played on a prepared board with its prompts
+// answered. The Rust side of the setup is casualty_probes.rs.
+const factionOf = (engine: Engine, seatId: string) => engine.state.factions.find(seat => seat.seatId === seatId);
+const casualtyDefinitions = (engine: Engine) => [...catalog(engine).values()].filter(entry => sponsorBehavior(engine, entry)?.aftermath?.casualtySettlement);
+const casualtyLent = (engine: Engine, actor: string, kind: string) => [...catalog(engine).values()].find(entry => entry.primaryType === "character" && (
+  kind === "harvest" ? sponsorBehavior(engine, entry)?.character?.soulHunter
+    : kind === "emotions" ? (entry.printedAbilities.psi ?? 0) > 0
+      : kind === "hatred" && entry.race !== factionOf(engine, actor)?.race));
+const casualtyAftermaths = (engine: Engine): ProbeArgument[][] => engine.state.conflicts.slice(0, 1).flatMap(conflict =>
+  Object.values(engine.state.instances).filter(card => card.zone === "hand").slice(0, 1).flatMap(card => casualtyDefinitions(engine).flatMap(definition => {
+    const actor = card.ownerSeat, seat = factionOf(engine, actor);
+    if (!seat) return [];
+    const kind = String(sponsorBehavior(engine, definition)!.aftermath!.casualtySettlement);
+    const lent = casualtyLent(engine, actor, kind);
+    const lentCard = lent ? characterCards(engine).find(c => c.controllerSeat === actor && c.id !== seat.ambassadorInstanceId) : undefined;
+    const target = kind === "hatred" ? `seat:${actor}` : kind === "martyr" ? null : kind === "emotions" ? lentCard?.id ?? null : seat.ambassadorInstanceId ?? null;
+    return [0, 1, 2, 5].map(pick => [same(actor), { ts: card, rust: card.id }, { ts: conflict, rust: conflict.id }, same(definition.id),
+      same(lentCard ? lent!.id : null), same(lentCard?.id ?? null), same(target), same(pick)]);
+  })));
+const casualtyAftermathProbe = (copy: Engine, actor: string, card: CardInstance, conflict: { id: string }, definition: string,
+  lent: string | null, lentCard: string | null, target: string | null, pick: number) => {
+  const state = copy.state;
+  state.instances[card.id]!.definitionId = definition;
+  if (lent && lentCard) state.instances[lentCard]!.definitionId = lent;
+  state.pending = null;
+  readyBoard(copy);
+  const characters = Object.values(state.instances).filter(c => (c.zone === "support" || c.zone === "innerCircle") && internal(copy).def(c).primaryType === "character");
+  for (const c of characters) if (c.controllerSeat === actor) { c.marks.doom = 1; c.marks.destiny = 1; }
+  (state.attackHistory ??= []).push({ id: "probe-attack", turn: state.turn, sequence: 0, attackerId: "probe-attacker", attackerGeneration: 0,
+    targetId: "probe-fleet", targetGeneration: 0, targetSeat: actor, targetAmbassador: false, damage: 6, completed: true,
+    conflictId: conflict.id, attackerSeat: actor, targetType: "fleet", neutralized: true, targetMilitary: 6 } as never);
+  const live = state.conflicts.find(entry => entry.id === conflict.id)!;
+  live.status = "resolved"; live.won = true; live.type = "military" as never; live.initiatorSeat = actor; live.support = live.opposition + 6;
+  live.casualtyNeutralizations = characters.filter(c => c.zone === "support").slice(0, 4).map(c => ({ id: c.id, generation: c.entryGeneration, zone: "support" as const,
+    printed: { diplomacy: 3, intrigue: 2, military: 0, psi: 1, leadership: 1 }, ability: "diplomacy" as const }));
+  if (lentCard) live.commitments.push({ instanceId: lentCard, seatId: actor, sideSeat: actor, role: "support", sourceAbility: "diplomacy", asAbility: "diplomacy" } as never);
+  state.resolvingConflictId = live.id;
+  state.aftermathMarks = [];
+  factionOf(copy, actor)!.unrest = 5;
+  internal(copy).finishAftermathPlay!(actor, state.instances[card.id], live, target ? [target] : []);
+  for (let step = 0; step < 3; step++) {
+    const pending = copy.state.pending as PendingChoice | null;
+    if (pending?.resume.flow !== "casualty-aftermath") break;
+    const count = pending.options.length, wanted = pending.min + pick % (pending.max - pending.min + 1);
+    const chosen = Array.from({ length: Math.min(wanted, count) }, (_, i) => pending.options[(pick + i) % count]!.id);
+    copy.state.pending = null;
+    internal(copy).resolveOptionNative!(pending.chooserSeat, pending, chosen);
+  }
+  return null;
+};
+const casualtyBoard = (engine: Engine, actor: string) => {
+  const e = internal(engine), ids = (list: unknown) => (list as CardInstance[]).map(c => c.id);
+  return { hunters: ids(e.casualtySoulHunters!(actor)), victims: ids(e.martyrVictims!(actor)), holders: ids(e.casualtyDoomHolders!(actor)),
+    payers: ["subversion", "suicide", "expendable"].map(kind => (e.casualtyPayers!(actor, kind) as unknown[]).length) };
+};
 // The smaller Action Round answers. Arguments are the seat, the kind of answer, the subject card,
 // another card, the definitions that replace theirs, and the option picked.
 const actionPhase = (engine: Engine) => engine.state.phase === "action" && engine.state.status === "playing";
@@ -1054,6 +1109,10 @@ export const PROBES: readonly ProbeSpec[] = [
       const live = scoredCopy(copy, conflict, true, false);
       return internal(copy).finishAftermathPlay!(actor, copy.state.instances[card.id], live, target ? [target] : []) ?? null;
     } },
+  { method: "casualtyAftermath", variantOf: "finishAftermathPlay", mutates: true, calls: casualtyAftermaths, run: casualtyAftermathProbe },
+  { method: "casualtyBoard", variantOf: "casualtyPayers", calls: seatIds, run: casualtyBoard },
+  { method: "casualtyTargetLegal", calls: engine => engine.state.factions.flatMap(seat => characterCards(engine).slice(0, 12)
+    .flatMap(card => ["suicide", "expendable", "not-for-you"].map(kind => [same(seat.seatId), same(kind), { ts: card, rust: card.id }]))) },
   // An event play on a copy: the prompt or the whole play that follows.
   { method: "beginPlay", mutates: true, calls: playStarts, run: playProbe("beginPlay", false) },
   { method: "beginPlayReadied", variantOf: "beginPlay", mutates: true, calls: playStarts, run: playProbe("beginPlay", true) },

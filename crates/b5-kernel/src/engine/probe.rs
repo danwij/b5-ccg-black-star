@@ -7,6 +7,7 @@
 //! enum its TypeScript string. [`METHODS`] lists the methods a probe can call; the harness probes
 //! the methods both sides know.
 
+use super::casualty_probes::CasualtySetup;
 use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
@@ -74,6 +75,9 @@ pub const METHODS: &[&str] = &[
     "canSponsorRequirements",
     "cardConflictOfferLegal",
     "cardEntryApplication",
+    "casualtyAftermath",
+    "casualtyBoard",
+    "casualtyTargetLegal",
     "chainOfCommandBlocksLead",
     "checkShadowWarThreshold",
     "checkVictory",
@@ -485,6 +489,31 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let target: Option<String> = arguments.parsed(3)?;
             mutate(engine, |copy| {
                 copy.probe_finish_aftermath_play(seat, &id, conflict, target.as_deref())
+            })
+        }
+        "casualtyBoard" => json(engine.probe_casualty_board(arguments.text(0)?)?),
+        "casualtyTargetLegal" => {
+            let seat = arguments.text(0)?;
+            let kind = arguments.parsed(1)?;
+            json(engine.casualty_target_legal(seat, kind, arguments.card(2)?)?)
+        }
+        "casualtyAftermath" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let conflict = arguments.text(2)?;
+            let definition = arguments.text(3)?;
+            let lent: Option<String> = arguments.parsed(4)?;
+            let lent_card: Option<String> = arguments.parsed(5)?;
+            let target: Option<String> = arguments.parsed(6)?;
+            let setup = CasualtySetup {
+                definition,
+                lent: lent.as_deref(),
+                lent_card: lent_card.as_deref(),
+                target: target.as_deref(),
+                pick: arguments.parsed(7)?,
+            };
+            mutate(engine, |copy| {
+                copy.probe_casualty_aftermath(seat, &id, conflict, &setup)
             })
         }
         "playAftermath" => {

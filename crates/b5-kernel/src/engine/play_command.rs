@@ -1445,7 +1445,11 @@ impl Engine {
         )?;
         guard(set(event.medical_assistance), "eventAdditionalTargetLegal: medical aid")?;
         guard(event.effect_text_cost.is_some(), "eventAdditionalTargetLegal: an effect cost")?;
-        guard(event.casualty_treatment.is_some(), "casualtyTargetLegal")?;
+        if let Some(treatment) = event.casualty_treatment
+            && !self.casualty_target_legal(actor, treatment, target)?
+        {
+            return Ok(false);
+        }
         guard(event.target_neutral_teep_with_faction_trait.is_some(), "isTeep")?;
         if event
             .target_turn_gain_cost

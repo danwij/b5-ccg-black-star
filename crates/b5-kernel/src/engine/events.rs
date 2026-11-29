@@ -1918,13 +1918,24 @@ impl Engine {
             }
         }
         if let Some(treatment) = behavior.casualty_treatment {
-            if serde_json::to_value(treatment).ok() == Some(Value::from("subversion")) {
-                return unsupported("casualtyPayers");
+            let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
+            let mut playable = false;
+            if treatment == crate::model::CasualtyTreatmentKind::Subversion {
+                playable = self.casualty_payers(actor, treatment)? > 0
+                    && spendable >= self.event_influence_cost(actor, card, None)?;
+            } else {
+                for target in self.targets_for(actor, "character")? {
+                    if self.casualty_target_legal(actor, treatment, target)?
+                        && spendable >= self.event_influence_cost(actor, card, Some(&target.id))?
+                    {
+                        playable = true;
+                        break;
+                    }
+                }
             }
-            if self.targets_for(actor, "character")?.is_empty() {
+            if !playable {
                 return Ok(false);
             }
-            return unsupported("casualtyTargetLegal");
         }
         if behavior.conflict_control.is_some() {
             if self.state.conflicts.is_empty() {
