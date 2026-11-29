@@ -67,7 +67,7 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
         if (!controller.signal.aborted) {
           activeRequest = undefined;
           pending = false;
-          draw();
+          if (changing || description.textContent !== (error || maintenanceNote(status))) draw();
         }
       }
     }
@@ -82,9 +82,11 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
       if (done) return;
       const width = window.visualViewport?.width ?? window.innerWidth, height = window.visualViewport?.height ?? window.innerHeight;
       const dpr = window.devicePixelRatio || 1, w = Math.min(560, width - 24), x = (width - w) / 2;
-      canvas.width = Math.ceil(width * dpr); canvas.height = Math.ceil(height * dpr);
+      const pixelWidth = Math.ceil(width * dpr), pixelHeight = Math.ceil(height * dpr);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
-      const ctx = canvas.getContext("2d")!; ctx.scale(dpr, dpr); ctx.fillStyle = "#102018"; ctx.fillRect(0, 0, width, height);
+      const ctx = canvas.getContext("2d")!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#102018"; ctx.fillRect(0, 0, width, height);
       const note = error || maintenanceNote(status);
       if (description.textContent !== note) description.textContent = note;
       ctx.fillStyle = "#f4e7c5"; ctx.font = "bold 26px Georgia"; ctx.fillText("Administration", x + 8, 36 - scroll);

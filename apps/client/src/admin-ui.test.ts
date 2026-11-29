@@ -7,10 +7,14 @@ const idle: ReplayMaintenanceStatus = { status: "idle", totalGames: 0, completed
 const response = (value: unknown, ok = true) => ({ ok, json: async () => value });
 function fixture() {
   let active: Element | null = null;
-  const context = new Proxy({ measureText: (text: string) => ({ width: text.length * 8 }) }, { get: (target, key) => key in target ? Reflect.get(target, key) : () => {} });
+  const paint = vi.fn();
+  const context = new Proxy({ fillRect: paint, measureText: (text: string) => ({ width: text.length * 8 }) }, { get: (target, key) => key in target ? Reflect.get(target, key) : () => {} });
   class Element extends EventTarget {
     style: Record<string, string> = {}; attributes = new Map<string, string>(); children: Element[] = [];
     parent: Element | null = null; isConnected = false; textContent = ""; disabled = false;
+    private backingWidth = 300;
+    get width() { return this.backingWidth; }
+    set width(value: number) { this.backingWidth = value; }
     onclick?: () => void; onfocus?: () => void;
     constructor(readonly tag: string) { super(); }
     setAttribute(key: string, value: string) { this.attributes.set(key, value); }
@@ -27,11 +31,12 @@ function fixture() {
   const win = Object.assign(new EventTarget(), { innerWidth: 390, innerHeight: 568, devicePixelRatio: 1 });
   vi.stubGlobal("document", doc); vi.stubGlobal("window", win);
   const result = manageAdministration(background as unknown as HTMLElement);
+  const canvas = body.children.find(el => el.tag === "canvas")!;
   const bridge = body.children.find(el => el.tag === "section")!;
   const button = (label: string) => bridge.children.find(el => el.tag === "button" && el.textContent === label)!;
   const note = () => bridge.children.find(el => el.tag === "p")!.textContent;
   const key = (value: string) => win.dispatchEvent(Object.assign(new Event("keydown", { cancelable: true }), { key: value }));
-  return { result, background, bridge, button, note, key, doc };
+  return { result, background, bridge, button, note, key, doc, canvas, paint };
 }
 
 it("starts cleanup once, reports server progress, and leaves the job running when the panel closes", async () => {
@@ -90,6 +95,33 @@ it("offers cancellation on reopening a running job and reports failures without 
   ui.key("Escape"); await ui.result;
   const note = maintenanceNote({ ...idle, status: "failed", beforeBytes: 2097152, afterBytes: 1048576, failedGames: 1, error: "Missing checkpoint" });
   expect(note).toContain("1.00 MiB"); expect(note).toContain("Missing checkpoint"); expect(note).toContain("file may stay the same size");
+});
+
+it("skips unchanged status paints and keeps the canvas backing size during progress updates", async () => {
+  vi.useFakeTimers();
+  const running = { ...idle, status: "running", totalGames: 4 };
+  const fetch = vi.fn().mockResolvedValueOnce(response(idle)).mockResolvedValueOnce(response({ ...idle }))
+    .mockResolvedValueOnce(response(running))
+    .mockResolvedValueOnce(response({ ...running, completedGames: 1 }));
+  vi.stubGlobal("fetch", fetch);
+  const ui = fixture();
+  await vi.advanceTimersByTimeAsync(0);
+  const resize = vi.spyOn(ui.canvas, "width", "set");
+  ui.paint.mockClear();
+
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(ui.paint).not.toHaveBeenCalled();
+  expect(ui.button("Clean up existing recordings").disabled).toBe(false);
+
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(ui.note()).toContain("Cleanup: running");
+  ui.paint.mockClear();
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(ui.note()).toContain("1/4 recordings");
+  expect(ui.paint).toHaveBeenCalled();
+  expect(resize).not.toHaveBeenCalled();
+  ui.key("Escape"); await ui.result;
 });
 
 it("keeps cleanup disabled on an authorization failure and allows keyboard exit", async () => {
