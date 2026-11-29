@@ -81,7 +81,7 @@ export function conflictInspectionCard(observation: SeatObservation, ref: string
 
 /** Local inspection options never become board targets or commands. */
 export function conflictParticipationChoices(observation: SeatObservation, source: string, actions: SeatObservation["legalActions"]): ChoiceOption[] {
-  if (!actions.length || !actions.every(action => ["support", "oppose"].some(role => action.id.startsWith(`${role}:${source}:`)))) return [];
+  if (actions.length < 2 || !actions.every(action => ["support", "oppose"].some(role => action.id.startsWith(`${role}:${source}:`)))) return [];
   return actions.flatMap(action => {
     const target = action.id.slice(action.id.indexOf(":") + source.length + 2);
     const conflict = observation.conflicts.find(entry => target === entry.id || target.startsWith(`${entry.id}:`));

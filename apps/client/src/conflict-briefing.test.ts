@@ -69,19 +69,30 @@ describe("conflict side presentation", () => {
     expect(focus?.refs.has("war-card")).toBe(true);
   });
 
-  it("offers independent details for a single destination without making details a board target", () => {
+  it.each(["support", "oppose"])("skips the target picker for a fully specified %s action", role => {
+    const action = { id: `${role}:person:c1`, label: `${role} Diplomacy`, explanation: "" };
+    expect(conflictParticipationChoices(observation(), "person", [action])).toEqual([]);
+  });
+
+  it("offers independent details when choosing between two conflicts", () => {
     const view = observation();
     view.cards = [];
     view.hand = [];
-    const [support, details] = conflictParticipationChoices(view, "person", [{ id: "support:person:c1", label: "Support Diplomacy", explanation: "" }]);
+    view.conflicts.push({ ...view.conflicts[0], id: "c2", cardViewRef: "psi-card", name: "Psi", type: "psi" });
+    const options = conflictParticipationChoices(view, "person", [
+      { id: "support:person:c1", label: "Support Diplomacy", explanation: "" },
+      { id: "support:person:c2", label: "Support Psi", explanation: "" },
+    ]);
+    const [support, details] = options;
     expect(support).toMatchObject({ id: "support:person:c1", targetRefs: ["war-card"] });
     expect(details).toEqual({ id: "local:conflict-details:c1", label: "Details · Diplomacy · You initiated" });
     expect(conflictDetailsCard(view, "c1")?.text).toContain("Support 4 · Opposition 1");
     view.pending!.decision!.kind = "target";
-    view.pending!.decision!.options = [support, details];
-    view.legalActions = [support, details].map(option => ({ ...option, explanation: "" }));
+    view.pending!.decision!.options = options;
+    view.legalActions = options.map(option => ({ ...option, explanation: "" }));
     expect(turnActionPrompt(view)).toMatchObject({ startCollapsed: false, actions: [
       { id: support.id }, { id: details.id },
+      { id: "support:person:c2" }, { id: "local:conflict-details:c2" },
     ] });
   });
 
