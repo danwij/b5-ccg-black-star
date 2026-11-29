@@ -1,7 +1,7 @@
 //! Process-local, privileged migration sessions. The live gateway does not use these handles.
 
 use crate::{ReplayAudience, ResidentCommand, ResidentMatch};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use std::{cell::RefCell, collections::HashMap, error::Error};
 
@@ -47,24 +47,6 @@ enum Request {
     },
     /// The translated engine methods `probe` can run.
     ProbeMethods,
-    /// Run translated read-only engine methods (the query probes) on a match's current state, or
-    /// on a given checkpoint with a registered catalog.
-    Probe {
-        handle: Option<u32>,
-        snapshot: Option<Value>,
-        catalog: Option<u32>,
-        calls: Vec<ProbeCall>,
-    },
-    /// Run one command on the structural engine (`engine::Engine::apply`) from a checkpoint with a
-    /// registered catalog, and answer with its result and the state it leaves.
-    StructuralApply {
-        catalog: u32,
-        snapshot: Value,
-        actor: String,
-        command: Value,
-        /// The performer records TypeScript holds for the state, if any.
-        offers: Option<Value>,
-    },
     DecisionStamp {
         handle: u32,
     },
@@ -90,6 +72,47 @@ enum Request {
     Close {
         handle: u32,
     },
+}
+
+/// `probe` and `structural-apply` carry a whole state each way, once per probed or translated
+/// command. They are parsed straight into the typed model and answered straight as text: no
+/// `Value` tree of the state either way. (A tagged enum would buffer the whole request first.)
+///
+/// `probe`: run translated read-only engine methods (the query probes) on a match's current
+/// state, or on a given checkpoint with a registered catalog.
+#[derive(Deserialize)]
+struct ProbeRequest {
+    handle: Option<u32>,
+    snapshot: Option<crate::model::MatchState>,
+    catalog: Option<u32>,
+    calls: Vec<ProbeCall>,
+}
+
+/// `structural-apply`: run one command on the structural engine (`engine::Engine::apply`) from
+/// a checkpoint with a registered catalog, and answer with its result and the state it leaves.
+#[derive(Deserialize)]
+struct StructuralRequest {
+    catalog: u32,
+    snapshot: crate::model::MatchState,
+    actor: String,
+    command: crate::model::MatchCommand,
+    /// The performer records TypeScript holds for the state, if any.
+    offers: Option<crate::engine::NativeOffers>,
+}
+
+/// One probe call's answer, with its cost for the harness's per-method totals.
+#[derive(Serialize)]
+struct ProbeAnswer {
+    ok: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    value: Option<crate::engine::probe::ProbeValue>,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    unsupported: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    rejected: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    error: Option<String>,
+    us: f64,
 }
 
 #[derive(Deserialize)]
@@ -150,6 +173,85 @@ impl Sessions {
     }
 
     /// The typed content of a registered catalog, built once and shared by every engine on it.
+    fn probe(&self, request: ProbeRequest) -> Result<String, Box<dyn Error>> {
+        // One typed copy of the state serves every call in the batch.
+        let (state, catalog_id) = match (request.handle, request.snapshot, request.catalog) {
+            (Some(handle), None, None) => (
+                crate::model::MatchState::from_value(self.get(handle)?.snapshot().clone())?,
+                *self
+                    .match_catalogs
+                    .get(&handle)
+                    .ok_or("probes need a match opened with a registered catalog")?,
+            ),
+            (None, Some(snapshot), Some(catalog)) => (snapshot, catalog),
+            _ => return Err("probe takes a handle, or a snapshot and a catalog".into()),
+        };
+        let engine = crate::engine::Engine::new(state, self.typed_content(catalog_id)?);
+        let answers: Vec<ProbeAnswer> = request
+            .calls
+            .iter()
+            .map(|call| {
+                let started = std::time::Instant::now();
+                let mut answer = match crate::engine::probe::call(&engine, &call.method, &call.args) {
+                    Ok(value) => ProbeAnswer {
+                        ok: true,
+                        value: Some(value),
+                        unsupported: false,
+                        rejected: None,
+                        error: None,
+                        us: 0.0,
+                    },
+                    Err(error) => ProbeAnswer {
+                        ok: false,
+                        value: None,
+                        unsupported: error.is_unsupported(),
+                        rejected: (!error.is_unsupported())
+                            .then(|| error.rejection().map(str::to_owned))
+                            .flatten(),
+                        error: Some(error.to_string()),
+                        us: 0.0,
+                    },
+                };
+                answer.us = started.elapsed().as_secs_f64() * 1e6;
+                answer
+            })
+            .collect();
+        Ok(serde_json::to_string(&answers)?)
+    }
+
+    fn structural_apply(&self, request: StructuralRequest) -> Result<String, Box<dyn Error>> {
+        #[derive(Serialize)]
+        struct Applied<'r, R: Serialize> {
+            ok: bool,
+            value: AppliedValue<'r, R>,
+        }
+        #[derive(Serialize)]
+        struct AppliedValue<'r, R: Serialize> {
+            result: R,
+            state: &'r crate::model::MatchState,
+            offers: &'r crate::engine::NativeOffers,
+        }
+        let content = self.typed_content(request.catalog)?;
+        let mut engine = crate::engine::Engine::new(request.snapshot, content);
+        if let Some(offers) = request.offers {
+            engine.offers = offers;
+        }
+        Ok(match engine.apply(&request.actor, &request.command) {
+            Ok(result) => serde_json::to_string(&Applied {
+                ok: true,
+                value: AppliedValue {
+                    result,
+                    state: &engine.state,
+                    offers: &engine.offers,
+                },
+            })?,
+            Err(error @ crate::engine::error::EngineError::Unsupported(_)) => {
+                json!({"ok": false, "unsupported": true, "error": error.to_string()}).to_string()
+            }
+            Err(error) => json!({"ok": false, "error": error.to_string()}).to_string(),
+        })
+    }
+
     fn typed_content(
         &self,
         catalog_id: u32,
@@ -266,70 +368,6 @@ impl Sessions {
             }
             Request::Snapshot { handle } => self.get(handle)?.snapshot().clone(),
             Request::ProbeMethods => json!(crate::engine::probe::METHODS),
-            Request::Probe {
-                handle,
-                snapshot,
-                catalog,
-                calls,
-            } => {
-                // One typed copy of the state serves every call in the batch.
-                let (snapshot, catalog_id) = match (handle, snapshot, catalog) {
-                    (Some(handle), None, None) => (
-                        self.get(handle)?.snapshot().clone(),
-                        *self
-                            .match_catalogs
-                            .get(&handle)
-                            .ok_or("probes need a match opened with a registered catalog")?,
-                    ),
-                    (None, Some(snapshot), Some(catalog)) => (snapshot, catalog),
-                    _ => return Err("probe takes a handle, or a snapshot and a catalog".into()),
-                };
-                let state = crate::model::MatchState::from_value(snapshot)?;
-                let content = self.typed_content(catalog_id)?;
-                let engine = crate::engine::Engine::new(state, content);
-                Value::Array(
-                    calls
-                        .iter()
-                        .map(|call| {
-                            match crate::engine::probe::call(&engine, &call.method, &call.args) {
-                                Ok(value) => json!({"ok": true, "value": value}),
-                                Err(error) if error.is_unsupported() => {
-                                    json!({"ok": false, "unsupported": true, "error": error.to_string()})
-                                }
-                                Err(error) if error.rejection().is_some() => {
-                                    json!({"ok": false, "rejected": error.rejection(), "error": error.to_string()})
-                                }
-                                Err(error) => json!({"ok": false, "error": error.to_string()}),
-                            }
-                        })
-                        .collect(),
-                )
-            }
-            Request::StructuralApply {
-                catalog,
-                snapshot,
-                actor,
-                command,
-                offers,
-            } => {
-                let state = crate::model::MatchState::from_value(snapshot)?;
-                let command: crate::model::MatchCommand = serde_json::from_value(command)?;
-                let content = self.typed_content(catalog)?;
-                let mut engine = crate::engine::Engine::new(state, content);
-                if let Some(offers) = offers {
-                    engine.offers = serde_json::from_value(offers)?;
-                }
-                match engine.apply(&actor, &command) {
-                    Ok(result) => {
-                        json!({"ok": true, "value":
-                            {"result": result, "state": engine.state, "offers": engine.offers}})
-                    }
-                    Err(error @ crate::engine::error::EngineError::Unsupported(_)) => {
-                        json!({"ok": false, "unsupported": true, "error": error.to_string()})
-                    }
-                    Err(error) => json!({"ok": false, "error": error.to_string()}),
-                }
-            }
             Request::DecisionStamp { handle } => {
                 serde_json::to_value(self.get(handle)?.decision_stamp())?
             }
@@ -364,14 +402,29 @@ thread_local! {
 }
 
 pub(super) fn resident_response(input: &str) -> String {
-    let result = serde_json::from_str::<Request>(input)
-        .map_err(Box::<dyn Error>::from)
-        .and_then(|request| SESSIONS.with_borrow_mut(|sessions| sessions.execute(request)));
-    match result {
-        Ok(value) => json!({"ok":true,"value":value}),
-        Err(error) => json!({"ok":false,"error":error.to_string()}),
+    #[derive(Deserialize)]
+    struct Op<'a> {
+        #[serde(borrow)]
+        op: std::borrow::Cow<'a, str>,
     }
-    .to_string()
+    let op = serde_json::from_str::<Op<'_>>(input).ok();
+    let result: Result<String, Box<dyn Error>> = match op.as_ref().map(|op| op.op.as_ref()) {
+        Some("probe") => serde_json::from_str::<ProbeRequest>(input)
+            .map_err(Box::<dyn Error>::from)
+            .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.probe(request))),
+        Some("structural-apply") => serde_json::from_str::<StructuralRequest>(input)
+            .map_err(Box::<dyn Error>::from)
+            .and_then(|request| SESSIONS.with_borrow(|sessions| sessions.structural_apply(request))),
+        _ => serde_json::from_str::<Request>(input)
+            .map_err(Box::<dyn Error>::from)
+            .and_then(|request| SESSIONS.with_borrow_mut(|sessions| sessions.execute(request)))
+            .map(|value| value.to_string()),
+    };
+    match result {
+        // The same text as `json!({"ok":true,"value":value}).to_string()`.
+        Ok(value) => format!(r#"{{"ok":true,"value":{value}}}"#),
+        Err(error) => json!({"ok":false,"error":error.to_string()}).to_string(),
+    }
 }
 
 /// Drop every match after a contained panic. Registered catalogs are never mutated, so they stay.
@@ -414,6 +467,24 @@ mod tests {
         let handle = u32::try_from(handle)?;
         assert!(sessions.live.contains_key(&handle));
         Ok(())
+    }
+
+    #[test]
+    fn typed_requests_and_the_enum_share_one_response_shape() {
+        // The enum path, through the text wrapper.
+        assert_eq!(
+            resident_response(r#"{"op":"find-catalog","key":"absent"}"#),
+            r#"{"ok":true,"value":null}"#
+        );
+        // The typed probe path parses its own request and reports its errors the same way.
+        assert_eq!(
+            resident_response(r#"{"op":"probe","handle":999,"calls":[]}"#),
+            r#"{"ok":false,"error":"unknown resident match handle"}"#
+        );
+        assert!(
+            resident_response(r#"{"op":"structural-apply","catalog":1}"#)
+                .starts_with(r#"{"ok":false,"error":"missing field"#)
+        );
     }
 
     #[test]

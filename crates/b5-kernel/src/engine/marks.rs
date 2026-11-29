@@ -887,13 +887,6 @@ impl<'a> Reader<'a> {
         Ok(rules)
     }
 
-    /// The same read with a shorter lifetime, so detached card copies can be read like state cards.
-    pub(crate) fn shorten<'b>(&self) -> Reader<'b>
-    where
-        'a: 'b,
-    {
-        self.clone()
-    }
 }
 
 /// `grant.attacking.fleetOnly` and `characterOnly`.

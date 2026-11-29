@@ -22,6 +22,8 @@
 //                                                              gate off, structural every 20th setup command,
 //                                                              injections on at every 20th opportunity;
 //                                                              probes unchanged. An explicit knob wins.)
+//   B5_KERNEL_SHADOW_CPU_PROFILE=<directory>                  (write one V8 CPU profile per test file; vitest
+//                                                              stops workers before --cpu-prof can save)
 //
 // See docs/kernel-shadow-harness.md.
 import { Engine } from "@b5/engine-kernel";
@@ -32,6 +34,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Session } from "node:inspector/promises";
 import { BEHAVIORS } from "@b5/card-behaviors";
 import { seatVisibility } from "./fixture";
 import { PROBES } from "./shadow-probes";
@@ -116,6 +119,21 @@ type Row = {
   catalogEdited?: true;
 };
 type Session = { id: number; handle?: number; epoch: number; lastText?: string; synced: boolean; sequence: number; edited: boolean };
+
+const cpuProfileDir = process.env.B5_KERNEL_SHADOW_CPU_PROFILE;
+if (cpuProfileDir) {
+  const session = new Session();
+  session.connect();
+  await session.post("Profiler.enable");
+  await session.post("Profiler.start");
+  afterAll(async () => {
+    const { profile } = await session.post("Profiler.stop");
+    const file = basename(expect.getState().testPath ?? "unknown").replace(/[^w.-]/g, "_");
+    mkdirSync(cpuProfileDir, { recursive: true });
+    writeFileSync(join(cpuProfileDir, `${process.pid}-${Date.now()}-${file}.cpuprofile`), JSON.stringify(profile));
+    session.disconnect();
+  });
+}
 
 if (setting) {
   const out = process.env.B5_KERNEL_SHADOW_OUT;
@@ -248,7 +266,7 @@ if (setting) {
   let skipped = 0;
   const casesWritten = new Set<string>();
   const census = emptyCensus();
-  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; nonTrivial: number; example?: string; unsupportedPaths?: Record<string, number> };
+  type ProbeTotals = { calls: number; match: number; diverged: number; unsupported: number; rustError: number; tsError: number; nonTrivial: number; rustMs: number; tsMs: number; example?: string; unsupportedPaths?: Record<string, number> };
   const probeTotals = new Map<string, ProbeTotals>();
 
   const writeCase = (
@@ -313,8 +331,10 @@ if (setting) {
   /** An independent engine on exactly this state: the constructor's legacy-save repairs are undone. */
   const engineCopy = (engine: Engine, stateText: string): Engine => {
     const internal = engine as unknown as { deps: ConstructorParameters<typeof Engine>[4] };
-    const state = JSON.parse(stateText) as Engine["state"];
-    const copy = new Engine(state.matchId, state.manifest, [], 1, internal.deps, state);
+    // The constructor only fills legacy defaults into the state it is given, and that state is
+    // replaced below; a stub that already has them spares a second parse of the whole state.
+    const stub = { observedMarkedPlays: [], discardOrder: {} } as unknown as Engine["state"];
+    const copy = new Engine("", stub.manifest, [], 1, internal.deps, stub);
     (copy as unknown as { state: Engine["state"] }).state = JSON.parse(stateText) as Engine["state"];
     return copy;
   };
@@ -422,13 +442,15 @@ if (setting) {
       Object.assign(row, { probe: "state-error", probeDetail: answered.error.slice(0, 400) });
       return;
     }
-    const results = answered.value as Array<{ ok: boolean; value?: unknown; error?: string; unsupported?: boolean; rejected?: string }>;
+    const results = answered.value as Array<{ ok: boolean; value?: unknown; error?: string; unsupported?: boolean; rejected?: string; us?: number }>;
     const methods = engine as unknown as Record<string, (...args: unknown[]) => unknown>;
     let outcome: NonNullable<Row["probe"]> = "match";
     calls.forEach((call, index) => {
-      const totals = probeTotals.get(call.method) ?? { calls: 0, match: 0, diverged: 0, unsupported: 0, rustError: 0, tsError: 0, nonTrivial: 0 };
+      const totals = probeTotals.get(call.method) ?? { calls: 0, match: 0, diverged: 0, unsupported: 0, rustError: 0, tsError: 0, nonTrivial: 0, rustMs: 0, tsMs: 0 };
       probeTotals.set(call.method, totals);
       totals.calls += 1;
+      totals.rustMs += (results[index]?.us ?? 0) / 1000;
+      const tsStarted = performance.now();
       const label = `${call.method}(${JSON.stringify(call.rust).slice(1, -1)})`;
       let expected: unknown;
       const rust = results[index];
@@ -438,7 +460,7 @@ if (setting) {
           const copy = engineCopy(engine, stateText);
           const result = call.run ? call.run(copy, ...(call.ts as never[]))
             : (copy as unknown as Record<string, (...args: unknown[]) => unknown>)[call.method](...call.ts);
-          const after = JSON.stringify(copy.snapshot());
+          const after = JSON.stringify(copy.state);
           expected = { result: JSON.parse(JSON.stringify(result) ?? "null"), state: JSON.parse(after) };
           if (after !== stateText) totals.nonTrivial += 1;
         } else {
@@ -450,6 +472,7 @@ if (setting) {
           if (!trivial) totals.nonTrivial += 1;
         }
       } catch (error) {
+        totals.tsMs += performance.now() - tsStarted;
         const message = error instanceof Error ? error.message : String(error);
         // A rejection with TypeScript's message is the same answer.
         if (rust?.rejected !== undefined && rust.rejected === message) {
@@ -461,6 +484,7 @@ if (setting) {
         if (rust?.ok && outcome === "match") outcome = "diverged";
         return;
       }
+      totals.tsMs += performance.now() - tsStarted;
       // A path Rust has not translated yet is coverage, not a divergence.
       if (rust?.unsupported) {
         totals.unsupported += 1;
@@ -609,7 +633,8 @@ if (setting) {
       try { return engineApply(this, actor, command); } finally { depth -= 1; quiet += 1; }
     }
 
-    const beforeText = JSON.stringify(this.snapshot());
+    // Not `snapshot()`: that deep copy stringifies identically to the state it copies.
+    const beforeText = JSON.stringify(this.state);
     const status = String(this.state.status);
     const pendingFlow = this.state.pending?.resume?.flow;
     const flow = typeof pendingFlow === "string" ? pendingFlow : null;
@@ -650,7 +675,7 @@ if (setting) {
     }
     const tsMs = performance.now() - tsStarted;
     const offersAfter = offersBefore ? offersOf(this) : undefined;
-    const afterText = JSON.stringify(this.snapshot());
+    const afterText = JSON.stringify(this.state);
     const after = String(this.state.status);
     const category: Category = status === "setup" ? (after === "setup" ? "setup" : "start") : "gameplay";
     const row: Row = {
@@ -744,7 +769,7 @@ if (setting) {
           row.projection = "ts-error";
           row.projectionDetail = error instanceof Error ? error.message : String(error);
         }
-        if (JSON.stringify(this.snapshot()) !== afterText) {
+        if (JSON.stringify(this.state) !== afterText) {
           // Projection wrote into the state; keep the TypeScript run as the reference.
           row.projection = "ts-mutated-state";
           session.synced = false;

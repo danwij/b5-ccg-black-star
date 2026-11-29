@@ -50,13 +50,13 @@ hmac = "=0.12.1"
 neon = { version = "=1.1.1", default-features = false, features = ["napi-1"], optional = true }
 serde = { version = "=1.0.229", features = ["derive"] }
 indexmap = { version = "=2.14.2", features = ["serde"] }
-serde_json = { version = "=1.0.151", features = ["float_roundtrip", "preserve_order"] }
+serde_json = { version = "=1.0.151", features = ["float_roundtrip", "preserve_order", "raw_value"] }
 sha2 = "=0.10.9"
 
 # Shadow-harness correctness runs (`npm run build:kernel:rust:probe`): quick incremental rebuilds.
 # Timing comparisons and gates use the release profile.
 [profile.probe]
 inherits = "release"
-opt-level = 1
+opt-level = 2
 incremental = true
 codegen-units = 256

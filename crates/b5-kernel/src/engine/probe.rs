@@ -381,8 +381,41 @@ impl<'a> Arguments<'a> {
     }
 }
 
-fn json<T: Serialize>(value: T) -> Result<Value, ProbeError> {
-    serde_json::to_value(value).map_err(ProbeError::Result)
+/// A probe's answer. A mutator's state is written straight to JSON text rather than built as a
+/// `Value` tree first: it is the whole state, once per mutator call.
+#[derive(Debug)]
+pub enum ProbeValue {
+    Plain(Value),
+    Mutated {
+        result: Value,
+        state: Box<serde_json::value::RawValue>,
+    },
+}
+
+impl From<Value> for ProbeValue {
+    fn from(value: Value) -> Self {
+        Self::Plain(value)
+    }
+}
+
+impl Serialize for ProbeValue {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct Mutated<'v> {
+            result: &'v Value,
+            state: &'v serde_json::value::RawValue,
+        }
+        match self {
+            Self::Plain(value) => value.serialize(serializer),
+            Self::Mutated { result, state } => Mutated { result, state }.serialize(serializer),
+        }
+    }
+}
+
+fn json<T: Serialize>(value: T) -> Result<ProbeValue, ProbeError> {
+    serde_json::to_value(value)
+        .map(ProbeValue::Plain)
+        .map_err(ProbeError::Result)
 }
 
 /// A mutator probe: run the method on a copy of the engine and answer with its result and the
@@ -390,14 +423,17 @@ fn json<T: Serialize>(value: T) -> Result<Value, ProbeError> {
 fn mutate<T: Serialize>(
     engine: &Engine,
     run: impl FnOnce(&mut Engine) -> Result<T, EngineError>,
-) -> Result<Value, ProbeError> {
+) -> Result<ProbeValue, ProbeError> {
     let mut copy = engine.clone();
     let result = run(&mut copy)?;
-    Ok(serde_json::json!({ "result": json(result)?, "state": json(&copy.state)? }))
+    Ok(ProbeValue::Mutated {
+        result: serde_json::to_value(result).map_err(ProbeError::Result)?,
+        state: serde_json::value::to_raw_value(&copy.state).map_err(ProbeError::Result)?,
+    })
 }
 
 /// The three `sponsorAnswer` probes differ only in the arguments the harness gives them.
-fn sponsor_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<Value, ProbeError> {
+fn sponsor_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<ProbeValue, ProbeError> {
     let seat = arguments.text(0)?;
     let id = arguments.card(1)?.id.clone();
     let definition: Option<String> = arguments.parsed(2)?;
@@ -408,7 +444,7 @@ fn sponsor_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<Value, P
 }
 
 /// The smaller Action Round answers differ only in the arguments the harness gives them.
-fn action_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<Value, ProbeError> {
+fn action_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<ProbeValue, ProbeError> {
     let optional = |index| -> Result<Option<String>, ProbeError> { arguments.parsed(index) };
     let probe = ActionAnswerProbe {
         actor: arguments.text(0)?.to_owned(),
@@ -423,7 +459,7 @@ fn action_answer(engine: &Engine, arguments: &Arguments<'_>) -> Result<Value, Pr
 }
 
 /// Run `method` (its TypeScript name) with JSON `args` and return the result as JSON.
-pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, ProbeError> {
+pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<ProbeValue, ProbeError> {
     let arguments = Arguments {
         method,
         values: args,
@@ -700,7 +736,8 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             Ok(serde_json::json!({
                 "support": participation::number(support)?,
                 "opposition": participation::number(opposition)?,
-            }))
+            })
+            .into())
         }
         "participationOptions" => json(
             engine
@@ -1220,7 +1257,7 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
         "forfeitsFreeDraw" => json(engine.forfeits_free_draw(arguments.text(0)?)?),
         "freeDrawCounts" => {
             let (minimum, maximum) = engine.free_draw_counts(arguments.text(0)?)?;
-            Ok(serde_json::json!({ "minimum": minimum, "maximum": maximum }))
+            Ok(serde_json::json!({ "minimum": minimum, "maximum": maximum }).into())
         }
         "paidDrawCost" => json(engine.paid_draw_cost(arguments.text(0)?)?),
         "discardHand" => {
