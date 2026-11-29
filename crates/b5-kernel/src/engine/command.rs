@@ -51,6 +51,11 @@ impl Engine {
                     actor.to_owned(),
                     PreferencesValue {
                         auto_decline_optional: auto,
+                        prompt_conflict_influence: command
+                            .args
+                            .get("promptConflictInfluence")
+                            .and_then(Value::as_bool)
+                            .filter(|enabled| *enabled),
                     },
                 )?;
                 return Ok(None);

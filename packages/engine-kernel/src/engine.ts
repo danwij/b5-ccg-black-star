@@ -1542,7 +1542,8 @@ export class Engine {
     if (kind === "submitDeck") return this.submitDeck(actor, args.deck as DeckList);
     if (kind === "selectOpening") return this.selectOpening(actor, args);
     if (kind === "setPreference") {
-      this.state.preferences[actor] = { autoDeclineOptional: Boolean(args.autoDeclineOptional) };
+      this.state.preferences[actor] = { autoDeclineOptional: Boolean(args.autoDeclineOptional),
+        ...(args.promptConflictInfluence === true ? { promptConflictInfluence: true } : {}) };
       return null;
     }
     if (kind === "submitChoice" && this.state.status === "setup" && this.state.pending?.resume.flow === "crusade-pile") return this.submitChoice(actor, args);
@@ -3611,6 +3612,7 @@ export class Engine {
         this.behavior(this.state.instances[String(choice.resume.instanceId)])?.id === "event.level-the-playing-field") return null;
     if (!choice.optional && choice.min === 1 && choice.options.length === 1) return choice.options[0].id;
     const prefs = this.state.preferences[choice.chooserSeat];
+    if (prefs?.promptConflictInfluence && choice.resume.flow === "conflict-influence-choice") return null;
     if (prefs?.autoDeclineOptional && choice.resume.flow === "tualakh-ability") return choice.options[0]?.id ?? null;
     // Carrier Group transfer is a meaningful optional choice — never auto-decline it.
     if (choice.resume.flow === "transfer-squadrons") return null;

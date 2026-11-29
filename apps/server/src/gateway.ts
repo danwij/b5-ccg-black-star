@@ -745,7 +745,9 @@ export class GameGateway {
     };
     for (const seat of lobby.seats) {
       if (seat.controller === "computer") {
-        applySetup(seat, "setPreference", { autoDeclineOptional: true });
+        const promptConflictInfluence = seat.openingRecipe?.ambassadorDefinitionId === "owner:1692" &&
+          seat.computerPlayerId && this.computerPlayers.get(seat.computerPlayerId).definition.policy === "turn-planning-0.68.3";
+        applySetup(seat, "setPreference", { autoDeclineOptional: true, ...(promptConflictInfluence ? { promptConflictInfluence: true } : {}) });
       }
       if (seat.acknowledged) applySetup(seat, "acknowledge");
       if (seat.deck && seat.acknowledged) applySetup(seat, "submitDeck", { deck: seat.deck });

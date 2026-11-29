@@ -1,7 +1,28 @@
 import {describe,it,expect} from "vitest";
+import {TurnPlanningAgent} from "@b5/engine-kernel";
 import {OWNER_POOL} from "@b5/card-catalog";
 import {persistentFleetIds,probePersistentFleet,fleetResultSetup as setup,scoreFleetResult as score,resultPeer as peer,resultSnapshot as snapshot,resultAbility as ability,resultPower as power,ensureResultAgenda,startAidWar,activateAid,payAid,playCover,shieldForMove,HUMAN,NARN,must,play,chooseAction,injectCard,conflictFor,command} from "./persistent-fleet-five-fixtures";
 describe("Persistent fleet five",()=>{
+ it("lets Clark choose Aggressive Action influence while other optional windows auto-decline",async()=>{
+  const s=setup("owner:47");
+  must(command(s.engine,HUMAN,"setPreference",{autoDeclineOptional:true,promptConflictInfluence:true}));
+  score(s);
+  const reward=s.engine.state.pending!;
+  expect(reward.resume.flow).toBe("conflict-influence-choice");
+  expect(s.engine["autoOption"](reward)).toBeNull();
+  const agent=new TurnPlanningAgent(s.catalog.values());
+  const decide=()=>{
+   const observation=s.engine.project(HUMAN);
+   return agent.decide({observation,decision:observation.pending!.decision,rememberedEvents:[],budget:{maxSteps:192,deadlineMs:1000}});
+  };
+  expect((await decide()).command.args.optionIds).toEqual(["decline"]);
+  s.seat.ambassadorInstanceId=injectCard(s.engine,HUMAN,s.catalog.get("owner:1692")!,"innerCircle").id;
+  const answer=await decide();
+  expect(answer.command.args.optionIds).toEqual(["gain"]);
+  expect(agent.inspectPlan().lastDecision?.path).toBe("conflict-reward");
+  delete s.engine.state.preferences[HUMAN].promptConflictInfluence;
+  expect(s.engine["autoOption"](reward)).toBe("decline");
+ });
  it.each(["support", "oppose"] as const)("47 printed Intrigue conflict allows %s with Intrigue or Diplomacy, never ordinary Military (R1 p18, p20; C17)", role => {
   for (const source of ["intrigue", "diplomacy"] as const) {
    const s = setup("owner:47"), actor = role === "support" ? HUMAN : NARN;

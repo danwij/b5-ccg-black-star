@@ -1401,6 +1401,15 @@ impl Engine {
             return Ok(None);
         }
         let flow = choice.flow();
+        if flow == Some("conflict-influence-choice")
+            && self
+                .state
+                .preferences
+                .get(&choice.chooser_seat)
+                .is_some_and(|preferences| preferences.prompt_conflict_influence == Some(true))
+        {
+            return Ok(None);
+        }
         let decline_optional = self
             .state
             .preferences

@@ -14116,6 +14116,8 @@ pub struct FreeDrawForfeits {
 pub struct PreferencesValue {
     #[serde(rename = "autoDeclineOptional")]
     pub auto_decline_optional: bool,
+    #[serde(rename = "promptConflictInfluence", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub prompt_conflict_influence: Option<bool>,
 }
 
 /// `FractionProbe`
