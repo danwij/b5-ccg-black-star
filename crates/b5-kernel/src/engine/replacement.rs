@@ -685,7 +685,7 @@ impl Engine {
             };
             *slot = Some(slot.unwrap_or(0) + amount);
         }
-        self.complete_character_entry(replacement_id, controller, b)?;
+        self.complete_character_entry(replacement_id, controller, b.map(|b| &**b))?;
         if character
             .and_then(|c| c.character_policy.as_ref())
             .and_then(js_name)

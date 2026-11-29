@@ -334,7 +334,7 @@ impl Engine {
             }
         }
         self.reset_entering_card(id, controller, method)?;
-        self.entry_effects(id, controller, sponsoring, &definition, b, method)
+        self.entry_effects(id, controller, sponsoring, &definition, b.map(|b| &**b), method)
     }
 
     /// The footing allowance, the sponsored history and the ISA fleet Chaos.

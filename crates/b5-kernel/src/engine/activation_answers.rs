@@ -212,7 +212,7 @@ impl Engine {
         }
         // finishActivate without a preselected ability: `activatedOf(behavior)`.
         let behavior = self.behavior(source)?;
-        let Some(activated) = behavior.as_deref().and_then(activated_of) else {
+        let Some(activated) = behavior.as_deref().and_then(|behavior| activated_of(behavior)) else {
             return rejected("That ability is not available.");
         };
         let activated = activated.clone();

@@ -5,6 +5,7 @@
 //! TypeScript builds the converted and blanked behaviors as object literals of types with hundreds
 //! of optional fields; `helpers::literal` reads the same literal through serde.
 
+use super::content::BehaviorCow;
 use super::{
     Engine,
     blanking::hive_dormant_attachment,
@@ -13,7 +14,7 @@ use super::{
     helpers::{controlled, literal},
 };
 use crate::model::{
-    ActivatedBehaviorTarget, Behavior, CardInstance, CardInstanceEntryPromotionPresidentProfile,
+    ActivatedBehaviorTarget, CardInstance, CardInstanceEntryPromotionPresidentProfile,
     CardType, EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, JsNumber,
     MarkAmount, MarkName, PublicCardAbilities, ZoneName,
 };
@@ -36,9 +37,9 @@ const ABILITIES: [(&str, AbilityRead); 5] = [
 // ts: printedAftermathBehavior (stats.ts)
 /// The aftermath names the printing it was played as, so negation can refer to it.
 pub(crate) fn printed_aftermath_behavior(
-    mut original: Cow<'static, Behavior>,
+    mut original: BehaviorCow,
     name: &str,
-) -> Cow<'static, Behavior> {
+) -> BehaviorCow {
     if let Some(aftermath) = original.to_mut().aftermath.as_mut() {
         aftermath.negation_printing_name = Some(name.to_owned());
     }
@@ -52,7 +53,7 @@ impl Engine {
     pub(crate) fn behavior<'a>(
         &'a self,
         card: &'a CardInstance,
-    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    ) -> EngineResult<Option<BehaviorCow>> {
         self.calculate_card_behavior(card)
     }
 
@@ -122,7 +123,7 @@ impl Engine {
     pub(crate) fn calculate_card_behavior<'a>(
         &'a self,
         card: &'a CardInstance,
-    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    ) -> EngineResult<Option<BehaviorCow>> {
         if hive_dormant_attachment(&self.state, card) {
             return Ok(None);
         }

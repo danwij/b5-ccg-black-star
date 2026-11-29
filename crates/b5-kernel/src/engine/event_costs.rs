@@ -5,6 +5,7 @@
 //! recipient. Engine methods run with no recipient (see [`Engine::reader`]), so every rule applies
 //! to the scope, as in TypeScript between stat reads.
 
+use super::content::BehaviorCow;
 use super::{
     Engine,
     content::get_behavior,
@@ -12,7 +13,7 @@ use super::{
     helpers::{action_active, active_factions, controlled, faction},
 };
 use crate::model::{
-    AgendaBehaviorAgendaRoundPolicy, Behavior, CardDefinition, CardInstance,
+    AgendaBehaviorAgendaRoundPolicy, CardDefinition, CardInstance,
     CharacterBehaviorLeadersWorldCharacter, ConflictModifierKind, ConflictState,
     ConflictStateStatus, ContinuityCardPolicy, EntryPolicyEventKind, EventBehaviorConflictControl,
     EventBehaviorEffectTextCost, EventBehaviorEntryEconomy, EventBehaviorPoliticalIntervention,
@@ -20,7 +21,6 @@ use crate::model::{
     OngoingCardPolicy, OngoingSponsorships, ParticipantTacticKind, TurnRuleEffect, TurnRuleKind,
     js,
 };
-use std::borrow::Cow;
 
 /// An array length as a JavaScript number.
 fn length(count: usize) -> f64 {
@@ -89,7 +89,7 @@ impl Engine {
     pub(crate) fn definition_behavior(
         &self,
         definition: &CardDefinition,
-    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    ) -> EngineResult<Option<BehaviorCow>> {
         get_behavior(
             definition
                 .behavior_refs_by_ruleset

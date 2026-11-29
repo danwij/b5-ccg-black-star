@@ -1,12 +1,13 @@
 //! Agenda reads: a seat's active agenda and the agenda-round policy sources.
 
+use super::content::BehaviorCow;
 use super::{
     Engine,
     error::EngineResult,
     helpers::{active_factions, controlled, faction},
 };
 use crate::model::{
-    AgendaBehavior, AgendaBehaviorAgendaRoundPolicy, AgendaBehaviorFactionService, Behavior,
+    AgendaBehavior, AgendaBehaviorAgendaRoundPolicy, AgendaBehaviorFactionService,
     CardInstance, CardType, FactionState, JsNumber, ZoneName, js,
 };
 use serde::Serialize;
@@ -34,7 +35,7 @@ fn seat_id<S: serde::Serializer>(seat: &&FactionState, serializer: S) -> Result<
 }
 
 /// `behavior?.agenda`, borrowing from a shared behavior and moving out of a computed one.
-fn agenda_of(behavior: Cow<'static, Behavior>) -> Option<Cow<'static, AgendaBehavior>> {
+fn agenda_of(behavior: BehaviorCow) -> Option<Cow<'static, AgendaBehavior>> {
     match behavior {
         Cow::Borrowed(behavior) => behavior.agenda.as_ref().map(Cow::Borrowed),
         Cow::Owned(behavior) => behavior.agenda.map(Cow::Owned),

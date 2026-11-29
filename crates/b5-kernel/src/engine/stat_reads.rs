@@ -6,6 +6,7 @@
 //! `controlled`); the indexed and unindexed answers agree for every caller, so translations read
 //! the state directly (see the crate README).
 
+use super::content::BehaviorCow;
 use super::{
     blanking::{ACTIVE, Reader, in_zone},
     content::get_behavior,
@@ -14,7 +15,7 @@ use super::{
     traits::normalized_character_roles,
 };
 use crate::model::{
-    AbilityWhileBonus, Behavior, BehaviorIsaAftermathPolicy, CardDefinition, CardInstance,
+    AbilityWhileBonus, BehaviorIsaAftermathPolicy, CardDefinition, CardInstance,
     CardType, Commitment, CommitmentRole, ConflictBehaviorCosmicOutcome,
     ConflictBehaviorLateConflictKind, ConflictBehaviorTargetedResolution, ConflictState,
     ConflictStateStatus, MatchState, MilitaryWhileBonus, SupportOrOpposeOrAny, ZoneName, js,
@@ -403,7 +404,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn definition_behavior(
         &self,
         definition: &CardDefinition,
-    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    ) -> EngineResult<Option<BehaviorCow>> {
         get_behavior(
             definition
                 .behavior_refs_by_ruleset
@@ -416,7 +417,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn definition_behavior_or_first(
         &self,
         definition: &CardDefinition,
-    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    ) -> EngineResult<Option<BehaviorCow>> {
         let reference = definition
             .behavior_refs_by_ruleset
             .get(&self.state.manifest.ruleset_id)
@@ -428,7 +429,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn strict_behavior(
         &self,
         card: &'a CardInstance,
-    ) -> EngineResult<Option<Cow<'static, Behavior>>> {
+    ) -> EngineResult<Option<BehaviorCow>> {
         let definition = self.definition_of(card)?;
         self.definition_behavior(&definition)
     }
