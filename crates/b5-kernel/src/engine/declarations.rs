@@ -771,6 +771,7 @@ impl Engine {
                     | "aftermath"
                     | "aftermath-target"
                     | "casualty-aftermath"
+                    | "casualty-selection"
                     | "target"
                     | "event-chosen-influence"
                     | "event-strength-choice"
@@ -865,6 +866,9 @@ impl Engine {
         }
         if flow == Some("casualty-aftermath") {
             return self.finish_casualty_aftermath_choice(actor, option_ids, pending);
+        }
+        if flow == Some("casualty-selection") {
+            return self.finish_casualty_selection(actor, option_ids, pending);
         }
         if flow == Some("aftermath-copies") {
             return self.finish_aftermath_copies(actor, option_ids, pending);

@@ -1921,7 +1921,7 @@ impl Engine {
             let spendable = self.payment_spendable(faction(&self.state, actor)?)?;
             let mut playable = false;
             if treatment == crate::model::CasualtyTreatmentKind::Subversion {
-                playable = self.casualty_payers(actor, treatment)? > 0
+                playable = !self.casualty_payers(actor, treatment)?.is_empty()
                     && spendable >= self.event_influence_cost(actor, card, None)?;
             } else {
                 for target in self.targets_for(actor, "character")? {

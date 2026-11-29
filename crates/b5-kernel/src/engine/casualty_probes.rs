@@ -1,5 +1,6 @@
 //! The casualty probes (gameplay spine, milestone 30). The board setup mirrors
-//! `casualtyAftermathProbe` in `tools/kernel-parity/shadow-probes.ts`.
+//! `casualtyAftermathProbe` and `casualtyTreatmentProbe` in
+//! `tools/kernel-parity/shadow-probes.ts`.
 
 use super::{
     Engine,
@@ -30,7 +31,7 @@ impl Engine {
             CasualtyTreatmentKind::Expendable,
         ]
         .into_iter()
-        .map(|kind| self.casualty_payers(actor, kind))
+        .map(|kind| Ok(self.casualty_payers(actor, kind)?.len()))
         .collect::<EngineResult<Vec<_>>>()?;
         let ids = |cards: Vec<&CardInstance>| -> Vec<String> {
             cards.into_iter().map(|card| card.id.clone()).collect()
@@ -41,6 +42,87 @@ impl Engine {
             "holders": ids(self.casualty_doom_holders(actor)?),
             "payers": payers,
         }))
+    }
+
+    /// A treatment event played on a board with payers and recipients: three of the held cards
+    /// become characters of one definition (support, Inner Circle, hand).
+    pub(crate) fn probe_casualty_treatment(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        (definition, lent): (&str, &str),
+        held: &[String],
+        pick: usize,
+    ) -> EngineResult<Vec<Value>> {
+        self.state.pending = None;
+        self.probe_ready_board();
+        self.instance_mut(card_id)?.definition_id = definition.to_owned();
+        let zones = [ZoneName::Support, ZoneName::InnerCircle, ZoneName::Hand];
+        for (id, zone) in held.iter().zip(zones) {
+            let card = self.instance_mut(id)?;
+            card.definition_id = lent.to_owned();
+            card.zone = zone;
+        }
+        let mut characters = Vec::new();
+        for card in self.state.instances.values() {
+            if card.controller_seat == actor
+                && matches!(card.zone, ZoneName::Support | ZoneName::InnerCircle)
+                && self.def(card)?.primary_type == CardType::Character
+            {
+                characters.push((card.id.clone(), card.zone));
+            }
+        }
+        for (id, zone) in &characters {
+            let card = self.instance_mut(id)?;
+            card.marks.conspiracy = Some(1);
+            card.marks.shadow = Some(1);
+            if *zone == ZoneName::InnerCircle {
+                card.neutralized = true;
+                card.rotated = true;
+                card.normal_damage = 1;
+                card.severe_damage = 1;
+            } else if pick >= 2 {
+                card.neutralized = true;
+            }
+        }
+        self.begin_play(actor, card_id)?;
+        let mut answered = Vec::new();
+        for _ in 0..3 {
+            let Some(pending) = self.state.pending.as_ref() else {
+                break;
+            };
+            let Some(flow) = pending
+                .flow()
+                .filter(|flow| matches!(*flow, "target" | "casualty-selection"))
+            else {
+                break;
+            };
+            let flow = flow.to_owned();
+            let count = pending.options.len();
+            let wanted = usize::try_from(pending.min)
+                .map_err(|_| EngineError::Invariant("a prompt minimum"))?;
+            let chosen: Vec<&str> = (0..wanted.min(count))
+                .filter_map(|i| (pick + i).checked_rem(count))
+                .filter_map(|index| pending.options.get(index))
+                .map(|option| option.id.as_str())
+                .collect();
+            let mut args = crate::model::JsRecord::new();
+            args.insert(
+                "decisionId".to_owned(),
+                Value::from(pending.decision_id.as_str()),
+            )?;
+            args.insert("optionIds".to_owned(), json!(chosen))?;
+            let chooser = pending.chooser_seat.clone();
+            if let Some(error) = self.submit_choice(&chooser, &args)? {
+                answered.push(Value::from(error.message));
+                break;
+            }
+            answered.push(Value::from(flow));
+        }
+        if let Some(flow) = self.state.pending.as_ref().and_then(|p| p.flow()) {
+            answered.push(Value::from(format!("open:{flow}")));
+        }
+        Ok(answered)
     }
 
     /// An aftermath played on a prepared board, with its prompts answered at the picked options.
