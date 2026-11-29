@@ -1,5 +1,6 @@
 //! Casualty aftermaths (gameplay spine, milestone 30): the settlement prompts of
 //! `finishAftermathPlay`, their answers, the settlement op and the casualty legality helpers.
+//! Casualty treatment events (milestone 32): their selection, its answer and the treatment op.
 
 use super::{
     Engine,
@@ -17,6 +18,9 @@ use std::collections::HashSet;
 fn rejected<T>(message: &str) -> EngineResult<T> {
     Err(EngineError::Rejected(message.to_owned()))
 }
+
+/// `Number.MAX_SAFE_INTEGER`
+const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
 
 fn truthy(flag: Option<bool>) -> bool {
     flag.unwrap_or(false)
@@ -549,14 +553,14 @@ impl Engine {
     }
 
     // ts: Engine.casualtyPayers
-    /// How many cards could pay for the treatment.
+    /// The cards that could pay for the treatment.
     pub(crate) fn casualty_payers(
         &self,
         actor: &str,
         kind: CasualtyTreatmentKind,
-    ) -> EngineResult<usize> {
+    ) -> EngineResult<Vec<&CardInstance>> {
         let seat = faction(&self.state, actor)?;
-        let mut count = 0;
+        let mut payers = Vec::new();
         if kind == CasualtyTreatmentKind::Subversion {
             for card in self.hand(actor)? {
                 let definition = self.def(card)?;
@@ -565,20 +569,20 @@ impl Engine {
                         .is_ok_and(|class| class != "multiple")
                     && self.loyal_to(card, Some(&seat.race))?
                 {
-                    count += 1;
+                    payers.push(card);
                 }
             }
-            return Ok(count);
+            return Ok(payers);
         }
         for card in self.intervention_discard_characters(actor)? {
             if card.zone == ZoneName::Support
                 && (kind != CasualtyTreatmentKind::Expendable
                     || self.loyal_to(card, Some(&seat.race))?)
             {
-                count += 1;
+                payers.push(card);
             }
         }
-        Ok(count)
+        Ok(payers)
     }
 
     // ts: Engine.casualtyTargetLegal
@@ -606,7 +610,7 @@ impl Engine {
                     && !truthy(definition.undefined_influence_cost)
                     && !self.reader().card_irrevocable(target)?
                     && !ambassador
-                    && self.casualty_payers(actor, kind)? as f64 >= (cost as f64 / 2.0).ceil()
+                    && self.casualty_payers(actor, kind)?.len() as f64 >= (cost as f64 / 2.0).ceil()
             }
             CasualtyTreatmentKind::Expendable => {
                 target.zone == ZoneName::InnerCircle
@@ -621,6 +625,451 @@ impl Engine {
             // The TypeScript falls through to the "not-for-you" test, which it fails.
             CasualtyTreatmentKind::Subversion => false,
         })
+    }
+
+    // ts: Engine.prepareCasualty
+    /// `true` when the selection prompt was opened.
+    pub(crate) fn prepare_casualty(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        target_id: Option<&str>,
+    ) -> EngineResult<bool> {
+        let source = self.instance(source_id)?;
+        let Some(kind) = self
+            .behavior(source)?
+            .as_deref()
+            .and_then(|b| b.event.as_ref())
+            .and_then(|e| e.casualty_treatment)
+        else {
+            return Ok(false);
+        };
+        if self.payment_spendable(faction(&self.state, actor)?)?
+            < self.event_influence_cost(actor, source, target_id)?
+        {
+            return rejected("The event influence cost is unaffordable.");
+        }
+        let target = target_id
+            .filter(|id| !id.is_empty())
+            .and_then(|id| self.state.instances.get(id));
+        if kind != CasualtyTreatmentKind::Subversion {
+            let legal = match target {
+                Some(target) => self.casualty_target_legal(actor, kind, target)?,
+                None => false,
+            };
+            if !legal {
+                return rejected("Choose a legal casualty treatment recipient.");
+            }
+        }
+        if kind == CasualtyTreatmentKind::NotForYou {
+            return Ok(false);
+        }
+        let candidates = self.casualty_payers(actor, kind)?;
+        let count = match target {
+            Some(target) if kind == CasualtyTreatmentKind::Suicide => {
+                let cost = self
+                    .def(target)?
+                    .printed_cost
+                    .ok_or(EngineError::Invariant("a treated card without a cost"))?;
+                usize::try_from(cost)
+                    .map_err(|_| EngineError::Unsupported("prepareCasualty: a negative cost"))?
+                    .div_ceil(2)
+            }
+            _ => 1,
+        };
+        let target_generation = target.map(|card| card.entry_generation);
+        if let Some(selection) = source.casualty_selection.as_deref() {
+            let ids: HashSet<&str> = selection.entries.iter().map(|e| e.id.as_str()).collect();
+            if selection.source_generation != source.entry_generation
+                || selection.target_id.as_deref() != target_id
+                || selection.target_generation != target_generation
+                || (!truthy(selection.declined) && selection.entries.len() != count)
+                || ids.len() != selection.entries.len()
+                || selection.entries.iter().any(|e| {
+                    !candidates.iter().any(|c| {
+                        c.id == e.id
+                            && c.entry_generation == e.generation
+                            && e.key.as_ref().is_none_or(|key| &c.secret_key == key)
+                    })
+                })
+            {
+                return rejected("That casualty selection changed.");
+            }
+            return Ok(false);
+        }
+        let expendable = kind == CasualtyTreatmentKind::Expendable;
+        if !expendable && candidates.len() < count {
+            return rejected("Not enough eligible discard recipients.");
+        }
+        let generation = source.entry_generation;
+        if count == 0 {
+            let mut selection = json!({
+                "sourceGeneration": generation, "targetId": target_id, "entries": [],
+            });
+            if let (Some(map), Some(target_generation)) =
+                (selection.as_object_mut(), target_generation)
+            {
+                map.insert("targetGeneration".to_owned(), json!(target_generation));
+            }
+            let selection = literal(selection)?;
+            self.instance_mut(source_id)?.casualty_selection = Some(Box::new(selection));
+            return Ok(false);
+        }
+        let subversion = kind == CasualtyTreatmentKind::Subversion;
+        let mut options = Vec::new();
+        if expendable {
+            options.push(json!({ "id": "decline", "label": "Do not heal the target" }));
+        }
+        options.extend(self.named_options(&candidates)?);
+        let entries: Vec<Value> = candidates
+            .iter()
+            .map(|c| {
+                let mut entry = Map::new();
+                entry.insert("id".to_owned(), json!(c.id));
+                entry.insert("generation".to_owned(), json!(c.entry_generation));
+                if subversion {
+                    entry.insert("key".to_owned(), json!(c.secret_key));
+                }
+                Value::Object(entry)
+            })
+            .collect();
+        let text = if expendable {
+            "Choose a supporting character to neutralize and discard, or decline the treatment."
+                .to_owned()
+        } else {
+            let plural = if count == 1 { "" } else { "s" };
+            format!("Choose {count} character{plural} to discard.")
+        };
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": if subversion { "chooser" } else { "public" },
+            "prompt": text,
+            "publicPrompt": format!("{} is choosing a casualty treatment payment.", self.name(actor)),
+            "options": options,
+            "min": count,
+            "max": count,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("casualty-selection"));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("targetId".to_owned(), json!(target_id));
+        if let Some(target_generation) = target_generation {
+            resume.insert("targetGeneration".to_owned(), json!(target_generation));
+        }
+        resume.insert("kind".to_owned(), json!(kind));
+        resume.insert("count".to_owned(), json!(count));
+        resume.insert("entries".to_owned(), Value::Array(entries));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    // ts: Engine.finishCasualtySelection
+    pub(crate) fn finish_casualty_selection(
+        &mut self,
+        actor: &str,
+        ids: &[String],
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        const CHANGED: &str = "That casualty payment changed.";
+        let data = &pending.resume;
+        let source_id = data
+            .get("sourceId")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        let entries: Vec<Value> = literal(data.get("entries").cloned().unwrap_or_default())?;
+        let expendable = data.get("kind").and_then(Value::as_str) == Some("expendable");
+        let declined = expendable && matches!(ids, [only] if only == "decline");
+        let Some(source) = self.state.instances.get(&source_id).filter(|source| {
+            source.zone == ZoneName::Hand
+                && self.zone_seat(source) == actor
+                && data.get("generation").and_then(Value::as_i64) == Some(source.entry_generation)
+        }) else {
+            return rejected(CHANGED);
+        };
+        let listed = |id: &String| entries.iter().find(|e| e["id"] == id.as_str());
+        let distinct: HashSet<&String> = ids.iter().collect();
+        if !declined
+            && (data.get("count").and_then(Value::as_u64) != Some(ids.len() as u64)
+                || distinct.len() != ids.len()
+                || ids.iter().any(|id| listed(id).is_none()))
+        {
+            return rejected(CHANGED);
+        }
+        let chosen: Vec<&Value> = if declined {
+            Vec::new()
+        } else {
+            ids.iter().filter_map(listed).collect()
+        };
+        let target_id = data.get("targetId").and_then(Value::as_str).map(str::to_owned);
+        let mut selection = json!({
+            "sourceGeneration": source.entry_generation,
+            "targetId": target_id,
+            "entries": chosen,
+            "declined": declined,
+        });
+        if let (Some(map), Some(generation)) =
+            (selection.as_object_mut(), data.get("targetGeneration"))
+        {
+            map.insert("targetGeneration".to_owned(), generation.clone());
+        }
+        let selection = literal(selection)?;
+        self.instance_mut(&source_id)?.casualty_selection = Some(Box::new(selection));
+        self.finish_play(actor, &source_id, target_id.as_deref())
+    }
+
+    // ts: Engine.setDirectNeutralization
+    /// Neutralizing a card needs `markNeutralized` outside an attack, which is not translated.
+    fn set_direct_neutralization(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        target_id: &str,
+        neutralized: bool,
+    ) -> EngineResult<()> {
+        let target = self.instance(target_id)?;
+        if !self.effect_source_applies(self.instance(source_id)?, target, Some(actor), &[])? {
+            return Ok(());
+        }
+        let before = target.neutralized;
+        if before == neutralized {
+            return Ok(());
+        }
+        if neutralized {
+            return Err(EngineError::Unsupported("markNeutralized"));
+        }
+        let target = self.instance_mut(target_id)?;
+        target.neutralized = false;
+        target.face_down = false;
+        if target.medical_treatment.is_some() {
+            self.check_neutralization(target_id)?;
+        }
+        let target = self.instance(target_id)?;
+        let mut record = json!({
+            "kind": "neutralizationState",
+            "seatId": target.controller_seat,
+            "amount": 1,
+            "targetInstanceId": target_id,
+            "targetEntryGeneration": target.entry_generation,
+            "neutralizationBefore": before,
+            "neutralizationAfter": target.neutralized,
+        });
+        if let (Some(map), Some(sequence)) =
+            (record.as_object_mut(), target.neutralized_at_sequence)
+        {
+            map.insert("neutralizationSequence".to_owned(), json!(sequence));
+        }
+        self.record_benefit(record)
+    }
+
+    /// The treatment's moves and records run under its effect scope, which passes over a
+    /// recipient its source does not reach; that skipping is not translated.
+    fn treatment_reaches(&self, actor: &str, source_id: &str, id: &str) -> EngineResult<()> {
+        if self.effect_source_applies(
+            self.instance(source_id)?,
+            self.instance(id)?,
+            Some(actor),
+            &[],
+        )? {
+            Ok(())
+        } else {
+            Err(EngineError::Unsupported("casualtyTreatment: a protected card"))
+        }
+    }
+
+    // ts: Engine.applyCasualtyTreatment
+    pub(crate) fn apply_casualty_treatment(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let kind: CasualtyTreatmentKind = literal(op.get("kind").cloned().unwrap_or_default())?;
+        let selection = self.instance(source_id)?.casualty_selection.clone();
+        let selected = || {
+            selection
+                .as_deref()
+                .ok_or(EngineError::Unsupported("casualtyTreatment: no selection"))
+        };
+        let first = || {
+            selected()?
+                .entries
+                .first()
+                .map(|e| e.id.clone())
+                .ok_or(EngineError::Unsupported("casualtyTreatment: no payment"))
+        };
+        let target = targets.first().cloned().unwrap_or_default();
+        match kind {
+            CasualtyTreatmentKind::Subversion => {
+                let copy = first()?;
+                self.treatment_reaches(actor, source_id, &copy)?;
+                let identity = self.def(self.instance(&copy)?)?.identity_key.clone();
+                self.move_zone(&copy, ZoneName::Discard)?;
+                let record = json!({
+                    "kind": "handDiscard",
+                    "seatId": actor,
+                    "amount": 1,
+                    "targetInstanceId": copy,
+                    "targetEntryGeneration": self.instance(&copy)?.entry_generation,
+                });
+                self.record_benefit(record)?;
+                let mut matching = Vec::new();
+                for card in self.state.instances.values() {
+                    if self.in_play(card)
+                        && self.def(card)?.primary_type == CardType::Character
+                        && self.def(card)?.identity_key == identity
+                        && !self.event_host_protected(
+                            actor,
+                            Some(&card.id),
+                            Some("character"),
+                            None,
+                        )?
+                        && !(card.zone == ZoneName::Support
+                            && self.reader().card_irrevocable(card)?)
+                        && !self
+                            .state
+                            .factions
+                            .iter()
+                            .any(|f| f.ambassador_instance_id.as_deref() == Some(card.id.as_str()))
+                    {
+                        matching.push((card.id.clone(), card.zone));
+                    }
+                }
+                for (id, _) in &matching {
+                    self.treatment_reaches(actor, source_id, id)?;
+                }
+                self.with_discard_batch(|engine| {
+                    for (id, zone) in &matching {
+                        if *zone == ZoneName::Support {
+                            engine.discard_casualty(actor, id)?;
+                        }
+                    }
+                    Ok(())
+                })?;
+                for (id, _) in &matching {
+                    if self.instance(id)?.zone == ZoneName::InnerCircle {
+                        self.demote_reversibly(actor, source_id, id)?;
+                    }
+                }
+            }
+            CasualtyTreatmentKind::Suicide => {
+                let entries = &selected()?.entries;
+                for entry in entries {
+                    self.treatment_reaches(actor, source_id, &entry.id)?;
+                }
+                self.with_discard_batch(|engine| {
+                    for entry in entries {
+                        engine.discard_casualty(actor, &entry.id)?;
+                    }
+                    Ok(())
+                })?;
+                if self.in_play(self.instance(&target)?) {
+                    self.treatment_reaches(actor, source_id, &target)?;
+                    self.discard_casualty(actor, &target)?;
+                }
+            }
+            CasualtyTreatmentKind::Expendable => {
+                if !truthy(selected()?.declined) {
+                    let payer = first()?;
+                    self.treatment_reaches(actor, source_id, &payer)?;
+                    self.treatment_reaches(actor, source_id, &target)?;
+                    self.set_direct_neutralization(actor, source_id, &payer, true)?;
+                    self.discard_casualty(actor, &payer)?;
+                    let removals: [EffectOp; 2] = [
+                        literal(json!({
+                            "op": "removeDamage", "kind": "normal", "amount": MAX_SAFE_INTEGER,
+                        }))?,
+                        literal(json!({
+                            "op": "removeDamage", "kind": "severe", "amount": MAX_SAFE_INTEGER,
+                        }))?,
+                    ];
+                    self.apply_ops(actor, source_id, &removals, std::slice::from_ref(&target))?;
+                    self.set_direct_neutralization(actor, source_id, &target, false)?;
+                    let card = self.instance(&target)?;
+                    if card.rotated {
+                        let mut record = json!({
+                            "kind": "casualtyReady",
+                            "seatId": card.controller_seat,
+                            "amount": 1,
+                            "targetInstanceId": target,
+                            "targetEntryGeneration": card.entry_generation,
+                            "effectTurn": self.state.turn,
+                        });
+                        if let (Some(map), Some(sequence)) =
+                            (record.as_object_mut(), card.rotation_sequence)
+                        {
+                            map.insert("effectSequence".to_owned(), json!(sequence));
+                        }
+                        self.instance_mut(&target)?.rotated = false;
+                        self.record_benefit(record)?;
+                    }
+                    self.check_neutralization(&target)?;
+                }
+            }
+            CasualtyTreatmentKind::NotForYou => {
+                self.treatment_reaches(actor, source_id, &target)?;
+                let marks = self.mark_total(self.instance(&target)?, MarkName::Shadow)?;
+                self.set_direct_neutralization(actor, source_id, &target, true)?;
+                let damage: EffectOp = literal(json!({
+                    "op": "dealSevereDamage",
+                    "amount": safe_integer(marks, "casualtyTreatment severe damage")?,
+                }))?;
+                self.apply_ops(actor, source_id, &[damage], std::slice::from_ref(&target))?;
+                let serial = self.state.next_serial;
+                self.state.next_serial += 1;
+                let id = format!("neutralization-blank-{serial}");
+                let card = self.instance(&target)?;
+                let (seat, generation) = (card.controller_seat.clone(), card.entry_generation);
+                let mut blank = json!({ "id": id, "generation": generation });
+                if let (Some(map), Some(sequence)) =
+                    (blank.as_object_mut(), card.neutralized_at_sequence)
+                {
+                    map.insert("sequence".to_owned(), json!(sequence));
+                }
+                let blank = literal(blank)?;
+                self.instance_mut(&target)?
+                    .neutralization_blanking
+                    .get_or_insert_default()
+                    .push(blank);
+                self.record_benefit(json!({
+                    "kind": "neutralizationBlanking",
+                    "seatId": seat,
+                    "amount": 1,
+                    "targetInstanceId": target,
+                    "targetEntryGeneration": generation,
+                    "ruleEffectId": id,
+                }))?;
+            }
+        }
+        self.instance_mut(source_id)?.casualty_selection = None;
+        Ok(())
+    }
+
+    // ts: Engine.applyApplicableOps, demoteReversibly
+    fn demote_reversibly(&mut self, actor: &str, source_id: &str, id: &str) -> EngineResult<()> {
+        let before = self.instance(id)?.zone;
+        let demote: EffectOp = literal(json!({ "op": "demoteTargetToSupport" }))?;
+        self.apply_ops(actor, source_id, &[demote], &[id.to_owned()])?;
+        let card = self.instance(id)?;
+        let record = json!({
+            "kind": "rowTransition",
+            "seatId": card.controller_seat,
+            "amount": 1,
+            "targetInstanceId": id,
+            "targetEntryGeneration": card.entry_generation,
+            "rowReceipt": {
+                "before": before,
+                "after": card.zone,
+                "revision": card.row_revision.unwrap_or(0),
+                "controller": card.controller_seat,
+            },
+        });
+        self.record_benefit(record)
     }
 }
 

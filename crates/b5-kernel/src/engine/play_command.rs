@@ -725,7 +725,10 @@ impl Engine {
         guard(event.assembly.is_some(), "prepareAssembly")?;
         guard(event.entry_economy.is_some(), "prepareEntryEconomy")?;
         guard(set(event.chrysalis), "prepareChrysalis")?;
-        guard(event.casualty_treatment.is_some(), "prepareCasualty")?;
+        if event.casualty_treatment.is_some() && self.prepare_casualty(actor, card_id, target_id)? {
+            return Ok(None);
+        }
+        let card = self.instance(card_id)?;
         guard(set(event.reorder_conflicts), "promptConflictOrder")?;
         guard(
             event.rotation_inspection_trait.is_some(),

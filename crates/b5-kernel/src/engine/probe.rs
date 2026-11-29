@@ -79,6 +79,7 @@ pub const METHODS: &[&str] = &[
     "casualtyAftermath",
     "casualtyBoard",
     "casualtyTargetLegal",
+    "casualtyTreatment",
     "chainOfCommandBlocksLead",
     "checkShadowWarThreshold",
     "checkVictory",
@@ -497,6 +498,17 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             let seat = arguments.text(0)?;
             let kind = arguments.parsed(1)?;
             json(engine.casualty_target_legal(seat, kind, arguments.card(2)?)?)
+        }
+        "casualtyTreatment" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let definition = arguments.text(2)?;
+            let lent = arguments.text(3)?;
+            let held: Vec<String> = arguments.parsed(4)?;
+            let pick = arguments.parsed(5)?;
+            mutate(engine, |copy| {
+                copy.probe_casualty_treatment(seat, &id, (definition, lent), &held, pick)
+            })
         }
         "casualtyAftermath" => {
             let seat = arguments.text(0)?;

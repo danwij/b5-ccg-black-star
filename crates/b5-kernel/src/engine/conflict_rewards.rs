@@ -768,6 +768,7 @@ impl Engine {
                             || kind == "playerIntervention"
                             || kind == "rotateTargetIfReady"
                             || kind == "casualtyAftermath"
+                            || kind == "casualtyTreatment"
                         }),
                     "applyOps: card targets",
                 )?;
@@ -786,6 +787,7 @@ impl Engine {
                         | "playerIntervention"
                         | "scheduleTemporaryInfluence"
                         | "casualtyAftermath"
+                        | "casualtyTreatment"
                 )
             ) {
                 self.check_shadow_war_threshold()?;
@@ -1307,6 +1309,7 @@ impl Engine {
             }
             "rotateTargetIfReady" => self.rotate_target_if_ready(actor, op, targets),
             "casualtyAftermath" => self.apply_casualty_aftermath(actor, source_id, op, targets),
+            "casualtyTreatment" => self.apply_casualty_treatment(actor, source_id, op, targets),
             "dealDamage" => self.deal_effect_damage(op, targets, amount()?),
             "scheduleTemporaryInfluence" => {
                 self.schedule_temporary_influence(actor, op, amount()?)

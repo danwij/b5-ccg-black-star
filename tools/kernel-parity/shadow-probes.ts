@@ -193,6 +193,49 @@ const casualtyAftermathProbe = (copy: Engine, actor: string, card: CardInstance,
   }
   return null;
 };
+// Treatment events on a board with payers and recipients, answered at the picked options. The Rust
+// side is probe_casualty_treatment.
+const casualtyTreatments = (engine: Engine): ProbeArgument[][] => {
+  if (!actionPhase(engine)) return [];
+  const events = definitionsWhere(engine, (_, behavior) => behavior?.event?.casualtyTreatment, 8);
+  return engine.state.factions.slice(0, 2).flatMap(seat => {
+    const [card, ...rest] = handOf(engine, seat.seatId);
+    const lent = [...catalog(engine).values()].find(entry => entry.primaryType === "character" && entry.identityClass !== "multiple" &&
+      entry.printedCost !== null && entry.printedCost <= 3 && entry.printedRace === seat.race);
+    if (!card || !lent) return [];
+    const held = rest.slice(0, 3).map(entry => entry.id);
+    return events.flatMap(event => [0, 1, 2, 3].map(pick =>
+      [same(seat.seatId), { ts: card, rust: card.id }, same(event.id), same(lent.id), same(held), same(pick)]));
+  });
+};
+const casualtyTreatmentProbe = (copy: Engine, actor: string, card: CardInstance, definition: string, lent: string, held: string[], pick: number) => {
+  const e = internal(copy), state = copy.state;
+  state.pending = null;
+  readyBoard(copy);
+  state.instances[card.id]!.definitionId = definition;
+  const zones = ["support", "innerCircle", "hand"] as const;
+  held.forEach((id, index) => { const entry = state.instances[id]!; entry.definitionId = lent; entry.zone = zones[index]!; });
+  for (const c of Object.values(state.instances).filter(c => c.controllerSeat === actor && (c.zone === "support" || c.zone === "innerCircle") && e.def(c).primaryType === "character")) {
+    c.marks.conspiracy = 1; c.marks.shadow = 1;
+    if (c.zone === "innerCircle") { c.neutralized = true; c.rotated = true; c.normalDamage = 1; c.severeDamage = 1; }
+    else if (pick >= 2) c.neutralized = true;
+  }
+  e.beginPlay!(actor, card.id);
+  const answered: unknown[] = [];
+  for (let step = 0; step < 3; step++) {
+    const pending = copy.state.pending as PendingChoice | null;
+    const flow = String(pending?.resume.flow);
+    if (!pending || !["target", "casualty-selection"].includes(flow)) break;
+    const count = pending.options.length;
+    const chosen = Array.from({ length: Math.min(pending.min, count) }, (_, i) => pending.options[(pick + i) % count]!.id);
+    const error = e.submitChoice!(pending.chooserSeat, { decisionId: pending.decisionId, optionIds: chosen }) as { message: string } | null;
+    if (error) { answered.push(error.message); break; }
+    answered.push(flow);
+  }
+  const open = (copy.state.pending as PendingChoice | null)?.resume.flow;
+  if (open) answered.push(`open:${String(open)}`);
+  return answered;
+};
 const casualtyBoard = (engine: Engine, actor: string) => {
   const e = internal(engine), ids = (list: unknown) => (list as CardInstance[]).map(c => c.id);
   return { hunters: ids(e.casualtySoulHunters!(actor)), victims: ids(e.martyrVictims!(actor)), holders: ids(e.casualtyDoomHolders!(actor)),
@@ -1119,6 +1162,7 @@ export const PROBES: readonly ProbeSpec[] = [
       return internal(copy).finishAftermathPlay!(actor, copy.state.instances[card.id], live, target ? [target] : []) ?? null;
     } },
   { method: "casualtyAftermath", variantOf: "finishAftermathPlay", mutates: true, calls: casualtyAftermaths, run: casualtyAftermathProbe },
+  { method: "casualtyTreatment", variantOf: "beginPlay", mutates: true, calls: casualtyTreatments, run: casualtyTreatmentProbe },
   { method: "casualtyBoard", variantOf: "casualtyPayers", calls: seatIds, run: casualtyBoard },
   { method: "casualtyTargetLegal", calls: engine => engine.state.factions.flatMap(seat => characterCards(engine).slice(0, 12)
     .flatMap(card => ["suicide", "expendable", "not-for-you"].map(kind => [same(seat.seatId), same(kind), { ts: card, rust: card.id }]))) },
