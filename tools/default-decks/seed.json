@@ -51,7 +51,7 @@
       "faction": "Human",
       "race": "Human",
       "title": "Earth Alliance — A Rising Power",
-      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, recruit Human Aides and inexpensive diplomats, then add the stronger Senators and Santiago. Win Affirmation of Power and Test Their Mettle; negotiate Trade Pacts and Alliances when tensions permit. Earth increases qualifying conflict gains, Silver Tongue helps win the important contests, and Diplomatic Advantage improves subsequent draws. A Rising Power supports influence conflicts and turns ready Diplomacy into finishing power. Use Sheridan as an optional Sinclair upgrade, not a prerequisite. Keep the small fleet wing for defense and save event reversal for a decisive opposing play. Win by standard victory; military pressure and mass character damage remain weaknesses. Trade Windfall adds influence once Free Trade is established. Power Brokers lets a character answer an off-ability conflict using his current highest ability, at a cost of one influence rating; Recalled to Service recovers a discarded character. Keep some income independent of trade because Commerce Raiding suspends Free Trade. Keep one Diplomatic Advantage, Diplomatic Corps and Earth. Senator King reinforces Diplomacy; the cheap Picket Fleet replaces a spare Homeworld Fleet. Proxima III reduces Inner Circle promotion costs by two. One Carpe Diem remains for event recovery. Goods and Services restores only the budget for real promotions or fleet repairs, up to Babylon 5 influence; one Emergency Repairs remains for urgent damage. Now He's Ready supplies a free participant promotion, with a later ordinary-influence buyout if permanent promotion is worthwhile. Something in the Air replaces one Popular Support: choose a cooperative low-tension partner for recruitment restorations, and remember the partner also benefits.",
+      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, recruit Human Aides and inexpensive diplomats, then add the stronger Senators and Santiago. Win Affirmation of Power and Test Their Mettle; negotiate Trade Pacts and Alliances when tensions permit. Earth increases qualifying conflict gains, Silver Tongue helps win the important contests, and Diplomatic Advantage improves subsequent draws. A Rising Power supports influence conflicts and turns ready Diplomacy into finishing power. Use Sheridan as an optional Sinclair upgrade, not a prerequisite. Keep the small fleet wing for defense and save event reversal for a decisive opposing play. Win by standard victory; military pressure and mass character damage remain weaknesses. Trade Windfall adds influence once Free Trade is established. Jacob Redway adds 5 Diplomacy to the Senate delegation. Recalled to Service recovers a discarded character. Keep some income independent of trade because Commerce Raiding suspends Free Trade. Keep one Diplomatic Advantage and Earth. Oversight Committee gives Senators +2 Diplomacy, +1 Intrigue and +1 damage resistance. Senator King reinforces Diplomacy; the cheap Picket Fleet replaces a spare Homeworld Fleet. Proxima III reduces Inner Circle promotion costs by two. One Carpe Diem remains for event recovery. Goods and Services restores only the budget for real promotions or fleet repairs, up to Babylon 5 influence; one Emergency Repairs remains for urgent damage. Now He's Ready supplies a free participant promotion, with a later ordinary-influence buyout if permanent promotion is worthwhile. Something in the Air replaces one Popular Support: choose a cooperative low-tension partner for recruitment restorations, and remember the partner also benefits.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -106,11 +106,6 @@
           "name": "Diplomatic Advantage"
         },
         {
-          "printingId": 365,
-          "count": 1,
-          "name": "Diplomatic Corps"
-        },
-        {
           "printingId": 427,
           "count": 1,
           "name": "Earth"
@@ -149,6 +144,11 @@
           "printingId": 661,
           "count": 1,
           "name": "Human Captain"
+        },
+        {
+          "printingId": 726,
+          "count": 1,
+          "name": "Jacob Redway"
         },
         {
           "printingId": 731,
@@ -206,6 +206,11 @@
           "name": "Now He's Ready"
         },
         {
+          "printingId": 1055,
+          "count": 1,
+          "name": "Oversight Committee"
+        },
+        {
           "printingId": 1088,
           "count": 1,
           "name": "Personal Protection"
@@ -219,11 +224,6 @@
           "printingId": 1111,
           "count": 2,
           "name": "Popular Support"
-        },
-        {
-          "printingId": 1116,
-          "count": 1,
-          "name": "Power Brokers"
         },
         {
           "printingId": 1146,

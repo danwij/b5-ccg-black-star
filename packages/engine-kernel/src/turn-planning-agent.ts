@@ -1,4 +1,5 @@
 import { withPlanningDeadline, isPlanningDeadline } from "./planning-deadline";
+import { senateSponsorship } from "./senate-sponsorship";
 import { LegalPassAgent } from "./agents";
 import type { CardDefinition, DecisionAgent } from "@b5/rules-api";
 import { HeuristicAgent } from "./heuristic-agent";
@@ -13,13 +14,14 @@ export class TurnPlanningAgent implements DecisionAgent {
   private readonly definitions: CardDefinition[];
   private readonly fallback: HeuristicAgent;
   private plan?: TurnPlan;
+  private senatePayment?: {seat:string;turn:number;card:string;sponsor:string};
   private lastVersion = -1;
   private revisions = 0;
   private priorityChecks = 0;
   private failures: string[] = [];
   private diagnostics?: TurnSearchDiagnostics;
   private lastDecision?: {version:number;kind?:string;selected:unknown;path:string;elapsedMs:number;budgetMs:number};
-  constructor(definitions: Iterable<CardDefinition>, readonly agentVersion: "0.68.2" | "0.68.3" | "0.68.4" = "0.68.4") {
+  constructor(definitions: Iterable<CardDefinition>, readonly agentVersion: "0.68.2" | "0.68.3" | "0.68.4" | "0.68.5" = "0.68.5") {
     this.definitions = structuredClone([...definitions]);
     this.fallback = new HeuristicAgent(this.definitions);
   }
@@ -75,7 +77,7 @@ export class TurnPlanningAgent implements DecisionAgent {
     }
     const faction = view.factions.find(seat => seat.seatId === view.recipient);
     const ambassador = view.cards.find(card => card.viewRef === faction?.ambassadorViewRef);
-    const neroon = this.agentVersion === "0.68.4" && decision.chooserSeat === view.recipient &&
+    const neroon = (this.agentVersion === "0.68.4" || this.agentVersion === "0.68.5") && decision.chooserSeat === view.recipient &&
       ["owner:982", "owner:67", "owner:1344"].includes(ambassador?.definitionId ?? "");
     const quartermaster = view.hand.find(card => card.definitionId === "owner:1181");
     if (neroon && ["target", "attach-enhancement"].includes(decision.kind) &&
@@ -103,6 +105,24 @@ export class TurnPlanningAgent implements DecisionAgent {
     if (decision.kind === "action" && urgent && urgent.id !== ids?.[0] && (urgent.id.startsWith("oppose:") || urgent.score >= Math.max(180,plannedScore+35))) {
       this.plan = undefined;
       return report(decisionCommand(view,urgent.id),"priority");
+    }
+    if (this.agentVersion === "0.68.5" && decision.chooserSeat === view.recipient) {
+      const payment = this.senatePayment;
+      if (decision.kind === "sponsor-pick" && payment?.seat === view.recipient && payment.turn === view.turn &&
+          payment.card === decision.sourceRef && decision.options.some(option => option.id === payment.sponsor)) {
+        this.senatePayment = undefined;
+        return report(decisionCommand(view, payment.sponsor), "senate-sponsor");
+      }
+      if (decision.kind === "action") {
+        this.senatePayment = undefined;
+        const participants = new Set(ranked.filter(r => r.score > 0 && /^(support|oppose):/.test(r.id)).map(r => r.id.split(":")[1]));
+        const route = work(() => senateSponsorship(input, this.definitions, participants));
+        if (route) {
+          this.plan = undefined;
+          this.senatePayment = { seat: view.recipient, turn: view.turn, card: route.card, sponsor: route.sponsor };
+          return report(decisionCommand(view, route.action), "senate-power");
+        }
+      }
     }
     if (neroon && decision.kind === "action") {
       const deploy = decision.options.find(option => option.discountedFleetSponsor === ambassador!.viewRef);
