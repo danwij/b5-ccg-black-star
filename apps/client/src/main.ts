@@ -3,6 +3,7 @@ import { availableFactionDecks } from "@b5/protocol";
 import { requestLobbyFaction } from "./lobby-faction-picker";
 import { requireAccount, accountRequest } from "./account-ui";
 import { manageAdministration } from "./admin-ui";
+import { manageDecks } from "./admin-decks";
 import { turnActionPrompt } from "./turn-action-prompt";
 import { choiceIsSelected, choiceSubmission } from "./choice-selection";
 import { bindTouchTaps } from "./touch-tap";
@@ -92,7 +93,7 @@ let bridgeField: HTMLTextAreaElement | null = null;
 let inspectFace: OwnerCardFace | null = null;
 
 const home = new HomeScreen();
-const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer, version) => void startSelectedPractice(player, computer, version), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face) });
+const practiceSetup = new PracticeSetupScreen({ onBack: () => void setMode("home"), onStart: (player, computer, version) => void startSelectedPractice(player, computer, version), onChange: () => void refresh(), onRender: () => { if (mode === "practice") paint(); }, onInspect: face => void openInspector(face), onChoose: side => void choosePracticeDeck(side) });
 const lobby = new LobbyScreen();
 let joinCodePending = false;
 let lobbyDeckPickerPending = false;
@@ -998,7 +999,7 @@ function performHome(action: string): void {
     if (action === "preview") void openPreview();
     if (action === "replay") void openReplays();
     if (action === "graphics") changeGraphics();
-    if (action === "users") void manageAdministration(a11y).then(() => refresh());
+    if (action === "users") void manageAdministration(a11y, () => manageDecks(a11y, catalog)).then(() => refresh());
     if (action === "logout") void accountRequest("logout", {}).then(() => {
       disposeSession();
       for (const key of ["b5.session.token", "b5.session.matchId", "b5.session.displayName"]) sessionStorage.removeItem(key);
@@ -1023,12 +1024,26 @@ async function startPractice(): Promise<void> {
   statusMessage = "";
   await setMode("practice");
   try {
-    const [response, players] = await Promise.all([practiceSetup.loaded ? Promise.resolve(null) : fetch("/practice/decks"), fetch("/practice/players")]);
-    if (response && !response.ok || !players.ok) throw new Error("Could not load practice decks and opponents. Go back and try again.");
+    const [response, players] = await Promise.all([fetch("/practice/decks"), fetch("/practice/players")]);
+    if (!response.ok || !players.ok) throw new Error("Could not load practice decks and opponents. Go back and try again.");
     practiceSetup.setPlayers(await players.json() as ComputerPlayerSummary[]);
-    if (response) practiceSetup.setDecks(await response.json() as PracticeDeckSummary[]);
+    practiceSetup.setDecks(await response.json() as PracticeDeckSummary[]);
   } catch (error) { statusMessage = error instanceof Error ? error.message : "Could not load decks."; }
   if (mode === "practice") await refresh();
+}
+
+async function choosePracticeDeck(side: number): Promise<void> {
+  if (lobbyDeckPickerPending) return;
+  lobbyDeckPickerPending = true;
+  const opponent = practiceSetup.contextualDeck(1 - side);
+  try {
+    const selected = await chooseLobbyFaction(undefined, () => mode === "practice", {
+      title: side === 0 ? "Choose your deck" : "Choose the computer deck",
+      selected: practiceSetup.contextualDeck(side)?.id,
+      unavailable: deck => deck.race === opponent?.race ? `${deck.race} is already selected for the other practice seat.` : undefined,
+    });
+    if (selected && mode === "practice") practiceSetup.selectDeck(side, selected.id);
+  } finally { lobbyDeckPickerPending = false; if (mode === "practice") await refresh(); }
 }
 
 async function startTutorial(): Promise<void> {
@@ -1068,7 +1083,7 @@ async function addLobbyComputer():Promise<void> {
   try {
     const choices=new Set(availableFactionDecks(original).map(deck=>deck.id));
     const selected=await chooseLobbyFaction(choices,isCurrent);
-    if(selected&&isCurrent()&&availableFactionDecks(owner.lobby!).some(deck=>deck.id===selected.id))owner.configureLobby({addComputerDeckId:selected.id});
+    if(selected&&isCurrent())owner.configureLobby({addComputerDeckId:selected.id});
   } finally {lobbyDeckPickerPending=false;}
 }
 
@@ -1083,21 +1098,30 @@ async function changeLobbyDeck(seatId: string): Promise<void> {
   if (!choices.size) return;
   lobbyDeckPickerPending = true;
   try {
-    const deck = await chooseLobbyFaction(choices, isCurrent);
-    if (!deck || !isCurrent() || !owner.lobby?.computerDecks?.some(entry => entry.id === deck.id)) return;
+    const deck = await chooseLobbyFaction(choices, isCurrent, {
+      title: seat.controller === "computer" ? `Choose the deck for ${seat.displayName}` : "Choose your deck",
+      selected: seat.computerDeckId ?? seat.humanDeckId,
+    });
+    if (!deck || !isCurrent()) return;
     owner.configureLobby(seat.controller === "computer"
       ? {updateComputerSeat: seatId, computerDeckId: deck.id}
       : {humanDeckId: deck.id});
   } finally { lobbyDeckPickerPending = false; }
 }
 
-async function chooseLobbyFaction(allowedDeckIds?: ReadonlySet<string>, isCurrent = () => true) {
+async function chooseLobbyFaction(allowedDeckIds?: ReadonlySet<string>, isCurrent = () => true,
+  options?: Parameters<typeof requestLobbyFaction>[3]) {
   try {
     const response = await fetch("/practice/decks");
     if (!response.ok) throw new Error("Could not load factions. Please try again.");
     const decks = await response.json() as PracticeDeckSummary[];
     if (!isCurrent()) return null;
-    return await requestLobbyFaction(a11y, decks.filter(deck => !allowedDeckIds || allowedDeckIds.has(deck.id)), catalog);
+    if (!allowedDeckIds && mode === "practice") practiceSetup.setDecks(decks);
+    return await requestLobbyFaction(a11y, decks, catalog, {
+      ...options,
+      unavailable: deck => options?.unavailable?.(deck) ?? (allowedDeckIds && !allowedDeckIds.has(deck.id)
+        ? "This faction or deck is unavailable for this table seat." : undefined),
+    });
   } catch (error) {
     if (!isCurrent()) return null;
     statusMessage = error instanceof Error ? error.message : "Could not load factions.";

@@ -58,6 +58,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/auth": { target: "http://127.0.0.1:8787", changeOrigin: false },
+      "/admin/decks": { target: "http://127.0.0.1:8787", changeOrigin: false },
       "/replays": { target: "http://127.0.0.1:8787", changeOrigin: false },
       "/session": { target: "http://127.0.0.1:8787", changeOrigin: false },
       "/health": { target: "http://127.0.0.1:8787", changeOrigin: false },

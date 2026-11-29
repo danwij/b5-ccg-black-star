@@ -13,6 +13,9 @@ import { GameGateway } from "./gateway";
 import { SqliteMatchStore } from "./sqlite-match-store";
 import { visualPlacement } from "./visual-placement";
 import { practiceDeckSummaries } from "./practice-decks";
+import { SqliteDeckLibrary } from "./deck-library";
+import { serveDeckAdmin } from "./deck-api";
+import { deckFactionClaim } from "./faction-seating";
 import { ComputerPlayerRegistry } from "./computer-players";
 import { ReplayStore, recordGame } from "../../../tools/import/src/game-recording";
 import { serveReplay } from "./replay-api";
@@ -40,6 +43,8 @@ const store = new SqliteMatchStore(matchDbPath);
 const authDbPath = process.env.AUTH_DB_PATH ?? join(root, ".b5-auth", "accounts.sqlite");
 const accounts = new AuthStore(authDbPath);
 const authApi = new AuthApi(accounts);
+const deckLibrary = new SqliteDeckLibrary(process.env.DECK_DB_PATH ?? join(root, ".b5-decks", "decks.sqlite"));
+const deckPrintings = new Set(ownerCards.map(card => card.printingId));
 const initialCode = accounts.bootstrap(process.env.AUTH_INITIAL_SIGNUP_CODE);
 if (initialCode) {
   mkdirSync(dirname(authDbPath), { recursive: true });
@@ -126,7 +131,7 @@ const gateway = new GameGateway(store, (engine, seats) => recordGame(engine, {
 }), projections => {
   for (const projection of projections)
     for (const socket of sockets.get(projection.token) ?? []) sendAuthorized(socket, projection.message);
-}, computerPlayers, kernel.authority);
+}, computerPlayers, kernel.authority, deckLibrary);
 const sockets = new Map<string, Set<import("ws").WebSocket>>();
 const socketCredentials = new WeakMap<import("ws").WebSocket, string>();
 const socketConnections = new WeakMap<import("ws").WebSocket, ReturnType<typeof protectWebSocket>>();
@@ -147,6 +152,11 @@ const server = createServer((request, response) => {
   if (permission === "admin" && account?.role !== "admin") { json(response, 403, { error: "Admin access required." }); return; }
   if (permission !== "public") response.setHeader("cache-control", "no-store");
   if (path.startsWith("/auth/")) { void authApi.handle(request, response); return; }
+  if (path === "/admin/decks" || path.startsWith("/admin/decks/")) {
+    void serveDeckAdmin(request, response, path, deckLibrary, deckPrintings,
+      () => accounts.authenticate(cookieToken(request)), () => gateway.refreshDeckChoices());
+    return;
+  }
 
   if (request.method === "GET" && request.url === "/practice/players") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
@@ -158,7 +168,9 @@ const server = createServer((request, response) => {
   }
   if (request.method === "GET" && request.url === "/practice/decks") {
     response.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" });
-    response.end(JSON.stringify(practiceDeckSummaries()));
+    response.end(JSON.stringify(practiceDeckSummaries(deckLibrary).map(deck => ({
+      ...deck, factionLabel: deck.unavailableReason ? undefined : deckFactionClaim(deck.id, deckLibrary).factionLabel,
+    }))));
     return;
   }
   if (request.method === "POST" && request.url === "/lab/placement") {

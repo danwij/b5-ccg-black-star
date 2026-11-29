@@ -38,7 +38,8 @@ export function createValidationWorkspace(root,destination,{assets=false}={}){
  for(const file of files){const target=join(destination,file.path);mkdirSync(dirname(target),{recursive:true});copyFileSync(join(root,file.path),target);chmodSync(target,0o644);}
  for(const base of moduleBases){
  mkdirSync(join(destination,base),{recursive:true});
- for(const entry of readdirSync(join(storage.target,base),{withFileTypes:true})){
+ const frozenBase=join(storage.target,base);
+ for(const entry of existsSync(frozenBase)?readdirSync(frozenBase,{withFileTypes:true}):[]){
   const source=join(storage.target,base,entry.name),target=join(destination,base,entry.name);
   entry.isDirectory()?linkDirectory(source,target):copyFileSync(source,target);
  }

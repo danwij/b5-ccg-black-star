@@ -1,6 +1,10 @@
 import type { MatchState } from "@b5/engine-kernel";
+import type { DeckList } from "@b5/rules-api";
 
 export interface PersistedLobbySeat {
+  deckSelectionId?: string;
+  deckName?: string;
+  resolvedDeck?: DeckList;
   humanDeckId?: string;
   openingRecipe?: {ambassadorDefinitionId:string;otherDefinitionIds:string[];secondaryDefinitionId?:string};
   computerDeckId?: string;

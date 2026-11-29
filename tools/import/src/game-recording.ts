@@ -167,7 +167,7 @@ let defaultStore: ReplayStore | undefined;
 const attached = new WeakSet<Engine>();
 export function recordGame(engine: Engine, options: {
   source: "match" | "evaluation" | "lab";
-  seats?: Array<{ seatId: string; controller: "human" | "computer"; deckName?: string; computerPlayerId?: string; computerPlayerHash?: string }>;
+  seats?: Array<{ seatId: string; controller: "human" | "computer"; deckName?: string; deckSelectionId?: string; computerPlayerId?: string; computerPlayerHash?: string }>;
   store?: ReplayStore; seed?: number; id?: string;
 }): string {
   if (attached.has(engine)) throw new Error("Engine already has a game recorder.");
@@ -208,6 +208,8 @@ export function recordGame(engine: Engine, options: {
       controller: options.seats?.find(entry => entry.seatId === seat.seatId)?.controller ?? "computer" as const,
       deckName: options.seats?.find(entry => entry.seatId === seat.seatId)?.deckName
         ?? prior?.players.find(entry => entry.seatId === seat.seatId)?.deckName ?? `${seat.race} deck`,
+      deckSelectionId: options.seats?.find(entry => entry.seatId === seat.seatId)?.deckSelectionId
+        ?? prior?.players.find(entry => entry.seatId === seat.seatId)?.deckSelectionId,
       deck: engine.state.submittedDeckLists?.[seat.seatId] }));
     const summary: ReplaySummary = { schemaVersion: 1, id, matchId: engine.state.matchId, source: options.source,
       startedAt, updatedAt: recordedAt, status: engine.state.status, lastSequence: ++sequence,

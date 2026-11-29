@@ -13,7 +13,7 @@ export function maintenanceNote(status?: ReplayMaintenanceStatus): string {
 }
 
 /** Canvas administration with an invisible keyboard/screen-reader bridge. */
-export function manageAdministration(background: HTMLElement): Promise<void> {
+export function manageAdministration(background: HTMLElement, openDecks?: () => Promise<void>): Promise<void> {
   return new Promise(resolve => {
     const previous = document.activeElement as HTMLElement | null, hidden = background.getAttribute("aria-hidden");
     background.setAttribute("aria-hidden", "true");
@@ -27,7 +27,9 @@ export function manageAdministration(background: HTMLElement): Promise<void> {
     const abort = new AbortController();
     const controls = [
       { id: "cleanup", label: "Clean up existing recordings" }, { id: "cancel", label: "Cancel cleanup" },
-      { id: "users", label: "Manage users and signup codes" }, { id: "back", label: "Back to menu" },
+      { id: "users", label: "Manage users and signup codes" },
+      ...(openDecks ? [{ id: "decks", label: "Deck library" }] : []),
+      { id: "back", label: "Back to menu" },
     ].map(action => {
       const button = document.createElement("button"); button.textContent = action.label;
       button.onclick = () => { void perform(action.id); };
@@ -62,6 +64,7 @@ export function manageAdministration(background: HTMLElement): Promise<void> {
       if (id === "back") { close(); return; }
       const control = controls.find(c => c.id === id); if (done || control?.button.disabled) return;
       if (id === "users") { close(); await manageUsers(); location.reload(); return; }
+      if (id === "decks" && openDecks) { close(); await openDecks(); return; }
       await request(`/replays/maintenance/${id === "cleanup" ? "compact" : "cancel"}`, "POST");
     }
     function draw() {
