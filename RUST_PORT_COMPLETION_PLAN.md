@@ -858,6 +858,23 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. The other aftermath reward ops and `combatAftermathSeats`.
   3. Effect neutralization (`markNeutralized` outside an attack).
 
+**Phase 2 gameplay spine, milestone 32 (casualty treatments), done (2026-11-29):** built on `50126597` (`merge-29-30`), in parallel with milestone 31 (attacks outside a conflict).
+
+- **Translated** (`engine/casualty_aftermath.rs`): `prepareCasualty`, the `casualty-selection` prompt and `finishCasualtySelection`, and `applyCasualtyTreatment` (subversion, suicide run, expendable, they are not for you), with `setDirectNeutralization` and the reversible demotion; `casualtyTreatment` is now a played-event and card-target op. New probe: `casualtyTreatment` (a variant of `beginPlay`).
+- **Guarded:** an expendable treatment is supported only when declined: its damage removal is healing (`applyOps: removeDamage by healing`), and a payer that is not yet neutralized stops at `markNeutralized`. "Not for you" stops at `markNeutralized` on a target that is not neutralized, and at `dealSevereDamage` otherwise. A treatment recipient its source does not reach is unsupported (TypeScript passes over it; stricter). Reversing `casualtyReady`, `neutralizationBlanking` and `casualtyDiscard` stays guarded.
+- **Result** (`.b5-experiments/spine-20261125/spine32-20261129/wide1` in the main checkout's experiments folder, the same 54 files and 2,118 tests, with the event, casualty and `casualty-selection` prompts added to the structural flows): setup 9,346 of 9,346; match starts 1,830 of 1,832; gameplay 7,123 of 7,590; 0 divergences, projections included; `aftermath` 210 of 248 and `play` 272 of 376, both unchanged. No probe divergence or Rust error. 2,116 tests passed; the two failures were the known `public-action-sandbox` planner flakes (49 of 49 alone without the shadow: `flaky-alone.log`). The 54 files hold no `casualty-selection` answer.
+- **Casualty files** (`casualty1`, both casualty test files, every fifth command probed): 102 tests passed, gameplay 586 of 631, 0 divergences; `play` 36 of 50, `casualty-selection` 22 of 30, `casualty-aftermath` 26 of 26, `aftermath` 48 of 59.
+- **Probes** (`wide1`): `casualtyTreatment` 26,662 of 29,008 matched (2,336 unsupported), `casualtyAftermath` 4,334 of 5,040, `casualtyBoard` 4,037 of 4,037, `casualtyTargetLegal` 16,689 of 16,689.
+- **Frontier** (`wide1`): the list is longer than in the merge29-30 run (`readyActionCost` 4, card targets 2 and four smaller entries are new) because this run also compares the event and casualty prompts; the sample holds no treatment play.
+- **Validation** (`mutation1` to `mutation7`, the casualty interventions file with the `casualtyTreatment` probe). Planted errors in the payer prompt text, the subversion entry key, the declined flag, the suicide run payment count, the subversion discard record and the demotion receipt were each reported as divergences. A seventh, in the expendable ready step, was not: that code sits behind the healing stop. The source was restored and checked by hash. Clippy, plain and `--all-targets`, reported nothing, and `cargo test` passed 153 tests. `shadow.test.ts` passed 14 of 15 without the shadow; its golden-vector test cannot run in the worktree (no `node_modules`).
+- **Unverified:** the expendable payment after the healing stop and the damage and blanking of "not for you" are unreached; no planted error covers the answer rechecks or the suicide run discards. `shadow-probes.ts` was not type-checked. No full gate ran, and `--all-features -D warnings` was not run.
+- **Noticed, not changed:** the milestone 30 `casualtyLent` probe filter reads `entry.race` (the field is `printedRace`), so its Hatred filter does nothing; the milestone 30 discard paths have no effect-scope protection guard.
+- **Merge with milestone 31:** expected overlaps are `probe.rs`, `shadow-probes.ts` and this file.
+- **Proposed next parts:**
+  1. Effect neutralization (`markNeutralized` outside an attack) and healing damage, which open expendable and most of "not for you".
+  2. `dealSevereDamage` and the other reward ops and `combatAftermathSeats`.
+  3. Reversal of the casualty treatment records.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
