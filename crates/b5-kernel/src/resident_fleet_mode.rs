@@ -153,7 +153,7 @@ impl ResidentMatch {
         };
         let target = target.to_owned();
         let action = action.clone();
-        let Some(fleet_name) = self.event_catalog.as_ref().and_then(|catalog| {
+        let Some(fleet_name) = self.event_catalog.as_deref().and_then(|catalog| {
             let definition_id = self.snapshot["instances"][&target]["definitionId"].as_str()?;
             catalog.get(definition_id)?["name"]
                 .as_str()
@@ -333,7 +333,7 @@ mod tests {
         }))?;
         let mut catalog = serde_json::Map::new();
         catalog.insert("owner:248".into(), combined());
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let prompt = table
             .fleet_mode_prompt("centauri", "fleet", 8, 40)
             .ok_or(KernelError::InvalidSnapshot("fleet prompt"))?;
@@ -399,7 +399,7 @@ mod tests {
             json!({"name":"Leader","primaryType":"character","printedAbilities":{"leadership":3,"diplomacy":1,"intrigue":0,"psi":0,"military":0}}),
         );
         catalog.insert("owner:248".into(), fleet_definition());
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let leader = table.snapshot["instances"]["leader"].clone();
         let definition = table
             .event_catalog
@@ -434,7 +434,7 @@ mod tests {
         }))?;
         let mut catalog = serde_json::Map::new();
         catalog.insert("owner:248".into(), fleet_definition());
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let conflict = json!({
             "id":"conflict-1","type":"military","declaredTurn":1,
             "targetFactionSeat":"a","origin":"card","war":false
@@ -475,7 +475,7 @@ mod tests {
         }))?;
         let mut catalog = serde_json::Map::new();
         catalog.insert("owner:248".into(), fleet_definition());
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let conflict = json!({
             "id":"conflict-3","type":"military","declaredTurn":1,"origin":"card","war":false
         });

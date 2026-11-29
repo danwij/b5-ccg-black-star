@@ -516,7 +516,7 @@ impl ResidentMatch {
         }
         let controller = attacker["controllerSeat"].as_str()?;
         let current = self.snapshot["turn"].as_u64()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut teeps = 0u64;
         for (id, other) in self.snapshot["instances"].as_object()? {
             if other["controllerSeat"] != controller
@@ -545,7 +545,7 @@ impl ResidentMatch {
     /// True when an in-play attachment stops the host's abilities increasing.
     fn host_blocks_increases(&self, host: &str) -> Option<bool> {
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let rules = crate::deck_validation::builtin_rules().ok()?;
         for card in self.snapshot["instances"].as_object()?.values() {
             if card["attachedTo"] != host
@@ -814,7 +814,7 @@ impl ResidentMatch {
         role: &str,
         rotation: u64,
     ) -> Option<bool> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let actions = self.snapshot["sourceActions"].as_array()?;
         for entry in conflict["fleetRoleEntries"]
             .as_array()
@@ -848,7 +848,7 @@ impl ResidentMatch {
             return Some(0);
         }
         let id = card["id"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut count = 0u64;
         for attached in self.snapshot["instances"].as_object()?.values() {
             if attached["attachedTo"] != id
@@ -869,7 +869,7 @@ impl ResidentMatch {
     /// Mark. Only the attacked side benefits.
     pub(crate) fn group_attack_resist(&self, card: &Value) -> Option<u64> {
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         if catalog.get(card["definitionId"].as_str()?)?["primaryType"] != "character" {
             return Some(0);
         }
@@ -984,7 +984,7 @@ impl ResidentMatch {
         }
         let (Some(seat), Some(catalog), Some(instances)) = (
             card["controllerSeat"].as_str(),
-            self.event_catalog.as_ref(),
+            self.event_catalog.as_deref(),
             self.snapshot["instances"].as_object(),
         ) else {
             return true;
@@ -1021,7 +1021,7 @@ impl ResidentMatch {
             return Some(0);
         }
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut total = 0i64;
         for source in self.snapshot["instances"].as_object()?.values() {
             if source["controllerSeat"] != actor
@@ -1057,7 +1057,7 @@ impl ResidentMatch {
             return Some(0);
         }
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         // A card with no printed cost has nothing to discount.
         let printed = definition["printedCost"].as_i64().unwrap_or(0);
         let mut total = 0i64;
@@ -1115,7 +1115,7 @@ impl ResidentMatch {
         if self.loyalty_ruled_globally()? {
             return None;
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         for seat in self.snapshot["factions"].as_array()? {
             let Some(id) = seat["ambassadorInstanceId"].as_str() else {
                 continue;
@@ -1165,7 +1165,7 @@ impl ResidentMatch {
     /// is refused rather than guessed.
     fn seat_conspiracy_marks(&self, seat: &str) -> Option<u64> {
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let rules = crate::deck_validation::builtin_rules().ok()?;
         let instances = self.snapshot["instances"].as_object()?;
         let occupied = |value: &Value| match value {
@@ -1290,7 +1290,7 @@ impl ResidentMatch {
                     .then_some(0)
             }
             _ => {
-                let catalog = self.event_catalog.as_ref()?;
+                let catalog = self.event_catalog.as_deref()?;
                 let mut species = std::collections::BTreeSet::new();
                 for (id, member) in self.snapshot["instances"].as_object()? {
                     if member["controllerSeat"] != actor || member["zone"] != "innerCircle" {
@@ -1351,7 +1351,7 @@ impl ResidentMatch {
             return Some(true);
         }
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let rules = crate::deck_validation::builtin_rules().ok()?;
         for attached in self.snapshot["instances"].as_object()?.values() {
             if attached["attachedTo"] != fleet {
@@ -1448,7 +1448,7 @@ impl ResidentMatch {
     /// Characters in play (either row) with a printed trait, from the given
     /// seat's side or from every other seat. Rewritten traits fail closed.
     fn counted_members(&self, seat: &str, other_faction: bool, trait_text: &str) -> Option<i64> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut count = 0i64;
         for (id, member) in self.snapshot["instances"].as_object()? {
             if (member["controllerSeat"] == seat) == other_faction
@@ -1497,7 +1497,7 @@ impl ResidentMatch {
             return Some(true);
         }
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let rules = crate::deck_validation::builtin_rules().ok()?;
         for card in self.snapshot["instances"].as_object()?.values() {
             let definition = catalog.get(card["definitionId"].as_str()?)?;
@@ -1528,7 +1528,7 @@ impl ResidentMatch {
             return Some(0);
         }
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let seat = card["controllerSeat"].as_str()?;
         let mut total = 0i64;
         let mut checked = None;
@@ -1670,7 +1670,7 @@ impl ResidentMatch {
             return Some(0);
         }
         let seat = card["controllerSeat"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let instances = self.snapshot["instances"].as_object()?;
         let mut count = 0i64;
         for (id, member) in instances {
@@ -1719,7 +1719,7 @@ impl ResidentMatch {
 
     fn attachment_rewrites_identity(&self, host: &str) -> Option<bool> {
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let rules = crate::deck_validation::builtin_rules().ok()?;
         for card in self.snapshot["instances"].as_object()?.values() {
             if card["attachedTo"] != host {
@@ -2314,7 +2314,7 @@ impl ResidentMatch {
             if kind != "lead" && kind != "convert" && id == source {
                 continue;
             }
-            let definition = self.event_catalog.as_ref()?.get(&definition_id)?;
+            let definition = self.event_catalog.as_deref()?.get(&definition_id)?;
             let character = definition["primaryType"] == "character";
             let fleet = definition["primaryType"] == "fleet";
             let named_trait = |needle: &str| {
@@ -2395,7 +2395,7 @@ impl ResidentMatch {
         source: &str,
         source_definition: &Value,
     ) -> Option<bool> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let name = source_definition["name"].as_str()?;
         let Some(modifiers) = self.snapshot["instances"][target]["continuous"].as_array() else {
             return Some(false);
@@ -2819,7 +2819,7 @@ impl ResidentMatch {
         let ids = candidates
             .into_iter()
             .filter_map(|(id, definition_id)| {
-                (self.event_catalog.as_ref()?.get(&definition_id)?["name"] == "Narn Agitator")
+                (self.event_catalog.as_deref()?.get(&definition_id)?["name"] == "Narn Agitator")
                     .then_some(id)
             })
             .collect::<Vec<_>>();
@@ -2901,7 +2901,7 @@ mod tests {
         }))?;
         let mut catalog = serde_json::Map::new();
         catalog.insert("hague".into(), definition);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let card = table.snapshot["instances"]["hague"].clone();
         let option = table
             .printed_ability_option("a", "hague", &card)
@@ -2971,7 +2971,7 @@ mod tests {
             "other".into(),
             json!({"name":"Aide","primaryType":"character","printedAbilities":{"diplomacy":3,"intrigue":0,"psi":0,"leadership":0,"military":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         assert!(
             table
                 .apply_printed_ability("a", "one", "boost", 2, 8, "pay", None)
@@ -3053,7 +3053,7 @@ mod tests {
             json!({"name":"Aide","primaryType":"character","boldTraits":[],
                 "printedAbilities":{"diplomacy":0,"intrigue":0,"psi":0,"leadership":1,"military":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let prompt = table
             .ability_target_prompt("a", "durlan", "lead", 4, 8)
             .ok_or(KernelError::InvalidSnapshot("durlan prompt"))?;
@@ -3117,7 +3117,7 @@ mod tests {
             json!({"name":"Aide","primaryType":"character","boldTraits":["Human."],
                 "printedAbilities":{"diplomacy":4,"intrigue":0,"psi":0,"leadership":0,"military":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         assert!(
             table
                 .apply_printed_ability("a", "merchant", "gaim", 2, 8, "pay", Some("gaim"))
@@ -3171,7 +3171,7 @@ mod tests {
             json!({"name":"Teep","primaryType":"character","boldTraits":[],
                 "printedAbilities":{"diplomacy":0,"intrigue":0,"psi":2,"leadership":0,"military":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         assert!(
             table
                 .apply_printed_ability("a", "renegade", "psi", 2, 8, "pay", Some("teep"))
@@ -3235,7 +3235,7 @@ mod tests {
         agent_definition["printedAbilities"] =
             json!({"diplomacy":0,"intrigue":0,"psi":0,"leadership":4,"military":0});
         catalog.insert("agent".into(), agent_definition);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         assert!(
             table
                 .apply_printed_ability("a", "ops", "convert", 2, 8, "pay", Some("agent"))
@@ -3322,7 +3322,7 @@ mod tests {
         }))?;
         let mut catalog = serde_json::Map::new();
         catalog.insert("ship".into(), definition);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         assert!(
             table
                 .apply_printed_ability("a", "ship", "strike", 1, 8, "pay", Some("target"))
@@ -3378,7 +3378,7 @@ mod tests {
         let mut catalog = serde_json::Map::new();
         catalog.insert(group_id.into(), definition);
         catalog.insert("ally".into(), ally);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         Ok(table)
     }
 
@@ -3534,7 +3534,7 @@ mod tests {
             json!({"name":"Aide","primaryType":"character","boldTraits":[],
             "printedAbilities":{"diplomacy":3,"intrigue":0,"psi":0,"leadership":0,"military":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let targets = table
             .ability_targets("a", "group", "psi2")
             .ok_or(KernelError::InvalidSnapshot("teeps"))?;
@@ -3583,7 +3583,7 @@ mod tests {
         let mut human = played("human", "human", "a");
         human["definitionId"] = "human".into();
         table.snapshot["instances"]["human"] = human;
-        table.event_catalog.as_mut().ok_or(KernelError::InvalidSnapshot("catalog"))?.insert(
+        table.event_catalog.as_mut().map(std::sync::Arc::make_mut).ok_or(KernelError::InvalidSnapshot("catalog"))?.insert(
             "human".into(),
             json!({"name":"Aide","primaryType":"character","boldTraits":["Human."],
                 "printedAbilities":{"diplomacy":4,"intrigue":0,"psi":0,"leadership":0,"military":0}}),
@@ -3666,7 +3666,7 @@ mod tests {
             json!({"name":"Narn","primaryType":"character","printedRace":"Narn","boldTraits":[],
                 "printedAbilities":{"diplomacy":2,"intrigue":0,"psi":0,"leadership":0,"military":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let prompt = table
             .ability_target_prompt("a", "hedronn", "minbari", 4, 8)
             .ok_or(KernelError::InvalidSnapshot("hedronn prompt"))?;
@@ -3756,7 +3756,7 @@ mod tests {
             json!({"name":"Captain","primaryType":"character","printedRace":"Narn","boldTraits":[],
                 "printedAbilities":{"diplomacy":6,"intrigue":0,"psi":0,"leadership":0,"military":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let targets = table
             .ability_targets("a", "rabble", "weak")
             .ok_or(KernelError::InvalidSnapshot("rabble targets"))?;
@@ -3832,7 +3832,7 @@ mod tests {
             json!({"name":"Aide","primaryType":"character","printedRace":"Human","boldTraits":[],
                 "printedAbilities":{"diplomacy":1,"intrigue":0,"psi":0,"leadership":0,"military":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let targets = table
             .ability_targets("a", "movekk", "shadow")
             .ok_or(KernelError::InvalidSnapshot("shadow targets"))?;
@@ -3960,7 +3960,7 @@ mod tests {
         catalog.insert("verano".into(), verano);
         catalog.insert("striker".into(), striker);
         catalog.insert("foe".into(), foe);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let talia_in_play = table.snapshot["instances"]["talia"].clone();
         assert!(
             table
@@ -4044,7 +4044,7 @@ mod tests {
                     "printedAbilities":abilities(0, 0, psi, 0, 0)}),
             );
         }
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let targets = table
             .ability_targets("a", "matriarch", "hyach")
             .ok_or(KernelError::InvalidSnapshot("hyach targets"))?;
@@ -4122,7 +4122,7 @@ mod tests {
             catalog.insert("striker".into(), striker);
             catalog.insert("rogue".into(), rogue);
             catalog.insert("plain".into(), plain);
-            table.event_catalog = Some(catalog);
+            table.event_catalog = Some(catalog.into());
             table
         };
         let conflict = json!({
@@ -4240,7 +4240,7 @@ mod tests {
         let mut catalog = serde_json::Map::new();
         catalog.insert("ship".into(), ship);
         catalog.insert("keffer".into(), keffer);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let conflict = json!({
             "id":"conflict-3","type":"military","declaredTurn":1,"origin":"card","war":false
         });
@@ -4314,7 +4314,7 @@ mod tests {
             "narn_council".into(),
             member("Narn", json!(["Grey Council Member."])),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         Ok(table)
     }
 
@@ -4588,7 +4588,7 @@ mod tests {
             json!({"name":"Plain","primaryType":"character","boldTraits":[],
                 "printedAbilities":abilities(2, 0, 0, 0, 0)}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         Ok(table)
     }
 
@@ -4643,7 +4643,7 @@ mod tests {
             let scored = |table: &ResidentMatch, id: &str, ability: &str| {
                 let card = table.snapshot["instances"][id].clone();
                 let definition =
-                    table.event_catalog.as_ref()?[card["definitionId"].as_str()?].clone();
+                    table.event_catalog.as_deref()?[card["definitionId"].as_str()?].clone();
                 table.basic_conflict_strength(&card, &definition, ability, 2)
             };
             // Both copies may target the Psi 5 teep before either has acted.
@@ -4727,7 +4727,7 @@ mod tests {
         for (id, definition) in definitions {
             catalog.insert(id.into(), definition);
         }
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         Ok(table)
     }
 
@@ -5169,7 +5169,7 @@ mod tests {
                 "ongoingSponsorships":records,
                 "instances":instances
             }))?;
-            table.event_catalog = Some(catalog);
+            table.event_catalog = Some(catalog.into());
             let [attacker, defender] = [
                 table.snapshot["instances"]["atk"].clone(),
                 table.snapshot["instances"]["def"].clone(),
@@ -5289,7 +5289,7 @@ mod tests {
         }))?;
         let mut catalog = serde_json::Map::new();
         catalog.insert("home".into(), fleet);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         Ok(table)
     }
 
@@ -5504,7 +5504,7 @@ mod tests {
             "attackHistory":history,
             "instances":instances
         }))?;
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let conflict = json!({
             "id":"conflict-5","type":kind,"status":"initiated","declaredTurn":2,
             "origin":"card","war":false,"initiatorSeat":"a",
@@ -6944,7 +6944,7 @@ mod tests {
         let mut renamed = definition.clone();
         renamed["name"] = "Fourth Battle Fleet".into();
         assert_eq!(cost_for(&renamed, "Centauri"), None);
-        if let Some(catalog) = table.event_catalog.as_mut() {
+        if let Some(catalog) = table.event_catalog.as_mut().map(std::sync::Arc::make_mut) {
             catalog.insert("plain".into(), plain_fleet("Escort Fleet", 5));
         }
         table.snapshot["instances"]["other"] = played("other", "plain", "a");
@@ -7551,7 +7551,7 @@ mod tests {
         table.snapshot["instances"]["t2"]["zone"] = "discard".into();
         assert_eq!(bonus(&table, "sara", 2, 12), Some(2));
         table.snapshot["instances"]["t2"]["zone"] = "support".into();
-        if let Some(catalog) = table.event_catalog.as_mut() {
+        if let Some(catalog) = table.event_catalog.as_mut().map(std::sync::Arc::make_mut) {
             catalog.insert("teep".into(), person("Teep", "Human", json!([]), 1, 0));
         }
         assert_eq!(bonus(&table, "sara", 2, 12), Some(0));

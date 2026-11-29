@@ -211,7 +211,7 @@ impl ResidentMatch {
         if !self.has_world_obligation_due() {
             return Some(Vec::new());
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         state["conflicts"]
             .as_array()?
             .iter()
@@ -493,7 +493,7 @@ impl ResidentMatch {
         if !self.has_world_obligation_due() {
             return Some(WorldTurnSettlement::Resolved { sequence, serial });
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut staged = self.snapshot.clone();
         let mut sequence = sequence;
         let mut serial = serial;
@@ -757,12 +757,12 @@ mod tests {
                 ]
             }),
             version: 1,
-            event_catalog: Some(serde_json::Map::from_iter([(
+            event_catalog: Some(std::sync::Arc::new(serde_json::Map::from_iter([(
                 "outpost".into(),
                 json!({
                     "primaryType":"location","printedRace":"Minbari"
                 }),
-            )])),
+            )]))),
             deck_catalog_order: None,
             sinclair_identity_keys: None,
             discard_execution: None,
@@ -838,7 +838,7 @@ mod tests {
         let mut state = ResidentMatch {
             snapshot: checkpoint.clone(),
             version: 9,
-            event_catalog: Some(serde_json::Map::from_iter([
+            event_catalog: Some(std::sync::Arc::new(serde_json::Map::from_iter([
                 (
                     "source-def".into(),
                     json!({"name":"A World Gone Mad","primaryType":"event"}),
@@ -847,7 +847,7 @@ mod tests {
                     "target-def".into(),
                     json!({"name":"Subject","primaryType":"character"}),
                 ),
-            ])),
+            ]))),
             deck_catalog_order: None,
             sinclair_identity_keys: None,
             discard_execution: None,

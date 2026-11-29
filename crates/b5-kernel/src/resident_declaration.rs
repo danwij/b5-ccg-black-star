@@ -290,7 +290,7 @@ impl ResidentMatch {
         card: &str,
     ) -> Option<(&Value, std::borrow::Cow<'static, Value>)> {
         let definition_id = self.snapshot["instances"].get(card)?["definitionId"].as_str()?;
-        let definition = self.event_catalog.as_ref()?.get(definition_id)?;
+        let definition = self.event_catalog.as_deref()?.get(definition_id)?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let behavior = builtin_rules()
             .ok()?
@@ -370,7 +370,7 @@ impl ResidentMatch {
             .find(|seat| seat["seatId"] == actor)?;
         let ambassador = opening_ambassador.or_else(|| seat["ambassadorInstanceId"].as_str())?;
         let instances = snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let ruleset = snapshot["manifest"]["rulesetId"].as_str()?;
 
         // Printed marks are supported on starting ambassadors. Recorded grants
@@ -446,7 +446,7 @@ impl ResidentMatch {
         already_declared: Option<&Value>,
     ) -> Option<Vec<Value>> {
         let options = self.basic_declaration_options(actor, None, false).ok()??;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let rules = builtin_rules().ok()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let mut sources = Vec::new();
@@ -555,7 +555,7 @@ impl ResidentMatch {
         turn: u64,
         action_serial: Option<u64>,
     ) -> Option<Vec<Value>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let factions = self.snapshot["factions"].as_array()?;
         let instances = self.snapshot["instances"].as_object()?;
         let mut options = Vec::new();
@@ -924,7 +924,7 @@ impl ResidentMatch {
         opening_ambassador: Option<&str>,
         staged_source: Option<&str>,
     ) -> Option<Vec<Value>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let instances = self.snapshot["instances"].as_object()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let mut assets = Vec::new();
@@ -1970,7 +1970,7 @@ impl ResidentMatch {
         }
         let after = before.checked_sub(1)?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let instances = self.snapshot["instances"].as_object()?;
         let mut expired = Vec::new();
         for (id, card) in instances
@@ -2070,7 +2070,7 @@ mod tests {
                         "behaviorRefsByRuleset":{"published-original-v1":behavior}},
                     "unmarked":{"primaryType":"character","startingAmbassador":true,"printedMarks":{}},
                     "marked":{"primaryType":"character","startingAmbassador":true,"printedMarks":{(mark):1}}
-                }).as_object().cloned(),
+                }).as_object().cloned().map(Into::into),
                 deck_catalog_order: None,
                 sinclair_identity_keys: None,
                 discard_execution: None,

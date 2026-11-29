@@ -236,7 +236,7 @@ impl ResidentMatch {
             }
             let definition = self.basic_named_entry(incoming, card)?;
             let choices = named_replacement_names(definition, ruleset);
-            let catalog = self.event_catalog.as_ref()?;
+            let catalog = self.event_catalog.as_deref()?;
             let seat = self.snapshot["factions"]
                 .as_array()?
                 .iter()
@@ -376,7 +376,7 @@ impl ResidentMatch {
         let old = instances.get(target)?;
         let new = instances.get(incoming)?;
         let target_definition = self.basic_succession_character(target, old)?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let definition = catalog.get(new["definitionId"].as_str()?)?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let names = named_replacement_names(definition, ruleset)?;
@@ -449,7 +449,7 @@ impl ResidentMatch {
         incoming: &Value,
     ) -> Option<i64> {
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let old = instances.get(target)?;
         let definition = catalog.get(old["definitionId"].as_str()?)?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
@@ -485,7 +485,7 @@ impl ResidentMatch {
     pub(crate) fn basic_named_replacement_options(&self, actor: &str) -> Option<Vec<Value>> {
         let instances = self.snapshot["instances"].as_object()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut hand = Vec::new();
         for (id, card) in instances {
             if card["zone"] == "hand" && card["ownerSeat"] == actor {

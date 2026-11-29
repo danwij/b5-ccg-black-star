@@ -123,7 +123,7 @@ impl ResidentMatch {
             .iter()
             .find(|seat| seat["seatId"] == owner)?["displayName"]
             .as_str()?;
-        let definitions = self.event_catalog.as_ref()?;
+        let definitions = self.event_catalog.as_deref()?;
         let options: Vec<Value> = cards
             .iter()
             .filter(|reference| !selected.contains(&reference["instanceId"]))

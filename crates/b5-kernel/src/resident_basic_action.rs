@@ -697,7 +697,7 @@ impl ResidentMatch {
                 let target = ongoing["targetId"].as_str()?;
                 let card = &self.snapshot["instances"][target];
                 let definition_id = card["definitionId"].as_str()?;
-                let definition = self.event_catalog.as_ref()?.get(definition_id)?;
+                let definition = self.event_catalog.as_deref()?.get(definition_id)?;
                 let printed = basic_sponsorship_cost(
                     definition,
                     self.snapshot["manifest"]["rulesetId"].as_str()?,
@@ -873,7 +873,7 @@ impl ResidentMatch {
                 return None;
             }
             let definition_id = card["definitionId"].as_str()?;
-            let definition = self.event_catalog.as_ref()?.get(definition_id)?;
+            let definition = self.event_catalog.as_deref()?.get(definition_id)?;
             let seat = seats.iter().find(|seat| seat["seatId"] == actor)?;
             let source = action["sourceId"].as_str()?;
             let sponsor = &self.snapshot["instances"][source];
@@ -1457,7 +1457,7 @@ impl ResidentMatch {
                     .iter()
                     .filter(|&&id| instances[id]["controllerSeat"] == actor)
                     .count() as i64;
-                let catalog = self.event_catalog.as_ref()?;
+                let catalog = self.event_catalog.as_deref()?;
                 let (_, id, card, cost) = self.snapshot["ongoingSponsorships"]
                     .as_array()?
                     .iter()
@@ -1923,7 +1923,7 @@ impl ResidentMatch {
         sequence: u64,
         serial: u64,
     ) -> Option<Value> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let options: Vec<_> = action
             .builder_ids()
             .map(|id| {
@@ -1959,7 +1959,7 @@ impl ResidentMatch {
         if quotes.len() < 2 {
             return None;
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let seat = self.snapshot["factions"]
             .as_array()?
             .iter()
@@ -2016,7 +2016,7 @@ impl ResidentMatch {
         if sponsors.len() < 2 {
             return None;
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let seat = self.snapshot["factions"]
             .as_array()?
             .iter()
@@ -2746,7 +2746,7 @@ impl ResidentMatch {
             let Some((target, incoming)) = pair.split_once(':') else {
                 return Ok(Admission::NeedsGameplay);
             };
-            let catalog = self.event_catalog.as_ref();
+            let catalog = self.event_catalog.as_deref();
             let paid = catalog.and_then(|catalog| {
                 let new = &self.snapshot["instances"][incoming];
                 let old = &self.snapshot["instances"][target];
@@ -2834,7 +2834,7 @@ impl ResidentMatch {
             };
             let Some(ambassador_name) = card["definitionId"]
                 .as_str()
-                .and_then(|id| self.event_catalog.as_ref()?.get(id))
+                .and_then(|id| self.event_catalog.as_deref()?.get(id))
                 .and_then(|definition| definition["name"].as_str())
             else {
                 return Ok(Admission::NeedsGameplay);
@@ -4728,7 +4728,7 @@ impl ResidentMatch {
                 self.append_action_record("paymentReceipts", receipt);
             }
         }
-        let Some(Some(summary)) = self.event_catalog.as_ref().and_then(|catalog| {
+        let Some(Some(summary)) = self.event_catalog.as_deref().and_then(|catalog| {
             crate::resident_replacement::apply_character_replacement(
                 &mut self.snapshot,
                 catalog,
@@ -4774,7 +4774,7 @@ impl ResidentMatch {
             return Ok(Admission::NeedsGameplay);
         };
         let Some((cost, turn, name, target_name, source_name)) = (|| {
-            let catalog = self.event_catalog.as_ref()?;
+            let catalog = self.event_catalog.as_deref()?;
             Some((
                 basic_reversal_cost(play)?,
                 self.snapshot["turn"].as_u64()?,
@@ -5178,7 +5178,7 @@ impl ResidentMatch {
         if hosts.len() <= 1 {
             return None;
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let name = self.snapshot["factions"]
             .as_array()?
             .iter()
@@ -5377,7 +5377,7 @@ impl ResidentMatch {
     }
 
     fn ordinary_league_voters(&self, seats: &[&Value]) -> Option<Vec<OrdinaryVoter>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut voters = Vec::new();
         for (id, card) in self.snapshot["instances"].as_object()? {
             if !matches!(card["zone"].as_str(), Some("innerCircle" | "support")) {
@@ -7594,7 +7594,7 @@ impl ResidentMatch {
             .ok_or_else(|| KernelError::InvalidSnapshot("promotion sponsor generation"))?;
         let Some(name) = character["definitionId"]
             .as_str()
-            .and_then(|id| self.event_catalog.as_ref()?.get(id))
+            .and_then(|id| self.event_catalog.as_deref()?.get(id))
             .and_then(|definition| definition["name"].as_str())
         else {
             return Ok(Admission::NeedsGameplay);
@@ -7895,7 +7895,7 @@ impl ResidentMatch {
             match hosts.as_slice() {
                 [] => return Ok(Admission::NeedsGameplay),
                 [host] => {
-                    let host_def = self.event_catalog.as_ref().and_then(|catalog| {
+                    let host_def = self.event_catalog.as_deref().and_then(|catalog| {
                         catalog.get(self.snapshot["instances"][host]["definitionId"].as_str()?)
                     });
                     let Some(host_name) = host_def.and_then(|def| def["name"].as_str()) else {
@@ -8166,7 +8166,7 @@ impl ResidentMatch {
         let definition = self.basic_attachment_entry(target, card)?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let fleet = crate::resident_sponsorship::basic_flagship_rule(definition, ruleset).is_some();
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let options = self
             .basic_attachment_hosts(actor, definition)?
             .into_iter()

@@ -101,7 +101,8 @@ struct ProbeCall {
 
 /// Immutable once registered, so a contained panic leaves it valid.
 struct Catalog {
-    event_catalog: Map<String, Value>,
+    /// Shared with every match opened on it, which only reads it.
+    event_catalog: std::sync::Arc<Map<String, Value>>,
     deck_catalog_order: Option<Vec<String>>,
     complete_catalog: bool,
     /// The catalog typed for the structural engine, built on the first probe.
@@ -121,7 +122,7 @@ struct Sessions {
 
 fn open_match(
     snapshot: Value,
-    event_catalog: Option<Map<String, Value>>,
+    event_catalog: Option<std::sync::Arc<Map<String, Value>>>,
     deck_catalog_order: Option<Vec<String>>,
     complete_catalog: bool,
 ) -> Result<ResidentMatch, Box<dyn Error>> {
@@ -190,7 +191,7 @@ impl Sessions {
                 self.catalogs.insert(
                     id,
                     Catalog {
-                        event_catalog,
+                        event_catalog: std::sync::Arc::new(event_catalog),
                         deck_catalog_order,
                         complete_catalog,
                         content: std::cell::OnceCell::new(),
@@ -236,7 +237,7 @@ impl Sessions {
                     }
                     None => open_match(
                         snapshot,
-                        event_catalog,
+                        event_catalog.map(Into::into),
                         deck_catalog_order,
                         complete_catalog,
                     )?,

@@ -475,7 +475,7 @@ impl ResidentMatch {
             action["sourceId"].as_str().is_some_and(|source| {
                 self.snapshot["instances"][source]["definitionId"]
                     .as_str()
-                    .and_then(|id| self.event_catalog.as_ref()?.get(id))
+                    .and_then(|id| self.event_catalog.as_deref()?.get(id))
                     .is_some_and(|def| def["primaryType"] == "character")
             }) && matches!(
                 action["key"].as_str(),
@@ -2784,7 +2784,7 @@ impl ResidentMatch {
         conflict: &Value,
     ) -> Option<Vec<Value>> {
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let seats = self.snapshot["factions"].as_array()?;
         let name =
             |id: &Value| seats.iter().find(|seat| seat["seatId"] == *id)?["displayName"].as_str();
@@ -3059,7 +3059,7 @@ mod tests {
                 "factions":[{"seatId":"a","ambassadorInstanceId":"amb","unrest":1,"displayName":"A"}],
                 "instances":{"amb":card},"conflicts":[conflict],"operations":[],"eventPlays":[],"aftermathPlays":[]}),
             version: 1,
-            event_catalog: json!({"ambassador":def}).as_object().cloned(),
+            event_catalog: json!({"ambassador":def}).as_object().cloned().map(Into::into),
             deck_catalog_order: None,
             sinclair_identity_keys: None,
             discard_execution: None,

@@ -442,7 +442,7 @@ impl ResidentMatch {
         serial: u64,
     ) -> Option<Value> {
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let chooser = instances.get(sources.first()?.as_str()?)?["controllerSeat"].as_str()?;
         let mut options = vec![json!({"id":"sustain:none","label":"Sustain nothing"})];
         let mut remaining = Vec::new();

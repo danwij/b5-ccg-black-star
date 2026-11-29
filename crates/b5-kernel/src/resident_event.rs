@@ -2970,7 +2970,7 @@ fn commit_basic_damage(
             staged["neutralizationHistory"] = Value::Array(history.clone());
         }
         let id = staged["instances"][target]["definitionId"].as_str()?;
-        let def = state.event_catalog.as_ref()?.get(id)?;
+        let def = state.event_catalog.as_deref()?.get(id)?;
         for conflict in staged["conflicts"]
             .as_array_mut()?
             .iter_mut()
@@ -3028,7 +3028,7 @@ fn londo_destiny(state: &ResidentMatch, snapshot: &Value) -> Option<i64> {
             continue;
         }
         let definition_id = card["definitionId"].as_str()?.to_owned();
-        let definition = state.event_catalog.as_ref()?.get(&definition_id)?;
+        let definition = state.event_catalog.as_deref()?.get(&definition_id)?;
         if definition["primaryType"] != "character" {
             continue;
         }
@@ -3086,7 +3086,7 @@ fn strike_amount(
             snapshot,
             card?["controllerSeat"].as_str()?,
             &["doom"],
-            state.event_catalog.as_ref(),
+            state.event_catalog.as_deref(),
         )?,
         CharacterStrike::OwnInnerCircle => {
             let mut count = ready_inner_circle(snapshot, actor)?;
@@ -3178,7 +3178,7 @@ fn strike_table(
                     continue;
                 }
                 let definition_id = card["definitionId"].as_str()?.to_owned();
-                let definition = state.event_catalog.as_ref()?.get(&definition_id)?;
+                let definition = state.event_catalog.as_deref()?.get(&definition_id)?;
                 if definition["primaryType"] != "character"
                     || !trait_matches(card, definition, trait_name)
                 {
@@ -3303,7 +3303,7 @@ fn apply_fleet_destiny(state: &ResidentMatch, staged: &mut Value, source: &str) 
             continue;
         }
         let definition_id = card["definitionId"].as_str()?.to_owned();
-        if state.event_catalog.as_ref()?.get(&definition_id)?["primaryType"] != "fleet" {
+        if state.event_catalog.as_deref()?.get(&definition_id)?["primaryType"] != "fleet" {
             continue;
         }
         fleets.push(id);
@@ -3734,7 +3734,7 @@ fn apply_ability_kind(
                     continue;
                 }
                 let definition_id = card["definitionId"].as_str()?.to_owned();
-                let definition = state.event_catalog.as_ref()?.get(&definition_id)?;
+                let definition = state.event_catalog.as_deref()?.get(&definition_id)?;
                 if definition["primaryType"] != "character" {
                     continue;
                 }
@@ -4050,7 +4050,7 @@ fn apply_cleared_severe(staged: &mut Value, state: &ResidentMatch, target: &str)
     let definition_id = staged["instances"][target]["definitionId"]
         .as_str()?
         .to_owned();
-    if state.event_catalog.as_ref()?.get(&definition_id)?["primaryType"] != "character" {
+    if state.event_catalog.as_deref()?.get(&definition_id)?["primaryType"] != "character" {
         return None;
     }
     let card = staged["instances"].get_mut(target)?;
@@ -4075,7 +4075,7 @@ fn apply_severe_removal(
     let definition_id = staged["instances"][target]["definitionId"]
         .as_str()?
         .to_owned();
-    if state.event_catalog.as_ref()?.get(&definition_id)?["primaryType"] != "character" {
+    if state.event_catalog.as_deref()?.get(&definition_id)?["primaryType"] != "character" {
         return None;
     }
     let card = staged["instances"].get_mut(target)?;
@@ -8373,7 +8373,7 @@ impl ResidentMatch {
     }
 
     fn basic_event_definition(&self, id: &str) -> Option<(&Value, BasicEventRule)> {
-        let definition = self.event_catalog.as_ref()?.get(id)?;
+        let definition = self.event_catalog.as_deref()?.get(id)?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let rule = builtin_rules()
             .ok()?
@@ -8421,7 +8421,7 @@ impl ResidentMatch {
         if definition["identityClass"] != "limited" {
             return Some(true);
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         if !definition["personalityKey"].is_null()
             && self.snapshot["removedPersonalities"]
                 .as_array()?
@@ -8801,7 +8801,7 @@ impl ResidentMatch {
         if need.amount == 0 {
             return Some(true);
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         if need.mark == "vorlon" {
             let rules = builtin_rules().ok()?;
             let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
@@ -8858,7 +8858,7 @@ impl ResidentMatch {
         opening: Option<&crate::resident_opening::Opening<'_>>,
     ) -> Option<Vec<Value>> {
         let compatible = self.event_mark_compatible(actor, mark, opening)?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         targets
             .iter()
@@ -8880,7 +8880,7 @@ impl ResidentMatch {
         event: &EventOperations,
         prospective: Option<&str>,
     ) -> Option<Vec<&str>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut targets = Vec::new();
         for (id, card) in self.snapshot["instances"].as_object()? {
             if (!in_play(card) && prospective != Some(id.as_str()))
@@ -9129,7 +9129,7 @@ impl ResidentMatch {
     }
 
     fn basic_mark_characters(&self, actor: Option<&str>) -> Option<Vec<&str>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut recipients = Vec::new();
         for (id, card) in self.snapshot["instances"].as_object()? {
             if actor.is_none_or(|actor| card["controllerSeat"] == actor)
@@ -9152,7 +9152,7 @@ impl ResidentMatch {
         mark: &str,
         prospective_ambassador: Option<&str>,
     ) -> Option<Vec<&str>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut payers = Vec::new();
         for (id, card) in self.snapshot["instances"].as_object()? {
             if card["controllerSeat"] != actor
@@ -9186,7 +9186,7 @@ impl ResidentMatch {
         ready: ReadyAbilityTarget,
         prospective: Option<&str>,
     ) -> Option<Vec<&str>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let turn = self.snapshot["turn"].as_u64()?;
         let mut targets = Vec::new();
         for (id, card) in self.snapshot["instances"].as_object()? {
@@ -9228,7 +9228,7 @@ impl ResidentMatch {
     }
 
     pub(crate) fn basic_damage_targets(&self, ambassadors: &[String]) -> Option<Vec<&str>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let instances = self.snapshot["instances"].as_object()?;
         let mut targets = Vec::new();
         for (id, card) in instances {
@@ -9247,7 +9247,7 @@ impl ResidentMatch {
         &self,
         prospective_ambassador: Option<&str>,
     ) -> Option<Vec<&str>> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut targets = Vec::new();
         for (id, card) in self.snapshot["instances"].as_object()? {
             if prospective_ambassador == Some(id) {
@@ -9297,7 +9297,7 @@ impl ResidentMatch {
         {
             return None;
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         for (incoming_id, replacement) in self.snapshot["instances"].as_object()? {
             if replacement["zone"] != "hand" || replacement["ownerSeat"] != actor {
                 continue;
@@ -9425,7 +9425,7 @@ impl ResidentMatch {
                             && (if paid || paid_aftermath {
                                 card["definitionId"]
                                     .as_str()
-                                    .and_then(|id| self.event_catalog.as_ref()?.get(id))
+                                    .and_then(|id| self.event_catalog.as_deref()?.get(id))
                             } else {
                                 self.basic_succession_character(id, card)
                             })
@@ -9831,7 +9831,7 @@ impl ResidentMatch {
         prospective_ambassador: Option<&str>,
     ) -> Option<Vec<Value>> {
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut choices = Vec::new();
         for target in targets {
             let card = instances.get(*target)?;
@@ -10058,7 +10058,7 @@ impl ResidentMatch {
         required_type: Option<&str>,
     ) -> Option<Vec<Value>> {
         let factions = self.snapshot["factions"].as_array()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let instances = self.snapshot["instances"].as_object()?;
         let mut options = Vec::new();
         for conflict in self.snapshot["conflicts"]
@@ -10160,7 +10160,7 @@ impl ResidentMatch {
                 None,
             ),
             BasicEventRule::Operations(_) | BasicEventRule::PurgeElder(_) => {
-                let catalog = self.event_catalog.as_ref()?;
+                let catalog = self.event_catalog.as_deref()?;
                 let behavior = builtin_rules().ok()?.resolve_behavior(
                     event.definition["behaviorRefsByRuleset"]
                         [self.snapshot["manifest"]["rulesetId"].as_str()?]
@@ -10279,7 +10279,7 @@ impl ResidentMatch {
             .as_u64()
             .unwrap_or(0);
         let operations = self.snapshot["operations"].as_array()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut choices = Vec::new();
         for play in self.snapshot["eventPlays"].as_array()? {
             if play["sequence"].as_u64()? <= since
@@ -10457,7 +10457,7 @@ impl ResidentMatch {
         {
             return None;
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut options = Vec::new();
         let mut entries = serde_json::Map::new();
         for payer in self.basic_elder_purge_payers(actor, purge.payment_mark, None)? {
@@ -10591,7 +10591,7 @@ impl ResidentMatch {
         &self,
         definition_id: &str,
     ) -> Option<std::borrow::Cow<'static, Value>> {
-        let definition = self.event_catalog.as_ref()?.get(definition_id)?;
+        let definition = self.event_catalog.as_deref()?.get(definition_id)?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         builtin_rules()
             .ok()?
@@ -10600,7 +10600,7 @@ impl ResidentMatch {
 
     pub(crate) fn basic_vote_contingency_definition(&self, card: &Value) -> Option<&Value> {
         let id = card["definitionId"].as_str()?;
-        let definition = self.event_catalog.as_ref()?.get(id)?;
+        let definition = self.event_catalog.as_deref()?.get(id)?;
         let behavior = self.basic_vote_contingency_behavior(id)?;
         (basic_vote_contingency_rule(&behavior)
             && definition["primaryType"] == "contingency"
@@ -10637,7 +10637,7 @@ impl ResidentMatch {
     fn is_basic_festival_host(&self, host: &Value, actor: &str, race: &str) -> bool {
         let definition = host["definitionId"]
             .as_str()
-            .and_then(|id| self.event_catalog.as_ref()?.get(id));
+            .and_then(|id| self.event_catalog.as_deref()?.get(id));
         host["controllerSeat"] == actor
             && host["faceDown"] == false
             && host["uncontrolledGlobal"] != true
@@ -10888,7 +10888,7 @@ impl ResidentMatch {
     }
 
     fn event_table_for_resolution(&self, council_vote: bool, source: Option<&str>) -> Option<()> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let rules = builtin_rules().ok()?;
 
@@ -11071,7 +11071,7 @@ impl ResidentMatch {
     /// Execute admitted operations on the command's staged checkpoint in pack order.
     /// The dispatcher never observes a checkpoint containing only a prefix of the effects.
     fn elder_threshold_adjusted(&self, staged: &Value) -> bool {
-        let Some(catalog) = self.event_catalog.as_ref() else {
+        let Some(catalog) = self.event_catalog.as_deref() else {
             return true;
         };
         let Ok(rules) = builtin_rules() else {
@@ -11258,7 +11258,7 @@ impl ResidentMatch {
     }
 
     fn seat_mark_total(&self, staged: &Value, seat: &str, marks: &[&str]) -> Option<u64> {
-        faction_mark_total(staged, seat, marks, self.event_catalog.as_ref())
+        faction_mark_total(staged, seat, marks, self.event_catalog.as_deref())
     }
 
     fn mark_loss_notices(&self, rule: &BasicEventRule, actor: &str) -> Option<u64> {
@@ -12716,7 +12716,7 @@ impl ResidentMatch {
                         };
                     if let Some(notice) = crate::resident_replacement::apply_character_replacement(
                         staged,
-                        self.event_catalog.as_ref()?,
+                        self.event_catalog.as_deref()?,
                         actor,
                         turn,
                         (target, incoming, personality),
@@ -13565,7 +13565,7 @@ impl ResidentMatch {
                     }
                     let definition = staged["instances"][target]["definitionId"]
                         .as_str()
-                        .and_then(|id| self.event_catalog.as_ref()?.get(id))?;
+                        .and_then(|id| self.event_catalog.as_deref()?.get(id))?;
                     if definition["primaryType"] != "character" {
                         return None;
                     }
@@ -13599,7 +13599,7 @@ impl ResidentMatch {
                     }
                     let definition = staged["instances"][target]["definitionId"]
                         .as_str()
-                        .and_then(|id| self.event_catalog.as_ref()?.get(id))?;
+                        .and_then(|id| self.event_catalog.as_deref()?.get(id))?;
                     if definition["primaryType"] != "character" {
                         return None;
                     }
@@ -13763,7 +13763,7 @@ impl ResidentMatch {
 
     fn basic_reversal_history(&self) -> Option<Vec<BasicReversal<'_>>> {
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let events = self.snapshot["events"].as_array()?;
         let plays = self.snapshot["eventPlays"].as_array()?;
         let payments = self.snapshot["paymentReceipts"]
@@ -13914,7 +13914,7 @@ impl ResidentMatch {
         let plays = self.snapshot["eventPlays"].as_array()?;
         let operations = self.snapshot["operations"].as_array()?;
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let replacements = self.named_replacement_entries()?;
         let mut history = BasicMarkHistory::default();
@@ -14295,7 +14295,7 @@ impl ResidentMatch {
         native: &mut HashMap<&'a str, Value>,
     ) -> Option<()> {
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let factions = self.snapshot["factions"].as_array()?;
         let mut residual = HashMap::new();
@@ -17345,7 +17345,7 @@ impl ResidentMatch {
 
     pub(crate) fn basic_effective_babylon_influence(&self, snapshot: &Value) -> Option<i64> {
         let ruleset = snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let rules = builtin_rules().ok()?;
         let mut influence = snapshot["babylon5Influence"].as_i64()?;
         for source in snapshot["instances"].as_object()?.values() {
@@ -21795,7 +21795,7 @@ fn apply_script(
                     continue;
                 }
                 let definition_id = card["definitionId"].as_str()?.to_owned();
-                if state.event_catalog.as_ref()?.get(&definition_id)?["primaryType"] != "character"
+                if state.event_catalog.as_deref()?.get(&definition_id)?["primaryType"] != "character"
                 {
                     continue;
                 }
@@ -21885,7 +21885,7 @@ fn apply_script(
         } => {
             let marks_seat = unrest_seat(staged, actor, target, *marks_target, false)?;
             let total =
-                faction_mark_total(staged, &marks_seat, &[mark], state.event_catalog.as_ref())?;
+                faction_mark_total(staged, &marks_seat, &[mark], state.event_catalog.as_deref())?;
             let amount = i64::try_from(total / divisor).ok()?;
             if amount != 0 {
                 unrest_environment(state, staged, Some(source))?;
@@ -22093,7 +22093,7 @@ fn apply_script(
                     continue;
                 }
                 let definition_id = card["definitionId"].as_str()?.to_owned();
-                let definition = state.event_catalog.as_ref()?.get(&definition_id)?;
+                let definition = state.event_catalog.as_deref()?.get(&definition_id)?;
                 if definition["primaryType"] != "character" {
                     continue;
                 }
@@ -22586,7 +22586,7 @@ fn apply_extended_script(
                 staged,
                 &initiator,
                 &[mark],
-                state.event_catalog.as_ref(),
+                state.event_catalog.as_deref(),
             )?)
             .ok()?;
             push_strength_adjustment(
@@ -23638,7 +23638,7 @@ fn combat_first_idle(
     {
         return None;
     }
-    let catalog = state.event_catalog.as_ref();
+    let catalog = state.event_catalog.as_deref();
     (faction_mark_total(staged, actor, &["shadow"], catalog)? == 0
         && faction_mark_total(staged, actor, &["vorlon"], catalog)? == 0)
         .then_some(())
@@ -23695,7 +23695,7 @@ fn refresh_hands(
     source: &str,
     notices: &mut Vec<String>,
 ) -> Option<()> {
-    let catalog = state.event_catalog.as_ref();
+    let catalog = state.event_catalog.as_deref();
     for seat in staged["factions"].as_array()? {
         if !seat_is_active(seat) {
             continue;
@@ -24047,7 +24047,7 @@ fn continuity_interferes(
         let Some(definition_id) = card["definitionId"].as_str() else {
             continue;
         };
-        let definition = state.event_catalog.as_ref()?.get(definition_id)?;
+        let definition = state.event_catalog.as_deref()?.get(definition_id)?;
         let Some(ruleset) = ruleset else {
             return None;
         };
@@ -24083,7 +24083,7 @@ fn in_play_text_readable(state: &ResidentMatch, staged: &Value) -> Option<()> {
             continue;
         }
         let definition_id = card["definitionId"].as_str()?;
-        let definition = state.event_catalog.as_ref()?.get(definition_id)?;
+        let definition = state.event_catalog.as_deref()?.get(definition_id)?;
         if let Some(id) =
             ruleset.and_then(|ruleset| definition["behaviorRefsByRuleset"][ruleset].as_str())
         {
@@ -24205,7 +24205,7 @@ fn severe_marks(
     if staged["instances"].get(target)?["neutralized"] != true {
         return None;
     }
-    if faction_mark_total(staged, actor, &[actor_mark], state.event_catalog.as_ref())? != 0 {
+    if faction_mark_total(staged, actor, &[actor_mark], state.event_catalog.as_deref())? != 0 {
         return None;
     }
     (card_mark_total(state, staged, target, target_mark)? == 0).then_some(())
@@ -24393,7 +24393,7 @@ fn final_payment_present(state: &ResidentMatch, staged: &Value) -> Option<bool> 
         let Some(definition_id) = card["definitionId"].as_str() else {
             continue;
         };
-        let definition = state.event_catalog.as_ref()?.get(definition_id)?;
+        let definition = state.event_catalog.as_deref()?.get(definition_id)?;
         let Some(id) = definition["behaviorRefsByRuleset"][ruleset].as_str() else {
             continue;
         };
@@ -26419,7 +26419,7 @@ fn effect_records(state: &ResidentMatch, staged: &Value, source: &str) -> Option
     let Some(definition_id) = card["definitionId"].as_str() else {
         return Some(false);
     };
-    let definition = state.event_catalog.as_ref()?.get(definition_id)?;
+    let definition = state.event_catalog.as_deref()?.get(definition_id)?;
     let ruleset = staged["manifest"]["rulesetId"].as_str()?;
     let Some(behavior_id) = definition["behaviorRefsByRuleset"][ruleset].as_str() else {
         return Some(false);
@@ -28972,7 +28972,7 @@ fn apply_for_good(
     if target.is_some_and(|id| staged["instances"].get(id).is_some_and(unstuck_card)) {
         return Some(false);
     }
-    let amount = faction_mark_total(staged, actor, &["destiny"], state.event_catalog.as_ref())?
+    let amount = faction_mark_total(staged, actor, &["destiny"], state.event_catalog.as_deref())?
         .checked_mul(2)
         .filter(|amount| *amount <= MAX_SAFE_INTEGER)?;
     let factions = staged.get_mut("factions")?.as_array_mut()?;
@@ -30079,7 +30079,7 @@ fn apply_spread_unrest(
             staged,
             seat,
             &["shadow", "vorlon"],
-            state.event_catalog.as_ref(),
+            state.event_catalog.as_deref(),
         )? == 0
         {
             targets.push(seat.to_owned());
@@ -30312,7 +30312,7 @@ fn elder_bans_clear(state: &ResidentMatch, staged: &Value, source: &str) -> Opti
 
 fn babylon_modified(state: &ResidentMatch, staged: &Value) -> Option<bool> {
     let ruleset = staged["manifest"]["rulesetId"].as_str()?;
-    let catalog = state.event_catalog.as_ref()?;
+    let catalog = state.event_catalog.as_deref()?;
     let rules = builtin_rules().ok()?;
     for card in staged["instances"].as_object()?.values() {
         if !matches!(
@@ -30368,7 +30368,7 @@ fn allowance_recipients(state: &ResidentMatch, staged: &Value, vorlon: bool) -> 
                 staged,
                 faction["seatId"].as_str()?,
                 &["vorlon"],
-                state.event_catalog.as_ref(),
+                state.event_catalog.as_deref(),
             )? > 0
         } else {
             isa["exists"] == true && isa["members"].as_array()?.contains(&faction["seatId"])
@@ -30391,7 +30391,7 @@ fn strife_leader_unique(state: &ResidentMatch, staged: &Value) -> Option<bool> {
             staged,
             faction["seatId"].as_str()?,
             &["strife"],
-            state.event_catalog.as_ref(),
+            state.event_catalog.as_deref(),
         )?;
         match best {
             Some(high) if marks < high => {}
@@ -30795,7 +30795,7 @@ fn purge_environment_clear(
             continue;
         }
         let definition_id = card["definitionId"].as_str()?.to_owned();
-        let definition = state.event_catalog.as_ref()?.get(&definition_id)?;
+        let definition = state.event_catalog.as_deref()?.get(&definition_id)?;
         let Some(behavior_id) = definition["behaviorRefsByRuleset"][ruleset].as_str() else {
             continue;
         };
@@ -31029,7 +31029,7 @@ fn faction_mark_holders(
             continue;
         }
         let definition_id = card["definitionId"].as_str()?.to_owned();
-        let kind = state.event_catalog.as_ref()?.get(&definition_id)?["primaryType"].as_str()?;
+        let kind = state.event_catalog.as_deref()?.get(&definition_id)?["primaryType"].as_str()?;
         if !matches!(kind, "character" | "fleet" | "location") {
             continue;
         }
@@ -31103,7 +31103,7 @@ fn supporting_draw_count(
         }
         let id = entry["instanceId"].as_str()?;
         let definition_id = snapshot["instances"][id]["definitionId"].as_str()?;
-        if state.event_catalog.as_ref()?.get(definition_id)?["primaryType"] == "character" {
+        if state.event_catalog.as_deref()?.get(definition_id)?["primaryType"] == "character" {
             count = count.checked_add(1)?;
         }
     }
@@ -31228,10 +31228,10 @@ mod influence_loss_tests {
             "id":"owner:1716","name":"You Have No Power Here",
             "behaviorRefsByRuleset":{"published-original-v1":"event.you-have-no-power-here"}
         });
-        state.event_catalog = Some(serde_json::Map::from_iter([(
+        state.event_catalog = Some(std::sync::Arc::new(serde_json::Map::from_iter([(
             "owner:1716".into(),
             definition,
-        )]));
+        )])));
         assert_eq!(
             state.validated_top_discard_recovery_costs("a", 8),
             Some(vec![(50, 2)])
@@ -34558,7 +34558,7 @@ mod influence_loss_tests {
         ResidentMatch {
             snapshot,
             version: 1,
-            event_catalog: catalog,
+            event_catalog: catalog.map(Into::into),
             deck_catalog_order: None,
             sinclair_identity_keys: None,
             discard_execution: None,
@@ -35200,14 +35200,14 @@ mod influence_loss_tests {
                 "generation":4
             }])
         );
-        let replay_state = resident(discounted, state.event_catalog.clone());
+        let replay_state = resident(discounted, state.event_catalog.as_deref().cloned());
         assert_eq!(
             replay_shadow_discount(&replay_state, "event", 3, 9),
             Some(9)
         );
         let mut changed = replay_state.snapshot.clone();
         changed["instances"]["event"]["marks"]["shadow"] = json!(0);
-        let changed_state = resident(changed, state.event_catalog.clone());
+        let changed_state = resident(changed, state.event_catalog.as_deref().cloned());
         assert!(replay_shadow_discount(&changed_state, "event", 3, 9).is_none());
 
         let mut catalog = serde_json::Map::new();
@@ -36343,7 +36343,7 @@ mod influence_loss_tests {
         );
         let mut overstated = spent.snapshot.clone();
         overstated["ongoingSponsorships"][0]["constructionDiscount"] = 2.into();
-        let overstated = resident(overstated, spent.event_catalog.clone());
+        let overstated = resident(overstated, spent.event_catalog.as_deref().cloned());
         assert!(overstated.explain_construction_discounts().is_none());
         Ok(())
     }
