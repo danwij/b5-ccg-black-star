@@ -257,7 +257,8 @@ impl Engine {
     }
 
     // ts: Engine.reactionCardPayment
-    /// An event pays as itself and records what it applied, with its entry costs.
+    /// An event, or a character an event sponsors, pays under that event, which records what was
+    /// applied with its entry costs.
     pub(crate) fn reaction_card_payment(
         &mut self,
         actor: &str,
@@ -265,15 +266,22 @@ impl Engine {
         amount: f64,
     ) -> EngineResult<Option<String>> {
         let card = self.instance(card_id)?;
-        if card.sponsor_action_event_id.is_some() {
-            return Err(EngineError::Unsupported(
-                "reactionCardPayment: a sponsorship action event",
-            ));
-        }
-        if self.def(card)?.primary_type != CardType::Event {
+        let is_event = self.def(card)?.primary_type == CardType::Event;
+        let source = if is_event {
+            Some(card_id.to_owned())
+        } else {
+            card.sponsor_action_event_id
+                .clone()
+                .filter(|id| self.state.instances.get(id).is_some())
+        };
+        let Some(source) = source else {
             return self.reaction_card_payment_native(actor, card_id, amount);
-        }
-        self.with_event_payment_source(actor, card_id, None, |engine| {
+        };
+        let character = self.context.character_payment_context.clone();
+        self.with_event_payment_source(actor, &source, None, |engine| {
+            if !is_event {
+                engine.context.character_payment_context = character;
+            }
             let before = engine.state.payment_receipts.as_ref().map_or(0, Vec::len);
             let entry = engine.card_entry_application(actor, engine.instance(card_id)?, None)?;
             let bypass = std::mem::replace(&mut engine.context.copied_payment_bypass, true);

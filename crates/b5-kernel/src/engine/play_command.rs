@@ -267,7 +267,10 @@ impl Engine {
             return rejected("That event's requirements are not met.");
         }
         guard(set(event.fleet_sponsor_by_race), "beginArmsRace")?;
-        guard(event.sponsor_action.is_some(), "beginSponsorActionEvent")?;
+        if let Some(action) = event.sponsor_action {
+            let card_id = card.id.clone();
+            return self.begin_sponsor_action_event(actor, &card_id, action);
+        }
         guard(event.selection.is_some(), "promptEventSelection")?;
         guard(set(event.choose_species), "beginPlay: a species choice")?;
         let card_id = card.id.clone();
@@ -1999,15 +2002,23 @@ impl Engine {
         )
     }
 
+    /// The irrevocable test of `offerCardPlayNegation`.
+    pub(crate) fn card_play_irrevocable(
+        &self,
+        card: &CardInstance,
+        event: &EventBehavior,
+    ) -> EngineResult<bool> {
+        Ok(set(self.def(card)?.irrevocable)
+            || set(event.irrevocable)
+            || self.reader().card_irrevocable(card)?)
+    }
+
     // ts: Engine.offerCardPlayNegation
     /// Nobody can answer unless a card with a negation of events, or a face-down contingency, is
     /// in play. With one, the negation window is not translated.
-    fn card_play_negation_guard(&self, card_id: &str, event: &EventBehavior) -> EngineResult<()> {
+    pub(crate) fn card_play_negation_guard(&self, card_id: &str, event: &EventBehavior) -> EngineResult<()> {
         let card = self.instance(card_id)?;
-        if set(self.def(card)?.irrevocable)
-            || set(event.irrevocable)
-            || self.reader().card_irrevocable(card)?
-        {
+        if self.card_play_irrevocable(card, event)? {
             return Ok(());
         }
         for source in self.state.instances.values() {

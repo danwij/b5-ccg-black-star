@@ -296,7 +296,7 @@ impl Engine {
         let behavior = self.behavior(card)?;
         let b = behavior.as_deref();
         let definition = self.def(card)?.into_owned();
-        if method.sponsored() {
+        if method.sponsored() && !self.context.preserve_sponsor_discounts {
             self.consume_sponsor_discounts(sponsoring, &definition)?;
         }
         self.remember_character_controllers()?;

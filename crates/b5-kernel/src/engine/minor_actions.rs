@@ -10,7 +10,8 @@ use super::{
     sponsor_costs::js_name,
 };
 use crate::model::{
-    CardActionRecordAssistance, CardActionRecordAssistanceMode, CardInstance, CardType,
+    CardActionRecordAssistance, CardActionRecordAssistanceMode, CardInstance,
+    CardInstanceSponsorActionMode, CardType,
     ContingencyBehavior, ConflictStateStatus, NativeCharacterActionKind, PhaseName,
     PremonitionReplaysResumeStackType, SponsorOrPromote, ZoneName, js,
 };
@@ -337,8 +338,8 @@ impl Engine {
     }
 
     // ts: Engine.finishPromoteNative
-    /// Sponsorship action events, alternate prices, fleet discounts, Acolytes, Vorlon Dreams and
-    /// loyalty bids are not translated.
+    /// Alternate prices, fleet discounts, Acolytes, Vorlon Dreams and loyalty bids are not
+    /// translated.
     fn finish_promote_native(
         &mut self,
         actor: &str,
@@ -350,20 +351,36 @@ impl Engine {
             return rejected("That promotion is not legal.");
         };
         let sponsor = self.state.instances.get(sponsor_id);
+        let mode = card.sponsor_action_mode;
         guard(
-            card.sponsor_action_mode.is_some()
-                || card.sponsor_action_event_id.is_some()
+            mode == Some(CardInstanceSponsorActionMode::LeadersBurn)
                 || card.alternate_price.is_some(),
-            "finishPromote: a sponsorship action event or alternate price",
+            "finishPromote: Let the Galaxy Burn or an alternate price",
         )?;
-        let faction_sponsor = sponsor_id == "faction"
-            && self
-                .active_agenda(seat)?
-                .is_some_and(|agenda| agenda.character_entry_without_rotation == Some(true));
-        if !self.can_promote(seat, card, false)? {
+        let seductive = mode == Some(CardInstanceSponsorActionMode::Seductive);
+        let affirm = mode == Some(CardInstanceSponsorActionMode::AffirmAlliance);
+        let faction_sponsor = affirm
+            || seductive
+            || sponsor_id == "faction"
+                && self
+                    .active_agenda(seat)?
+                    .is_some_and(|agenda| agenda.character_entry_without_rotation == Some(true));
+        if seductive {
+            if card.zone != ZoneName::Support
+                || card.controller_seat != actor
+                || card.neutralized
+                || card.rotated
+                || self.def(card)?.primary_type != CardType::Character
+                || self.promotion_restriction(card)? && !self.promotion_permission(card)?
+                || !self.seductive_character_legal(seat, card)?
+            {
+                return rejected("That promotion is not legal.");
+            }
+        } else if !self.can_promote(seat, card, false)? {
             return rejected("That promotion is not legal.");
         }
-        if !faction_sponsor
+        if !seductive
+            && !faction_sponsor
             && !match sponsor {
                 Some(sponsor) => self
                     .legal_sponsors(seat, Some("promote"))?
@@ -387,12 +404,18 @@ impl Engine {
                 .is_some_and(|uses| !uses.is_empty()),
             "applyAcolyteUses",
         )?;
+        // An Affirm Alliance discount is part of the saving, but asks nothing.
+        let affirm_saving = if affirm {
+            self.ambassador_diplomacy_discount(seat)?
+        } else {
+            0.0
+        };
         guard(
-            self.optional_sponsor_savings(seat, card, SponsorOrPromote::Promote)? > 0.0,
+            self.optional_sponsor_savings(seat, card, SponsorOrPromote::Promote)? > affirm_saving,
             "offerAcolyte",
         )?;
-        let acolyte = self.promotion_acolyte_eligible(actor, card)?;
-        let cost = self.promotion_action_cost(actor, card, sponsor_id)?;
+        let acolyte = !seductive && self.promotion_acolyte_eligible(actor, card)?;
+        let cost = self.promotion_action_cost(actor, card, Some(sponsor_id))?;
         // With an eligible character but nothing to take, an unpayable quote is refused here.
         if acolyte && self.payment_spendable(seat)? < cost {
             return rejected("Not enough influence.");
@@ -403,13 +426,16 @@ impl Engine {
             self.state.vorlon_dream_payment.is_some(),
             "consumeVorlonDreamPayment",
         )?;
-        let cost = self.promotion_action_cost(actor, card, sponsor_id)?;
+        let cost = self.promotion_action_cost(actor, card, Some(sponsor_id))?;
         guard(
             self.has_loyalty_bid(card),
             "finishPromote: a loyalty bid",
         )?;
+        self.pay_sponsor_action_event(actor, instance_id)?;
         let hooks = self.final_payment_hooks();
         let seat = faction(&self.state, actor)?;
+        let applied_before = seat.applied_influence;
+        let temporary_before = seat.temporary_influence;
         if cost.fract() != 0.0
             || cost < 0.0
             || cost > self.payment_development_spendable(seat, &hooks, None)?
@@ -432,7 +458,8 @@ impl Engine {
         let index = self.seat_index(actor)?;
         let seat = super::helpers::at_mut(&mut self.state.factions, index, "factions")?;
         for grant in seat.sponsor_action_grants.iter_mut().flatten() {
-            if grant.consumed != Some(true)
+            if !seductive
+                && grant.consumed != Some(true)
                 && js_name(&grant.kind).as_deref() == Some("next-discount")
                 && grant.turn == turn
             {
@@ -440,6 +467,10 @@ impl Engine {
             }
         }
         self.state.acolyte_uses = None;
+        let mut rotations = Vec::new();
+        if affirm {
+            rotations.push(self.rotate_ambassador_for_action(actor, SponsorOrPromote::Promote)?);
+        }
         if !faction_sponsor {
             let sponsor = self.instance(sponsor_id)?;
             if self.action_banned(sponsor, "promote")? {
@@ -466,6 +497,7 @@ impl Engine {
             }
             self.begin_card_action(sponsor_id, "promote")?;
         }
+        let from_generation = self.instance(instance_id)?.entry_generation;
         self.move_zone(instance_id, ZoneName::InnerCircle)?;
         self.instance_mut(instance_id)?.alternate_price = None;
         let summary = format!(
@@ -474,7 +506,21 @@ impl Engine {
             self.def(self.instance(instance_id)?)?.name
         );
         self.log("public", &summary, None)?;
-        self.note_chance(actor, true)?;
+        if mode.is_some() && self.instance(instance_id)?.sponsor_action_event_id.is_some() {
+            let seat = faction(&self.state, actor)?;
+            let receipt = super::sponsor_events::SponsorReceipt {
+                character_generation: from_generation,
+                from_zone: "support",
+                to_zone: "innerCircle",
+                ordinary_applied: seat.applied_influence - applied_before,
+                temporary_applied: temporary_before - seat.temporary_influence,
+                rotations,
+                discards: Vec::new(),
+            };
+            self.complete_sponsor_action_event(actor, instance_id, receipt)?;
+        } else {
+            self.note_chance(actor, true)?;
+        }
         self.after_action(actor, true)
     }
 
@@ -508,14 +554,23 @@ impl Engine {
     }
 
     // ts: Engine.characterActionCost, for a promotion without an alternate price or action event
-    fn promotion_action_cost(
+    pub(crate) fn promotion_action_cost(
         &self,
         actor: &str,
         card: &CardInstance,
-        sponsor_id: &str,
+        sponsor_id: Option<&str>,
     ) -> EngineResult<f64> {
         let seat = faction(&self.state, actor)?;
-        let base = self.promotion_cost(seat, card, Some(sponsor_id))?;
+        if card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::Seductive) {
+            let price = self.loyalty_substituted_cost(seat, self.def(card)?.as_ref(), true)?;
+            return Ok(price + self.agenda_round_fee(actor)?);
+        }
+        let base = self.promotion_cost(seat, card, sponsor_id)?;
+        if card.alternate_price.is_some()
+            || card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::LeadersBurn)
+        {
+            return Ok(base);
+        }
         let behavior = self.behavior(card)?;
         let shadow_tech = behavior
             .as_ref()
@@ -531,7 +586,8 @@ impl Engine {
             card.sponsorship_location_use.is_some(),
             "characterActionCost: a joint location rotation",
         )?;
-        Ok(js::max(self.agenda_round_fee(actor)?, base))
+        let granted = self.event_action_discount(seat, card, SponsorOrPromote::Promote)?;
+        Ok(js::max(self.agenda_round_fee(actor)?, base - granted))
     }
 
     // ts: Engine.actionDutySources, for one source

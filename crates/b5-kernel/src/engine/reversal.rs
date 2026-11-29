@@ -10,7 +10,9 @@ use super::{
     helpers::faction,
 };
 use crate::model::{
-    AbilityName, CardInstance, EventPlayRecord, OperationKind, OperationRecord, ZoneName,
+    AbilityName, CardInstance, EventPlayRecord, OperationKind, OperationRecord,
+    OperationRecordSponsorActionReceipt, OperationRecordSponsorActionReceiptFromZone,
+    OperationRecordSponsorActionReceiptMode, ZoneName,
 };
 use serde_json::{Value, json};
 
@@ -406,6 +408,12 @@ impl Engine {
         if op.reversed || !op.reversible {
             return Ok(());
         }
+        if op.kind == OperationKind::SponsorAction
+            && let Some(receipt) = op.sponsor_action_receipt.as_ref()
+        {
+            self.reverse_sponsor_action(&op, receipt)?;
+            return self.mark_reversed(id);
+        }
         guard(
             op.reaction_faction_ready_skip.is_some()
                 || op.reaction_attachment.is_some()
@@ -649,6 +657,139 @@ impl Engine {
         self.mark_reversed(id)
     }
 
+    // ts: Engine.reverseBenefit, the sponsorship action receipt
+    fn reverse_sponsor_action(
+        &mut self,
+        op: &OperationRecord,
+        receipt: &OperationRecordSponsorActionReceipt,
+    ) -> EngineResult<()> {
+        use OperationRecordSponsorActionReceiptMode as Mode;
+        let seat = &op.seat_id;
+        if matches!(receipt.mode, Mode::CrawlingChaos | Mode::Hindsight) {
+            let unused = receipt.grant_id.as_deref().is_some_and(|grant_id| {
+                faction(&self.state, seat).is_ok_and(|seat| {
+                    seat.sponsor_action_grants
+                        .iter()
+                        .flatten()
+                        .find(|grant| grant.id == grant_id)
+                        .is_some_and(|grant| grant.consumed != Some(true))
+                })
+            });
+            if unused {
+                if let Some(grants) = self.faction_mut(seat)?.sponsor_action_grants.as_mut() {
+                    grants.retain(|grant| Some(&grant.id) != receipt.grant_id.as_ref());
+                }
+                if receipt.mode == Mode::CrawlingChaos {
+                    for spent in receipt.chaos.iter().flatten() {
+                        let held = self.state.instances.get(&spent.id).is_some_and(|card| {
+                            card.entry_generation == spent.generation && self.in_play(card)
+                        });
+                        if held {
+                            self.instance_mut(&spent.id)?.chaos += spent.amount;
+                        }
+                    }
+                }
+            }
+            if receipt.mode == Mode::Hindsight {
+                for ready in receipt.readied.iter().flatten() {
+                    let held = self.state.instances.get(&ready.id).is_some_and(|card| {
+                        card.entry_generation == ready.generation
+                            && self.in_play(card)
+                            && !card.rotated
+                            && card.rotation_sequence == Some(ready.sequence)
+                    });
+                    if held {
+                        self.instance_mut(&ready.id)?.rotated = true;
+                    }
+                }
+            }
+            if let Some(drawn) = receipt.drawn.as_ref() {
+                let held = self.state.instances.get(&drawn.id).is_some_and(|card| {
+                    card.zone == ZoneName::Hand
+                        && card.secret_key == drawn.key
+                        && card.entry_generation == drawn.generation
+                });
+                if held {
+                    self.move_zone(&drawn.id, ZoneName::Deck)?;
+                    self.instance_mut(&drawn.id)?.face_down = true;
+                    let mut order = vec![drawn.id.clone()];
+                    order.extend(
+                        self.deck(seat)
+                            .into_iter()
+                            .filter(|id| *id != drawn.id),
+                    );
+                    self.set_deck_order(seat, order)?;
+                    let applied = receipt.ordinary_applied.unwrap_or(0);
+                    let faction = self.faction_mut(seat)?;
+                    faction.applied_influence = (faction.applied_influence - applied).max(0);
+                    self.refund_temporary_influence(seat, receipt.temporary_applied.unwrap_or(0))?;
+                }
+            }
+            return Ok(());
+        }
+        let Some(character_id) = receipt.character_id.as_deref() else {
+            return Ok(());
+        };
+        let from = match receipt.from_zone {
+            Some(OperationRecordSponsorActionReceiptFromZone::Hand) => ZoneName::Hand,
+            Some(OperationRecordSponsorActionReceiptFromZone::Support) => ZoneName::Support,
+            None => return Ok(()),
+        };
+        let intact = self.state.instances.get(character_id).is_some_and(|card| {
+            Some(card.entry_generation) == receipt.character_generation
+                && receipt.to_zone.is_some_and(|to| {
+                    super::sponsor_costs::js_name(&to)
+                        == super::sponsor_costs::js_name(&card.zone)
+                })
+                && card.controller_seat == *seat
+        });
+        if !intact {
+            return Ok(());
+        }
+        // `refundEntryPurse`: a restricted purse is not translated.
+        guard(
+            op.reaction_purse.as_ref().is_some_and(|rows| !rows.is_empty()),
+            "reverseBenefit: a reaction purse",
+        )?;
+        self.move_zone(character_id, from)?;
+        if from == ZoneName::Hand {
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self.instance_mut(character_id)?;
+            card.face_down = true;
+            card.controller_seat = card.owner_seat.clone();
+            card.secret_key = format!("hand-{character_id}-{serial}");
+        }
+        let applied = receipt.ordinary_applied.unwrap_or(0);
+        let faction = self.faction_mut(seat)?;
+        faction.applied_influence = (faction.applied_influence - applied).max(0);
+        self.refund_temporary_influence(seat, receipt.temporary_applied.unwrap_or(0))?;
+        for rotation in receipt.rotations.iter().flatten() {
+            let held = self.state.instances.get(&rotation.id).is_some_and(|card| {
+                card.entry_generation == rotation.generation
+                    && self.in_play(card)
+                    && card.rotated
+                    && card.rotation_sequence == Some(rotation.sequence)
+            });
+            if held {
+                self.instance_mut(&rotation.id)?.rotated = false;
+            }
+        }
+        for discarded in receipt.discards.iter().flatten() {
+            let held = self.state.instances.get(&discarded.id).is_some_and(|card| {
+                card.zone == ZoneName::Discard && card.entry_generation == discarded.generation
+            });
+            if held {
+                self.move_zone(&discarded.id, ZoneName::Hand)?;
+                let card = self.instance_mut(&discarded.id)?;
+                card.face_down = true;
+                card.controller_seat = card.owner_seat.clone();
+                card.secret_key = discarded.key.clone();
+            }
+        }
+        Ok(())
+    }
+
     /// A card an event promoted or discarded goes back, if it has not moved on since.
     fn reverse_zone_change(&mut self, op: &OperationRecord) -> EngineResult<()> {
         let Some(id) = op.target_instance_id.as_deref() else {
@@ -872,7 +1013,31 @@ impl Engine {
         let turn = self.state.turn;
         let seat = self.faction_mut(seat_id)?;
         seat.applied_influence = (seat.applied_influence - ordinary).max(0);
-        // ts: Engine.refundTemporaryInfluence
+        self.refund_temporary_influence(seat_id, temporary)?;
+        let seat = self.faction_mut(seat_id)?;
+        for paid in restricted {
+            if let Some(grant) = seat
+                .restricted_restorations
+                .iter_mut()
+                .flatten()
+                .find(|grant| grant.id == paid.id && grant.turn == turn)
+            {
+                let amount = paid
+                    .amount
+                    .to_safe_integer()
+                    .ok_or(EngineError::Unsupported("a restricted refund"))?;
+                let restored = amount.min(seat.applied_influence);
+                seat.applied_influence -= restored;
+                grant.remaining += restored;
+            }
+        }
+        Ok(())
+    }
+
+    // ts: Engine.refundTemporaryInfluence
+    fn refund_temporary_influence(&mut self, seat_id: &str, temporary: i64) -> EngineResult<()> {
+        let turn = self.state.turn;
+        let seat = self.faction_mut(seat_id)?;
         let mut refund = temporary;
         for grant in seat.scheduled_influence.iter_mut().flatten() {
             if grant.turn != turn
@@ -894,22 +1059,6 @@ impl Engine {
             }
         }
         seat.temporary_influence += refund;
-        for paid in restricted {
-            if let Some(grant) = seat
-                .restricted_restorations
-                .iter_mut()
-                .flatten()
-                .find(|grant| grant.id == paid.id && grant.turn == turn)
-            {
-                let amount = paid
-                    .amount
-                    .to_safe_integer()
-                    .ok_or(EngineError::Unsupported("a restricted refund"))?;
-                let restored = amount.min(seat.applied_influence);
-                seat.applied_influence -= restored;
-                grant.remaining += restored;
-            }
-        }
         Ok(())
     }
 }

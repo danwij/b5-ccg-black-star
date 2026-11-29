@@ -818,6 +818,31 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   - Every command verdict and probe total on the file equals the unoptimized baseline (684 commands, 181 probe methods). The 54-file sample (`wide1`): setup 9,346 of 9,346, match starts 1,830 of 1,832, gameplay 6,868 of 7,374, 0 divergences, every per-command count unchanged, the two known planner flakes; **887 s wall time against 3,056 s for the previous sample, 10,317 s of test time against 41,826 s**.
   - The TypeScript read-scope caches (`withProjectionStatCache`) are still not translated; with the copying gone the Rust probes are no longer the main cost, and what remains is mostly the harness's TypeScript work and resident open/close.
 
+**Phase 2 gameplay spine, milestone 29 (event reversal), done (2026-11-29):** built on `523bacc2`, in parallel with milestone 30 (casualty aftermaths). Code commit `d798dc2b`.
+
+- **Sponsorship action events** (`engine/sponsor_events.rs`): Affirm Alliance, Seductive Arguments, Crawling Chaos and Hindsight: `sponsorActionTargets`, `beginSponsorActionEvent`, the `sponsor-action-target`, `chaos-count`, `chaos-source` and `chaos-draw` answers, the commits, the payment and rotation of the event, its completion and the event play record.
+- **Sponsorship and promotion under an action event:** prices (`characterActionCost`, `promotionActionCost`), `finishSponsor`, `finishPromote`, the Affirm Alliance discount and Acolyte saving, no Acolyte offer for Seductive Arguments, kept next-discounts, and the character's payment recorded under the event.
+- **Reversal** (`engine/reversal.rs`): the `sponsorAction` operation (the Chaos grant and tokens, Hindsight's grant and readied cards, the drawn card back, a character back with its payments, rotations and discards). The reversal choices themselves were already translated: the 47 `reversalChoices` stops in milestone 28's sample came from its branch lacking milestone 27.
+- **Reversal previews:** a guard left from milestone 1 (`unsupported("reversalPreviews")` in `event_previews_guard`) stopped every offer of a reversal event before the translated `reversal_previews` ran. It is removed.
+- **Guarded, by name:** arms race (`beginArmsRace`), Let the Galaxy Burn and alternate prices in `finishSponsor` and `finishPromote`, an Acolyte promotion discount, a copied sponsorship event, a restricted reaction budget or purse, a foreign action on the ambassador's rotation, and negation windows (`offerCardPlayNegation`).
+- **Harness.** New probes `sponsorActionTargets` and `sponsorEventAnswer` (a hand card made each sponsorship event, played, answered and reversed by another seat).
+- **Result** (`.b5-experiments/spine-20261125/spine29-20261129/wide2` in the main checkout's experiments folder, the same 54 files and 2,118 tests, `@b5/*` aliased to this worktree, without milestone 30):
+  - setup 9,346 of 9,346; match starts 1,830 of 1,832; 0 command divergences, projections included; no probe diverged;
+  - gameplay commands with the added prompt flows: 7,057 of 7,560. Without them: 6,889 of 7,370 (the merge of 27 and 28 had 6,868 of 7,374);
+  - `play` 272 of 376 (was 247); `sponsor-action-target` 5 of 5; `chaos-count` 6 of 6; `chaos-source` 2 of 2; `chaos-draw` 6 of 6; `target` 56 of 67; `sponsor` 702 of 717; `promote` 12 of 13; `activate` 275 of 326;
+  - probes (matched of calls, the rest guards): `sponsorActionTargets` 3,734 of 3,734; `sponsorEventAnswer` 21,643 of 21,804; `playAnswer` 7,205 of 7,536; `actionOptions` 1,823 of 1,867;
+  - 2,112 tests passed. Six planner tests failed (`public-action-sandbox` 2, `turn-planning-agent` 4); both files alone without the shadow passed, 88 of 88 (`planners-noshadow.log`). No TypeScript engine or test file changed.
+- **Reversal frontier:** `reverseBenefit: another operation` 3 (was 8); `sponsorActionTargets` (was 12) and `beginSponsorActionEvent` (was 8) are gone. `offerCardPlayNegation` stays at 7.
+- **Frontier** of all gameplay commands: attacks outside a conflict 38, `prepareCasualtyAftermath` 31 (milestone 30), other reward ops 24, an ability field 21, `per-source actions` 20, `foreignCharacterActions` 15, `combatAftermathSeats` 14, `applyOps` card targets 13.
+- **Divergences found and fixed on the way** (`quick1`): a payment source missing its zero application after the negation check, and the drawn card's key recorded before the draw. `wide1` then had 0 command divergences but 294 `sponsorEventAnswer` disagreements, a fault in the Rust probe's choice of cards given Chaos Tokens, fixed before `wide2`.
+- **Validation** (`mutation1`, `mutation2`, four files). Planted errors in the event play log, Hindsight's drawn card, a returned character's hand key (commands) and the preview's completeness flag (`sponsorEventAnswer`) were reported. An Affirm Alliance discount one too large was alone reported by 3 commands. The sources were restored and checked by hash. Clippy, plain, `--all-targets` and `--all-features -D warnings`, reported nothing, and `cargo test` passed 153 tests. `shadow.test.ts` without the shadow: 14 of 15; the golden-vector check fails in a worktree without `node_modules`.
+- **Unverified:** no planted error covers Seductive Arguments' price or legality, an Affirm Alliance promotion, the Acolyte paths, spending or restoring Chaos Tokens, Hindsight's readied cards, the kept next-discounts or the payment under the event. The new rejection messages were not separately compared. No full gate ran.
+- **Merge with milestone 30:** expected overlaps are `probe.rs`, `shadow-probes.ts` and this file.
+- **Proposed next parts:**
+  1. Attacks outside a conflict.
+  2. The remaining reward ops and `applyOps` card targets.
+  3. Negation windows (`offerCardPlayNegation`), then `combatEventAttacks` and neutralization from effects.
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
