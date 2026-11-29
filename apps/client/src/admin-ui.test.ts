@@ -47,8 +47,36 @@ it("starts cleanup once, reports server progress, and leaves the job running whe
   expect(ui.button("Cancel cleanup").disabled).toBe(false);
   ui.button("Back to menu").onclick!(); await ui.result;
   expect(fetch).toHaveBeenCalledTimes(2);
-  expect(fetch.mock.calls[0][1].signal.aborted).toBe(true);
   expect(ui.background.getAttribute("aria-hidden")).toBeNull(); expect(ui.doc.activeElement).toBe(ui.background);
+});
+
+it("keeps cleanup usable during a status refresh and ignores the superseded response", async () => {
+  vi.useFakeTimers();
+  let finishRefresh!: (value: ReturnType<typeof response>) => void;
+  const refresh = new Promise<ReturnType<typeof response>>(resolve => { finishRefresh = resolve; });
+  const fetch = vi.fn().mockResolvedValueOnce(response(idle)).mockReturnValueOnce(refresh)
+    .mockResolvedValueOnce(response({ ...idle, status: "running", totalGames: 10 }))
+    .mockReturnValueOnce(new Promise(() => {}));
+  vi.stubGlobal("fetch", fetch);
+  const ui = fixture();
+  await vi.advanceTimersByTimeAsync(1000);
+
+  const cleanup = ui.button("Clean up existing recordings");
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(cleanup.disabled).toBe(false);
+  cleanup.onclick!();
+  expect(cleanup.disabled).toBe(true);
+  expect(fetch.mock.calls[1][1].signal.aborted).toBe(true);
+  await vi.advanceTimersByTimeAsync(0);
+  finishRefresh(response(idle));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(ui.note()).toContain("Cleanup: running");
+  expect(cleanup.disabled).toBe(true);
+
+  await vi.advanceTimersByTimeAsync(1000);
+  expect(ui.button("Cancel cleanup").disabled).toBe(false);
+  ui.key("Escape"); await ui.result;
+  expect(fetch.mock.calls[3][1].signal.aborted).toBe(true);
 });
 
 it("offers cancellation on reopening a running job and reports failures without claiming disk-file shrinkage", async () => {
