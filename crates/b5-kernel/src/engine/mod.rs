@@ -30,6 +30,8 @@ mod blanking;
 mod bookkeeping;
 mod card_payment;
 mod card_target_ops;
+mod casualty_aftermath;
+mod casualty_probes;
 mod command;
 pub mod content;
 mod continuity;

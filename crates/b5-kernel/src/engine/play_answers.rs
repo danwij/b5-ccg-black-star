@@ -234,7 +234,7 @@ impl Engine {
     }
 
     /// `interventionDiscardCharacters` of a seat.
-    fn intervention_discard_characters(&self, seat: &str) -> EngineResult<Vec<&CardInstance>> {
+    pub(crate) fn intervention_discard_characters(&self, seat: &str) -> EngineResult<Vec<&CardInstance>> {
         let mut characters = Vec::new();
         for card in controlled(&self.state.instances, seat) {
             if self.in_play(card)

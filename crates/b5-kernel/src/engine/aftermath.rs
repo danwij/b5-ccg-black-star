@@ -1090,24 +1090,8 @@ impl Engine {
                     }
                 }
             }
-            // ts: Engine.casualtySoulHunters; a Soul Hunter who could pay is not translated.
-            "harvest" => {
-                for card in controlled(&self.state.instances, seat_id) {
-                    if self.def(card)?.primary_type == CardType::Character
-                        && (self.behavior(card)?.is_some_and(|b| {
-                            b.character
-                                .as_ref()
-                                .is_some_and(|c| truthy(c.soul_hunter))
-                        }) || self
-                            .effective_bold_traits(card)?
-                            .iter()
-                            .any(|t| t.to_lowercase().contains("soul hunter")))
-                    {
-                        return unsupported("casualtySoulHunters");
-                    }
-                }
-                return Ok(false);
-            }
+            // ts: Engine.casualtySoulHunters
+            "harvest" => return Ok(!self.casualty_soul_hunters(seat_id)?.is_empty()),
             // ts: Engine.renownedFleetStrength
             "renowned" => {
                 if conflict.support - conflict.opposition < 5 {

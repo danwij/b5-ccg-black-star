@@ -562,8 +562,8 @@ impl Engine {
     }
 
     // ts: Engine.applyOps, the purgeMark op
-    /// For a plainly marked character: no Doom, attached or contextual marks, and no Lorien or
-    /// Legend reaction.
+    /// For a plainly marked character: no converted Doom, attached or contextual marks, and no
+    /// Lorien or Legend reaction.
     pub(crate) fn purge_mark(
         &mut self,
         source_id: &str,
@@ -590,7 +590,13 @@ impl Engine {
         let Some(host) = targets.first().and_then(|id| self.state.instances.get(id)) else {
             return Ok(());
         };
-        guard(mark == MarkName::Doom, "applyOps: purging Doom")?;
+        // TypeScript removes Destiny first when Doom is converted from it; that is not translated.
+        guard(
+            mark == MarkName::Doom
+                && self.reader().character_mark_count(host, mark)?
+                    != self.reader().raw_character_mark_count(host, mark)?,
+            "applyOps: purging converted Doom",
+        )?;
         self.fate_awaits_guard()?;
         let definition = self.def(host)?.into_owned();
         guard(

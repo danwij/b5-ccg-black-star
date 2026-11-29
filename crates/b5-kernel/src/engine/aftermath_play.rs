@@ -4,6 +4,7 @@
 
 use super::{
     Engine,
+    casualty_aftermath::CasualtyChoice,
     error::{EngineError, EngineResult},
     helpers::{faction, literal},
 };
@@ -114,7 +115,13 @@ impl Engine {
     ) -> EngineResult<()> {
         self.probe_scored_conflict(conflict_id, true, false)?;
         let targets: Vec<String> = target.into_iter().map(str::to_owned).collect();
-        self.finish_aftermath_play(actor, card_id, conflict_id, &targets)
+        self.finish_aftermath_play(
+            actor,
+            card_id,
+            conflict_id,
+            &targets,
+            CasualtyChoice::default(),
+        )
     }
 
     fn probe_scored_conflict(
@@ -188,7 +195,13 @@ impl Engine {
             }) || matches!(kind, "own-ambassador" | "any-ambassador");
             return self.prompt_aftermath_target(actor, card_id, conflict_id, &targets, validate);
         }
-        self.finish_aftermath_play(actor, card_id, conflict_id, &targets)
+        self.finish_aftermath_play(
+            actor,
+            card_id,
+            conflict_id,
+            &targets,
+            CasualtyChoice::default(),
+        )
     }
 
     // ts: Engine.ongoingProtected, for an aftermath
@@ -292,7 +305,13 @@ impl Engine {
                 return rejected("That aftermath entry changed.");
             }
         }
-        self.finish_aftermath_play(actor, &card_id, &conflict_id, &[option.to_owned()])
+        self.finish_aftermath_play(
+            actor,
+            &card_id,
+            &conflict_id,
+            &[option.to_owned()],
+            CasualtyChoice::default(),
+        )
     }
 
     /// The clauses of `finishAftermathPlay` that need a further choice or a special effect.
@@ -301,10 +320,6 @@ impl Engine {
         guard(
             effect.resolution_change.is_some(),
             "finishAftermathPlay: a resolution change",
-        )?;
-        guard(
-            effect.casualty_settlement.is_some(),
-            "prepareCasualtyAftermath",
         )?;
         guard(truthy(effect.war_surrender), "finishAftermathPlay: a surrender")?;
         guard(
@@ -421,6 +436,7 @@ impl Engine {
         card_id: &str,
         conflict_id: &str,
         targets: &[String],
+        mut choice: CasualtyChoice,
     ) -> EngineResult<()> {
         // ts: Engine.aftermathConflictContext; a recorded outcome change is not translated.
         guard(
@@ -443,11 +459,43 @@ impl Engine {
         self.aftermath_protection(actor, targets, &effect)?;
         self.aftermath_target_recheck(actor, card_id, conflict_id, targets, &effect)?;
         Self::aftermath_play_guards(&effect)?;
+        if let Some(kind) = effect.casualty_settlement
+            && !self.prepare_casualty_aftermath(
+                actor,
+                card_id,
+                conflict_id,
+                targets,
+                kind,
+                &mut choice,
+            )?
+        {
+            return Ok(());
+        }
         let serial = self.state.next_serial;
         self.state.next_serial += 1;
         let play_id = format!("aftermath-play-{serial}");
         let start = self.state.operations.len();
-        let ops: &[EffectOp] = &effect.ops;
+        let mut ops: Vec<EffectOp> = effect.ops.clone();
+        let settlement = match effect.casualty_settlement {
+            Some(kind) => {
+                // The key order of the TypeScript literal, which `opsJson` keeps.
+                let mut op = Map::new();
+                op.insert("op".to_owned(), json!("casualtyAftermath"));
+                op.insert("kind".to_owned(), json!(kind));
+                op.insert("conflictId".to_owned(), json!(conflict_id));
+                if let Some(payer) = &choice.payer {
+                    op.insert("payerId".to_owned(), json!(payer.id));
+                }
+                if let Some(victims) = &choice.entries {
+                    op.insert("victims".to_owned(), json!(victims));
+                }
+                op.insert("marks".to_owned(), json!(choice.marks()?));
+                let op = Value::Object(op);
+                ops.push(literal(op.clone())?);
+                Some(op)
+            }
+            None => None,
+        };
         let effect_targets = targets.to_vec();
         let banned_seats = if targets.is_empty() {
             vec![actor.to_owned()]
@@ -488,7 +536,7 @@ impl Engine {
                 .get_or_insert_default()
                 .push(entry);
         }
-        let applied = self.apply_ops(actor, card_id, ops, &effect_targets);
+        let applied = self.apply_ops(actor, card_id, &ops, &effect_targets);
         self.context.aftermath_play_context_id = None;
         applied?;
         if record {
@@ -499,7 +547,14 @@ impl Engine {
                 .skip(start)
                 .map(|entry| entry.id.clone())
                 .collect();
-            let ops_json = super::content::aftermath_ops_json(&behavior_id)?;
+            let mut ops_json = super::content::aftermath_ops_json(&behavior_id)?;
+            if let Some(op) = settlement {
+                let mut listed: Vec<Value> = serde_json::from_str(&ops_json).map_err(|error| {
+                    EngineError::Unrepresentable(format!("aftermath ops: {error}"))
+                })?;
+                listed.push(op);
+                ops_json = Value::Array(listed).to_string();
+            }
             let play = literal(json!({
                 "id": play_id,
                 "definitionId": self.instance(card_id)?.definition_id,
