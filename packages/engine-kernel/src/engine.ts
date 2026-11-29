@@ -7549,7 +7549,11 @@ export class Engine {
         const sponsorshipQuotes = quotes.filter(quote => this.sponsorAffordable(seat, card, quote.source, quote.cost))
           .map(quote => ({sponsorRef: quote.source.id, cost: Number(quote.cost)}));
         if (factionMaySponsor && typeof factionQuote === "number" && this.sponsorPayable(seat, definition, factionQuote) <= this.paymentSpendable(seat)) sponsorshipQuotes.push({ sponsorRef: "faction", cost: factionQuote });
-        options.push({ id: `sponsor:${card.id}`, economyProtection:this.economyProtectionPreviews(seatId,card), handFiltering:this.handFilteringPreviews(seatId,card), assetOpportunity:this.assetOpportunityPreviews(seatId,card), contextualControl:this.contextualControlPreviews(seatId,card), fixedSupport:this.fixedSupportPreviews(seatId,card), sponsorshipQuotes, eyeDevelopment:this.eyeDevelopmentPreviews(seatId,card), supportAssets:this.supportAssetPreviews(seatId,card), weaponSuppression:this.weaponSuppressionPreviews(seatId,card,cost), protectionChoices: this.personalProtectionPreviews(seatId, card), boardDevelopment: this.boardDevelopmentPreview(seatId, card, cost), markDevelopmentChoices: this.attachedMarkPreviews(seatId, card), label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
+        const ambassadorQuote = definition.primaryType === "fleet" && sponsorshipQuotes.length === 1 ? sponsorshipQuotes[0] : undefined;
+        const ambassador = ambassadorQuote && this.state.instances[ambassadorQuote.sponsorRef];
+        const grant = ambassador && this.assistantSponsorshipDiscount(seat, ambassador.id);
+        const discountedFleetSponsor = ambassador && ambassadorQuote && grant && !this.sponsorAffordable(seat, card, ambassador, ambassadorQuote.cost + grant) ? ambassador.id : undefined;
+        options.push({ id: `sponsor:${card.id}`, ...(discountedFleetSponsor ? { discountedFleetSponsor } : {}), economyProtection:this.economyProtectionPreviews(seatId,card), handFiltering:this.handFilteringPreviews(seatId,card), assetOpportunity:this.assetOpportunityPreviews(seatId,card), contextualControl:this.contextualControlPreviews(seatId,card), fixedSupport:this.fixedSupportPreviews(seatId,card), sponsorshipQuotes, eyeDevelopment:this.eyeDevelopmentPreviews(seatId,card), supportAssets:this.supportAssetPreviews(seatId,card), weaponSuppression:this.weaponSuppressionPreviews(seatId,card,cost), protectionChoices: this.personalProtectionPreviews(seatId, card), boardDevelopment: this.boardDevelopmentPreview(seatId, card, cost), markDevelopmentChoices: this.attachedMarkPreviews(seatId, card), label: `Sponsor ${definition.name} for ${cost} influence.${this.factionMaySponsor(seat, card) ? " No character rotates." : " Sponsor rotates."}` });
       }
       if(behavior?.fleet?.unitedFleet && this.unitedFleetReady(seat,card))options.push({id:`united-fleet:${card.id}`,label:`Sponsor ${definition.name} by discarding fleets. No influence. No character rotates.`});
       const eventOption = this.nativeCharacterSelection ? undefined : this.eventActionOption(seatId, card);
@@ -7661,7 +7665,14 @@ export class Engine {
       for (const ambassador of this.assistantTargets(seatId, assistant)) {
         const discountedRecruitment = this.hand(seatId).filter(card => !card.alternatePrice && this.def(card).primaryType === "character" && options.some(option => option.id === `sponsor:${card.id}` && option.sponsorshipQuotes?.some(quote => quote.sponsorRef === ambassador.id)))
           .map(card => ({ cardRef: card.id, cost: Number(this.sponsorInstanceCost(seat, card, card.sponsorshipHostId, ambassador.id, this.assistantImprovement(assistant))) }));
-        const preview = { ambassadorRef: ambassador.id, abilityBonuses: this.assistantAbilityBonuses(assistant).amounts, discountedRecruitment };
+        const unlockedFleetRefs = this.hand(seatId).filter(card => {
+          if (card.alternatePrice || this.def(card).primaryType !== "fleet" || assistant.id === ambassador.id ||
+              options.some(option => option.id === `sponsor:${card.id}` || option.id === `united-fleet:${card.id}`)) return false;
+          if (!this.canSponsor(seat, card, false, true) || !this.sponsorshipSponsors(seat, card).some(source => source.id === ambassador.id)) return false;
+          const cost = this.sponsorInstanceCost(seat, card, card.sponsorshipHostId, ambassador.id, this.assistantImprovement(assistant));
+          return typeof cost === "number" && this.sponsorAffordable(seat, card, ambassador, cost + this.hostRotateInfluenceCost(assistant));
+        }).map(card => card.id);
+        const preview = { ...(unlockedFleetRefs.length ? { unlockedFleetRefs } : {}), ambassadorRef: ambassador.id, abilityBonuses: this.assistantAbilityBonuses(assistant).amounts, discountedRecruitment };
         // Preserve existing faction-ambassador choices; other recipients carry an entry generation.
         const targetSuffix = ambassador.id === seat.ambassadorInstanceId ? "" : `:${ambassador.id}:${ambassador.entryGeneration}`;
         for (const mode of ["abilities", "discount"]) options.push(this.characterActionOffer(assistant,{ id: `assist:${assistant.id}:${mode}${targetSuffix}`, assistant: preview, label: mode === "abilities" ? `Rotate ${this.def(assistant).name} to enhance ${this.def(ambassador).name}'s abilities.` : `Rotate ${this.def(assistant).name} to reduce ${this.def(ambassador).name}'s next sponsorship by ${this.assistantImprovement(assistant)}.` },"effect"));

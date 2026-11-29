@@ -466,10 +466,14 @@ export interface ChoiceOption {
   extraFreeDraw?: { gain: number; deckCount: number };
   sponsorshipQuotes?: Array<{ sponsorRef: string; cost: number }>;
   influenceCost?: number;
+  /** Ready sponsor whose active assistant discount makes this fleet affordable. */
+  discountedFleetSponsor?: string;
   assistant?: {
     /** Chosen recipient: faction ambassador, or an eligible Non-Aligned Species Ambassador. */
     ambassadorRef: string;
     abilityBonuses: Partial<Record<AbilityName, number>>;
+    /** Fleets newly affordable through this ambassador after rotating the assistant. */
+    unlockedFleetRefs?: string[];
     discountedRecruitment: Array<{ cardRef: string; cost: number }>;
   };
 
