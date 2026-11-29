@@ -89,6 +89,7 @@ mod sponsor_acolyte;
 mod sponsor_command;
 mod sponsor_costs;
 mod sponsor_discounts;
+mod sponsor_events;
 mod sponsor_legality;
 mod sponsor_marks;
 mod sponsor_permission;
@@ -211,6 +212,8 @@ pub(crate) struct CommandContext {
     pub(crate) continuity_discard_heavy: bool,
     /// ts: Engine.recordingEventEffects: an event's effects are being recorded.
     pub(crate) recording_event_effects: bool,
+    /// ts: `preserveSponsorDiscounts`, set while a seductive character enters.
+    pub(crate) preserve_sponsor_discounts: bool,
     /// Set while `actionOptions` is read only for its performer records (milestone 20): the
     /// option previews, which no record depends on, are then neither computed nor refused. No
     /// TypeScript field matches it.

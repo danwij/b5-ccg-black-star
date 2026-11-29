@@ -7,7 +7,9 @@ use super::{
     helpers::{controlled, faction, literal},
     sponsor_costs::{Price, js_name},
 };
-use crate::model::{AcolyteUses, CardInstance, CardType, ZoneName, js};
+use crate::model::{
+    AcolyteUses, CardInstance, CardInstanceSponsorActionMode, CardType, ZoneName, js,
+};
 use serde_json::{Map, Value, json};
 use std::cmp::Ordering;
 
@@ -30,7 +32,7 @@ fn uses_of(resume: &Map<String, Value>) -> EngineResult<Vec<AcolyteUses>> {
 }
 
 /// `sort((left, right) => left.id.localeCompare(right.id))`
-fn by_id(cards: &mut [&CardInstance]) -> EngineResult<()> {
+pub(crate) fn by_id(cards: &mut [&CardInstance]) -> EngineResult<()> {
     if cards
         .iter()
         .any(|card| js::locale_compare(&card.id, &card.id).is_none())
@@ -96,7 +98,10 @@ impl Engine {
         destination: &str,
     ) -> EngineResult<bool> {
         let card = self.must_control_hand(actor, instance_id)?;
-        if card.alternate_price.is_some() || !self.acolyte_eligible(actor, card)? {
+        if card.alternate_price.is_some()
+            || card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::Seductive)
+            || !self.acolyte_eligible(actor, card)?
+        {
             return Ok(false);
         }
         let seat = faction(&self.state, actor)?;
@@ -115,7 +120,7 @@ impl Engine {
             }
         }
         let discards = self.acolyte_discards(actor, card)?;
-        let Price::Cost(quoted) = self.sponsor_action_cost(actor, card, sponsor_id)? else {
+        let Price::Cost(quoted) = self.sponsor_action_cost(actor, card, Some(sponsor_id))? else {
             return rejected("That card's cost is undefined.");
         };
         let spendable = self.payment_spendable(seat)?;
@@ -285,7 +290,9 @@ impl Engine {
         &mut self,
         actor: &str,
         uses: &[AcolyteUses],
-    ) -> EngineResult<()> {
+    ) -> EngineResult<(Vec<Value>, Vec<Value>)> {
+        let mut rotations_done = Vec::new();
+        let mut discards_done = Vec::new();
         for used in uses {
             let ready = match self.state.instances.get(&used.source_id) {
                 Some(source) => {
@@ -316,6 +323,11 @@ impl Engine {
             }
             self.move_zone(&used.discard_id, ZoneName::Discard)?;
             self.instance_mut(&used.discard_id)?.face_down = false;
+            discards_done.push(serde_json::json!({
+                "id": used.discard_id,
+                "generation": used.discard_generation,
+                "key": used.discard_key,
+            }));
             let card = self.instance(&used.source_id)?;
             if card.rotated {
                 continue;
@@ -331,6 +343,11 @@ impl Engine {
             card.rotated = true;
             card.rotation_sequence = Some(sequence);
             let generation = card.entry_generation;
+            rotations_done.push(serde_json::json!({
+                "id": used.source_id,
+                "generation": generation,
+                "sequence": sequence,
+            }));
             if character {
                 let record = literal(json!({
                     "id": used.source_id,
@@ -344,6 +361,6 @@ impl Engine {
             }
         }
         self.state.acolyte_uses = None;
-        Ok(())
+        Ok((rotations_done, discards_done))
     }
 }

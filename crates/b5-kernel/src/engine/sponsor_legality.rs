@@ -390,14 +390,7 @@ impl Engine {
         let uses = self.state.acolyte_uses.as_deref().unwrap_or(&[]);
         let affirm =
             if card.sponsor_action_mode == Some(CardInstanceSponsorActionMode::AffirmAlliance) {
-                // ts: Engine.ambassadorDiplomacyDiscount
-                if self
-                    .ambassador_card(seat)
-                    .is_some_and(|ambassador| self.in_play(ambassador))
-                {
-                    return Err(EngineError::Unsupported("currentAbility"));
-                }
-                0.0
+                self.ambassador_diplomacy_discount(seat)?
             } else {
                 0.0
             };

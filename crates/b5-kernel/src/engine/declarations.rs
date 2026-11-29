@@ -798,6 +798,10 @@ impl Engine {
                     | "attach-enhancement"
                     | "acolyte-use"
                     | "acolyte-discard"
+                    | "sponsor-action-target"
+                    | "chaos-count"
+                    | "chaos-source"
+                    | "chaos-draw"
                     | "elder-location-rotate"
                     | "response"
                     | "activate-choice"
@@ -900,6 +904,17 @@ impl Engine {
                 .map(|(key, value)| (key.clone(), value.clone()))
                 .collect();
             return self.finish_acolyte_choice(actor, &resume, &option);
+        }
+        if matches!(
+            flow,
+            Some("sponsor-action-target" | "chaos-count" | "chaos-source" | "chaos-draw")
+        ) {
+            let resume: Map<String, Value> = pending
+                .resume
+                .iter()
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+            return self.finish_sponsor_event_choice(actor, &resume, &option);
         }
         if flow == Some("attach-contingency") {
             let resume: Map<String, Value> = pending

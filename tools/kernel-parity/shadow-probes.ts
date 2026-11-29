@@ -363,6 +363,62 @@ const answerPlay = (copy: Engine, actor: string, card: CardInstance, pick: numbe
   if (open) answered.push(`open:${String(open)}`);
   return answered;
 };
+// Each seat's targets of the two sponsorship action events that choose a character.
+const sponsorModes = (engine: Engine): ProbeArgument[][] => engine.state.phase !== "action" || engine.state.status !== "playing" ? []
+  : engine.state.factions.flatMap(seat => ["affirm-alliance", "seductive"].map(mode => [same(seat.seatId), same(mode)]));
+// One hand card of each seat made each sponsorship action event, played, answered and reversed.
+// Arguments are the seat, the card, the event, the reversal event, the option picked and the
+// number of answers.
+const sponsorEvents = (engine: Engine): ProbeArgument[][] => {
+  const starts = sponsorStarts(engine);
+  if (!starts.length) return [];
+  const definitions = [...catalog(engine).values()];
+  const events = definitions.filter(entry => sponsorBehavior(engine, entry)?.event?.sponsorAction);
+  const reversal = definitions.find(entry => sponsorBehavior(engine, entry)?.event?.ops.some(op => op.op === "reverseEventPlay"));
+  if (!reversal) return [];
+  return [...new Map(starts.map(start => [start[0]!.rust, start])).values()].slice(0, 2).flatMap(([actor, card]) =>
+    events.flatMap(event => [[0, 6], [1, 6], [2, 2]].map(([pick, steps]) =>
+      [actor!, card!, same(event.id), same(reversal.id), same(pick), same(steps)])));
+};
+const answerSponsorEvent = (copy: Engine, actor: string, card: CardInstance, definition: string, reversal: string, pick: number, steps: number) => {
+  const e = internal(copy);
+  copy.state.pending = null;
+  readyBoard(copy);
+  copy.state.factions.find(seat => seat.seatId === actor)!.drakh = true;
+  Object.values(copy.state.instances)
+    .filter(held => held.controllerSeat === actor && (held.zone === "support" || held.zone === "innerCircle")).slice(0, 2)
+    .forEach((held, index) => {
+      held.chaos = 2;
+      if (index === 0) { held.rotated = true; held.rotationPurpose = { turn: copy.state.turn, action: "sponsor" }; }
+    });
+  copy.state.instances[card.id]!.definitionId = definition;
+  const before = copy.state.eventPlays.length;
+  e.beginPlay!(actor, card.id);
+  const answered: unknown[] = [];
+  const flows = ["sponsor-action-target", "chaos-count", "chaos-source", "chaos-draw", "acolyte-use", "acolyte-discard"];
+  for (let step = 0; step < steps; step++) {
+    const pending = copy.state.pending as PendingChoice | null;
+    const flow = String(pending?.resume.flow);
+    if (!pending || !flows.includes(flow)) break;
+    const option = pending.options[pick % pending.options.length];
+    if (!option) break;
+    const error = e.submitChoice!(pending.chooserSeat, { decisionId: pending.decisionId, optionIds: [option.id] }) as { message: string } | null;
+    if (error) { answered.push(error.message); break; }
+    answered.push(flow);
+  }
+  const open = (copy.state.pending as PendingChoice | null)?.resume.flow;
+  if (open) answered.push(`open:${String(open)}`);
+  const play = copy.state.eventPlays[before];
+  const reverser = copy.state.factions.map(seat => seat.seatId).find(seat => seat !== actor);
+  if (!play || !reverser) return answered;
+  const held = (e.hand!(reverser) as CardInstance[])[0];
+  if (held) {
+    copy.state.instances[held.id]!.definitionId = reversal;
+    answered.push(e.reversalPreviews!(reverser, copy.state.instances[held.id]) ?? null);
+  }
+  e.reverseEventPlay!(reverser, play.id, play.sourceInstanceId);
+  return answered;
+};
 // Each enhancement in hand or in play with each card on the board, at most 64 pairs spread over
 // the enhancements.
 // One hand card of each seat given each kind of attaching enhancement the catalog has.
@@ -1004,6 +1060,8 @@ export const PROBES: readonly ProbeSpec[] = [
   { method: "finishPlay", mutates: true, calls: playFinishes, run: playProbe("finishPlay", false) },
   { method: "finishPlayReadied", variantOf: "finishPlay", mutates: true, calls: playFinishes, run: playProbe("finishPlay", true) },
   { method: "playAnswer", variantOf: "beginPlay", mutates: true, calls: playAnswers, run: answerPlay },
+  { method: "sponsorActionTargets", calls: sponsorModes },
+  { method: "sponsorEventAnswer", variantOf: "beginPlay", mutates: true, calls: sponsorEvents, run: answerSponsorEvent },
   // A sponsorship on a copy: the prompt or the whole entry that follows.
   { method: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", false) },
   { method: "beginSponsorReadied", variantOf: "beginSponsor", mutates: true, calls: sponsorStarts, run: sponsorProbe("beginSponsor", true) },

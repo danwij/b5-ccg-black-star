@@ -177,10 +177,6 @@ impl Engine {
             return unsupported("nextConflictPreview");
         }
         self.board_development_preview_guard(actor, source)?;
-        // reversalPreviews
-        if event.ops.iter().any(|op| op.op() == "reverseEventPlay") {
-            return unsupported("reversalPreviews");
-        }
         // markDevelopmentPreviews
         let mark_grant = event.target == EventBehaviorTarget::ControlledCharacter
             && event.ops.len() == 2

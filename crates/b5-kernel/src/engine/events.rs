@@ -21,7 +21,7 @@ use crate::model::{
     EventBehaviorEntryEconomy, EventBehaviorParticipationEvent, EventBehaviorPoliticalIntervention,
     EventBehaviorRacialChoice, EventBehaviorRecoveryService, EventBehaviorRoundEvent,
     EventBehaviorSelection, EventBehaviorSponsorAction, EventBehaviorTarget, FactionEventKind,
-    FactionState, IdentityClass, MarkName, OngoingCardPolicy, ParticipationPolicyKind, PhaseName,
+    CardInstanceSponsorActionMode, FactionState, IdentityClass, MarkName, OngoingCardPolicy, ParticipationPolicyKind, PhaseName,
     ResponseCardPolicy, TurnRuleKind, ZoneName, js,
 };
 use serde_json::Value;
@@ -1606,13 +1606,22 @@ impl Engine {
         if behavior.require_drakh_faction.unwrap_or(false) && !seat.drakh {
             return Ok(false);
         }
-        if matches!(
-            behavior.sponsor_action,
+        let sponsor_mode = match behavior.sponsor_action {
+            Some(EventBehaviorSponsorAction::AffirmAlliance) => {
+                Some(CardInstanceSponsorActionMode::AffirmAlliance)
+            }
+            Some(EventBehaviorSponsorAction::Seductive) => {
+                Some(CardInstanceSponsorActionMode::Seductive)
+            }
             Some(
-                EventBehaviorSponsorAction::AffirmAlliance | EventBehaviorSponsorAction::Seductive
+                EventBehaviorSponsorAction::CrawlingChaos | EventBehaviorSponsorAction::Hindsight,
             )
-        ) {
-            return unsupported("sponsorActionTargets");
+            | None => None,
+        };
+        if let Some(mode) = sponsor_mode
+            && self.sponsor_action_targets(actor, mode, Some(card))?.is_empty()
+        {
+            return Ok(false);
         }
         if !self.active_turn_rules(TurnRuleKind::NoConflicts).is_empty()
             && (full

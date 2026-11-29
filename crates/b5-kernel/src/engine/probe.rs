@@ -10,8 +10,8 @@
 use super::minor_action_probes::ActionAnswerProbe;
 use super::{Engine, error::EngineError, participation};
 use crate::model::{
-    CardDefinition, CardInstance, CardType, ConflictState, ConflictStateStatus, FactionState,
-    JsNumber, PhaseName, SponsorOrPromote, ZoneName,
+    CardDefinition, CardInstance, CardInstanceSponsorActionMode, CardType, ConflictState,
+    ConflictStateStatus, FactionState, JsNumber, PhaseName, SponsorOrPromote, ZoneName,
 };
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -210,6 +210,7 @@ pub const METHODS: &[&str] = &[
     "roundPlayAllowed",
     "setDeckOrder",
     "sharedActivationAvailable",
+    "sponsorActionTargets",
     "sponsorAffordable",
     "sponsorAnswer",
     "sponsorAnswerAcolyte",
@@ -218,6 +219,7 @@ pub const METHODS: &[&str] = &[
     "sponsorAnswerHost",
     "sponsorBaseCost",
     "sponsorCost",
+    "sponsorEventAnswer",
     "sponsorInstanceCost",
     "sponsorPayable",
     "sponsorshipSponsors",
@@ -550,6 +552,20 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             mutate(engine, |copy| {
                 copy.instance_mut(&source)?.definition_id = source_definition.clone();
                 copy.probe_sponsor_answer(seat, &id, definition.as_deref(), pick, steps)
+            })
+        }
+        "sponsorActionTargets" => {
+            let mode: CardInstanceSponsorActionMode = arguments.parsed(1)?;
+            json(engine.sponsor_action_targets(arguments.text(0)?, mode, None)?)
+        }
+        "sponsorEventAnswer" => {
+            let seat = arguments.text(0)?;
+            let id = arguments.card(1)?.id.clone();
+            let definition: String = arguments.parsed(2)?;
+            let reversal: String = arguments.parsed(3)?;
+            let (pick, steps) = (arguments.parsed(4)?, arguments.parsed(5)?);
+            mutate(engine, |copy| {
+                copy.probe_sponsor_event(seat, &id, &definition, &reversal, pick, steps)
             })
         }
         "agendaRoundSeedsOccurrence" => {
