@@ -183,7 +183,8 @@ describe("whole-turn computer planning", () => {
   it("preserves the original 0.67.0 source and saved player descriptor",()=>{
     for(const [file,hash] of Object.entries(previousPlannerProvenance.files))expect(createHash("sha256").update(readFileSync(`packages/engine-kernel/src/player-versions/turn-planning-0.67.0/${file}`)).digest("hex")).toBe(hash);
     expect(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.67.0")).toEqual({schema:"b5.computer-player.v1",id:"turn-planning-0.67.0",title:"Turn planner · 0.67.0",description:"Plans conflict support and development together, then checks priorities at every opportunity and revises after board changes. Experimental; difficulty is not calibrated.",policy:"turn-planning-0.67.0",calibration:"experimental"});
-    expect(new TurnPlanningAgent(setup().catalog.values()).agentVersion).toBe("0.68.2");
+    expect(createComputerPlayer(BUILTIN_COMPUTER_PLAYERS.find(p=>p.id==="turn-planning-0.68.2")!,setup().catalog.values()).agentVersion).toBe("0.68.2");
+    expect(new TurnPlanningAgent(setup().catalog.values()).agentVersion).toBe("0.68.3");
   });
   it("supports normally when the character has a separate unused draw ability", async () => {
     const s=setup();s.e["moveZone"](s.recruit,"discard");

@@ -1434,7 +1434,7 @@ export interface MatchState {
   drawObligations?:Array<{id:string;turn:number;kind:"unique-conflict-winner"|"initiate-conflict";amount:number;seatId:string;sourceId:string;operationId:string}>;
   characterPenalties?:Array<{turn:number;seatId:string;amount:number;sourceId:string;sourceGeneration:number;conflictId:string}>;
   freeDrawForfeits?:{turn:number;seats:string[]};
-  preferences: Record<string, { autoDeclineOptional: boolean }>;
+  preferences: Record<string, { autoDeclineOptional: boolean; promptConflictInfluence?: boolean }>;
   winners: Array<{ seatId: string; method: string }>;
   fractionProbe: { rounded: number; groups: number } | null;
   costProbe: { defined: boolean; value: number | null } | null;

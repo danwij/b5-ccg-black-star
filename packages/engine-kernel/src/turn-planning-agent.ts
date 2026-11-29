@@ -10,7 +10,6 @@ type Input = Parameters<DecisionAgent["decide"]>[0];
 /** A revisable visible-resource turn plan, with a cheap priority check at every decision. */
 export class TurnPlanningAgent implements DecisionAgent {
   agentType = "turn-planning";
-  agentVersion = "0.68.2";
   private readonly definitions: CardDefinition[];
   private readonly fallback: HeuristicAgent;
   private plan?: TurnPlan;
@@ -20,7 +19,7 @@ export class TurnPlanningAgent implements DecisionAgent {
   private failures: string[] = [];
   private diagnostics?: TurnSearchDiagnostics;
   private lastDecision?: {version:number;kind?:string;selected:unknown;path:string;elapsedMs:number;budgetMs:number};
-  constructor(definitions: Iterable<CardDefinition>) {
+  constructor(definitions: Iterable<CardDefinition>, readonly agentVersion: "0.68.2" | "0.68.3" = "0.68.3") {
     this.definitions = structuredClone([...definitions]);
     this.fallback = new HeuristicAgent(this.definitions);
   }
@@ -57,6 +56,14 @@ export class TurnPlanningAgent implements DecisionAgent {
     // Ranking validates the current authorized decision and catches newly urgent
     // opportunities even when no visible card has moved since the last round.
     try {
+    if (this.agentVersion === "0.68.3" && decision?.kind === "list" && decision.chooserSeat === view.recipient &&
+        decision.sourceCard?.definitionId === "owner:47" && decision.options.some(option => option.id === "gain")) {
+      const ambassador = view.factions.find(faction => faction.seatId === view.recipient)?.ambassadorViewRef;
+      if (view.cards.some(card => card.viewRef === ambassador && card.definitionId === "owner:1692")) {
+        this.plan = undefined;
+        return report(decisionCommand(view, "gain"), "conflict-reward");
+      }
+    }
     const ranked = work(()=>this.fallback.rank(input));
     this.priorityChecks++;
     if (view.version <= this.lastVersion || this.plan && (this.plan.turn !== view.turn || this.plan.recipient !== view.recipient || this.plan.manifestHash !== view.manifest.manifestHash)) this.plan = undefined;

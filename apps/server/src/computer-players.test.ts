@@ -44,3 +44,19 @@ it("defaults new games to planned conflicts and persists that explicit version",
   expect([...store.matches.values()][0].seats!.find(s => s.controller === "computer")!.computerPlayerId).toBe(DEFAULT_PLAYER_ID);
   expect(new ComputerPlayerRegistry().list()[0].id).toBe(DEFAULT_PLAYER_ID);
 });
+
+it.each([
+  ["human-home-politics", DEFAULT_PLAYER_ID, true],
+  ["human-home-politics", "turn-planning-0.68.2", false],
+  ["human-diplomacy", DEFAULT_PLAYER_ID, false],
+] as const)("configures conflict rewards for %s with %s", async (deck, player, prompt) => {
+  const gateway = new GameGateway(new MemoryMatchStore()), { token } = gateway.openSession("Host");
+  const created = await gateway.handle(token, { type: "createLobby", displayName: "Host", race: "Narn", humanDeckId: "narn-home-peace", capacity: 2 });
+  const lobbyId = created.direct.find(message => message.type === "lobby")!.lobby.lobbyId;
+  await gateway.handle(token, { type: "configureLobby", lobbyId, addComputerDeckId: deck, computerPlayerId: player });
+  const started = await gateway.handle(token, { type: "startMatch", lobbyId });
+  expect(started.direct.filter(message => message.type === "error")).toEqual([]);
+  expect(gateway.engineForSeat(token)!.state.preferences["seat-2"]).toEqual({
+    autoDeclineOptional: true, ...(prompt ? { promptConflictInfluence: true } : {}),
+  });
+});

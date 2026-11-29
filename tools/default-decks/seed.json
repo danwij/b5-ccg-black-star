@@ -1,5 +1,5 @@
 {
-  "version": 19,
+  "version": 20,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -1684,7 +1684,7 @@
       "faction": "Human Home Faction",
       "race": "Human",
       "title": "Earth Home Faction — Clark's Intelligence State",
-      "description": "Open with William Morgan Clark, a three-cost Human Agent, The Conspiracy Deepens and Prey on the Weak. Build influence, then use Clark, Human Agents and Senators to turn Intrigue into influence. Sarah remains an unrest-discounted recruit. Prey on the Weak is available from the opening; any faction can be supported, so check both the lead and the lowest support before committing. Disruption awards influence on a five-point win. Ghost Ship can neutralize a character and a fleet in one faction, and gives permanent power on a ten-point win; Psi can oppose it. Earth increases qualifying gains. Use Attacking Pawns against supporting characters, Forced Impairment against active engines and Sponsor Rebels against locations. Special Intelligence, Successful Manipulation and Covert Allies strengthen the Intrigue board. Presidential Coup remains an optional finish: Clark requires four Inner Circle characters and three faction Shadow Marks, then gains Diplomacy and activates the agenda's presidency bonuses. Replace Zack Allan directly with Chief Allan for a free promotion. Proxima III lowers other promotion costs. Security Training and Counterintelligence protect the key operatives.",
+      "description": "Open with William Morgan Clark, a three-cost Human Agent, The Conspiracy Deepens and Aggressive Action. Build to 10 influence, then use Clark, Human Agents and Senators to turn Intrigue into influence. Sarah remains an unrest-discounted recruit. A successful Aggressive Action returns to hand and lets Clark gain 1 influence or cost the target 1 influence. When playing Prey on the Weak, check both the lead and the lowest support before committing. Disruption awards influence on a five-point win. Ghost Ship can neutralize a character and a fleet in one faction, and gives permanent power on a ten-point win; Psi can oppose it. Earth increases qualifying gains. Use Attacking Pawns against supporting characters, Forced Impairment against active engines and Sponsor Rebels against locations. Special Intelligence, Successful Manipulation and Covert Allies strengthen the Intrigue board. Presidential Coup remains an optional finish: Clark requires four Inner Circle characters and three faction Shadow Marks, then gains Diplomacy and activates the agenda's presidency bonuses. Replace Zack Allan directly with Chief Allan for a free promotion. Proxima III lowers other promotion costs. Security Training and Counterintelligence protect the key operatives.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1694,7 +1694,7 @@
       "opening": [
         659,
         1479,
-        1131
+        47
       ],
       "sourceIds": [
         "r1",
@@ -1705,6 +1705,11 @@
       ],
       "construction": "Build an Intrigue board around Clark and his Human recruits. Proxima III and the Zack Allan to Chief Allan replacement help reach four Inner Circle characters for Presidential Coup. Personal Growth replaces the intervening Mister Allan printing.",
       "cards": [
+        {
+          "printingId": 47,
+          "count": 1,
+          "name": "Aggressive Action"
+        },
         {
           "printingId": 110,
           "count": 3,
@@ -1872,7 +1877,7 @@
         },
         {
           "printingId": 1386,
-          "count": 2,
+          "count": 1,
           "name": "Sponsor Rebels"
         },
         {
