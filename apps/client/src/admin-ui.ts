@@ -24,7 +24,7 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
     bridge.setAttribute("role", "dialog"); bridge.setAttribute("aria-modal", "true"); bridge.setAttribute("aria-label", "Administration");
     description.setAttribute("aria-live", "polite"); bridge.append(description);
     let done = false, pending = false, scroll = 0, maxScroll = 0, status: ReplayMaintenanceStatus | undefined, error = "";
-    const abort = new AbortController();
+    let activeRequest: AbortController | undefined;
     const controls = [
       { id: "cleanup", label: "Clean up existing recordings" }, { id: "cancel", label: "Cancel cleanup" },
       { id: "users", label: "Manage users and signup codes" },
@@ -43,22 +43,33 @@ export function manageAdministration(background: HTMLElement, openDecks?: () => 
     });
     let touch: ReturnType<typeof bindTouchTaps>;
     function close() {
-      if (done) return; done = true; clearInterval(timer); abort.abort(); touch.dispose();
+      if (done) return; done = true; clearInterval(timer); activeRequest?.abort(); touch.dispose();
       window.removeEventListener("keydown", key, true); window.removeEventListener("resize", draw);
       window.visualViewport?.removeEventListener("resize", draw); canvas.remove(); bridge.remove();
       if (hidden === null) background.removeAttribute("aria-hidden"); else background.setAttribute("aria-hidden", hidden);
       if (previous?.isConnected) previous.focus({ preventScroll: true }); resolve();
     }
     async function request(path = "/replays/maintenance", method = "GET") {
-      if (done || pending) return;
-      pending = true; draw();
+      const changing = method === "POST";
+      if (done || pending || (!changing && activeRequest)) return;
+      activeRequest?.abort();
+      const controller = new AbortController();
+      activeRequest = controller;
+      if (changing) { pending = true; draw(); }
       try {
-        const response = await fetch(path, { method, signal: abort.signal });
+        const response = await fetch(path, { method, signal: controller.signal });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "Unable to access recording maintenance.");
-        if (!done) { status = result; error = ""; }
-      } catch (e) { if (!done) error = e instanceof Error ? e.message : "Maintenance request failed."; }
-      finally { pending = false; draw(); }
+        if (!controller.signal.aborted) { status = result; error = ""; }
+      } catch (e) {
+        if (!controller.signal.aborted) error = e instanceof Error ? e.message : "Maintenance request failed.";
+      } finally {
+        if (!controller.signal.aborted) {
+          activeRequest = undefined;
+          pending = false;
+          draw();
+        }
+      }
     }
     async function perform(id: string) {
       if (id === "back") { close(); return; }
