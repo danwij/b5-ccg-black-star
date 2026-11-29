@@ -195,7 +195,7 @@ impl<'a> Reader<'a> {
             let definition = self.definition_of(card)?;
             0f64.max(
                 mark_of(Some(&definition.printed_marks), mark)
-                    - mark_of(card.purged_printed_marks.as_ref(), mark),
+                    - mark_of(card.purged_printed_marks.as_deref(), mark),
             )
         };
         let basic = contextual + mark_of(Some(&card.marks), mark) + printed;
@@ -270,7 +270,7 @@ impl<'a> Reader<'a> {
             }
         }
         Ok(Some(
-            basic + 0f64.max(granted - mark_of(card.purged_attached_marks.as_ref(), mark)),
+            basic + 0f64.max(granted - mark_of(card.purged_attached_marks.as_deref(), mark)),
         ))
     }
 

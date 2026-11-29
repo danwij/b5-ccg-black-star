@@ -872,8 +872,8 @@ impl Engine {
                     .map_err(|error| EngineError::InvalidContent(format!("marks: {error}")))?;
                 Ok(value.get(name).and_then(Value::as_f64).unwrap_or(0.0))
             };
-            let optional = |value: &Option<crate::model::PublicCardMarks>| -> EngineResult<f64> {
-                value.as_ref().map_or(Ok(0.0), of)
+            let optional = |value: Option<&crate::model::PublicCardMarks>| -> EngineResult<f64> {
+                value.map_or(Ok(0.0), of)
             };
             let from_behavior = behavior.as_ref().is_some_and(|b| {
                 b.symbolic_marks == Some(true)
@@ -897,7 +897,7 @@ impl Engine {
             let printed = if from_behavior || conditional {
                 0.0
             } else {
-                0f64.max(of(&definition.printed_marks)? - optional(&card.purged_printed_marks)?)
+                0f64.max(of(&definition.printed_marks)? - optional(card.purged_printed_marks.as_deref())?)
             };
             let add = |marks: &mut Map<String, Value>, amount: f64| -> EngineResult<()> {
                 let current = marks.get(name).and_then(Value::as_f64).unwrap_or(0.0);
@@ -909,7 +909,7 @@ impl Engine {
             }
             let mut amount = 0.0;
             for (source, grants, printed, diverted) in &attached {
-                amount += optional(grants)?;
+                amount += optional(grants.as_ref())?;
                 if let Some(printed) = printed {
                     amount += of(printed)? + of(&source.marks)?;
                     if let Some(diverted) = diverted {
@@ -938,7 +938,7 @@ impl Engine {
                 }
             }
             if amount != 0.0 {
-                let kept = 0f64.max(amount - optional(&card.purged_attached_marks)?);
+                let kept = 0f64.max(amount - optional(card.purged_attached_marks.as_deref())?);
                 add(&mut marks, kept)?;
             }
             let contextual = reader.contextual_mark_total(card, mark)?;

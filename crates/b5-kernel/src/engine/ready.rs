@@ -191,11 +191,11 @@ impl Engine {
                 .current_ability(card, &definition, AbilityName::Psi)?;
             let value = safe_integer(value, "beginningTurnPsi.value")?;
             let generation = card.entry_generation;
-            self.ready_card_mut(&id)?.beginning_turn_psi = Some(CardInstanceBeginningTurnPsi {
+            self.ready_card_mut(&id)?.beginning_turn_psi = Some(Box::new(CardInstanceBeginningTurnPsi {
                 turn,
                 generation,
                 value,
-            });
+            }));
         }
         for index in 0..self.state.factions.len() {
             let Some(seat) = self.state.factions.get(index) else {

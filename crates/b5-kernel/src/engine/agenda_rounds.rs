@@ -25,16 +25,18 @@ const FORGING_RACES: [&str; 7] = [
 
 /// `source.agendaRoundData ??= { generation: source.entryGeneration }`
 fn round_data(
-    data: &mut Option<CardInstanceAgendaRoundData>,
+    data: &mut Option<Box<CardInstanceAgendaRoundData>>,
     generation: i64,
 ) -> &mut CardInstanceAgendaRoundData {
-    data.get_or_insert_with(|| CardInstanceAgendaRoundData {
-        generation,
-        species: None,
-        races: None,
-        threshold: None,
-        seed_occurrences: None,
-        seizing_claims: None,
+    data.get_or_insert_with(|| {
+        Box::new(CardInstanceAgendaRoundData {
+            generation,
+            species: None,
+            races: None,
+            threshold: None,
+            seed_occurrences: None,
+            seizing_claims: None,
+        })
     })
 }
 

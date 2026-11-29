@@ -995,7 +995,7 @@ impl Engine {
             spec: spec.clone(),
             targets: recipients.clone(),
         };
-        source.sustained_ability = Some(boost.clone());
+        source.sustained_ability = Some(Box::new(boost.clone()));
         // `latestCardAction`
         if let Some(action) = self
             .state
@@ -1240,10 +1240,12 @@ impl Engine {
             .event_application_actual
             .take()
             .filter(|row| row.generation == source.entry_generation)
-            .unwrap_or(crate::model::CardInstanceEventApplicationActual {
-                generation: source.entry_generation,
-                amount: 0,
-                entry_amount: 0,
+            .unwrap_or_else(|| {
+                Box::new(crate::model::CardInstanceEventApplicationActual {
+                    generation: source.entry_generation,
+                    amount: 0,
+                    entry_amount: 0,
+                })
             });
         row.amount += amount;
         row.entry_amount += entry;

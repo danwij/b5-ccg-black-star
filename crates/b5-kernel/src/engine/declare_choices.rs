@@ -648,13 +648,15 @@ impl Engine {
             .ok_or(EngineError::Invariant("a purged card is missing"))?;
         set_mark(&mut host.marks, mark, before - removed);
         if removed_printed > 0 {
-            let marks = host.purged_printed_marks.get_or_insert(PublicCardMarks {
-                conspiracy: None,
-                destiny: None,
-                doom: None,
-                strife: None,
-                shadow: None,
-                vorlon: None,
+            let marks = host.purged_printed_marks.get_or_insert_with(|| {
+                Box::new(PublicCardMarks {
+                    conspiracy: None,
+                    destiny: None,
+                    doom: None,
+                    strife: None,
+                    shadow: None,
+                    vorlon: None,
+                })
             });
             set_mark(marks, mark, already + removed_printed);
         }

@@ -412,12 +412,12 @@ impl Engine {
             let generation = card.entry_generation;
             set_counter(card, "inertiaObserved", generation)?;
             if !sources.is_empty() {
-                card.continuity_inertia = Some(crate::model::CardInstanceContinuityInertia {
+                card.continuity_inertia = Some(Box::new(crate::model::CardInstanceContinuityInertia {
                     generation: JsNumber(generation as f64),
                     limit: JsNumber(1.0),
                     ready_turn: JsNumber(turn as f64),
                     sources,
-                });
+                }));
             }
         }
         if kind == Some(ContinuityCardPolicy::Heavy) {
