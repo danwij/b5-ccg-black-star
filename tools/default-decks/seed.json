@@ -1,5 +1,5 @@
 {
-  "version": 13,
+  "version": 15,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -1206,7 +1206,7 @@
       "faction": "Psi Corps",
       "race": "Human",
       "title": "Psi Corps — Thought Police",
-      "description": "Open with Bester, Black Omega Pilot, The Corps Is Mother and The Corps is Father. Sponsor the 5-cost Pilot once you have enough influence. Use Mother to gain influence from sponsoring Psi Corps cards below ten, then recruit stronger Psi Cops. The Pilot can contribute 3 Psi before Bester supports your own conflict. Use a character with at least 5 Psi to support Psi Attack first. Blackmail provides pressure and possible influence, while Psi Attack, Empathy and Telepathic Scan disrupt opposing characters and hands. Be Seeing You supplies Conspiracy Marks for restricted recruits. Switch to Thought Police when you can oppose conflicts effectively: stopping opposing conflicts builds permanent power. Secret Police, Commercial Telepaths, Harriman Gray and Saboteurs broaden your defensive coverage. Lindstrom helps find Psi events. Keep ready telepaths for opposition instead of committing every character to your own conflict. Military rushes and neutralization are the main weaknesses. Sponsor Father onto Mother for free, use Mother for early growth, then activate Father when ready to transition. Search for Thought Police, a useful Psi Cop and a Psi Corps Group; the Cop and Group enter hand and still need recruitment. Level the Playing Field broadens opposition and Recalled to Service recovers a discarded telepath. Ego Boost gives Lindstrom real search targets and uses Conspiracy Marks for stronger temporary Psi. Psionic Sabotage and Say What They Want broaden opposition, but grant their permission to all players. Black Omega Squadron belongs here as a Corps enhancement; Fighters and Elite Black Omega are singletons. Use one Mother/Father/Thought Police transition. Be Seeing You may go on different participants or be discarded for its income veto; permanent Exercises copies need different recipients. Drop Your Barriers replaces one Ego Boost: sustain +4 Psi support/opposition on a current-Psi-seven teep when useful, pricing the extra two incoming Psi-attack damage. Two Ego Boost remain as Lindstrom search targets. Keep one Commercial Telepaths for diplomatic flexibility and retain Black Omega Squadron. Syria Planum replaces Reprogramming Team. It can supply Military opposition to conflicts targeting your faction or a card in it, and a character may lead it using Psi or Leadership.",
+      "description": "Open with Bester, Chen Hikaru, The Corps Is Mother and The Corps is Father. Chen costs four and has five Psi, so he can help trigger Mother's early influence and lead Psi Attack. Use Chen before loading him with Doom Marks, which cause damage to Bester when Chen participates. Sponsor Father for free, then use it to switch from Mother to Thought Police and search for a Psi Cop and Corps Group. Thought Police permanently rewards stopping an opposing conflict when you provide at least half its opposition. Keep ready telepaths for defense. Use Blackmail for pressure and possible influence, and keep one Telepathic Scan for hand disruption. Two Commercial Telepaths and two Secret Police give different teeps Diplomacy or Intrigue. Use those abilities for repeatable Aggressive Action, or use Diplomacy in Disinformation once you have two Conspiracy Marks. Disinformation costs influence if it fails. Be Seeing You and The Badge & The Gloves develop the mark engine. Use Drop Your Barriers and Exercises of the Mind to strengthen key telepaths, and Ego Boost as Lindstrom's search target. Fleet aggression and neutralization are the main weaknesses.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1214,7 +1214,7 @@
       ],
       "ambassador": 128,
       "opening": [
-        139,
+        231,
         1480,
         1481
       ],
@@ -1224,12 +1224,17 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Keep the Mother, Father and Thought Police transition, two Ego Boost targets for Lindstrom and one Commercial Telepaths. Syria Planum replaces Reprogramming Team to give the Psi Corps a repeatable military defense.",
+      "construction": "Keep the Mother, Father and Thought Police transition, two Ego Boost search targets for Lindstrom, and two Commercial Telepaths for Diplomacy. Syria Planum supplies repeatable military defense.",
       "cards": [
         {
           "printingId": 34,
           "count": 1,
           "name": "Administrator Drake"
+        },
+        {
+          "printingId": 47,
+          "count": 1,
+          "name": "Aggressive Action"
         },
         {
           "printingId": 54,
@@ -1258,7 +1263,7 @@
         },
         {
           "printingId": 139,
-          "count": 3,
+          "count": 2,
           "name": "Black Omega Pilot"
         },
         {
@@ -1282,14 +1287,24 @@
           "name": "Bruder"
         },
         {
-          "printingId": 253,
+          "printingId": 231,
           "count": 1,
+          "name": "Chen Hikaru"
+        },
+        {
+          "printingId": 253,
+          "count": 2,
           "name": "Commercial Telepaths"
         },
         {
           "printingId": 312,
           "count": 1,
           "name": "Dark Talia"
+        },
+        {
+          "printingId": 383,
+          "count": 1,
+          "name": "Disinformation"
         },
         {
           "printingId": 415,
@@ -1357,11 +1372,6 @@
           "name": "Obey"
         },
         {
-          "printingId": 1060,
-          "count": 1,
-          "name": "Pain"
-        },
-        {
           "printingId": 1149,
           "count": 3,
           "name": "Psi Attack"
@@ -1408,7 +1418,7 @@
         },
         {
           "printingId": 1464,
-          "count": 3,
+          "count": 1,
           "name": "Telepathic Scan"
         },
         {
@@ -1679,7 +1689,7 @@
       "faction": "Human Home Faction",
       "race": "Human",
       "title": "Earth Home Faction — Clark's Intelligence State",
-      "description": "Open with William Morgan Clark, Sarah, The Conspiracy Deepens and Not Meant to Be. Starting unrest discounts Sarah; develop Human Agents and Senators while managing recruitment costs. The home agenda improves Senators' Intrigue and preserves political access. Special Intelligence strengthens qualifying Human characters, while Successful Manipulation, Exploit Opportunities and Covert Allies build key operatives. Win Prey on the Weak and large-margin Disruption for income; Earth increases qualifying conflict gains. Use Attacking Pawns to pressure supporting characters and Forced Impairment to blank opposing engines. Sponsor Rebels pressures locations. Intrigues Mature and Level the Playing Field let the Intrigue board answer diplomatic threats. Counterintelligence protects participants in Intrigue conflicts; News of Galactic Import buys a recovery turn but also delays your own conflict cards. Keep the three fleets for defense and recover a discarded operative with Recalled to Service. Win through influence while denying the opponent's plan. No trade-income package, A Rising Power finish, Nightwatch-conversion engine or ambassador replacement is required. Early military attacks and failing to win income conflicts are the main weaknesses. Replace Zack Allan directly with Chief Allan, who promotes himself on entry. Personal Growth can find Chief Allan after a conflict your faction initiated and won with Zack participating. Proxima III reduces promotion costs for the rest of the Inner Circle. Nightwatch Agent benefits the Human court. Stephen Franklin heals key characters. Sponsor Matthew Gideon for free only after controlling a Human fleet and while controlling no Corps fleets; otherwise his normal cost applies. Utility Fleet replaces a spare Homeworld Fleet. Presidential Coup now supplies the presidency route: Clark needs four Inner Circle characters and three faction Shadow Marks. Two Contact with Shadows can supply the two extra marks without Senator Young; with Young in play, only one is needed. Develop the Inner Circle before paying for the Coup, then use Clark's +5 Diplomacy and the President benefit on The Conspiracy Deepens. Contact with Shadows raises global Shadow influence, and the Coup adds one Human unrest. Security Training replaces Hacker to protect Clark or an important operative against Intrigue attacks; its guardian must remain ready and non-neutralized. Keep one Counterintelligence alongside it. The Coup package replaces Mister Welles, Carpe Diem and one Counterintelligence, while the opening remains unchanged.",
+      "description": "Open with William Morgan Clark, a three-cost Human Agent, The Conspiracy Deepens and Prey on the Weak. Build influence, then use Clark, Human Agents and Senators to turn Intrigue into influence. Sarah remains an unrest-discounted recruit. Prey on the Weak is available from the opening; any faction can be supported, so check both the lead and the lowest support before committing. Disruption awards influence on a five-point win. Ghost Ship can neutralize a character and a fleet in one faction, and gives permanent power on a ten-point win; Psi can oppose it. Earth increases qualifying gains. Use Attacking Pawns against supporting characters, Forced Impairment against active engines and Sponsor Rebels against locations. Special Intelligence, Successful Manipulation and Covert Allies strengthen the Intrigue board. Presidential Coup remains an optional finish: Clark requires four Inner Circle characters and three faction Shadow Marks, then gains Diplomacy and activates the agenda's presidency bonuses. Replace Zack Allan directly with Chief Allan for a free promotion. Proxima III lowers other promotion costs. Security Training and Counterintelligence protect the key operatives.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1687,9 +1697,9 @@
       ],
       "ambassador": 1692,
       "opening": [
-        1277,
+        659,
         1479,
-        1016
+        1131
       ],
       "sourceIds": [
         "r1",
@@ -1751,6 +1761,11 @@
           "name": "Forced Impairment"
         },
         {
+          "printingId": 588,
+          "count": 2,
+          "name": "Ghost Ship"
+        },
+        {
           "printingId": 650,
           "count": 1,
           "name": "Homeworld Fleet"
@@ -1794,11 +1809,6 @@
           "printingId": 900,
           "count": 1,
           "name": "Michael Garibaldi"
-        },
-        {
-          "printingId": 993,
-          "count": 2,
-          "name": "News of Galactic Import"
         },
         {
           "printingId": 998,
@@ -2130,7 +2140,7 @@
       "faction": "Centauri Home Faction",
       "race": "Centauri",
       "title": "Centauri Home Faction — Refa's Court",
-      "description": "Open with Lord Refa, Carn Mollari, Courtly Intrigue and Not Meant to Be. Recruit agents, aides, Lords and Ladies. Courtly Intrigue supplies political access and improves the nobles' Intrigue. Use Prey on the Weak for influence, Attacking Pawns against supporting characters, and Disruption to stop sustained cards while earning influence at a sufficient margin; the remaining Sponsor Rebels targets an important location. Successful Manipulation and Exploit Opportunities improve Refa. The court's Diplomacy also supports Affirmation of Power and Test Their Mettle, backed by Diplomatic Advantage. Switch to Knowledge is Power after developing the court: its paid Intrigue conflict pressures an opposing Inner Circle or transfers influence when won by at least five. Team Player can reduce the seven-influence declaration price, but reduces every ambassador ability by unrest and rotates the ambassador for the discount. Attach it to Knowledge is Power, and use the discount only when the rest of the court can still win by five. Prime Minister Refa is an optional later upgrade; Colonial, Homeworld and Utility Fleet defend while Security Fleet can use Military in Intrigue conflicts. Sponsor Security Fleet while Courtly Intrigue supplies the two-faction entry permission, before switching to Knowledge is Power. This deck needs no Shadow marks or military offensive. Character damage and early fleet aggression are its main vulnerabilities. Use Forced Impairment to blank an opposing engine. Power Brokers supplies highest-ability participation for a character at the cost of one influence rating; Recalled to Service recovers a discarded court character. Covert Allies improves the court's Intrigue. Thieves' Guild gives the ambassador +2 Intrigue and a Doom Mark. It can also make an opponent who passed apply up to three influence and restore up to three of your spent influence. This is a court-development and repeatable agenda-conflict deck, distinct from Londo's mark accumulation and Clark's wider disruption package. Lady Daggair and Lady Mariel grow the noble roster, while Courtier adds spending capacity and Security Training and Counterintelligence protect Intrigue. Intrigues Mature supplies diplomatic flexibility to all players. Each permanent ambassador aftermath and each agenda has one copy. Power Brokers and Team Player replace the two Level the Playing Field slots, serving distinct participation and declaration-cost roles. Neither is free: compare the lost influence rating or ambassador readiness against the conflict result. Security Training replaces Hacker and requires a ready, non-neutralized guardian.",
+      "description": "Open with Lord Refa, Centauri Agent, Courtly Intrigue and Disruption. Have five more Intrigue support than the opposition to collect Disruption's automatic influence. Underworld Connections gives Refa at least three extra Intrigue while he has his printed Doom Mark. Telepaths for Hire supply cheap Intrigue and Psi, and Ambitious Captain can use Leadership to lead Security Fleet. Sponsor Security Fleet while Courtly Intrigue supplies its two-faction entry permission. Use Successful Manipulation and Thieves' Guild for permanent Intrigue, and Centauri Prime for extra influence after a qualifying gain. Technological Espionage and Attacking Pawns each pay at a ten-point margin. Prey on the Weak rewards leading support, while Opportunism can transfer income from rivals who earned it from conflicts that turn. Win with a supporting participant to use Now He's Ready for a free promotion. Keep Forced Impairment for a key opposing engine. Switch to Knowledge is Power once the court can consistently win by five and afford its seven-influence declaration cost. Team Player can discount the declaration at the cost of Refa's readiness and an ability penalty equal to unrest. Fleet pressure and opposing Intrigue can slow the plan.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -2138,9 +2148,9 @@
       ],
       "ambassador": 826,
       "opening": [
-        202,
+        212,
         291,
-        1016
+        384
       ],
       "sourceIds": [
         "r1",
@@ -2149,7 +2159,7 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Keep Courtly Intrigue for noble development and Security Fleet entry, then consider Knowledge is Power to pressure the opposing Inner Circle. Retain Prime Minister Refa and add Thieves’ Guild in place of Imperial Telepaths.",
+      "construction": "Open with Disruption and build automatic conflict income around three copies of it, Technological Espionage and cheap Intrigue support. Courtly Intrigue supports noble development and Security Fleet entry; Knowledge is Power gives the developed court a repeatable paid conflict.",
       "cards": [
         {
           "printingId": 33,
@@ -2158,12 +2168,17 @@
         },
         {
           "printingId": 39,
-          "count": 2,
+          "count": 1,
           "name": "Affirmation of Power"
         },
         {
+          "printingId": 70,
+          "count": 1,
+          "name": "Ambitious Captain"
+        },
+        {
           "printingId": 110,
-          "count": 3,
+          "count": 1,
           "name": "Attacking Pawns"
         },
         {
@@ -2175,11 +2190,6 @@
           "printingId": 212,
           "count": 3,
           "name": "Centauri Agent"
-        },
-        {
-          "printingId": 213,
-          "count": 2,
-          "name": "Centauri Aide"
         },
         {
           "printingId": 216,
@@ -2212,24 +2222,9 @@
           "name": "Covert Allies"
         },
         {
-          "printingId": 362,
-          "count": 1,
-          "name": "Diplomatic Advantage"
-        },
-        {
-          "printingId": 365,
-          "count": 1,
-          "name": "Diplomatic Corps"
-        },
-        {
           "printingId": 384,
-          "count": 2,
+          "count": 3,
           "name": "Disruption"
-        },
-        {
-          "printingId": 443,
-          "count": 1,
-          "name": "Emergency Repairs"
         },
         {
           "printingId": 478,
@@ -2238,7 +2233,7 @@
         },
         {
           "printingId": 543,
-          "count": 2,
+          "count": 1,
           "name": "Forced Impairment"
         },
         {
@@ -2262,11 +2257,6 @@
           "name": "Lady Daggair"
         },
         {
-          "printingId": 770,
-          "count": 1,
-          "name": "Lady Ladira"
-        },
-        {
           "printingId": 771,
           "count": 1,
           "name": "Lady Mariel"
@@ -2287,9 +2277,9 @@
           "name": "Lord Refa"
         },
         {
-          "printingId": 828,
+          "printingId": 885,
           "count": 1,
-          "name": "Lord Valo"
+          "name": "Max Eilerson"
         },
         {
           "printingId": 894,
@@ -2307,6 +2297,21 @@
           "name": "Not Meant to Be"
         },
         {
+          "printingId": 1022,
+          "count": 1,
+          "name": "Now He's Ready"
+        },
+        {
+          "printingId": 1040,
+          "count": 1,
+          "name": "Opportunism"
+        },
+        {
+          "printingId": 1093,
+          "count": 1,
+          "name": "Picket Fleet"
+        },
+        {
           "printingId": 1111,
           "count": 1,
           "name": "Popular Support"
@@ -2318,7 +2323,7 @@
         },
         {
           "printingId": 1131,
-          "count": 3,
+          "count": 2,
           "name": "Prey on the Weak"
         },
         {
@@ -2357,8 +2362,18 @@
           "name": "Team Player"
         },
         {
-          "printingId": 1473,
+          "printingId": 1455,
           "count": 2,
+          "name": "Technological Espionage"
+        },
+        {
+          "printingId": 1462,
+          "count": 2,
+          "name": "Telepath for Hire"
+        },
+        {
+          "printingId": 1473,
+          "count": 1,
           "name": "Test Their Mettle"
         },
         {
@@ -2370,6 +2385,11 @@
           "printingId": 1524,
           "count": 1,
           "name": "Thieves' Guild"
+        },
+        {
+          "printingId": 1588,
+          "count": 3,
+          "name": "Underworld Connections"
         },
         {
           "printingId": 1609,
@@ -2388,7 +2408,7 @@
       "faction": "Narn Home Faction",
       "race": "Narn",
       "title": "Narn Home Faction — Na'Far's Diplomacy",
-      "description": "Open with Na'Far, a Narn Aide, A Rising Power and Not Meant to Be. Recruit aides and agitators, build influence, and win diplomatic conflicts backed by Silver Tongue. Affirmation of Peace lowers tensions; Trade Pact and Alliance reward cooperation, while Affirmation of Power and Test Their Mettle provide other income. Narn Homeworld increases qualifying gains and Diplomatic Advantage improves draws. Upgrade to Councilor Na'Far only when the tension requirements are met; his power bonus is helpful but not required for the basic diplomatic plan. Keep the neutral A Rising Power as the finishing agenda. The Path to Peace is optional political support. Ja'Doc, Na'Toth and a compact fleet wing defend the board. Opponents who keep tensions high can delay the upgrade, so continue building influence independently. Mary Ann Cramer supplies repeatable tension adjustment for agreements and the Na'Far upgrade. Trade Windfall rewards established Free Trade; Power Brokers helps a character defend outside Diplomacy using his current highest ability, but costs one influence rating. Do not rely entirely on trade income. Use one Diplomatic Advantage, Diplomatic Corps and Narn Homeworld. A Picket Fleet lowers the defensive curve; Du'Rog and G'Drog add Diplomacy, Intrigue and defensive leadership. The second A Rising Power is intentionally retained so you can return after the optional Path to Peace phase; their power does not stack. Goods and Services and Now He's Ready replace Emergency Repairs and one Debt of Gratitude to develop the diplomatic Inner Circle and fund eligible fleet repairs. Something in the Air replaces Carpe Diem; choose a low-tension partner and keep both directed tensions at three or less. Its restorations do not increase influence rating, and the partner benefits too.",
+      "description": "Open with Na'Far, Narn Aide, A Rising Power and Trade Pact. Look for an eligible low-tension trading partner. Build through ten influence, recruit diplomats and use A Rising Power's five support for income conflicts. Officer Exchange gives influence with a low-tension target, and Test Their Mettle can push down a rival's rating. Aggressive Action can use Diplomacy, returns to hand on success and lets you choose income or a rival's loss. Immortality Serum can net two influence, but any faction can be supported and Military can enter. Narn Homeworld adds influence after qualifying conflict gains, while A Rising Power also turns each ten ready Diplomacy into one power. Use Mary Ann Cramer and Affirmation of Peace to establish or repair diplomatic access. Upgrade to Councilor Na'Far when tensions permit. Use two cheap Picket Fleets and larger defensive fleets to protect the diplomatic board. Trade Windfall rewards Free Trade and Carpe Diem recovers a spent event. Goods and Services and Now He's Ready help build the Inner Circle. Something in the Air helps both players restore spent influence. Keep income routes available when trade is blocked.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -2398,7 +2418,7 @@
       "opening": [
         970,
         16,
-        1016
+        1553
       ],
       "sourceIds": [
         "r1",
@@ -2407,16 +2427,16 @@
         "owner-deck-ideas",
         "rulings"
       ],
-      "construction": "Curated 60-card list reviewed 2026-11-06 under published-original-v1. One Diplomatic Advantage, Diplomatic Corps and Narn Homeworld suffice. Four fleets now include a cheap Picket alongside First Battle, Heavy and Homeworld. Du'Rog supplies Diplomacy/Intrigue, G'Drog adds defensive leadership, and more Popular Support, Silver Tongue and Carpe Diem reinforce the diplomatic plan. Retain two A Rising Powers deliberately to return to the finishing agenda after optional The Path to Peace; do not count their power simultaneously. This is a source/strategy review, not a measured match-performance claim.",
+      "construction": "Keep a single A Rising Power and a broader mix of income conflicts. Two Picket Fleets lower the defensive curve alongside Heavy Fleet and Homeworld Fleet.",
       "cards": [
         {
           "printingId": 16,
-          "count": 2,
+          "count": 1,
           "name": "A Rising Power"
         },
         {
           "printingId": 38,
-          "count": 3,
+          "count": 2,
           "name": "Affirmation of Peace"
         },
         {
@@ -2425,9 +2445,19 @@
           "name": "Affirmation of Power"
         },
         {
+          "printingId": 47,
+          "count": 1,
+          "name": "Aggressive Action"
+        },
+        {
           "printingId": 64,
-          "count": 2,
+          "count": 1,
           "name": "Alliance"
+        },
+        {
+          "printingId": 203,
+          "count": 1,
+          "name": "Carpe Diem"
         },
         {
           "printingId": 287,
@@ -2455,11 +2485,6 @@
           "name": "Du'Rog"
         },
         {
-          "printingId": 514,
-          "count": 1,
-          "name": "First Battle Fleet"
-        },
-        {
           "printingId": 561,
           "count": 1,
           "name": "G'Drog"
@@ -2478,6 +2503,11 @@
           "printingId": 652,
           "count": 1,
           "name": "Homeworld Fleet"
+        },
+        {
+          "printingId": 678,
+          "count": 1,
+          "name": "Immortality Serum"
         },
         {
           "printingId": 725,
@@ -2535,8 +2565,13 @@
           "name": "Now He's Ready"
         },
         {
-          "printingId": 1096,
+          "printingId": 1034,
           "count": 1,
+          "name": "Officer Exchange"
+        },
+        {
+          "printingId": 1096,
+          "count": 2,
           "name": "Picket Fleet"
         },
         {
@@ -2573,11 +2608,6 @@
           "printingId": 1473,
           "count": 3,
           "name": "Test Their Mettle"
-        },
-        {
-          "printingId": 1502,
-          "count": 1,
-          "name": "The Path to Peace"
         },
         {
           "printingId": 1553,
