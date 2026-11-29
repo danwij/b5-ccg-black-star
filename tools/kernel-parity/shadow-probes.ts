@@ -930,6 +930,15 @@ export const PROBES: readonly ProbeSpec[] = [
       .slice(0, 8),
     run: (copy: Engine, actor: string, option: string) => { copy.state.pending = null; return internal(copy).attack!(actor, option); },
   },
+  // Each ordinary attack outside a conflict run whole on a copy (gameplay spine, milestone 31).
+  {
+    method: "attackOutside", variantOf: "attack", mutates: true,
+    calls: engine => engine.state.status !== "playing" || engine.state.phase !== "action" ? [] : [...characterCards(engine), ...fleetCards(engine)]
+      .flatMap(card => (internal(engine).outsideAttackTargets!(card, false, false, card.controllerSeat) as CardInstance[])
+        .map(target => [same(card.controllerSeat), same(`attack:${card.id}:${target.id}:outside`)]))
+      .slice(0, 8),
+    run: (copy: Engine, actor: string, option: string) => { copy.state.pending = null; return internal(copy).attack!(actor, option); },
+  },
   // The planning card view with its damage readout: as it stands, and harmed first on a copy.
   { method: "planningCardView", calls: engine => [...characterCards(engine), ...fleetCards(engine)].map(card => [{ ts: card, rust: card.id }]) },
   {
