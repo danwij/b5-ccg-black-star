@@ -857,6 +857,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   1. Casualty treatments (`prepareCasualty`, selection and `applyCasualtyTreatment`).
   2. The other aftermath reward ops and `combatAftermathSeats`.
   3. Effect neutralization (`markNeutralized` outside an attack).
+- **Merged with milestone 29 and the copying fixes** (`.b5-experiments/spine-20261125/merge29-30-20261129/wide1`, the same 54 files and 2,118 tests, run in a clean worktree with `@b5/*` aliased to its own sources): setup 9,346 of 9,346; match starts 1,830 of 1,832; gameplay commands 6,929 of 7,374 (was 6,868 after the milestone 27 and 28 merge: `play` 247 to 272, `aftermath` 174 to 210); 0 divergences, projections included; no probe divergence or Rust error. Clippy (plain and `--all-targets`) clean; `cargo test` 153 passed; `shadow.test.ts` passes without the shadow except the golden-vector test, which needs `node_modules` in the worktree. 2,116 of 2,118 tests passed: the two known `public-action-sandbox` planner flakes. Test time 938 s (11,183 s across workers) with two milestone sessions building beside it.
 
 Step 1 implemented this design:
 
