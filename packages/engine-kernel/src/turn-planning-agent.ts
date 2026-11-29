@@ -19,7 +19,7 @@ export class TurnPlanningAgent implements DecisionAgent {
   private failures: string[] = [];
   private diagnostics?: TurnSearchDiagnostics;
   private lastDecision?: {version:number;kind?:string;selected:unknown;path:string;elapsedMs:number;budgetMs:number};
-  constructor(definitions: Iterable<CardDefinition>, readonly agentVersion: "0.68.2" | "0.68.3" = "0.68.3") {
+  constructor(definitions: Iterable<CardDefinition>, readonly agentVersion: "0.68.2" | "0.68.3" | "0.68.4" = "0.68.4") {
     this.definitions = structuredClone([...definitions]);
     this.fallback = new HeuristicAgent(this.definitions);
   }
@@ -56,7 +56,7 @@ export class TurnPlanningAgent implements DecisionAgent {
     // Ranking validates the current authorized decision and catches newly urgent
     // opportunities even when no visible card has moved since the last round.
     try {
-    if (this.agentVersion === "0.68.3" && decision?.kind === "list" && decision.chooserSeat === view.recipient &&
+    if (this.agentVersion !== "0.68.2" && decision?.kind === "list" && decision.chooserSeat === view.recipient &&
         decision.sourceCard?.definitionId === "owner:47" && decision.options.some(option => option.id === "gain")) {
       const ambassador = view.factions.find(faction => faction.seatId === view.recipient)?.ambassadorViewRef;
       if (view.cards.some(card => card.viewRef === ambassador && card.definitionId === "owner:1692")) {
@@ -72,6 +72,16 @@ export class TurnPlanningAgent implements DecisionAgent {
     if (decision.kind === "action" && view.legalActions.some(a=>a.id.startsWith("anytime-free:sponsor:"))) {
       const free = work(()=>this.fallback.choose(input,ranked));
       if (free.command.kind !== "submitChoice") { this.plan = undefined; return report(free,"free-entry"); }
+    }
+    const faction = view.factions.find(seat => seat.seatId === view.recipient);
+    const ambassador = view.cards.find(card => card.viewRef === faction?.ambassadorViewRef);
+    const neroon = this.agentVersion === "0.68.4" && decision.chooserSeat === view.recipient &&
+      ["owner:982", "owner:67", "owner:1344"].includes(ambassador?.definitionId ?? "");
+    const quartermaster = view.hand.find(card => card.definitionId === "owner:1181");
+    if (neroon && ["target", "attach-enhancement"].includes(decision.kind) &&
+        (decision.sourceCard?.definitionId === "owner:1181" || (quartermaster && decision.sourceRef === quartermaster.viewRef))) {
+      const deeron = decision.options.find(option => view.cards.some(card => card.viewRef === option.id && card.definitionId === "owner:332"));
+      if (deeron) return report(decisionCommand(view, deeron.id), "quartermaster-host");
     }
     const packet = input.planningState;
     const bound = packet && packet.binding.recipient === view.recipient && packet.binding.version === view.version && packet.binding.decisionId === decision.decisionId && packet.binding.manifestHash === view.manifest.manifestHash;
@@ -94,6 +104,25 @@ export class TurnPlanningAgent implements DecisionAgent {
       this.plan = undefined;
       return report(decisionCommand(view,urgent.id),"priority");
     }
+    if (neroon && decision.kind === "action") {
+      const deploy = decision.options.find(option => option.discountedFleetSponsor === ambassador!.viewRef);
+      const assist = decision.options.find(option => option.id.split(":")[2] === "discount" &&
+        option.assistant?.ambassadorRef === ambassador!.viewRef && option.assistant.unlockedFleetRefs?.length);
+      if (deploy || assist) {
+        this.plan = undefined;
+        return report(decisionCommand(view, (deploy ?? assist)!.id), deploy ? "discounted-fleet" : "unlock-fleet");
+      }
+    }
+    // Use an otherwise idle action to prepare for the next fleet draw.
+    const prepareQuartermaster = (selection: unknown) => {
+      if (!neroon || !quartermaster || faction!.influenceRating < 10 || decision.kind !== "action" ||
+          !Array.isArray(selection) || selection[0] !== "pass") return;
+      // A pass may be followed by another action. Keep the sponsor and influence for a fleet already in reach.
+      if (view.hand.some(card => card.primaryType === "fleet" && decision.options.some(option =>
+        option.id === `sponsor:${card.viewRef}` || option.id === `united-fleet:${card.viewRef}`))) return;
+      if (view.cards.some(card => card.controllerSeat === view.recipient && card.definitionId === "owner:1181" && card.attachedTo)) return;
+      return decision.options.find(option => option.id === `sponsor:${quartermaster.viewRef}`);
+    };
     if (!step || step.kind !== decision.kind || !ids || !key || key !== step.expectedBoard || rules !== step.expectedRules) {
       this.plan = undefined;
       if (["declare","action"].includes(decision.kind)) {
@@ -105,13 +134,17 @@ export class TurnPlanningAgent implements DecisionAgent {
       step = this.plan?.steps[0]; ids = step && this.resolve(step,input);
     }
     if (step && step.kind === decision.kind && ids) {
+      const setup = prepareQuartermaster(ids);
+      if (setup) { this.plan = undefined; return report(decisionCommand(view, setup.id), "prepare-quartermaster"); }
       this.plan!.steps.shift();
       return report(decisionCommand(view,ids),"plan");
     }
     // An incomplete declaration search must preserve the card. Mandatory and
     // unmodeled choices retain the existing complete legal-choice controller.
     if (decision.kind === "declare" && decision.options.some(o=>o.id === "decline")) return report(decisionCommand(view,"decline"),"unverified-declaration");
-    return report(work(()=>this.fallback.choose(input,ranked)),"fallback");
+    const fallback = work(()=>this.fallback.choose(input,ranked));
+    const setup = prepareQuartermaster(fallback.command.args.optionIds);
+    return setup ? report(decisionCommand(view, setup.id), "prepare-quartermaster") : report(fallback,"fallback");
     } catch(error) {
       if(!isPlanningDeadline(error))throw error;
       this.plan=undefined;this.failures=[String(error)];
