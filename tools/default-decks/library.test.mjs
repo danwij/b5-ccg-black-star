@@ -94,7 +94,7 @@ test('curated identity guards reject redundant Limited cards and ambassador afte
     validateSeed(readSeed(), cards);
     for (const [deckId, name, message] of [
       ['human-diplomacy', 'Earth', /copy allowance/],
-      ['human-diplomacy', 'Diplomatic Corps', /copy allowance/],
+      ['human-diplomacy', 'Oversight Committee', /copy allowance/],
       ['narn-war', 'First Battle Fleet', /copy allowance/],
       ['minbari-home-warriors', 'First Battle Fleet', /copy allowance \(2\)/],
       ['human-diplomacy', 'Diplomatic Advantage', /ambassador-only/],

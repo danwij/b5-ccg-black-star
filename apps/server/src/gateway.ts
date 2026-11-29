@@ -760,7 +760,7 @@ export class GameGateway {
     for (const seat of lobby.seats) {
       if (seat.controller === "computer") {
         const promptConflictInfluence = seat.openingRecipe?.ambassadorDefinitionId === "owner:1692" &&
-          seat.computerPlayerId && ["turn-planning-0.68.3", "turn-planning-0.68.4"].includes(this.computerPlayers.get(seat.computerPlayerId).definition.policy);
+          seat.computerPlayerId && ["turn-planning-0.68.3", "turn-planning-0.68.4", "turn-planning-0.68.5"].includes(this.computerPlayers.get(seat.computerPlayerId).definition.policy);
         engine.apply(seat.seatId, this.makeCommand(engine, "setPreference", { autoDeclineOptional: true, ...(promptConflictInfluence ? { promptConflictInfluence: true } : {}) }));
       }
       if (seat.acknowledged) engine.apply(seat.seatId, this.makeCommand(engine, "acknowledge"));
