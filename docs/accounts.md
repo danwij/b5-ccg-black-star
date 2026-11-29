@@ -8,7 +8,11 @@ Admins have all main-menu features plus **Manage users and signup codes**. They 
 
 Regular users have tutorial, computer training matches, host/join private tables and card search. Reconnect and logout are also available. Admin-only endpoints and WebSocket operations are enforced on the server. Existing anonymous game sessions cannot be claimed by new accounts.
 
+Open **Administration → Deck library** to create a deck or copy a bundled list. Save an unfinished draft at any time. Once the list and opening pass **Check readiness**, publish it for signed-in players to select in practice and private tables. Archiving removes it from new selections and retains versions already selected by seats.
+
 ## Persistence and deployment
+
+The admin deck library uses `DECK_DB_PATH`. It defaults to `.b5-decks/decks.sqlite` locally and `/data/decks.sqlite` in Docker. Back it up with the account and match databases to retain drafts and published revisions.
 
 - `AUTH_DB_PATH`: account, invitation and session database. Defaults to `.b5-auth/accounts.sqlite`; Docker uses `/data/accounts.sqlite` in the persistent data volume. Back this database up with the match data. Never replace it during deployment.
 - `AUTH_INITIAL_SIGNUP_CODE`: optional secret of 24–100 characters to provision a specific initial code on a fresh database. Set this when using a locally generated code on a fresh remote deployment. It has no effect after codes or accounts already exist. Remove it after provisioning.

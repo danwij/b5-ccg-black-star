@@ -32,3 +32,4 @@ data/computer-players/
 
 # Local account database and bootstrap secret.
 .b5-auth/
+.b5-decks/
