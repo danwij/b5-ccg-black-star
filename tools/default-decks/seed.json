@@ -1,5 +1,5 @@
 {
-  "version": 16,
+  "version": 18,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -1206,7 +1206,7 @@
       "faction": "Psi Corps",
       "race": "Human",
       "title": "Psi Corps — Thought Police",
-      "description": "Open with Bester, Chen Hikaru, The Corps Is Mother and The Corps is Father. Chen costs four and has five Psi, so he can help trigger Mother's early influence and lead Psi Attack. Use Chen before loading him with Doom Marks, which cause damage to Bester when Chen participates. Sponsor Father for free, then use it to put Thought Police or Nobody Can Stop Us into play from the deck and take a Psi Cop and Corps Group into hand. Choose Thought Police when you can stop opposing conflicts and supply at least half their opposition for permanent power. Choose Nobody Can Stop Us when you can initiate and win Psi conflicts regularly. Spend three win tokens as an action for one influence. Use Blackmail for pressure and possible influence, and keep one Telepathic Scan for hand disruption. Two Commercial Telepaths and two Secret Police give different teeps Diplomacy or Intrigue. Use those abilities for repeatable Aggressive Action, or use Diplomacy in Disinformation once you have two Conspiracy Marks. Disinformation costs influence if it fails. Be Seeing You and The Badge & The Gloves develop the mark engine. Use Ego Boost, Drop Your Barriers and Exercises of the Mind to strengthen key telepaths. Fleet aggression and neutralization are the main weaknesses.",
+      "description": "Open with Bester, Black Omega Pilot, The Corps Is Mother and The Corps is Father. The Pilot costs five and can rotate first to support a Psi conflict, allowing Bester to add his twelve Psi. Sponsor Father for free, then use it to put Thought Police or Nobody Can Stop Us into play from the deck and take a Psi Cop and Corps Group into hand. Choose Thought Police when you can stop opposing conflicts and supply at least half their opposition for permanent power. Choose Nobody Can Stop Us when you can initiate and win Psi conflicts regularly. Spend three win tokens as an action for one influence. Use Divide and Conquer against a player with little ready Diplomacy. For every five points of victory margin, you can spend one extra influence next turn and the target must spend one for no effect. Deep Scan disrupts a hand on a win by ten or more. Blackmail can force an influence transfer, and Telepathic Scan can discard a card on a narrow win. Two Commercial Telepaths and two Secret Police give different teeps Diplomacy or Intrigue. Use those abilities for repeatable Aggressive Action, or use Diplomacy in Disinformation once you have two Conspiracy Marks. Disinformation costs influence if it fails. Be Seeing You and The Badge & The Gloves develop the mark engine. Use Ego Boost, Drop Your Barriers and Exercises of the Mind to strengthen key telepaths. Fleet aggression and neutralization are the main weaknesses.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1214,7 +1214,7 @@
       ],
       "ambassador": 128,
       "opening": [
-        231,
+        139,
         1480,
         1481
       ],
@@ -1263,7 +1263,7 @@
         },
         {
           "printingId": 139,
-          "count": 2,
+          "count": 3,
           "name": "Black Omega Pilot"
         },
         {
@@ -1287,11 +1287,6 @@
           "name": "Bruder"
         },
         {
-          "printingId": 231,
-          "count": 1,
-          "name": "Chen Hikaru"
-        },
-        {
           "printingId": 253,
           "count": 2,
           "name": "Commercial Telepaths"
@@ -1302,9 +1297,19 @@
           "name": "Dark Talia"
         },
         {
+          "printingId": 327,
+          "count": 1,
+          "name": "Deep Scan"
+        },
+        {
           "printingId": 383,
           "count": 1,
           "name": "Disinformation"
+        },
+        {
+          "printingId": 387,
+          "count": 2,
+          "name": "Divide and Conquer"
         },
         {
           "printingId": 415,
@@ -1370,11 +1375,6 @@
           "printingId": 1029,
           "count": 1,
           "name": "Obey"
-        },
-        {
-          "printingId": 1149,
-          "count": 3,
-          "name": "Psi Attack"
         },
         {
           "printingId": 1151,
