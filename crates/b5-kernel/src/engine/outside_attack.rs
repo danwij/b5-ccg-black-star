@@ -62,7 +62,7 @@ impl Engine {
     }
 
     // ts: Engine.retaliationAttackAbilities
-    fn retaliation_attack_abilities(
+    pub(crate) fn retaliation_attack_abilities(
         &self,
         attacker: &CardInstance,
         target: &CardInstance,

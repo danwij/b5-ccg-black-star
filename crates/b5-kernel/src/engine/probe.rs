@@ -50,6 +50,7 @@ pub const METHODS: &[&str] = &[
     "assumeSinclairReplacement",
     "attack",
     "attackMonitored",
+    "attackOutside",
     "attackTargets",
     "beginActivate",
     "beginActivateReadied",
@@ -1279,6 +1280,10 @@ pub fn call(engine: &Engine, method: &str, args: &[Value]) -> Result<Value, Prob
             mutate(engine, |copy| copy.probe_harmed_card_view(&id, &harm))
         }
         "attack" => {
+            let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
+            mutate(engine, |copy| copy.probe_attack(actor, option))
+        }
+        "attackOutside" => {
             let (actor, option) = (arguments.text(0)?, arguments.text(1)?);
             mutate(engine, |copy| copy.probe_attack(actor, option))
         }

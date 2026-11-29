@@ -1,8 +1,9 @@
 //! The Action Round's `attack:` answer: `attack`, `beginAttackDamage`, `resolveAttackDamage` and
-//! the damage batch, for an attack on a participant of an initiated conflict. Attacks outside a
-//! conflict, ability and conversion choices, damage protections, interruptions, led attacking
-//! fleets and the card effects on this path are reported as untranslated. The window before the
-//! damage opens in `response_window.rs`; other response windows are untranslated.
+//! the damage batch, for an attack on a participant of an initiated conflict or an ordinary attack
+//! outside a conflict. Special and granted attacks, ability and conversion choices, damage
+//! protections, interruptions, led attacking fleets and the card effects on this path are reported
+//! as untranslated. The window before the damage opens in `response_window.rs`; other response
+//! windows are untranslated.
 //!
 //! Each guard fails when a card or record that could make TypeScript act is present, which is
 //! stricter than TypeScript's own condition.
@@ -48,7 +49,7 @@ fn text<T: serde::Serialize>(value: T) -> EngineResult<Value> {
         .map_err(|error| EngineError::Unrepresentable(format!("an attack record: {error}")))
 }
 
-/// The attacker, the attacked card and the conflict named by an `attack:` option.
+/// The attacker, the attacked card and the conflict (or `outside`) named by an `attack:` option.
 #[derive(Debug, Clone)]
 struct Attack {
     actor: String,
@@ -59,6 +60,10 @@ struct Attack {
 }
 
 impl Attack {
+    fn outside(&self) -> bool {
+        self.conflict == "outside"
+    }
+
     fn parse(actor: &str, option: &str) -> Self {
         let mut parts = option.split(':').skip(1);
         let mut next = || parts.next().unwrap_or("").to_owned();
@@ -93,6 +98,14 @@ impl Engine {
             .iter()
             .position(|conflict| conflict.id == id)
             .ok_or(EngineError::Rejected("That attack is not legal.".to_owned()))
+    }
+
+    /// The index of the attacked conflict; none outside a conflict.
+    fn attacked_conflict(&self, attack: &Attack) -> EngineResult<Option<usize>> {
+        if attack.outside() {
+            return Ok(None);
+        }
+        self.conflict_index(&attack.conflict).map(Some)
     }
 
     fn conflict_at(&self, index: usize) -> EngineResult<&crate::model::ConflictState> {
@@ -228,8 +241,16 @@ impl Engine {
         }
         guard(self.state.tactical_attack.is_some(), "tacticalAttackPermission")?;
         guard(
-            matches!(attack.conflict.as_str(), "granted" | "special" | "outside"),
-            "attack: outside a conflict",
+            matches!(attack.conflict.as_str(), "granted" | "special"),
+            "attack: a special attack",
+        )?;
+        // `interruptionAttackAllowed`
+        guard(
+            self.state
+                .attack_interruptions
+                .as_ref()
+                .is_some_and(|frames| !frames.is_empty()),
+            "attack: an interrupting attack",
         )?;
         guard(
             attacker.controller_seat != actor
@@ -242,13 +263,16 @@ impl Engine {
             self.state.coordinated_attack.is_some(),
             "coordinatedRegistration",
         )?;
-        let conflict = self.conflict_at(self.conflict_index(&attack.conflict)?)?;
+        let conflict = self
+            .attacked_conflict(&attack)?
+            .map(|index| self.conflict_at(index))
+            .transpose()?;
         let target = self.attack_card(&attack.target)?;
-        if !self
-            .attack_targets(attacker, conflict, actor)?
-            .iter()
-            .any(|entry| entry.id == target.id)
-        {
+        let targets = match conflict {
+            Some(conflict) => self.attack_targets(attacker, conflict, actor)?,
+            None => self.outside_attack_targets(attacker, actor)?,
+        };
+        if !targets.iter().any(|entry| entry.id == target.id) {
             return rejected("That attack is not legal.");
         }
         let responsible = self.monitored_responsible_actor(actor, Some(attacker));
@@ -260,15 +284,19 @@ impl Engine {
             },
         )?;
         // `ensureMasterPermission`
-        guard(
-            !self
-                .continuity_sources(ContinuityCardPolicy::MasterManipulation, true)?
-                .is_empty()
-                || !self.participation_text_allows(attacker, conflict, false)?,
-            "ensureMasterPermission",
-        )?;
+        if let Some(conflict) = conflict {
+            guard(
+                !self
+                    .continuity_sources(ContinuityCardPolicy::MasterManipulation, true)?
+                    .is_empty()
+                    || !self.participation_text_allows(attacker, conflict, false)?,
+                "ensureMasterPermission",
+            )?;
+        }
         // `requestMediaPermission`
-        if actor != conflict.initiator_seat {
+        if let Some(conflict) = conflict
+            && actor != conflict.initiator_seat
+        {
             for source in self.sponsorship_discount_sources(&conflict.initiator_seat)? {
                 guard(
                     self.behavior(source)?.is_some_and(|b| {
@@ -282,7 +310,10 @@ impl Engine {
                 )?;
             }
         }
-        let effective = self.attack_effective_abilities(target, conflict, attacker)?;
+        let effective = match conflict {
+            Some(conflict) => self.attack_effective_abilities(target, conflict, attacker)?,
+            None => self.retaliation_attack_abilities(attacker, target, actor)?,
+        };
         guard(effective.len() > 1, "attack: an ability choice")?;
         let Some(effective) = effective.first().copied() else {
             return unsupported("attack: no ability");
@@ -342,7 +373,7 @@ impl Engine {
             .then_some((spec.source, spec.r#as)))
     }
 
-    // ts: Engine.beginAttackDamage, for an attack inside a conflict without a hand cost
+    // ts: Engine.beginAttackDamage, without a special attack
     fn begin_attack_damage(
         &mut self,
         attack: &Attack,
@@ -352,9 +383,17 @@ impl Engine {
         let actor = attack.actor.as_str();
         let attacker = self.attack_card(&attack.attacker)?;
         let target = self.attack_card(&attack.target)?;
-        let index = self.conflict_index(&attack.conflict)?;
+        let index = self.attacked_conflict(attack)?;
         let attacker_type = self.def(attacker)?.primary_type;
         let target_type = self.def(target)?.primary_type;
+        if attack.outside()
+            && !self
+                .outside_attack_targets(attacker, actor)?
+                .iter()
+                .any(|entry| entry.id == target.id)
+        {
+            return rejected("That outside attack is no longer legal.");
+        }
         guard(
             source == AbilityName::Psi && ability != AbilityName::Psi,
             "snapshotHalfPsi",
@@ -375,13 +414,30 @@ impl Engine {
                 }),
             "beginAttackDamage: attacker unrest",
         )?;
+        // `ledFleetAttackPermissions` raise tensions outside a conflict.
+        if attack.outside() && attacker_type == CardType::Fleet && target_type == CardType::Fleet {
+            for fleet in [&attack.attacker, &attack.target] {
+                for leader in leaders_for_fleet(&self.state, fleet) {
+                    guard(
+                        self.behavior(leader)?.is_some_and(|b| {
+                            b.character
+                                .as_ref()
+                                .is_some_and(|c| c.led_fleet_reciprocal_attack.is_some())
+                        }),
+                        "beginAttackDamage: led fleet tension",
+                    )?;
+                }
+            }
+        }
         // `ongoingParticipationFee`
-        for card in self.state.instances.values() {
-            guard(
-                self.in_play(card)
-                    && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),
-                "ongoingIrrelevantFee",
-            )?;
+        if index.is_some() {
+            for card in self.state.instances.values() {
+                guard(
+                    self.in_play(card)
+                        && self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),
+                    "ongoingIrrelevantFee",
+                )?;
+            }
         }
         guard(
             attacker_type == CardType::Fleet
@@ -389,16 +445,18 @@ impl Engine {
             "beginAttackDamage: a led attacking fleet",
         )?;
         // `applyFleetEntryHazards`
-        guard(
-            attacker_type == CardType::Fleet
-                && (self.conflict_at(index)?.war
-                    || self
-                        .state
-                        .conflict_entry_policies
-                        .as_ref()
-                        .is_some_and(|policies| !policies.is_empty())),
-            "applyFleetEntryHazards",
-        )?;
+        if let Some(index) = index {
+            guard(
+                attacker_type == CardType::Fleet
+                    && (self.conflict_at(index)?.war
+                        || self
+                            .state
+                            .conflict_entry_policies
+                            .as_ref()
+                            .is_some_and(|policies| !policies.is_empty())),
+                "applyFleetEntryHazards",
+            )?;
+        }
         let target_controller = target.controller_seat.clone();
         self.rotate_attacker(&attack.attacker)?;
         let attacker = self.attack_card(&attack.attacker)?;
@@ -413,18 +471,20 @@ impl Engine {
             return self.after_action(actor, true);
         }
         let controller = attacker.controller_seat.clone();
-        let conflict = self.conflict_at_mut(index)?;
-        conflict
-            .attacks
-            .get_or_insert_default()
-            .push(record(
+        if let Some(index) = index {
+            let entry = record(
                 "a conflict attack",
                 json!({
                     "attackerSeat": controller,
                     "targetSeat": target_controller,
                     "targetType": text(target_type)?,
                 }),
-            )?);
+            )?;
+            self.conflict_at_mut(index)?
+                .attacks
+                .get_or_insert_default()
+                .push(entry);
+        }
         // `checkRelationship`
         for card in self.state.instances.values() {
             guard(
@@ -511,20 +571,23 @@ impl Engine {
                 .get_or_insert_default()
                 .push(grant);
         }
-        let prior = self.conflict_at(index)?.commitments.clone();
-        let commitment = record(
-            "an attack commitment",
-            json!({
-                "instanceId": attack.attacker,
-                "seatId": controller,
-                "sideSeat": controller,
-                "role": "attack",
-                "sourceAbility": text(source)?,
-                "asAbility": text(ability)?,
-            }),
-        )?;
-        self.conflict_at_mut(index)?.commitments.push(commitment);
-        self.apply_participation_entry(index, &attack.attacker, Some(CommitmentRole::Attack))?;
+        let mut prior = Vec::new();
+        if let Some(index) = index {
+            prior = self.conflict_at(index)?.commitments.clone();
+            let commitment = record(
+                "an attack commitment",
+                json!({
+                    "instanceId": attack.attacker,
+                    "seatId": controller,
+                    "sideSeat": controller,
+                    "role": "attack",
+                    "sourceAbility": text(source)?,
+                    "asAbility": text(ability)?,
+                }),
+            )?;
+            self.conflict_at_mut(index)?.commitments.push(commitment);
+            self.apply_participation_entry(index, &attack.attacker, Some(CommitmentRole::Attack))?;
+        }
         let attacker = self.attack_card(&attack.attacker)?;
         // `joinFleetLeaders`: a led attacking fleet is guarded above.
         if attacker.neutralized {
@@ -1019,7 +1082,8 @@ impl Engine {
         });
         // The edgars consequence.
         guard(
-            !self.host_text_blanked(attacker)?
+            !attack.outside()
+                && !self.host_text_blanked(attacker)?
                 && ability == AbilityName::Intrigue
                 && self.behavior(attacker)?.is_some_and(|b| {
                     b.character.as_ref().is_some_and(|c| {
@@ -1032,7 +1096,7 @@ impl Engine {
                 }),
             "beginAttackDamage: Edgars",
         )?;
-        let context = json!({
+        let mut context = json!({
             "priorCommitments": text(&prior)?,
             "historyId": history_id,
             "attackerRace": attacker_race,
@@ -1049,6 +1113,15 @@ impl Engine {
             "attackOption": attack.option,
             "forceHalfOnTarget": false,
         });
+        if attack.outside()
+            && let Some(fields) = context.as_object_mut()
+        {
+            fields.insert("outsideConflict".to_owned(), json!(true));
+            fields.insert("attackAbility".to_owned(), text(ability)?);
+            fields.insert("sourceAbility".to_owned(), text(source)?);
+            // TypeScript writes `special && …`, which is `false` here.
+            fields.insert("discardSpecialAttacker".to_owned(), json!(false));
+        }
         let history = record("an attack history", history)?;
         let context = record("an attack context", context)?;
         self.state.next_serial += 1;
@@ -1060,7 +1133,7 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.resolveAttackDamage, for an attack inside a conflict
+    // ts: Engine.resolveAttackDamage, without a special attack
     fn resolve_attack_damage(&mut self, attack: &Attack, stage: AttackStage) -> EngineResult<()> {
         self.observe_contextual_mark_gains()?;
         let actor = attack.actor.as_str();
@@ -1075,28 +1148,55 @@ impl Engine {
         if self.action_banned(attacker, "attack")? {
             return rejected("That canceled attack cannot repeat.");
         }
-        let index = self.conflict_index(&attack.conflict)?;
-        self.attack_card(&attack.target)?;
-        self.conflict_at_mut(index)?.attack_occurred = Some(true);
+        let index = self.attacked_conflict(attack)?;
+        let target = self.attack_card(&attack.target)?;
+        if attack.outside() {
+            let attacker = self.attack_card(&attack.attacker)?;
+            let current = self.state.attack_context.as_ref().is_some_and(|c| {
+                c.outside_conflict == Some(true)
+                    && c.attacker_generation == Some(attacker.entry_generation)
+                    && c.target_generation == Some(target.entry_generation)
+            });
+            if !current || !self.in_play(attacker) || !self.in_play(target) {
+                self.state.attack_context = None;
+                self.note_chance(actor, true)?;
+                return self.after_action(actor, true);
+            }
+        }
+        if let Some(index) = index {
+            self.conflict_at_mut(index)?.attack_occurred = Some(true);
+        }
         let attacker = self.attack_card(&attack.attacker)?;
         let target = self.attack_card(&attack.target)?;
-        let conflict = self.conflict_at(index)?;
-        let attack_ability = conflict
-            .commitments
-            .iter()
-            .rev()
-            .find(|entry| entry.instance_id == attacker.id && entry.role == CommitmentRole::Attack)
-            .map(|entry| entry.as_ability)
-            .or_else(|| {
+        let attack_ability = match index {
+            None => self
+                .state
+                .attack_context
+                .as_ref()
+                .and_then(|context| context.attack_ability),
+            Some(index) => {
+                let conflict = self.conflict_at(index)?;
                 conflict
                     .commitments
                     .iter()
+                    .rev()
                     .find(|entry| {
-                        entry.instance_id == target.id && entry.role != CommitmentRole::Leader
+                        entry.instance_id == attacker.id && entry.role == CommitmentRole::Attack
                     })
                     .map(|entry| entry.as_ability)
-            })
-            .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
+                    .or_else(|| {
+                        conflict
+                            .commitments
+                            .iter()
+                            .find(|entry| {
+                                entry.instance_id == target.id
+                                    && entry.role != CommitmentRole::Leader
+                            })
+                            .map(|entry| entry.as_ability)
+                    })
+            }
+        }
+        .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
         if stage == AttackStage::Initial {
             return self.attack_prelude(attack, attack_ability);
         }
@@ -1486,7 +1586,7 @@ impl Engine {
         })
     }
 
-    // ts: Engine.currentAttackStrengths, for an attack inside a conflict
+    // ts: Engine.currentAttackStrengths
     fn current_attack_strengths(&self) -> EngineResult<(f64, f64)> {
         let context = self
             .state
@@ -1495,19 +1595,35 @@ impl Engine {
             .ok_or(EngineError::Invariant("No current attack."))?;
         let attacker = self.attack_card(&context.attacker_id)?;
         let target = self.attack_card(&context.target_id)?;
-        let conflict = self.conflict_at(self.conflict_index(&context.conflict_id)?)?;
-        let commitment = conflict
-            .commitments
-            .iter()
-            .find(|entry| entry.instance_id == target.id && entry.role != CommitmentRole::Leader);
-        let own = conflict
-            .commitments
-            .iter()
-            .rev()
-            .find(|entry| entry.instance_id == attacker.id && entry.role == CommitmentRole::Attack)
-            .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
-        let attack_ability = own.as_ability;
-        let mut outgoing = self.outgoing_damage(attacker, own.source_ability)?
+        // The attacker's ability as used and as its source, and the target's return commitment
+        // as its source ability and whether it contributes half.
+        let (attack_ability, attack_source, commitment) = if context.outside_conflict == Some(true)
+        {
+            let (Some(ability), Some(source)) = (context.attack_ability, context.source_ability)
+            else {
+                return Err(EngineError::Invariant("currentAttackStrengths: an outside ability"));
+            };
+            (ability, source, Some((ability, false)))
+        } else {
+            let conflict = self.conflict_at(self.conflict_index(&context.conflict_id)?)?;
+            let commitment = conflict
+                .commitments
+                .iter()
+                .find(|entry| {
+                    entry.instance_id == target.id && entry.role != CommitmentRole::Leader
+                })
+                .map(|entry| (entry.source_ability, entry.half_contribution == Some(true)));
+            let own = conflict
+                .commitments
+                .iter()
+                .rev()
+                .find(|entry| {
+                    entry.instance_id == attacker.id && entry.role == CommitmentRole::Attack
+                })
+                .ok_or(EngineError::Unsupported("participationAbility: an attack"))?;
+            (own.as_ability, own.source_ability, commitment)
+        };
+        let mut outgoing = self.outgoing_damage(attacker, attack_source)?
             + self.strife_attack_damage(attacker, Some(target))?
             + self.attack_outgoing_bonus(attacker)?;
         let attacker_definition = self.def(attacker)?;
@@ -1572,10 +1688,10 @@ impl Engine {
             "currentAttackStrengths: a combat search shot",
         )?;
         let mut returned = 0.0;
-        if let Some(commitment) = commitment {
-            let ability = context.return_source.unwrap_or(commitment.source_ability);
+        if let Some((source_ability, half)) = commitment {
+            let ability = context.return_source.unwrap_or(source_ability);
             let value = self.outgoing_damage(target, ability)?;
-            returned = if commitment.half_contribution == Some(true) {
+            returned = if half {
                 (value / 2.0).ceil()
             } else {
                 value
