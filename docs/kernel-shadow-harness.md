@@ -28,6 +28,7 @@ On Windows PowerShell, set the variables with `$env:B5_KERNEL_SHADOW="1"` and so
 | `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY` | Which gameplay commands also run on the structural engine: a comma-separated list of prompt flows (default `action,aftermath,discard,buy,forfeit-pick,discard-command-order,declare,faction-conflict-target,character-conflict-target,location-conflict-target,any-in-play-conflict-target,race-conflict-target,bluff-target,war-target,faction-pair-conflict-target`: the Action Round, aftermath, Draw Round, Conflict declaration and declaration-target prompts), `all`, or `0` for none. `B5_KERNEL_SHADOW_STRUCTURAL=0` turns it off too. |
 | `B5_KERNEL_SHADOW_INJECT_EVERY` | With injections on, checks every nth injection opportunity of a test file (default 1, every one). |
 | `B5_KERNEL_SHADOW_QUICK` | `1` selects the working-run preset below. A variable set explicitly overrides the preset. |
+| `B5_KERNEL_SHADOW_CPU_PROFILE` | A directory: each test file's worker writes one V8 CPU profile there. Vitest stops its workers before `--cpu-prof` can save, so the setup file takes the profile itself. |
 
 ### Quick runs and gate runs
 
@@ -47,6 +48,16 @@ A gate run uses the defaults, all checks, over the whole suite. Run it seldom: a
 When the variable is unset, `vitest.config.ts` adds no setup file and the suite runs as before. With it set, the test timeout rises to 10 minutes. Shadowing slows every `apply`, so tests with wall-clock budgets can fail under the harness and pass without it: planner tests that hit `PlanningDeadlineExceeded`, and tests that set their own timeout. In the 2026-11-24 full run these were 17 tests in `turn-planning-agent`, `turn-planning-progression`, `benchmark-computer-workers`, `card-weight-matches` and `tune-computer-weights`; all pass unshadowed. A full run takes about an hour.
 
 With the shadow on, `vitest.config.ts` orders test files with `tools/kernel-parity/shadow-sequencer.ts`: files with a duration in `tools/kernel-parity/generated/shadow-file-durations.json` start first, longest first, then the rest in vitest's own order. A file's worker runs it alone, so a long file that starts late stretches the wall time (a 54-file sample on 2026-11-29 ended at 2,188 s where its longest file took 1,641 s). Only the order changes. To refresh the durations, add `--reporter=default --reporter=json --outputFile.json=<report>` to a shadow run and run `node tools/kernel-parity/shadow-file-durations.mjs <report>`.
+
+**Pin timing runs to the performance cores.** On a hybrid CPU (the i7-12700KF: threads 0 to 15 are performance cores, 16 to 19 efficiency cores) Windows on the Balanced plan places vitest workers on efficiency cores, which run about half as fast. The same file and build took 551 s unpinned and 280 s pinned; the 54-file sample took 626 s pinned against 1,624 s. Start vitest from PowerShell and set the affinity before its workers start; they inherit it:
+
+```powershell
+$p = Start-Process cmd.exe -ArgumentList "/c npx vitest run <files> > run.log 2>&1" -NoNewWindow -PassThru
+$p.ProcessorAffinity = [IntPtr]0xFFFF
+$p.WaitForExit()
+```
+
+Per-call probe costs are in each file's `probe` rows (`rustMs`, `tsMs`).
 
 `shadow-summary.mjs` writes `summary.md` and `summary.json` and exits non-zero when an injection check failed, when a loaded state failed the typed-model round trip, or when a state held an array-index object key. To publish the coverage report and method map (phase 1 step 2) from a full run:
 
