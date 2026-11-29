@@ -19,6 +19,7 @@ ENV NODE_ENV=production
 ENV PORT=8787
 ENV MATCH_DB_PATH=/data/matches.sqlite
 ENV REPLAY_DB_PATH=/data/replays.sqlite
+ENV DECK_DB_PATH=/data/decks.sqlite
 ENV AUTH_DB_PATH=/data/accounts.sqlite
 ENV CLIENT_DIST=/app/apps/client/dist
 

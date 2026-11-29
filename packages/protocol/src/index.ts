@@ -12,7 +12,7 @@ export interface ReplaySummary {
   /** Stable recording UUID, preserved across match recovery and replay. */
   id: string; matchId: string; source: "match" | "evaluation" | "lab";
   startedAt: string; updatedAt: string; status: SeatObservation["status"]; lastSequence: number; hasHuman: boolean;
-  players: Array<{ seatId: string; name: string; race: string; controller: "human" | "computer"; deckName: string; deck?: DeckList; computerPlayerId?: string; computerPlayerHash?: string }>;
+  players: Array<{ seatId: string; name: string; race: string; controller: "human" | "computer"; deckName: string; deckSelectionId?: string; deck?: DeckList; computerPlayerId?: string; computerPlayerHash?: string }>;
   manifest: SeatObservation["manifest"]; seed?: number;
   provenance: { cwd: string; argv: string[]; node?: string; frozenSource?: string; frozenHash?: string };
 }
@@ -42,10 +42,43 @@ export interface SessionToken {
   displayName: string;
 }
 
+export interface DeckRecipe {
+  title: string;
+  description: string;
+  race: string;
+  ruleset: string;
+  format: string;
+  designations: string[];
+  requiredPackages: string[];
+  cards: Array<{ printingId: number; count: number }>;
+  ambassador?: number;
+  opening: Array<number | null>;
+  secondaryAmbassador?: number;
+  contextualCards?: ContextualCard[];
+}
+
+export interface DeckDraft {
+  id: string;
+  recipe: DeckRecipe;
+  version: number;
+  publishedVersion?: number;
+  revision?: number;
+  archived?: boolean;
+  bundled?: boolean;
+  updatedAt?: string;
+}
+
+export interface DeckIssue {
+  field: "title" | "race" | "packages" | "cards" | "opening";
+  message: string;
+  printingId?: number;
+}
+
 export interface PracticeDeckSummary {
   id: string;
   title: string;
   race: string;
+  factionLabel?: string;
   description: string;
   cardCount: number;
   ambassadorPrintingId: number;

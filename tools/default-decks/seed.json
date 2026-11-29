@@ -1,5 +1,5 @@
 {
-  "version": 20,
+  "version": 21,
   "retrievedOn": "2026-11-02",
   "sources": [
     {
@@ -51,7 +51,7 @@
       "faction": "Human",
       "race": "Human",
       "title": "Earth Alliance — A Rising Power",
-      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, recruit Human Aides and inexpensive diplomats, then add the stronger Senators and Santiago. Win Affirmation of Power and Test Their Mettle; negotiate Trade Pacts and Alliances when tensions permit. Earth increases qualifying conflict gains, Silver Tongue helps win the important contests, and Diplomatic Advantage improves subsequent draws. A Rising Power supports influence conflicts and turns ready Diplomacy into finishing power. Use Sheridan as an optional Sinclair upgrade, not a prerequisite. Keep the small fleet wing for defense and save event reversal for a decisive opposing play. Win by standard victory; military pressure and mass character damage remain weaknesses. Trade Windfall adds influence once Free Trade is established. Power Brokers lets a character answer an off-ability conflict using his current highest ability, at a cost of one influence rating; Recalled to Service recovers a discarded character. Keep some income independent of trade because Commerce Raiding suspends Free Trade. Keep one Diplomatic Advantage, Diplomatic Corps and Earth. Senator King reinforces Diplomacy; the cheap Picket Fleet replaces a spare Homeworld Fleet. Proxima III reduces Inner Circle promotion costs by two. One Carpe Diem remains for event recovery. Goods and Services restores only the budget for real promotions or fleet repairs, up to Babylon 5 influence; one Emergency Repairs remains for urgent damage. Now He's Ready supplies a free participant promotion, with a later ordinary-influence buyout if permanent promotion is worthwhile. Something in the Air replaces one Popular Support: choose a cooperative low-tension partner for recruitment restorations, and remember the partner also benefits.",
+      "description": "Open with Sinclair, Susan Ivanova, A Rising Power and Not Meant to Be. Build influence toward ten, recruit Human Aides and inexpensive diplomats, then add the stronger Senators and Santiago. Win Affirmation of Power and Test Their Mettle; negotiate Trade Pacts and Alliances when tensions permit. Earth increases qualifying conflict gains, Silver Tongue helps win the important contests, and Diplomatic Advantage improves subsequent draws. A Rising Power supports influence conflicts and turns ready Diplomacy into finishing power. Use Sheridan as an optional Sinclair upgrade, not a prerequisite. Keep the small fleet wing for defense and save event reversal for a decisive opposing play. Win by standard victory; military pressure and mass character damage remain weaknesses. Trade Windfall adds influence once Free Trade is established. Jacob Redway adds 5 Diplomacy to the Senate delegation. Recalled to Service recovers a discarded character. Keep some income independent of trade because Commerce Raiding suspends Free Trade. Keep one Diplomatic Advantage and Earth. Oversight Committee gives Senators +2 Diplomacy, +1 Intrigue and +1 damage resistance. Senator King reinforces Diplomacy; the cheap Picket Fleet replaces a spare Homeworld Fleet. Proxima III reduces Inner Circle promotion costs by two. One Carpe Diem remains for event recovery. Goods and Services restores only the budget for real promotions or fleet repairs, up to Babylon 5 influence; one Emergency Repairs remains for urgent damage. Now He's Ready supplies a free participant promotion, with a later ordinary-influence buyout if permanent promotion is worthwhile. Something in the Air replaces one Popular Support: choose a cooperative low-tension partner for recruitment restorations, and remember the partner also benefits.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -106,11 +106,6 @@
           "name": "Diplomatic Advantage"
         },
         {
-          "printingId": 365,
-          "count": 1,
-          "name": "Diplomatic Corps"
-        },
-        {
           "printingId": 427,
           "count": 1,
           "name": "Earth"
@@ -149,6 +144,11 @@
           "printingId": 661,
           "count": 1,
           "name": "Human Captain"
+        },
+        {
+          "printingId": 726,
+          "count": 1,
+          "name": "Jacob Redway"
         },
         {
           "printingId": 731,
@@ -206,6 +206,11 @@
           "name": "Now He's Ready"
         },
         {
+          "printingId": 1055,
+          "count": 1,
+          "name": "Oversight Committee"
+        },
+        {
           "printingId": 1088,
           "count": 1,
           "name": "Personal Protection"
@@ -219,11 +224,6 @@
           "printingId": 1111,
           "count": 2,
           "name": "Popular Support"
-        },
-        {
-          "printingId": 1116,
-          "count": 1,
-          "name": "Power Brokers"
         },
         {
           "printingId": 1146,
@@ -1922,7 +1922,7 @@
       "faction": "Minbari Home Faction",
       "race": "Minbari",
       "title": "Minbari Home Faction — Warrior Council",
-      "description": "Open with Neroon, a Minbari Captain, Warriors Council and Conscription. Build influence, Warrior Caste leaders and battle fleets. Warriors Council provides early political access; switch to War Footing when ready to field duplicate Limited fleets and keep it as the main military agenda. Alyt Neroon and Shai Alyt Neroon are sequential upgrades for fleet discounts. Personal Growth can find the next eligible replacement after a conflict your faction initiated and won with Neroon participating. Border Raid uses one strong led fleet; Annex Neutral World, Saber Rattling and Show the Colors reward fleet strength. Minbar increases qualifying influence gains. Agents protect against Intrigue, while repairs and event reversal protect the offensive. Win by standard victory through military influence. Avoid sinking early resources into expensive replacements. Gunboat Diplomacy is the main new pressure conflict; commit only when the military margin is credible because failure reverses the influence effects. Limited Strike offers an additional tension-building attack at tension three. One Level the Playing Field broadens defensive participation. Wind Swords reduces sponsorship costs for Minbari fleets and Minbari leaders by two and raises Minbari unrest when sponsored. War Footing permits two, not three, Limited fleets of each identity. Keep two each of the battle fleets and Expeditionary Fleet, but only one Warleader's Fleet. Commit or rotate that fleet before the other racial fleets. Keep it as a host for Shai Alyt Neroon’s stronger sponsorship discount while he leads it. Support Fleet adds Military to other fleets and cannot support or attack itself. Combat Experience develops a participant leader and Recalled to Service recovers a discarded character. Alyt replaces one Support Fleet. Attach it to a Warrior Caste character to supply an additional half-Leadership aid action to a Minbari fleet already led by a Minbari; neutralizing that fleet also neutralizes the aiding character. One Support Fleet remains. Goods and Services replaces one Emergency Repairs to fund promotions or fleet repair, with one Emergency Repairs kept for urgent healing.",
+      "description": "Open with Neroon, a Minbari Captain, Warriors Council and Conscription. Build influence, Warrior Caste leaders and battle fleets. Warriors Council provides early political access; switch to War Footing when ready to field duplicate Limited fleets and keep it as the main military agenda. Alyt Neroon and Shai Alyt Neroon are sequential upgrades for fleet discounts. Personal Growth can find the next eligible replacement after a conflict your faction initiated and won with Neroon participating. Border Raid uses one strong led fleet; Annex Neutral World, Saber Rattling and Show the Colors reward fleet strength. Minbar increases qualifying influence gains. Agents protect against Intrigue, while repairs and event reversal protect the offensive. Win by standard victory through military influence. Avoid sinking early resources into expensive replacements. Gunboat Diplomacy is the main new pressure conflict; commit only when the military margin is credible because failure reverses the influence effects. Limited Strike offers an additional tension-building attack at tension three. One Level the Playing Field broadens defensive participation. Wind Swords reduces sponsorship costs for Minbari fleets and Minbari leaders by two and raises Minbari unrest when sponsored. War Footing permits two, not three, Limited fleets of each identity. Keep two each of the battle fleets and Expeditionary Fleet, but only one Warleader's Fleet. Commit or rotate that fleet before the other racial fleets. Keep it as a host for Shai Alyt Neroon’s stronger sponsorship discount while he leads it. Support Fleet adds Military to other fleets and cannot support or attack itself. Combat Experience develops a participant leader and Recalled to Service recovers a discarded character. Quartermaster makes a Minbari Captain or Deeron an assistant to Neroon. Deeron reduces its sponsorship cost by 3 when it targets him. Goods and Services replaces one Emergency Repairs to fund promotions or fleet repair, with one Emergency Repairs kept for urgent healing.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -1947,11 +1947,6 @@
           "printingId": 67,
           "count": 1,
           "name": "Alyt Neroon"
-        },
-        {
-          "printingId": 68,
-          "count": 1,
-          "name": "Alyt"
         },
         {
           "printingId": 79,
@@ -1987,6 +1982,11 @@
           "printingId": 323,
           "count": 2,
           "name": "Declaration of War"
+        },
+        {
+          "printingId": 332,
+          "count": 1,
+          "name": "Deeron"
         },
         {
           "printingId": 443,
@@ -2064,6 +2064,11 @@
           "name": "Personal Growth"
         },
         {
+          "printingId": 1181,
+          "count": 1,
+          "name": "Quartermaster"
+        },
+        {
           "printingId": 1211,
           "count": 1,
           "name": "Recalled to Service"
@@ -2082,11 +2087,6 @@
           "printingId": 1344,
           "count": 1,
           "name": "Shai Alyt Neroon"
-        },
-        {
-          "printingId": 1345,
-          "count": 1,
-          "name": "Shakat"
         },
         {
           "printingId": 1358,
@@ -2408,7 +2408,7 @@
       "faction": "Narn Home Faction",
       "race": "Narn",
       "title": "Narn Home Faction — Na'Far's Diplomacy",
-      "description": "Open with Na'Far, Narn Aide, A Rising Power and Trade Pact. Look for an eligible low-tension trading partner. Build through ten influence, recruit diplomats and use A Rising Power's five support for income conflicts. Officer Exchange gives influence with a low-tension target, and Test Their Mettle can push down a rival's rating. Aggressive Action can use Diplomacy, returns to hand on success and lets you choose income or a rival's loss. Immortality Serum can net two influence, but any faction can be supported and Military can enter. Narn Homeworld adds influence after qualifying conflict gains, while A Rising Power also turns each ten ready Diplomacy into one power. Use Mary Ann Cramer and Affirmation of Peace to establish or repair diplomatic access. Upgrade to Councilor Na'Far when tensions permit. Use two cheap Picket Fleets and larger defensive fleets to protect the diplomatic board. Trade Windfall rewards Free Trade and Carpe Diem recovers a spent event. Goods and Services and Now He's Ready help build the Inner Circle. Something in the Air helps both players restore spent influence. Keep income routes available when trade is blocked.",
+      "description": "Open with Na'Far, Narn Aide, A Rising Power and Euphrates Treaty. Look for an eligible low-tension partner when you draw Trade Pact. Build through ten influence, recruit diplomats and use A Rising Power's five support for income conflicts. Officer Exchange gives influence with a low-tension target, and Test Their Mettle can push down a rival's rating. Aggressive Action can use Diplomacy, returns to hand on success and lets you choose income or a rival's loss. Target the Narn with Euphrates Treaty to gain influence on a win, with an additional point for every 10 strength in the winning margin. Narn Homeworld adds influence after qualifying conflict gains, while A Rising Power also turns each ten ready Diplomacy into one power. Use Mary Ann Cramer and Affirmation of Peace to establish or repair diplomatic access. Upgrade to Councilor Na'Far when tensions permit. Use two cheap Picket Fleets and larger defensive fleets to protect the diplomatic board. Trade Windfall rewards Free Trade and Carpe Diem recovers a spent event. Goods and Services and Now He's Ready help build the Inner Circle. Something in the Air helps both players restore spent influence. Keep income routes available when trade is blocked.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -2418,7 +2418,7 @@
       "opening": [
         970,
         16,
-        1553
+        462
       ],
       "sourceIds": [
         "r1",
@@ -2485,6 +2485,11 @@
           "name": "Du'Rog"
         },
         {
+          "printingId": 462,
+          "count": 1,
+          "name": "Euphrates Treaty"
+        },
+        {
           "printingId": 561,
           "count": 1,
           "name": "G'Drog"
@@ -2503,11 +2508,6 @@
           "printingId": 652,
           "count": 1,
           "name": "Homeworld Fleet"
-        },
-        {
-          "printingId": 678,
-          "count": 1,
-          "name": "Immortality Serum"
         },
         {
           "printingId": 725,

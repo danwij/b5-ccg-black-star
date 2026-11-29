@@ -17,7 +17,7 @@ export function lobbyMobileLayout(width: number, height: number, actionCount = 0
 
 export function lobbySetupActions(lobby: LobbyView | null, observation: SeatObservation | null) {
   const own=lobby?.seats.find(s=>s.seatId===lobby.you);
-  const deckChoice=own?.controller==='human'?[{id:'human-deck',label:`Your faction: ${lobby?.computerDecks?.find(d=>d.id===own.humanDeckId)?.title??own.race+' starter'} · Change`}]:[];
+  const deckChoice=own?.controller==='human'?[{id:'human-deck',label:`Your deck: ${own.deckTitle??lobby?.computerDecks?.find(d=>d.id===own.humanDeckId)?.title??own.race+' starter'} · Change`}]:[];
   if(lobby && lobby.status==='open' && !lobby.matchId && lobby.capacity!==undefined && lobby.hostSeatId!==lobby.you)return deckChoice;
   if(lobby && lobby.status === "open" && !lobby.matchId && lobby.hostSeatId===lobby.you) return [
     ...deckChoice,
@@ -220,7 +220,7 @@ export class LobbyScreen {
           const measure=new Text({text:title,style:{fontSize:14,fontFamily:"Georgia, serif",wordWrap:true,wordWrapWidth:cardW-60}});
           const bh=Math.max(56,measure.height+24);measure.destroy();
           button(panel,deckId,title,sx+18,sy,cardW-36,bh,false,false,true);sy+=bh+12;
-        }else {const note=label(panel,seat.controller==="human"?"This player chooses their own deck.":lobby.computerDecks?.find(deck=>deck.id===seat.computerDeckId)?.title??"Starter deck",sx+18,sy,cardW-36,14);sy+=note.height+16;}
+        }else {const note=label(panel,seat.controller==="human"?"This player chooses their own deck.":seat.deckTitle??lobby.computerDecks?.find(deck=>deck.id===seat.computerDeckId)?.title??"Starter deck",sx+18,sy,cardW-36,14);sy+=note.height+16;}
         if(seat.controller==="computer"&&host){
           const bw=cardW-36-94-10,title=actions.get(`profile:${seat.seatId}`)??"Change computer version";
           const measure=new Text({text:title,style:{fontSize:14,fontFamily:"Georgia, serif",wordWrap:true,wordWrapWidth:bw-24}});

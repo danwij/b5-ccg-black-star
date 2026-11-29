@@ -86,7 +86,7 @@ export class PracticeSetupScreen {
   private deckBrowser: { side: number; page: number } | undefined;
   private catalog: readonly OwnerCardFace[] = [];
   private deckPageSize = 1;
-  constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string, computerPlayerId?: string) => void; onChange: () => void; onRender?: () => void; onInspect?: (face: OwnerCardFace) => void }) {}
+  constructor(private readonly handlers: { onBack: () => void; onStart: (player: string, computer: string, computerPlayerId?: string) => void; onChange: () => void; onRender?: () => void; onInspect?: (face: OwnerCardFace) => void; onChoose?: (side: number) => void }) {}
 
   setPlayers(players: ComputerPlayerSummary[]): void {
     const selected = this.players[this.playerIndex]?.id;
@@ -134,9 +134,19 @@ export class PracticeSetupScreen {
   }
 
   setDecks(decks: PracticeDeckSummary[]): void {
+    const previous = this.selected.map(index => this.decks[index]?.id);
     this.decks = decks; this.loaded = true;
-    this.selected = [Math.max(0, decks.findIndex(deck => deck.id === "human-diplomacy" && !deck.unavailableReason)),
-      Math.max(0, decks.findIndex(deck => deck.id === "narn-war" && !deck.unavailableReason))];
+    this.selected = ["human-diplomacy", "narn-war"].map((fallback, side) => {
+      const index = decks.findIndex(deck => deck.id === (previous[side] ?? fallback) && !deck.unavailableReason);
+      return previous[side] ? index : Math.max(0, index);
+    });
+  }
+
+  selectDeck(side: number, id: string): void {
+    const index = this.decks.findIndex(deck => deck.id === id && !deck.unavailableReason);
+    if (index < 0) return;
+    this.selected[side] = index;
+    this.handlers.onChange();
   }
 
   getActions(): SetupAction[] { return [...this.actions, ...this.cards.flatMap((card, index): SetupAction[] => card.actionId ? [] : [{
@@ -242,6 +252,7 @@ export class PracticeSetupScreen {
     }
     const [side, direction] = id.split(":");
     const index = side === "player" ? 0 : 1;
+    if (direction === "choose") { this.handlers.onChoose?.(index); return; }
     if (direction === "deck") {
       this.clearHover();
       this.deckBrowser = { side: index, page: 0 };
@@ -393,10 +404,14 @@ export class PracticeSetupScreen {
           y += openingText.height + 12;
           text(content, `${this.contextNote(index)} ${deck.description}`.trim(), detailX, y, detailW, 15);
         }
-      } else text(content, this.loaded ? "No decks available." : "Loading decks…", x, panel.y + 48, w);
+      } else text(content, this.loaded ? this.decks.length ? "Choose a deck for this seat." : "No decks available." : "Loading decks…", x, panel.y + 48, w);
       const side = index === 0 ? "player" : "computer";
       const bw = (panel.w - 40) / 2;
-      if (short) {
+      if (this.handlers.onChoose) {
+        const y = panel.y + panel.h - 48;
+        button(`${side}:choose`, "Choose deck", x, y, bw, this.busy || !this.decks.length);
+        button(`${side}:deck`, "Inspect deck", x + bw + 8, y, bw, !deck?.cards?.length);
+      } else if (short) {
         const y = panel.y + panel.h - 48;
         button(`${side}:deck`, "Inspect full deck", x, y, w - 104, !deck?.cards?.length);
         button(`${side}:previous`, "‹", x + w - 96, y, 44, this.busy || !this.decks.length);

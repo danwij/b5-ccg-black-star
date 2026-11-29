@@ -13,7 +13,7 @@ export function maintenanceNote(status?: ReplayMaintenanceStatus): string {
 }
 
 /** Canvas administration with an invisible keyboard/screen-reader bridge. */
-export function manageAdministration(background: HTMLElement): Promise<void> {
+export function manageAdministration(background: HTMLElement, openDecks?: () => Promise<void>): Promise<void> {
   return new Promise(resolve => {
     const previous = document.activeElement as HTMLElement | null, hidden = background.getAttribute("aria-hidden");
     background.setAttribute("aria-hidden", "true");
@@ -24,10 +24,12 @@ export function manageAdministration(background: HTMLElement): Promise<void> {
     bridge.setAttribute("role", "dialog"); bridge.setAttribute("aria-modal", "true"); bridge.setAttribute("aria-label", "Administration");
     description.setAttribute("aria-live", "polite"); bridge.append(description);
     let done = false, pending = false, scroll = 0, maxScroll = 0, status: ReplayMaintenanceStatus | undefined, error = "";
-    const abort = new AbortController();
+    let activeRequest: AbortController | undefined;
     const controls = [
       { id: "cleanup", label: "Clean up existing recordings" }, { id: "cancel", label: "Cancel cleanup" },
-      { id: "users", label: "Manage users and signup codes" }, { id: "back", label: "Back to menu" },
+      { id: "users", label: "Manage users and signup codes" },
+      ...(openDecks ? [{ id: "decks", label: "Deck library" }] : []),
+      { id: "back", label: "Back to menu" },
     ].map(action => {
       const button = document.createElement("button"); button.textContent = action.label;
       button.onclick = () => { void perform(action.id); };
@@ -41,36 +43,50 @@ export function manageAdministration(background: HTMLElement): Promise<void> {
     });
     let touch: ReturnType<typeof bindTouchTaps>;
     function close() {
-      if (done) return; done = true; clearInterval(timer); abort.abort(); touch.dispose();
+      if (done) return; done = true; clearInterval(timer); activeRequest?.abort(); touch.dispose();
       window.removeEventListener("keydown", key, true); window.removeEventListener("resize", draw);
       window.visualViewport?.removeEventListener("resize", draw); canvas.remove(); bridge.remove();
       if (hidden === null) background.removeAttribute("aria-hidden"); else background.setAttribute("aria-hidden", hidden);
       if (previous?.isConnected) previous.focus({ preventScroll: true }); resolve();
     }
     async function request(path = "/replays/maintenance", method = "GET") {
-      if (done || pending) return;
-      pending = true; draw();
+      const changing = method === "POST";
+      if (done || pending || (!changing && activeRequest)) return;
+      activeRequest?.abort();
+      const controller = new AbortController();
+      activeRequest = controller;
+      if (changing) { pending = true; draw(); }
       try {
-        const response = await fetch(path, { method, signal: abort.signal });
+        const response = await fetch(path, { method, signal: controller.signal });
         const result = await response.json();
         if (!response.ok) throw new Error(result.error ?? "Unable to access recording maintenance.");
-        if (!done) { status = result; error = ""; }
-      } catch (e) { if (!done) error = e instanceof Error ? e.message : "Maintenance request failed."; }
-      finally { pending = false; draw(); }
+        if (!controller.signal.aborted) { status = result; error = ""; }
+      } catch (e) {
+        if (!controller.signal.aborted) error = e instanceof Error ? e.message : "Maintenance request failed.";
+      } finally {
+        if (!controller.signal.aborted) {
+          activeRequest = undefined;
+          pending = false;
+          if (changing || description.textContent !== (error || maintenanceNote(status))) draw();
+        }
+      }
     }
     async function perform(id: string) {
       if (id === "back") { close(); return; }
       const control = controls.find(c => c.id === id); if (done || control?.button.disabled) return;
       if (id === "users") { close(); await manageUsers(); location.reload(); return; }
+      if (id === "decks" && openDecks) { close(); await openDecks(); return; }
       await request(`/replays/maintenance/${id === "cleanup" ? "compact" : "cancel"}`, "POST");
     }
     function draw() {
       if (done) return;
       const width = window.visualViewport?.width ?? window.innerWidth, height = window.visualViewport?.height ?? window.innerHeight;
       const dpr = window.devicePixelRatio || 1, w = Math.min(560, width - 24), x = (width - w) / 2;
-      canvas.width = Math.ceil(width * dpr); canvas.height = Math.ceil(height * dpr);
+      const pixelWidth = Math.ceil(width * dpr), pixelHeight = Math.ceil(height * dpr);
+      if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
+      if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
       canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
-      const ctx = canvas.getContext("2d")!; ctx.scale(dpr, dpr); ctx.fillStyle = "#102018"; ctx.fillRect(0, 0, width, height);
+      const ctx = canvas.getContext("2d")!; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = "#102018"; ctx.fillRect(0, 0, width, height);
       const note = error || maintenanceNote(status);
       if (description.textContent !== note) description.textContent = note;
       ctx.fillStyle = "#f4e7c5"; ctx.font = "bold 26px Georgia"; ctx.fillText("Administration", x + 8, 36 - scroll);

@@ -20,7 +20,7 @@ import { ALTERNATE_FACTION_POWER, CRUSADE_EXPANSION, ENGINE_EDITION, TOURNAMENT_
 import { PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { ChatRoom, parseIceServers } from "./chat-room";
 import type { MatchStore, PersistedLobbySeat } from "./store";
-import { loadDeck, practiceDeckSummaries, createPracticeEngine } from "./practice-decks";
+import { bundledDecks, loadDeck, practiceDeckSummaries, createPracticeEngine, savedOpening, type DeckSource } from "./practice-decks";
 import { advanceTutorial, applyTutorialCommand, createTutorialEngine, tutorialObservation, tutorialView } from "./tutorial";
 import type { MatchAuthority } from "./rust-match-authority";
 
@@ -38,6 +38,7 @@ interface SeatRecord {
   computerPlayerId?: string;
   computerPlayerHash?: string;
   deckName?: string;
+  deckSelectionId?: string;
   acknowledged: boolean;
   deck: DeckList | null;
 }
@@ -86,7 +87,16 @@ export class GameGateway {
     private readonly record?: (engine: Engine, seats: SeatRecord[]) => void,
     private readonly publish?: (projections: GatewayResult["projections"]) => void,
     private readonly computerPlayers = new ComputerPlayerRegistry(),
-    private readonly matchAuthority?: MatchAuthority) {}
+    private readonly matchAuthority?: MatchAuthority, private readonly decks: DeckSource = bundledDecks) {}
+
+  refreshDeckChoices(): void {
+    for (const lobby of this.lobbies.values()) {
+      if (lobby.engine) continue;
+      this.publish?.(lobby.seats.filter(seat => seat.controller === "human").map(seat => ({
+        token: seat.token, message: { type: "lobby", lobby: this.lobbyView(lobby, seat.token) },
+      })));
+    }
+  }
 
   private selectMatchAuthority(engine: Engine): void {
     if (!this.matchAuthority) return;
@@ -178,16 +188,17 @@ export class GameGateway {
         const prepared = createPracticeEngine(message.playerDeckId, message.computerDeckId, message.displayName || session.displayName, randomInt(0x7fffffff),
           (engine, decks) => this.record?.(engine, engine.state.factions.map((faction, index) => ({
             ...faction, token: "", controller: index === 0 ? "human" : "computer", acknowledged: true,
-            deck: decks[index].deck, deckName: decks[index].saved.title,
+            deck: decks[index].deck, deckName: decks[index].saved.title, deckSelectionId: decks[index].saved.id,
             computerPlayerId: index === 1 ? player.definition.id : undefined,
             computerPlayerHash: index === 1 ? player.hash : undefined,
-          }))));
+          }))), this.decks);
         const seats: SeatRecord[] = prepared.setups.map((setup, index) => ({ ...setup,
           token: index === 0 ? session.token : `computer-${randomUUID()}`, controller: index === 0 ? "human" : "computer",
           computerPolicy: index === 1 ? "heuristic" : undefined,
           computerPlayerId: index === 1 ? player.definition.id : undefined,
           computerPlayerHash: index === 1 ? player.hash : undefined,
-          acknowledged: true, deck: prepared.decks[index]!.deck }));
+          acknowledged: true, deck: prepared.decks[index]!.deck, deckName: prepared.decks[index]!.saved.title,
+          deckSelectionId: prepared.decks[index]!.saved.id }));
         const lobby: LobbyRecord = { id: randomUUID(), seats, engine: prepared.engine, matchId: prepared.engine.state.matchId,
           privateCode: null, practice: true, lab: false, chat: new ChatRoom(), voiceMuted: new Map() };
         this.lobbies.set(lobby.id, lobby);
@@ -222,7 +233,7 @@ export class GameGateway {
         const lobby = this.createLobby(
           session.token,
           session.displayName,
-          message.humanDeckId ? loadDeck(message.humanDeckId, []).deck.factionRace : message.race,
+          message.humanDeckId ? loadDeck(message.humanDeckId, [], this.decks).deck.factionRace : message.race,
           message.designations,
           Boolean(message.practice),
           Boolean(message.privateRoom),
@@ -267,11 +278,12 @@ export class GameGateway {
         if (message.addComputerRace || message.addComputerDeckId) {
           if(message.addComputerRace && message.addComputerDeckId)throw new Error("Choose one computer faction deck.");
           if(lobby.seats.length >= (lobby.capacity??2))throw new Error("This table is full.");
-          const claim=message.addComputerDeckId?deckFactionClaim(message.addComputerDeckId):undefined;
+          const claim=message.addComputerDeckId?deckFactionClaim(message.addComputerDeckId,this.decks):undefined;
           const race=claim?.race??assertPlayableRace(message.addComputerRace!);
           const player=this.computerPlayers.get(message.computerPlayerId??DEFAULT_PLAYER_ID);
           const seat:SeatRecord={token:`computer-${randomUUID()}`,seatId:`seat-${Math.max(...lobby.seats.map(s=>Number(s.seatId.slice(5))))+1}`,displayName:`Computer · ${claim?.factionLabel??race}`,race,designations:claim?[...claim.designations]:[],controller:"computer",computerPolicy:"heuristic",computerPlayerId:player.definition.id,computerPlayerHash:player.hash,acknowledged:true,deck:message.addComputerDeckId?null:defaultDeck(race),computerDeckId:message.addComputerDeckId};
-          assertFactionSeat(seat,lobby.seats);
+          assertFactionSeat(seat,lobby.seats,this.decks);
+          seat.deckName = message.addComputerDeckId ? this.decks.get(message.addComputerDeckId)?.title : undefined;
           lobby.seats.push(seat);this.tokenLobby.set(seat.token,lobby.id);
         }
         lobby.manualStart=true;
@@ -302,10 +314,10 @@ export class GameGateway {
         return { direct: [{ type: "error", code: "lobby", message: "This table is full." }], projections: [] };
       }
       try {
-        const selected = message.humanDeckId ? loadDeck(message.humanDeckId, lobby.seats.map(s => s.race)) : undefined;
+        const selected = message.humanDeckId ? loadDeck(message.humanDeckId, lobby.seats.map(s => s.race), this.decks) : undefined;
         const race = assertPlayableRace(selected?.deck.factionRace ?? message.race);
         const designations = normalizeDesignations(selected?.saved.designations??message.designations, PHASE3_SELECTION);
-        assertFactionSeat({race,designations,humanDeckId:message.humanDeckId},lobby.seats);
+        assertFactionSeat({race,designations,humanDeckId:message.humanDeckId},lobby.seats,this.decks);
         lobby.seats.push({
           token: session.token,
           seatId: `seat-${Math.max(0, ...lobby.seats.map(s => Number(s.seatId.slice(5)) || 0)) + 1}`,
@@ -315,6 +327,7 @@ export class GameGateway {
           controller: "human",
           acknowledged: false,
           humanDeckId: message.humanDeckId,
+          deckName: selected?.saved.title,
           deck: null,
         });
       } catch (error) {
@@ -337,7 +350,7 @@ export class GameGateway {
       if (message.type === "acknowledge") seat.acknowledged = true;
       if (message.type === "submitDeck") {
         if (!seat.humanDeckId && !message.deck) return {direct:[{type:"error",code:"lobby",message:"Choose a faction deck before preparing your seat."}],projections:[]};
-        seat.deck = seat.humanDeckId ? seat.deck ?? loadDeck(seat.humanDeckId, lobby.seats.filter(s => s !== seat).map(s => s.race)).deck : message.deck!;
+        seat.deck = seat.humanDeckId ? seat.deck ?? loadDeck(seat.humanDeckId, lobby.seats.filter(s => s !== seat).map(s => s.race), this.decks, true).deck : message.deck!;
       }
       const command = this.lobbyCommand(lobby, message, seat.seatId);
       const result = lobby.engine.apply(seat.seatId, command);
@@ -670,11 +683,12 @@ export class GameGateway {
     humanDeckId?: string,
   ): LobbyRecord {
     if (capacity !== undefined && (!Number.isInteger(capacity) || capacity < 2 || capacity > MAX_MULTIPLAYER_PLAYERS)) throw new Error(`Choose 2–${MAX_MULTIPLAYER_PLAYERS} players.`);
-    const claim=humanDeckId?deckFactionClaim(humanDeckId):undefined;
+    const claim=humanDeckId?deckFactionClaim(humanDeckId,this.decks):undefined;
     const race = assertPlayableRace(claim?.race??raceInput);
     const designations = normalizeDesignations(claim?.designations??designationsInput, PHASE3_SELECTION);
     const seats: SeatRecord[] = [
-      { token, seatId: "seat-1", displayName, race, designations, humanDeckId, controller: "human", acknowledged: false, deck: null },
+      { token, seatId: "seat-1", displayName, race, designations, humanDeckId, controller: "human", acknowledged: false, deck: null,
+        deckName: humanDeckId ? this.decks.get(humanDeckId)?.title : undefined },
     ];
     if (practice) {
       const computerRace = race === "Human" ? "Narn" : "Human";
@@ -711,20 +725,19 @@ export class GameGateway {
   }
 
   private selectFactionDeck(lobby:LobbyRecord,seat:SeatRecord,id:string):void {
-    const claim=deckFactionClaim(id),candidate={...seat,race:claim.race,designations:[...claim.designations],
+    const claim=deckFactionClaim(id,this.decks),candidate={...seat,race:claim.race,designations:[...claim.designations],
       ...(seat.controller==="human"?{humanDeckId:id}:{computerDeckId:id})};
-    loadDeck(id,lobby.seats.filter(other=>other!==seat).map(other=>other.race));
-    assertFactionSeat(candidate,lobby.seats.filter(other=>other!==seat));
-    Object.assign(seat,candidate,{deck:null,openingRecipe:undefined,acknowledged:seat.controller==="computer"});
+    const selected=loadDeck(id,lobby.seats.filter(other=>other!==seat).map(other=>other.race),this.decks);
+    assertFactionSeat(candidate,lobby.seats.filter(other=>other!==seat),this.decks);
+    Object.assign(seat,candidate,{deck:null,deckName:selected.saved.title,openingRecipe:undefined,acknowledged:seat.controller==="computer"});
     if(seat.controller==="computer")seat.displayName=`Computer · ${claim.factionLabel}`;
   }
 
   private ensureEngine(lobby: LobbyRecord): void {
     if (lobby.engine || lobby.seats.length < 2 || lobby.manualStart && !lobby.rosterLocked) return;
-    for(const seat of lobby.seats)assertFactionSeat(seat,lobby.seats.filter(other=>other!==seat));
-    const selectedDecks=lobby.seats.flatMap(seat=>seat.computerDeckId||seat.humanDeckId?[{seat,selected:loadDeck((seat.computerDeckId??seat.humanDeckId)!,lobby.seats.filter(s=>s!==seat).map(s=>s.race))}]:[]);
+    for(const seat of lobby.seats)assertFactionSeat(seat,lobby.seats.filter(other=>other!==seat),this.decks);
+    const selectedDecks=lobby.seats.flatMap(seat=>seat.computerDeckId||seat.humanDeckId?[{seat,selected:loadDeck((seat.computerDeckId??seat.humanDeckId)!,lobby.seats.filter(s=>s!==seat).map(s=>s.race),this.decks,true)}]:[]);
     const manifest = resolvePackages([...new Set([...PHASE3_SELECTION,...selectedDecks.flatMap(d=>d.selected.saved.requiredPackages)])], PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" });
-    for(const {seat,selected} of selectedDecks){seat.designations=normalizeDesignations(selected.saved.designations,PHASE3_SELECTION);seat.deck=selected.deck;seat.openingRecipe={ambassadorDefinitionId:selected.ambassador,otherDefinitionIds:selected.opening,secondaryDefinitionId:selected.secondary};}
     const setups: FactionSetup[] = lobby.seats.map((seat) => ({
       seatId: seat.seatId,
       race: seat.race,
@@ -733,6 +746,26 @@ export class GameGateway {
       displayName: seat.displayName,
     }));
     const matchId = randomUUID();
+    if (selectedDecks.some(({ selected }) => !bundledDecks.get(selected.saved.id))) {
+      const preview = new Engine(matchId, manifest, setups, 11, { catalog: catalogMap() });
+      for (const { seat, selected } of selectedDecks) {
+        function apply(kind: string, args?: Record<string, unknown>) {
+          const result = preview.apply(seat.seatId, { matchId, kind, commandId: `${seat.seatId}-${kind}`, expectedVersion: preview.state.version, args: args ?? {} });
+          if (!result.ok) throw new Error(`${selected.saved.title}: ${result.error?.message ?? "Invalid setup."}`);
+        }
+        apply("acknowledge");
+        apply("submitDeck", { deck: selected.deck });
+        apply("selectOpening", savedOpening(preview, seat.seatId, selected));
+      }
+      if (selectedDecks.some(({ seat }) => !preview.state.openingsSelected[seat.seatId]))
+        throw new Error("The saved decks require an additional setup choice.");
+    }
+    for(const {seat,selected} of selectedDecks){
+      seat.deck = selected.deck;
+      seat.deckName = selected.saved.title;
+      seat.deckSelectionId = selected.saved.id;
+      seat.openingRecipe = {ambassadorDefinitionId:selected.ambassador,otherDefinitionIds:selected.opening,secondaryDefinitionId:selected.secondary};
+    }
     // Production tables get private entropy; the deterministic kernel persists
     // its RNG state so existing snapshots and replays retain their own sequence.
     const engine = new Engine(matchId, manifest, setups, randomInt(0x100000000), { catalog: catalogMap() });
@@ -746,16 +779,15 @@ export class GameGateway {
     for (const seat of lobby.seats) {
       if (seat.controller === "computer") {
         const promptConflictInfluence = seat.openingRecipe?.ambassadorDefinitionId === "owner:1692" &&
-          seat.computerPlayerId && this.computerPlayers.get(seat.computerPlayerId).definition.policy === "turn-planning-0.68.3";
+          seat.computerPlayerId && ["turn-planning-0.68.3", "turn-planning-0.68.4", "turn-planning-0.68.5"].includes(this.computerPlayers.get(seat.computerPlayerId).definition.policy);
         applySetup(seat, "setPreference", { autoDeclineOptional: true, ...(promptConflictInfluence ? { promptConflictInfluence: true } : {}) });
       }
       if (seat.acknowledged) applySetup(seat, "acknowledge");
       if (seat.deck && seat.acknowledged) applySetup(seat, "submitDeck", { deck: seat.deck });
       if (seat.controller === "computer" && seat.deck) {
         const selected=selectedDecks.find(d=>d.seat===seat)?.selected;
-        if(selected){const owned=Object.values(engine.state.instances).filter(c=>c.ownerSeat===seat.seatId&&c.zone==="submitted"),pick=(id:string)=>owned.find(c=>c.definitionId===id)?.id;const ambassadorId=pick(selected.ambassador),otherIds=selected.opening.map(pick),secondaryAmbassadorId=selected.secondary?pick(selected.secondary):undefined;
-          if(!ambassadorId || otherIds.some(id=>!id))throw new Error("Computer opening is unavailable.");
-          const result=engine.apply(seat.seatId,this.makeCommand(engine,"selectOpening",{ambassadorId,otherIds,...(secondaryAmbassadorId?{secondaryAmbassadorId}:{})}));if(!result.ok)throw new Error(result.error?.message??"Invalid computer opening");
+        if(selected){
+          const result=engine.apply(seat.seatId,this.makeCommand(engine,"selectOpening",savedOpening(engine, seat.seatId, selected)));if(!result.ok)throw new Error(result.error?.message??"Invalid computer opening");
         }else this.chooseOpening(engine, seat.seatId, seat.race);
       }
     }
@@ -894,6 +926,7 @@ export class GameGateway {
       computerPlayerHash: seat.computerPlayerHash,
       computerDeckId: seat.computerDeckId,
       humanDeckId: seat.humanDeckId,openingRecipe:seat.openingRecipe,
+      deckSelectionId: seat.deckSelectionId, deckName: seat.deckName, resolvedDeck: seat.deckSelectionId ? seat.deck ?? undefined : undefined,
     }));
     await this.store.save({
       matchId: lobby.matchId,
@@ -960,8 +993,9 @@ export class GameGateway {
       computerPlayerHash: seat.computerPlayerHash,
       computerDeckId: seat.computerDeckId,
       humanDeckId: seat.humanDeckId,openingRecipe:seat.openingRecipe,
+      deckSelectionId: seat.deckSelectionId, deckName: seat.deckName,
       acknowledged: saved.snapshot.acknowledged[seat.seatId] === true,
-      deck: saved.snapshot.submittedDeckLists?.[seat.seatId] ?? null,
+      deck: saved.snapshot.submittedDeckLists?.[seat.seatId] ?? seat.resolvedDeck ?? null,
     }));
     const lobby: LobbyRecord = {
       id: saved.lobbyId,
@@ -969,7 +1003,7 @@ export class GameGateway {
       engine: null,
       matchId: saved.matchId,
       privateCode: saved.privateCode ?? null,
-      practice: seats.some((seat) => seat.controller === "computer"),
+      practice: !saved.privateCode && seats.some((seat) => seat.controller === "computer"),
       lab: false,
       chat: new ChatRoom(),
       voiceMuted: new Map(),
@@ -1035,7 +1069,10 @@ export class GameGateway {
     return {
       lobbyId: lobby.id,
       computerPlayers: !lobby.engine ? this.computerPlayers.list().map(p=>({id:p.id,title:p.title})) : undefined,
-      computerDecks: !lobby.engine ? practiceDeckSummaries().filter(d=>!d.unavailableReason).map(d=>({id:d.id,title:d.title,race:d.race,factionKey:deckFactionClaim(d.id).factionKey,factionLabel:deckFactionClaim(d.id).factionLabel})) : undefined,
+      computerDecks: !lobby.engine ? practiceDeckSummaries(this.decks).filter(d=>!d.unavailableReason).map(d=>{
+        const claim=deckFactionClaim(d.id,this.decks);
+        return {id:d.id,title:d.title,race:d.race,factionKey:claim.factionKey,factionLabel:claim.factionLabel};
+      }) : undefined,
       capacity:lobby.capacity??lobby.seats.length,hostSeatId:lobby.seats[0]?.seatId,rosterLocked:Boolean(lobby.engine),
       status: lobby.engine?.state.status === "finished" ? "finished" : lobby.engine?.state.status === "playing" ? "playing" : "open",
       matchId: lobby.matchId,
@@ -1056,12 +1093,12 @@ export class GameGateway {
         seatId: seat.seatId,
         displayName: seat.displayName,
         race: seat.race,
-        factionKey:seatFactionClaim(seat).factionKey,factionLabel:seatFactionClaim(seat).factionLabel,
+        factionKey:seatFactionClaim(seat,this.decks).factionKey,factionLabel:seatFactionClaim(seat,this.decks).factionLabel,
         designations: seat.designations,
         deckReady: lobby.engine ? Boolean(lobby.engine.state.decksSubmitted[seat.seatId]) : Boolean(seat.deck || seat.humanDeckId),
         acknowledged: Boolean(lobby.engine?.state.acknowledged[seat.seatId]),
         controller: seat.controller,
-        computerDeckId: seat.computerDeckId,deckTitle: seat.computerDeckId,
+        computerDeckId: seat.computerDeckId,deckTitle: seat.controller==="computer"||seat.token===token ? seat.deckName : undefined,
         humanDeckId:seat.token===token?seat.humanDeckId:undefined,openingRecipe:seat.token===token?seat.openingRecipe:undefined,
         computerPlayerId: seat.computerPlayerId,
         computerPlayerTitle: seat.computerPlayerId ? this.computerPlayers.get(seat.computerPlayerId, seat.computerPlayerHash).definition.title : undefined,

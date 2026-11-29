@@ -4,7 +4,8 @@ export function httpPermission(path: string, method: string): "public" | "user" 
   if (["/auth/me", "/auth/login", "/auth/signup"].includes(path)) return "public";
   if ((method === "GET" || method === "HEAD") && (["/", "/login", "/signup", "/index.html", "/health", "/favicon.ico"].includes(path) || path.startsWith("/assets/"))) return "public";
   if (path === "/lab" || path.startsWith("/lab/") || path === "/replays" || path.startsWith("/replays/") ||
-      path === "/auth/users" || path === "/auth/codes" || path.startsWith("/auth/codes/")) return "admin";
+      path === "/auth/users" || path === "/auth/codes" || path.startsWith("/auth/codes/") ||
+      path === "/admin/decks" || path.startsWith("/admin/decks/")) return "admin";
   // New application endpoints require login unless deliberately made public above.
   return "user";
 }
