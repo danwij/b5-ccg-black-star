@@ -2408,7 +2408,7 @@
       "faction": "Narn Home Faction",
       "race": "Narn",
       "title": "Narn Home Faction — Na'Far's Diplomacy",
-      "description": "Open with Na'Far, Narn Aide, A Rising Power and Trade Pact. Look for an eligible low-tension trading partner. Build through ten influence, recruit diplomats and use A Rising Power's five support for income conflicts. Officer Exchange gives influence with a low-tension target, and Test Their Mettle can push down a rival's rating. Aggressive Action can use Diplomacy, returns to hand on success and lets you choose income or a rival's loss. Immortality Serum can net two influence, but any faction can be supported and Military can enter. Narn Homeworld adds influence after qualifying conflict gains, while A Rising Power also turns each ten ready Diplomacy into one power. Use Mary Ann Cramer and Affirmation of Peace to establish or repair diplomatic access. Upgrade to Councilor Na'Far when tensions permit. Use two cheap Picket Fleets and larger defensive fleets to protect the diplomatic board. Trade Windfall rewards Free Trade and Carpe Diem recovers a spent event. Goods and Services and Now He's Ready help build the Inner Circle. Something in the Air helps both players restore spent influence. Keep income routes available when trade is blocked.",
+      "description": "Open with Na'Far, Narn Aide, A Rising Power and Trade Pact. Look for an eligible low-tension trading partner. Build through ten influence, recruit diplomats and use A Rising Power's five support for income conflicts. Officer Exchange gives influence with a low-tension target, and Test Their Mettle can push down a rival's rating. Aggressive Action can use Diplomacy, returns to hand on success and lets you choose income or a rival's loss. Target the Narn with Euphrates Treaty to gain influence on a win, with an additional point for every 10 strength in the winning margin. Narn Homeworld adds influence after qualifying conflict gains, while A Rising Power also turns each ten ready Diplomacy into one power. Use Mary Ann Cramer and Affirmation of Peace to establish or repair diplomatic access. Upgrade to Councilor Na'Far when tensions permit. Use two cheap Picket Fleets and larger defensive fleets to protect the diplomatic board. Trade Windfall rewards Free Trade and Carpe Diem recovers a spent event. Goods and Services and Now He's Ready help build the Inner Circle. Something in the Air helps both players restore spent influence. Keep income routes available when trade is blocked.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [
@@ -2485,6 +2485,11 @@
           "name": "Du'Rog"
         },
         {
+          "printingId": 462,
+          "count": 1,
+          "name": "Euphrates Treaty"
+        },
+        {
           "printingId": 561,
           "count": 1,
           "name": "G'Drog"
@@ -2503,11 +2508,6 @@
           "printingId": 652,
           "count": 1,
           "name": "Homeworld Fleet"
-        },
-        {
-          "printingId": 678,
-          "count": 1,
-          "name": "Immortality Serum"
         },
         {
           "printingId": 725,
