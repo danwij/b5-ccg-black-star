@@ -330,7 +330,7 @@ impl ResidentMatch {
         {
             return Some(id);
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         instances.iter().find_map(|(id, card)| {
             let definition = catalog.get(card["definitionId"].as_str()?)?;
             (card["controllerSeat"] == actor
@@ -364,7 +364,7 @@ impl ResidentMatch {
             return Some(Vec::new());
         }
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let conflicts = self.snapshot["conflicts"].as_array()?;
         let instances = self.snapshot["instances"].as_object()?;
         let mut result = Vec::new();
@@ -487,7 +487,7 @@ impl ResidentMatch {
         let mut keys = vec![identity];
         let rules = builtin_rules().ok()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        for candidate in self.event_catalog.as_ref()?.values() {
+        for candidate in self.event_catalog.as_deref()?.values() {
             let behavior = candidate["behaviorRefsByRuleset"][ruleset]
                 .as_str()
                 .and_then(|id| rules.resolve_behavior(id));
@@ -662,7 +662,7 @@ impl ResidentMatch {
             return Some(None);
         }
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         for entry in commitments
             .iter()
             .filter(|entry| entry["seatId"] == actor && entry["role"] != "leader")
@@ -1251,7 +1251,7 @@ impl ResidentMatch {
                     self.write_basic_aftermath_prompt(cursor, serial, prompt);
                     return Ok(true);
                 }
-                let definition = self.event_catalog.as_ref().and_then(|catalog| {
+                let definition = self.event_catalog.as_deref().and_then(|catalog| {
                     catalog.get(self.snapshot["instances"][id]["definitionId"].as_str()?)
                 });
                 let mark_rule = definition.and_then(|definition| {
@@ -1394,7 +1394,7 @@ impl ResidentMatch {
         let events = self.snapshot["events"].as_array()?;
         let instances = self.snapshot["instances"].as_object()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let mut receipts = Vec::new();
         for play in plays {
             let definition = catalog.get(play["definitionId"].as_str()?)?;
@@ -1641,7 +1641,7 @@ impl ResidentMatch {
         if plays.is_empty() {
             return Some(Vec::new());
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let mut history = Vec::new();
         for play in plays {

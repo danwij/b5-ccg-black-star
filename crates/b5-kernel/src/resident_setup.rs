@@ -1271,7 +1271,7 @@ impl ResidentMatch {
                             }
                             Some("removed") if card["entryGeneration"] == 1 && removed_turn.is_some() => {
                                 let removal_turn = removed_turn.unwrap_or_default();
-                                let Some(definition) = self.event_catalog.as_ref().and_then(|catalog| catalog.get(definition)) else {
+                                let Some(definition) = self.event_catalog.as_deref().and_then(|catalog| catalog.get(definition)) else {
                                     return false;
                                 };
                                 expected["zone"] = "removed".into();
@@ -2015,7 +2015,7 @@ impl ResidentMatch {
             return Some(());
         }
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         for (seat, id) in hosts {
             let id = id.as_str()?;
             let pile = piles.get(seat)?.as_array()?;

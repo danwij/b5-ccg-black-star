@@ -549,7 +549,7 @@ impl ResidentMatch {
         };
         let marked = self.snapshot["instances"][card]["definitionId"]
             .as_str()
-            .and_then(|id| self.event_catalog.as_ref()?.get(id))
+            .and_then(|id| self.event_catalog.as_deref()?.get(id))
             .is_some_and(gambler_marks_seen);
         let gambler = &mut self.snapshot["factions"][seat]["roundGambler"];
         let count = gambler["cardsDrawn"]
@@ -898,7 +898,7 @@ impl ResidentMatch {
             seat,
             &args,
             self.snapshot["instances"].as_object()?,
-            self.event_catalog.as_ref()?,
+            self.event_catalog.as_deref()?,
             self.snapshot["manifest"]["rulesetId"].as_str()?,
             self.snapshot["sinclairAssumedReplaced"] == true,
         );

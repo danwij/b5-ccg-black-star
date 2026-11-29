@@ -79,7 +79,7 @@ impl ResidentMatch {
             .as_str()?;
         let identity = self.vote_question_identity(source, true)?;
         let instances = self.snapshot["instances"].as_object()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let labeled = |id: &str| {
             let definition = instances.get(id)?["definitionId"].as_str()?;
             Some(json!({"id":id,"label":catalog.get(definition)?["name"].as_str()?}))

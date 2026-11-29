@@ -278,7 +278,7 @@ impl ResidentMatch {
                 promotions: Vec::new(),
             });
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let rules = builtin_rules().ok()?;
         let instances = self.snapshot["instances"].as_object()?;

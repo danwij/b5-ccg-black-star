@@ -269,7 +269,7 @@ impl ResidentMatch {
         let instances = self.snapshot["instances"]
             .as_object()
             .expect("validated instances");
-        let catalog = self.event_catalog.as_ref().expect("validated catalog");
+        let catalog = self.event_catalog.as_deref().expect("validated catalog");
         let ruleset = self.snapshot["manifest"]["rulesetId"]
             .as_str()
             .expect("validated ruleset");
@@ -597,7 +597,7 @@ impl ResidentMatch {
                     return Some(0);
                 }
                 let ruleset = ruleset?;
-                let catalog = self.event_catalog.as_ref()?;
+                let catalog = self.event_catalog.as_deref()?;
                 let seat_id = seat["seatId"].as_str()?;
                 self.snapshot["instances"]
                     .as_object()?
@@ -1431,7 +1431,7 @@ impl ResidentMatch {
         random: &mut MatchRandom,
         (opening_sequence, first_serial): (u64, u64),
     ) -> Result<StartPlan, KernelError> {
-        let Some(catalog) = self.event_catalog.as_ref() else {
+        let Some(catalog) = self.event_catalog.as_deref() else {
             return Ok(StartPlan::Unsupported);
         };
         let seats = self.snapshot["factions"]
@@ -1639,7 +1639,7 @@ impl ResidentMatch {
         ) {
             return Ok(Some(Vec::new()));
         }
-        let Some(catalog) = self.event_catalog.as_ref() else {
+        let Some(catalog) = self.event_catalog.as_deref() else {
             return Ok(None);
         };
         let Some(ruleset) = self.snapshot["manifest"]["rulesetId"].as_str() else {

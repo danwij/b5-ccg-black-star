@@ -184,7 +184,8 @@ pub enum Admission {
 pub struct ResidentMatch {
     snapshot: Value,
     version: u64,
-    event_catalog: Option<Map<String, Value>>,
+    /// The registered catalog, shared by every match opened on it (about 3 MB as JSON).
+    event_catalog: Option<std::sync::Arc<Map<String, Value>>>,
     deck_catalog_order: Option<HashMap<String, usize>>,
     sinclair_identity_keys: Option<Vec<String>>,
     discard_execution: Option<resident_discard_order::DiscardExecution>,

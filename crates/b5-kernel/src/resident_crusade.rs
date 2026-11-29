@@ -88,7 +88,7 @@ impl ResidentMatch {
                 .find(|seat| seat["seatId"] == actor)?;
             let name = seat["displayName"].as_str()?;
             let summary = format!("{name} draws from the Crusade pile.");
-            let catalog = self.event_catalog.as_ref()?;
+            let catalog = self.event_catalog.as_deref()?;
             let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
             let keyword =
                 basic_crusade_host(catalog.get(host_card["definitionId"].as_str()?)?, ruleset)?;

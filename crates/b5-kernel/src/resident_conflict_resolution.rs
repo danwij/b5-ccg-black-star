@@ -1527,7 +1527,7 @@ impl ResidentMatch {
         kind: ConflictConversion,
     ) -> Option<bool> {
         let (definition, _) = self.basic_conflict_card_behavior(source)?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         Some(snapshot["instances"].as_object()?.iter().any(|(id, card)| {
             id != source
                 && matches!(
@@ -1703,7 +1703,7 @@ impl ResidentMatch {
             return None;
         };
         let (definition, _) = self.basic_conflict_card_behavior(&source)?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let host = catalog.get(self.snapshot["instances"][&target]["definitionId"].as_str()?)?;
         let message = format!(
             "{} becomes an enhancement on {}.",
@@ -2320,7 +2320,7 @@ impl ResidentMatch {
     }
 
     fn supports_conflict_influence_loss_policies(&self) -> Option<bool> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
         let rules = builtin_rules().ok()?;
         for card in self.snapshot["instances"]
@@ -3303,7 +3303,7 @@ impl ResidentMatch {
 
     fn clean_canceled_conflict(&self, conflict: &mut Value) -> Option<()> {
         if conflict.get("fleetSupportEntries").is_none() {
-            let catalog = self.event_catalog.as_ref()?;
+            let catalog = self.event_catalog.as_deref()?;
             let fleet_support: Vec<_> = conflict["commitments"]
                 .as_array()?
                 .iter()

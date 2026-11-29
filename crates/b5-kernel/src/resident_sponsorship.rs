@@ -52,7 +52,7 @@ impl ResidentMatch {
             .iter()
             .find(|seat| seat["seatId"] == owner)?;
         let definition_id = card["definitionId"].as_str()?;
-        let definition = self.event_catalog.as_ref()?.get(definition_id)?;
+        let definition = self.event_catalog.as_deref()?.get(definition_id)?;
         let cost = basic_sponsorship_cost(
             definition,
             self.snapshot["manifest"]["rulesetId"].as_str()?,
@@ -281,7 +281,7 @@ impl ResidentMatch {
         if card.get("uncontrolledGlobal") != original.get("uncontrolledGlobal") {
             return None;
         }
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let original_definition = catalog.get(original["definitionId"].as_str()?)?;
         let name = definition["name"].as_str()?;
         let host_name = original_definition["name"].as_str()?;
@@ -800,7 +800,7 @@ impl ResidentMatch {
         let (record, serial) = self.basic_isa_sponsorship(id, card)?;
         let sequence = record["sequence"].as_u64()?;
         let turn = card["sponsoredAtTurn"].as_u64()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let instances = self.snapshot["instances"].as_object()?;
         let mut fellow_fleets = 0u64;
         for prior in self.snapshot["ongoingSponsorships"].as_array()? {
@@ -915,7 +915,7 @@ impl ResidentMatch {
             return Some(None);
         }
         let ruleset = self.snapshot["manifest"]["rulesetId"].as_str()?;
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         for (id, card) in self.snapshot["instances"].as_object()? {
             if card["controllerSeat"] != actor || card["lastEntryMethod"] != "sponsor" {
                 continue;

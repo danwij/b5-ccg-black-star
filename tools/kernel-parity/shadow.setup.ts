@@ -511,6 +511,15 @@ if (setting) {
   };
 
   const original = Engine.prototype.apply;
+  // Planners budget wall time, so hide the harness's own work from performance.now(): the shadow
+  // must not change which plan a deadline-bound search picks. Engine time stays on the clock.
+  const realNow = performance.now.bind(performance);
+  let harnessMs = 0, engineMs = 0;
+  performance.now = () => realNow() - harnessMs;
+  const engineApply = (engine: Engine, actor: string, command: MatchCommand): CommandResult => {
+    const started = realNow();
+    try { return original.call(engine, actor, command); } finally { engineMs += realNow() - started; }
+  };
   let depth = 0;
   const prototype = Engine.prototype as unknown as Record<string, unknown>;
 
@@ -574,7 +583,9 @@ if (setting) {
   Engine.prototype.apply = function (this: Engine, actor: string, command: MatchCommand): CommandResult {
     if (depth > 0) return original.call(this, actor, command);
     quiet += 1;
-    try { return shadowApply.call(this, actor, command); } finally { quiet -= 1; }
+    const started = realNow();
+    engineMs = 0;
+    try { return shadowApply.call(this, actor, command); } finally { quiet -= 1; harnessMs += realNow() - started - engineMs; }
   };
 
   // Runs with `quiet` raised: engine calls the harness makes are not fixture calls.
@@ -595,7 +606,7 @@ if (setting) {
       session.synced = false;
       depth += 1;
       quiet -= 1;
-      try { return original.call(this, actor, command); } finally { depth -= 1; quiet += 1; }
+      try { return engineApply(this, actor, command); } finally { depth -= 1; quiet += 1; }
     }
 
     const beforeText = JSON.stringify(this.snapshot());
@@ -627,7 +638,7 @@ if (setting) {
     quiet -= 1;
     recording = footprint;
     try {
-      result = original.call(this, actor, command);
+      result = engineApply(this, actor, command);
     } catch (error) {
       session.synced = false;
       session.lastText = undefined;
@@ -787,6 +798,7 @@ if (setting) {
 
   afterAll(() => {
     Engine.prototype.apply = original;
+    performance.now = realNow;
     for (const [method, implementation] of unwrapped) prototype[method] = implementation;
     const name = `${process.pid}-${Date.now()}-${basename(testFile()).replace(/[^\w.-]/g, "_")}.jsonl`;
     const file = relative(repository, testFile()).replace(/\\/g, "/");

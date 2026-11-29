@@ -1331,7 +1331,7 @@ impl ResidentMatch {
                 } else {
                     card["zone"].as_str()?
                 };
-                let definition = self.event_catalog.as_ref()?.get(card["definitionId"].as_str()?)?;
+                let definition = self.event_catalog.as_deref()?.get(card["definitionId"].as_str()?)?;
                 if card["normalDamage"] != 0 || card["severeDamage"] != 0 {
                     return None;
                 }

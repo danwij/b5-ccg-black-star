@@ -525,7 +525,7 @@ impl ResidentMatch {
         }
         let sequence = self.next_event_sequence()?;
         if flow == "tualakh-ability" {
-            let Some(name) = self.event_catalog.as_ref().and_then(|catalog| {
+            let Some(name) = self.event_catalog.as_deref().and_then(|catalog| {
                 let id = self.snapshot["instances"][&target]["definitionId"].as_str()?;
                 catalog.get(id)?["name"].as_str().map(str::to_owned)
             }) else {
@@ -1142,7 +1142,7 @@ impl ResidentMatch {
             .filter_map(|card| card["chosenSponsorshipRace"].as_str())
             .collect();
         let mut races = BTreeSet::new();
-        for definition in self.event_catalog.as_ref()?.values() {
+        for definition in self.event_catalog.as_deref()?.values() {
             let Some(race) = definition["printedRace"].as_str() else {
                 continue;
             };
@@ -1206,7 +1206,7 @@ mod tests {
         }))?;
         let mut catalog = serde_json::Map::new();
         catalog.insert("owner:1569".into(), definition);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let prompt = table
             .keep_ability_prompt("a", "card", 4, 9)
             .ok_or(KernelError::InvalidSnapshot("tualakh prompt"))?;
@@ -1264,7 +1264,7 @@ mod tests {
             json!({"name":"Host","primaryType":"character","printedAbilities":{"diplomacy":4,"intrigue":4,"psi":0,"leadership":1}}),
         );
         catalog.insert("spoo".into(), definition);
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let followup = table.prepare_entry_followup("a", "spoo", 3, 8);
         let EntryFollowup::Prompt(prompt) = followup else {
             return Err(KernelError::InvalidSnapshot("spoo prompt"));
@@ -1311,7 +1311,7 @@ mod tests {
             "minbari".into(),
             json!({"name":"Lennier","primaryType":"character","printedRace":"Minbari"}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let narn = table
             .event_catalog
             .as_ref()
@@ -1364,7 +1364,7 @@ mod tests {
             "attacker".into(),
             json!({"name":"Attacker","primaryType":"character","printedAbilities":{"diplomacy":3,"intrigue":2,"leadership":0,"military":0,"psi":0}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         table.snapshot["instances"]["attacker"] = json!({
             "id":"attacker","definitionId":"attacker","controllerSeat":"a","zone":"innerCircle",
             "continuous":[],"normalDamage":0,"neutralized":false,"faceDown":false,"entryGeneration":2
@@ -1419,7 +1419,7 @@ mod tests {
                 "undefinedInfluenceCost":false,"startingAmbassador":false,
                 "behaviorRefsByRuleset":{"published-original-v1":null}}),
         );
-        table.event_catalog = Some(catalog);
+        table.event_catalog = Some(catalog.into());
         let prompt = table
             .typed_participation_prompt("a", "support:card:c", 2, 5)
             .ok_or(KernelError::InvalidSnapshot("participation prompt"))?;

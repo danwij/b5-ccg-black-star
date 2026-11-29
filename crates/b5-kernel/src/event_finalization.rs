@@ -11,7 +11,11 @@ pub(crate) struct EventPlayUpdate {
 impl ResidentMatch {
     /// Install the same trusted definition lookup a TypeScript engine receives.
     /// An explicit empty lookup models a catalog with no matching definitions.
-    pub fn with_event_catalog(mut self, catalog: Map<String, Value>) -> Result<Self, KernelError> {
+    pub fn with_event_catalog(
+        mut self,
+        catalog: impl Into<std::sync::Arc<Map<String, Value>>>,
+    ) -> Result<Self, KernelError> {
+        let catalog = catalog.into();
         if catalog.iter().any(|(id, definition)| {
             id.is_empty() || !definition.is_object() || definition["id"] != id.as_str()
         }) {

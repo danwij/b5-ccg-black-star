@@ -90,7 +90,7 @@ impl ResidentMatch {
         discarding: Option<&str>,
         returns_to_hand: impl Fn(&str) -> bool,
     ) -> Option<Value> {
-        let catalog = self.event_catalog.as_ref()?;
+        let catalog = self.event_catalog.as_deref()?;
         let factions = self.snapshot["factions"].as_array()?;
         let name = factions.iter().find(|seat| seat["seatId"] == actor)?["displayName"].as_str()?;
         let mut options = vec![json!({"id":"none","label":"Done discarding"})];
