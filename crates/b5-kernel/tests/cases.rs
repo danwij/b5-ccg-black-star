@@ -1,0 +1,785 @@
+//! Rust harness for engine case files (`packages/rules-fixtures/cases`, see `VOCABULARY.md` there and
+//! `docs/conformance-cases-plan.md`). Runs every case test on the structural engine. A step Rust
+//! cannot run yet (an untranslated engine path, a seat view, a TypeScript-only helper) makes the test
+//! `unsupported`; that is coverage, not a failure. A failed expectation or step fails the test.
+//! Needs `packages/rules-fixtures/cases/generated/catalog.json` (`npm run cases:bases`). The report goes
+//! to `packages/rules-fixtures/cases/generated/rust-cases.json`.
+#![forbid(unsafe_code)]
+
+use b5_kernel::engine::content::Content;
+use b5_kernel::engine::error::EngineError;
+use b5_kernel::engine::{Engine, NativeOffers, probe};
+use b5_kernel::model::{MatchCommand, MatchState};
+use serde_json::{Map, Value, json};
+use std::collections::{BTreeMap, HashMap};
+use std::error::Error;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+type Fallible<T> = Result<T, Box<dyn Error>>;
+
+/// Why a test stopped before its end.
+enum Stop {
+    Unsupported(String),
+    Failed(String),
+}
+
+impl<E: Error> From<E> for Stop {
+    fn from(error: E) -> Self {
+        Self::Failed(error.to_string())
+    }
+}
+
+type Step<T> = Result<T, Stop>;
+
+fn failed<T>(message: impl Into<String>) -> Step<T> {
+    Err(Stop::Failed(message.into()))
+}
+
+fn unsupported<T>(message: impl Into<String>) -> Step<T> {
+    Err(Stop::Unsupported(message.into()))
+}
+
+fn cases_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/rules-fixtures/cases")
+}
+
+/// `a.b[3][-1][key=value]` into segments; brackets keep their brackets.
+fn segments(path: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut current = String::new();
+    let mut chars = path.chars();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '.' => {
+                if !current.is_empty() {
+                    out.push(std::mem::take(&mut current));
+                }
+            }
+            '[' => {
+                if !current.is_empty() {
+                    out.push(std::mem::take(&mut current));
+                }
+                let mut inner = String::from("[");
+                for next in chars.by_ref() {
+                    inner.push(next);
+                    if next == ']' {
+                        break;
+                    }
+                }
+                out.push(inner);
+            }
+            other => current.push(other),
+        }
+    }
+    if !current.is_empty() {
+        out.push(current);
+    }
+    out
+}
+
+fn as_text(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::Array(_) | Value::Object(_)) => other.to_string(),
+    }
+}
+
+/// The position a segment names in `value`: an object key or an array index.
+enum Position {
+    Key(String),
+    Index(usize),
+}
+
+fn position(value: &Value, segment: &str) -> Option<Position> {
+    if let Some(inner) = segment.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
+        let items = value.as_array()?;
+        if let Ok(index) = inner.parse::<i64>() {
+            let length = i64::try_from(items.len()).ok()?;
+            let resolved = if index < 0 { length.checked_add(index)? } else { index };
+            return usize::try_from(resolved).ok().map(Position::Index);
+        }
+        let (key, wanted) = inner.split_once('=')?;
+        return items
+            .iter()
+            .position(|item| item.get(key).is_some_and(|found| as_text(found) == wanted))
+            .map(Position::Index);
+    }
+    Some(Position::Key(segment.to_owned()))
+}
+
+fn descend<'a>(value: &'a Value, segment: &str) -> Option<&'a Value> {
+    match position(value, segment)? {
+        Position::Key(key) => value.get(key),
+        Position::Index(index) => value.get(index),
+    }
+}
+
+fn descend_mut<'a>(value: &'a mut Value, segment: &str) -> Option<&'a mut Value> {
+    match position(value, segment)? {
+        Position::Key(key) => value.get_mut(key),
+        Position::Index(index) => value.get_mut(index),
+    }
+}
+
+/// JavaScript-style deep equality on JSON: numbers by value, object keys in any order.
+fn same(left: &Value, right: &Value) -> bool {
+    match (left, right) {
+        (Value::Number(a), Value::Number(b)) => a.as_f64() == b.as_f64(),
+        (Value::Array(a), Value::Array(b)) => a.len() == b.len() && a.iter().zip(b).all(|(x, y)| same(x, y)),
+        (Value::Object(a), Value::Object(b)) => {
+            let present = |map: &Map<String, Value>| map.iter().filter(|(_, item)| !item.is_null()).count();
+            present(a) == present(b)
+                && a.iter().all(|(key, item)| item.is_null() || b.get(key).is_some_and(|other| same(item, other)))
+        }
+        _ => left == right,
+    }
+}
+
+/// `toMatchObject`: every key of `expected` matches, recursively.
+fn partial(actual: &Value, expected: &Value) -> bool {
+    // Matchers inside expected values (vocabulary v0.1). `$matches` patterns with regex syntax are
+    // refused before this point (see `regex_matcher`).
+    if let Some(needle) = expected.get("$includes").and_then(Value::as_str) {
+        return actual.as_str().is_some_and(|text| text.contains(needle));
+    }
+    if let Some(pattern) = expected.get("$matches").and_then(Value::as_str) {
+        return actual.as_str().is_some_and(|text| text.contains(pattern));
+    }
+    match expected {
+        Value::Array(items) => actual
+            .as_array()
+            .is_some_and(|found| found.len() == items.len() && items.iter().zip(found).all(|(want, got)| partial(got, want))),
+        Value::Object(fields) => fields
+            .iter()
+            .all(|(key, want)| actual.get(key).is_some_and(|got| partial(got, want)) || (want.is_null() && actual.get(key).is_none())),
+        other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_)) => same(actual, other),
+    }
+}
+
+/// A `$matches` matcher whose pattern needs real regex support, which the Rust harness lacks.
+fn regex_matcher(value: &Value) -> Option<String> {
+    match value {
+        Value::Object(fields) => fields
+            .get("$matches")
+            .and_then(Value::as_str)
+            .filter(|pattern| pattern.chars().any(|ch| "\\^$.|?*+()[]{}".contains(ch)))
+            .map(str::to_owned)
+            .or_else(|| fields.values().find_map(regex_matcher)),
+        Value::Array(items) => items.iter().find_map(regex_matcher),
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => None,
+    }
+}
+
+/// True when some object at any depth of `value` has `key`.
+fn has_key_deep(value: &Value, key: &str) -> bool {
+    match value {
+        Value::Object(fields) => fields.contains_key(key) || fields.values().any(|item| has_key_deep(item, key)),
+        Value::Array(items) => items.iter().any(|item| has_key_deep(item, key)),
+        Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => false,
+    }
+}
+
+/// Case-insensitive match for patterns without regex syntax; others are not supported in Rust yet.
+fn text_matches(pattern: &str, text: &str, ignore_case: bool) -> Step<bool> {
+    if pattern.chars().any(|ch| "\\^$.|?*+()[]{}".contains(ch)) {
+        return unsupported(format!("regex pattern /{pattern}/"));
+    }
+    Ok(if ignore_case {
+        text.to_lowercase().contains(&pattern.to_lowercase())
+    } else {
+        text.contains(pattern)
+    })
+}
+
+struct Slot {
+    state: Value,
+    catalog: Arc<Map<String, Value>>,
+    content: Option<Arc<Content>>,
+    offers: NativeOffers,
+}
+
+struct Shared {
+    reference: Arc<Map<String, Value>>,
+    bases: HashMap<String, Arc<Value>>,
+    contents: HashMap<String, Arc<Content>>,
+}
+
+impl Shared {
+    fn base(&mut self, name: &str) -> Fallible<Arc<Value>> {
+        if let Some(base) = self.bases.get(name) {
+            return Ok(base.clone());
+        }
+        let text = std::fs::read_to_string(cases_dir().join("bases").join(format!("{name}.json")))?;
+        let base = Arc::new(serde_json::from_str::<Value>(&text)?);
+        self.bases.insert(name.to_owned(), base.clone());
+        Ok(base)
+    }
+}
+
+struct Run<'s> {
+    shared: &'s mut Shared,
+    slots: HashMap<String, Slot>,
+    current: String,
+    bindings: HashMap<String, Value>,
+    saved: HashMap<String, Value>,
+    result: Value,
+    serial: u64,
+    expectations: Vec<(usize, Option<String>)>,
+}
+
+impl Run<'_> {
+    fn slot(&self) -> Step<&Slot> {
+        match self.slots.get(&self.current) {
+            Some(slot) => Ok(slot),
+            None => failed("no engine yet: a test starts with `base`"),
+        }
+    }
+
+    fn slot_mut(&mut self) -> Step<&mut Slot> {
+        match self.slots.get_mut(&self.current) {
+            Some(slot) => Ok(slot),
+            None => failed("no engine yet: a test starts with `base`"),
+        }
+    }
+
+    fn fill(&self, text: &str) -> Step<String> {
+        let mut out = String::new();
+        let mut rest = text;
+        while let Some(start) = rest.find("${") {
+            let (before, after) = rest.split_at(start);
+            out.push_str(before);
+            let Some(end) = after.find('}') else { return failed(format!("unclosed reference in {text}")) };
+            let name = after.get(2..end).unwrap_or_default();
+            out.push_str(&as_text(&self.value(&format!("${name}"))?));
+            rest = after.get(end + 1..).unwrap_or_default();
+        }
+        out.push_str(rest);
+        Ok(out)
+    }
+
+    fn segments(&self, path: &str) -> Step<Vec<String>> {
+        segments(path).iter().map(|segment| self.fill(segment)).collect()
+    }
+
+    fn value(&self, path: &str) -> Step<Value> {
+        let parts = if path.starts_with('$') && !path.contains(['.', '[']) { vec![path.to_owned()] } else { self.segments(path)? };
+        let Some((root, rest)) = parts.split_first() else { return failed("empty path") };
+        let mut rest = rest.iter();
+        let start = match root.as_str() {
+            "state" => self.slot()?.state.clone(),
+            "result" => self.result.clone(),
+            "catalog" => {
+                let id = rest.next().cloned().unwrap_or_default();
+                self.slot()?.catalog.get(&id).cloned().unwrap_or(Value::Null)
+            }
+            "view" => return unsupported("seat views (`view.<seat>`): the structural engine has no `project` yet"),
+            other => match other.strip_prefix('$') {
+                Some(name) => match self.bindings.get(name) {
+                    Some(value) => value.clone(),
+                    None => return failed(format!("unbound name {other}")),
+                },
+                None => return failed(format!("unknown path root {other}")),
+            },
+        };
+        let mut current = Some(&start);
+        for segment in rest {
+            current = current.and_then(|value| descend(value, segment));
+        }
+        // A missing value reads as `undefined`, written here as an absent marker.
+        Ok(current.cloned().unwrap_or_else(|| json!({"$undefined": true})))
+    }
+
+    fn substitute(&self, value: &Value) -> Step<Value> {
+        Ok(match value {
+            Value::String(text) => {
+                if let Some(name) = text.strip_prefix("${").and_then(|rest| rest.strip_suffix('}')).filter(|name| !name.contains('}')) {
+                    self.value(&format!("${name}"))?
+                } else {
+                    Value::String(self.fill(text)?)
+                }
+            }
+            Value::Array(items) => Value::Array(items.iter().map(|item| self.substitute(item)).collect::<Step<_>>()?),
+            Value::Object(fields) => Value::Object(
+                fields.iter().map(|(key, item)| Ok((key.clone(), self.substitute(item)?))).collect::<Step<_>>()?,
+            ),
+            other @ (Value::Null | Value::Bool(_) | Value::Number(_)) => other.clone(),
+        })
+    }
+
+    /// The live value at a writable path (`state…` or `$name…`).
+    fn target(&mut self, parts: &[String]) -> Step<&mut Value> {
+        let Some((root, rest)) = parts.split_first() else { return failed("empty path") };
+        let mut current = if root == "state" {
+            &mut self.slot_mut()?.state
+        } else if let Some(name) = root.strip_prefix('$') {
+            match self.bindings.get_mut(name) {
+                Some(value) => value,
+                None => return failed(format!("unbound name {root}")),
+            }
+        } else {
+            return unsupported(format!("writing under {root}"));
+        };
+        for segment in rest {
+            current = match descend_mut(current, segment) {
+                Some(next) => next,
+                None => return failed(format!("no value at {segment} in {}", parts.join("."))),
+            };
+        }
+        Ok(current)
+    }
+
+    fn content(&mut self) -> Step<Arc<Content>> {
+        let slot = self.slot_mut()?;
+        if let Some(content) = &slot.content {
+            return Ok(content.clone());
+        }
+        let content = Arc::new(Content::from_catalog(&slot.catalog).map_err(|error| Stop::Failed(error.to_string()))?);
+        slot.content = Some(content.clone());
+        Ok(content)
+    }
+
+    fn engine(&mut self) -> Step<Engine> {
+        let content = self.content()?;
+        let slot = self.slot()?;
+        let state = MatchState::from_value(slot.state.clone())?;
+        let mut engine = Engine::new(state, content);
+        engine.offers = slot.offers.clone();
+        Ok(engine)
+    }
+
+    fn store(&mut self, engine: &Engine) -> Step<()> {
+        let state = serde_json::to_value(&engine.state)?;
+        let slot = self.slot_mut()?;
+        slot.state = state;
+        slot.offers = engine.offers.clone();
+        Ok(())
+    }
+
+    fn command(&mut self, actor: &str, kind: &str, args: Value, allow_error: bool) -> Step<()> {
+        self.serial += 1;
+        let mut engine = self.engine()?;
+        let command: MatchCommand = serde_json::from_value(json!({
+            "matchId": engine.state.match_id, "commandId": format!("case-{}", self.serial),
+            "expectedVersion": engine.state.version, "kind": kind, "args": args,
+        }))?;
+        match engine.apply(actor, &command) {
+            Ok(result) => {
+                self.result = serde_json::to_value(&result)?;
+                self.store(&engine)?;
+                if !allow_error && self.result.get("ok") != Some(&Value::Bool(true)) {
+                    return failed(format!("command {kind} failed: {}", self.result));
+                }
+                Ok(())
+            }
+            Err(error @ EngineError::Unsupported(_)) => unsupported(error.to_string()),
+            Err(error) => failed(format!("command {kind}: {error}")),
+        }
+    }
+
+    fn argument(&self, arg: &Value) -> Step<Value> {
+        if let Some(path) = arg.get("$ref").and_then(Value::as_str) {
+            // Probes take objects by ID.
+            let value = self.value(path)?;
+            return Ok(value.get("id").cloned().unwrap_or(value));
+        }
+        if let Some(path) = arg.get("$path").and_then(Value::as_str) {
+            return self.value(path);
+        }
+        if let Some(items) = arg.get("$set") {
+            return self.substitute(items);
+        }
+        if arg.get("$invoke").is_some() {
+            return unsupported("`$invoke` arguments");
+        }
+        self.substitute(arg)
+    }
+
+    fn step(&mut self, index: usize, step: &Value) -> Step<()> {
+        let field = |key: &str| step.get(key).cloned().unwrap_or(Value::Null);
+        let text = |key: &str| -> Step<String> {
+            match step.get(key) {
+                Some(value) => Ok(as_text(&self.substitute(value)?)),
+                None => failed(format!("missing `{key}`")),
+            }
+        };
+        let op = step.get("op").and_then(Value::as_str).unwrap_or_default();
+        match op {
+            "base" => {
+                let name = text("base")?;
+                let base = self.shared.base(&name).map_err(|error| Stop::Failed(error.to_string()))?;
+                let mut catalog = None;
+                let patches = base.get("catalogPatches").and_then(Value::as_object);
+                if patches.is_some_and(|patches| !patches.is_empty()) {
+                    let mut patched = (*self.shared.reference).clone();
+                    for (id, definition) in patches.into_iter().flatten() {
+                        if definition.is_null() {
+                            patched.shift_remove(id);
+                        } else {
+                            patched.insert(id.clone(), definition.clone());
+                        }
+                    }
+                    catalog = Some(Arc::new(patched));
+                }
+                let content = if catalog.is_none() { self.shared.contents.get(&name).cloned() } else { None };
+                let slot = Slot {
+                    state: base.get("state").cloned().unwrap_or(Value::Null),
+                    catalog: catalog.unwrap_or_else(|| self.shared.reference.clone()),
+                    content,
+                    offers: NativeOffers::default(),
+                };
+                for (key, value) in base.get("bindings").and_then(Value::as_object).into_iter().flatten() {
+                    self.bindings.insert(key.clone(), value.clone());
+                }
+                let as_name = step.get("as").and_then(Value::as_str).unwrap_or("main").to_owned();
+                self.slots.insert(as_name.clone(), slot);
+                self.current = as_name;
+                let content = self.content()?;
+                self.shared.contents.entry(name).or_insert(content);
+            }
+            "use" => self.current = text("engine")?,
+            "restart" => {
+                let slot = self.slot()?;
+                let copy = Slot { state: slot.state.clone(), catalog: slot.catalog.clone(), content: slot.content.clone(), offers: NativeOffers::default() };
+                let as_name = step.get("as").and_then(Value::as_str).unwrap_or("main").to_owned();
+                self.slots.insert(as_name.clone(), copy);
+                self.current = as_name;
+            }
+            "save" => {
+                let state = self.slot()?.state.clone();
+                self.saved.insert(text("name")?, state);
+            }
+            "restore" => {
+                let name = text("name")?;
+                let Some(state) = self.saved.get(&name).cloned() else { return failed(format!("nothing saved as {name}")) };
+                let slot = self.slot_mut()?;
+                slot.state = state;
+                slot.offers = NativeOffers::default();
+            }
+            "command" => {
+                let args = self.substitute(&step.get("args").cloned().unwrap_or_else(|| json!({})))?;
+                self.command(&text("actor")?, &text("kind")?, args, field("allowError") == Value::Bool(true))?;
+            }
+            "choose" => {
+                let pending = self.value("state.pending")?;
+                let (Some(decision), Some(chooser)) = (pending.get("decisionId").cloned(), pending.get("chooserSeat").and_then(Value::as_str)) else {
+                    return failed("choose: nothing pending");
+                };
+                let chooser = chooser.to_owned();
+                let actor = if step.get("actor").is_some() { text("actor")? } else { chooser.clone() };
+                if actor != chooser {
+                    return failed(format!("choose: expected {actor} to choose, pending {chooser}"));
+                }
+                let options = match step.get("options") {
+                    Some(options) => self.substitute(options)?,
+                    None => json!([text("option")?]),
+                };
+                self.command(&actor, "submitChoice", json!({"decisionId": decision, "optionIds": options}), field("allowError") == Value::Bool(true))?;
+            }
+            "set" | "delete" => {
+                let mut parts = self.segments(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                let Some(last) = parts.pop() else { return failed("empty path") };
+                let value = if op == "set" { Some(self.substitute(&field("value"))?) } else { None };
+                let parent = self.target(&parts)?;
+                match (position(parent, &last), value) {
+                    (Some(Position::Key(key)), Some(value)) => match parent.as_object_mut() {
+                        Some(object) => { object.insert(key, value); }
+                        None => return failed(format!("no object at {}", parts.join("."))),
+                    },
+                    (Some(Position::Key(key)), None) => { parent.as_object_mut().map(|object| object.shift_remove(&key)); }
+                    (Some(Position::Index(at)), Some(value)) => match parent.get_mut(at) {
+                        Some(slot) => *slot = value,
+                        None => return failed(format!("no element {at}")),
+                    },
+                    (Some(Position::Index(at)), None) => {
+                        if let Some(items) = parent.as_array_mut().filter(|items| at < items.len()) { items.remove(at); }
+                    }
+                    (None, _) => return failed(format!("cannot resolve {last}")),
+                }
+            }
+            "merge" => {
+                let value = self.substitute(&field("value"))?;
+                let parts = self.segments(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                let target = self.target(&parts)?;
+                let (Some(object), Some(fields)) = (target.as_object_mut(), value.as_object()) else { return failed("merge needs objects") };
+                for (key, item) in fields {
+                    object.insert(key.clone(), item.clone());
+                }
+            }
+            "push" => {
+                let value = self.substitute(&field("value"))?;
+                let parts = self.segments(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                let Some(items) = self.target(&parts)?.as_array_mut() else { return failed("push: not an array") };
+                match value {
+                    Value::Array(values) => items.extend(values),
+                    other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_)) => items.push(other),
+                }
+            }
+            "serial" => {
+                let name = text("as")?;
+                let slot = self.slot_mut()?;
+                let current = slot.state.get("nextSerial").and_then(Value::as_u64).unwrap_or_default();
+                if let Some(object) = slot.state.as_object_mut() {
+                    object.insert("nextSerial".to_owned(), json!(current + 1));
+                }
+                self.bindings.insert(name, json!(current));
+            }
+            "defineCard" | "patchCard" => {
+                let id = text("id")?;
+                let set = self.substitute(&step.get("set").cloned().unwrap_or_else(|| json!({})))?;
+                let merge = self.substitute(&step.get("merge").cloned().unwrap_or_else(|| json!({})))?;
+                let slot = self.slot_mut()?;
+                let source = if op == "defineCard" { step.get("from").map(as_text) } else { Some(id.clone()) };
+                let mut definition = match source {
+                    Some(from) => match slot.catalog.get(&from) {
+                        Some(found) => found.clone(),
+                        None => return failed(format!("{op}: no card {from}")),
+                    },
+                    None => json!({}),
+                };
+                let Some(object) = definition.as_object_mut() else { return failed("a definition is an object") };
+                for (key, value) in set.as_object().into_iter().flatten() {
+                    object.insert(key.clone(), value.clone());
+                }
+                for (key, value) in merge.as_object().into_iter().flatten() {
+                    let mut merged = object.get(key).and_then(Value::as_object).cloned().unwrap_or_default();
+                    for (inner, item) in value.as_object().into_iter().flatten() {
+                        merged.insert(inner.clone(), item.clone());
+                    }
+                    object.insert(key.clone(), Value::Object(merged));
+                }
+                if op == "defineCard" {
+                    object.insert("id".to_owned(), json!(id));
+                }
+                Arc::make_mut(&mut slot.catalog).insert(id, definition);
+                slot.content = None;
+            }
+            "inject" => self.inject(step)?,
+            "find" => {
+                let definition = text("definition")?;
+                let seat = if step.get("seat").is_some() { Some(text("seat")?) } else { None };
+                let zone = if step.get("zone").is_some() { Some(text("zone")?) } else { None };
+                let skip = step.get("index").and_then(Value::as_u64).and_then(|index| usize::try_from(index).ok()).unwrap_or(0);
+                let state = &self.slot()?.state;
+                let found = state.get("instances").and_then(Value::as_object).into_iter().flatten().map(|(_, card)| card).filter(|card| {
+                    card.get("definitionId").and_then(Value::as_str) == Some(definition.as_str())
+                        && seat.as_deref().is_none_or(|seat| card.get("ownerSeat").and_then(Value::as_str) == Some(seat))
+                        && zone.as_deref().is_none_or(|zone| card.get("zone").and_then(Value::as_str) == Some(zone))
+                }).nth(skip).and_then(|card| card.get("id").cloned());
+                let Some(id) = found else { return failed(format!("find: no {definition}")) };
+                self.bindings.insert(text("as")?, id);
+            }
+            "bind" => {
+                let value = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                self.bindings.insert(text("as")?, value);
+            }
+            "invoke" => self.invoke(index, step)?,
+            "call" => return unsupported(format!("`call` of the TypeScript helper {}", as_text(&field("function")))),
+            "expect" => {
+                let outcome = self.check(step)?;
+                self.expectations.push((index, outcome));
+            }
+            other => return failed(format!("unknown op {other}")),
+        }
+        Ok(())
+    }
+
+    /// `injectCard` from `card-matrix/inject.ts`.
+    fn inject(&mut self, step: &Value) -> Step<()> {
+        let seat = as_text(&self.substitute(&step.get("seat").cloned().unwrap_or(Value::Null))?);
+        let definition_id = as_text(&self.substitute(&step.get("definition").cloned().unwrap_or(Value::Null))?);
+        let zone = step.get("zone").map(|zone| self.substitute(zone)).transpose()?.map_or_else(|| "support".to_owned(), |zone| as_text(&zone));
+        if zone == "discard" {
+            return unsupported("inject into discard (the discard ledger)");
+        }
+        let set = step.get("set").map(|set| self.substitute(set)).transpose()?;
+        let slot = self.slot_mut()?;
+        let Some(definition) = slot.catalog.get(&definition_id).cloned() else { return failed(format!("inject: no card {definition_id}")) };
+        let serial = slot.state.get("nextSerial").and_then(Value::as_u64).unwrap_or_default();
+        let id = format!("matrix-{}-{serial}", definition_id.replace(':', "-"));
+        let hidden = zone == "hand" || zone == "deck";
+        let mut card = json!({
+            "id": id, "definitionId": definition_id, "ownerSeat": seat, "controllerSeat": seat, "zone": zone,
+            "rotated": false, "neutralized": false, "neutralizedAtTurn": null, "normalDamage": 0, "severeDamage": 0,
+            "marks": definition.get("printedMarks").cloned().unwrap_or_else(|| json!({})), "entryGeneration": 1,
+            "secretKey": format!("matrix-{serial}"), "faceDown": hidden, "attachedTo": null, "linkedInstanceId": null,
+            "freeReplaceWithName": null, "suppressedBoldTraits": [], "leaderOf": null, "sustainLeadership": false,
+            "continuous": [], "printedDelta": {}, "zeroed": false, "resolutionDouble": false, "chaos": 0, "suppressed": false,
+            "capturedFromSeat": null, "captureMethod": null, "controlUntilEotPriorSeat": null, "suppressionClearedUntilEot": false,
+            "suppressedUntilTurn": null, "temporaryUntilEndOfTurn": false, "dustNeutralizeAtEot": false, "dustStartedZeroPsi": false,
+            "storedInstanceIds": [], "storedOnInstanceId": null, "lastEntryMethod": if zone == "hand" { Value::Null } else { json!("putIntoPlay") },
+        });
+        if let (Some(object), Some(fields)) = (card.as_object_mut(), set.as_ref().and_then(Value::as_object)) {
+            for (key, value) in fields {
+                object.insert(key.clone(), value.clone());
+            }
+        }
+        let Some(state) = slot.state.as_object_mut() else { return failed("state is an object") };
+        state.insert("nextSerial".to_owned(), json!(serial + 1));
+        let Some(instances) = state.get_mut("instances").and_then(Value::as_object_mut) else { return failed("no instances") };
+        instances.insert(id.clone(), card);
+        if let Some(name) = step.get("as").and_then(Value::as_str) {
+            self.bindings.insert(name.to_owned(), json!(id));
+        }
+        Ok(())
+    }
+
+    /// An engine method through the probe registry, which maps TypeScript names to the translation.
+    fn invoke(&mut self, index: usize, step: &Value) -> Step<()> {
+        if step.get("flags").and_then(Value::as_object).is_some_and(|flags| !flags.is_empty()) {
+            return unsupported("`invoke` with engine flags");
+        }
+        let method = as_text(&step.get("method").cloned().unwrap_or(Value::Null));
+        let args = step.get("args").and_then(Value::as_array).into_iter().flatten().map(|arg| self.argument(arg)).collect::<Step<Vec<_>>>()?;
+        let engine = self.engine()?;
+        let throws = step.get("throws").map(|pattern| self.substitute(pattern)).transpose()?.map(|pattern| as_text(&pattern));
+        match probe::call(&engine, &method, &args) {
+            Ok(value) => {
+                if let Some(pattern) = throws {
+                    self.expectations.push((index, Some(format!("expected {method} to throw /{pattern}/, it returned"))));
+                    return Ok(());
+                }
+                let mutated = value.as_object().filter(|fields| fields.len() == 2 && fields.contains_key("result") && fields.contains_key("state"));
+                let result = match mutated {
+                    Some(fields) => {
+                        let state = fields.get("state").cloned().unwrap_or(Value::Null);
+                        self.slot_mut()?.state = state;
+                        fields.get("result").cloned().unwrap_or(Value::Null)
+                    }
+                    None => value,
+                };
+                if let Some(name) = step.get("as").and_then(Value::as_str) {
+                    self.bindings.insert(name.to_owned(), result);
+                }
+                Ok(())
+            }
+            Err(error) if error.is_unsupported() => unsupported(error.to_string()),
+            Err(error @ probe::ProbeError::UnknownMethod(_)) => unsupported(error.to_string()),
+            Err(error) => match throws {
+                Some(pattern) => {
+                    let message = error.rejection().map_or_else(|| error.to_string(), str::to_owned);
+                    let ok = text_matches(&pattern, &message, true)?;
+                    self.expectations.push((index, (!ok).then(|| format!("expected /{pattern}/, threw {message}"))));
+                    Ok(())
+                }
+                None => failed(format!("{method}: {error}")),
+            },
+        }
+    }
+
+    fn check(&self, step: &Value) -> Step<Option<String>> {
+        let found = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+        let missing = found.get("$undefined").is_some();
+        let actual = match step.get("default") {
+            Some(default) if missing => default.clone(),
+            _ => found,
+        };
+        let absent = actual.get("$undefined").is_some();
+        let kinds = ["equals", "partial", "contains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"];
+        let present: Vec<&str> = kinds.into_iter().filter(|kind| step.get(*kind).is_some()).collect();
+        let [kind] = present.as_slice() else { return failed("expect needs exactly one kind") };
+        let expected = self.substitute(&step.get(*kind).cloned().unwrap_or(Value::Null))?;
+        if let Some(pattern) = regex_matcher(&expected) {
+            return unsupported(format!("regex matcher /{pattern}/"));
+        }
+        let number = |value: &Value| value.as_f64();
+        let ok = match *kind {
+            "equals" => !absent && same(&actual, &expected),
+            "partial" => !absent && partial(&actual, &expected),
+            "contains" => match &actual {
+                Value::String(text) => text.contains(&as_text(&expected)),
+                Value::Array(items) => items.iter().any(|item| same(item, &expected)),
+                Value::Null | Value::Bool(_) | Value::Number(_) | Value::Object(_) => false,
+            },
+            "length" => {
+                let length = actual.as_array().map(Vec::len).or_else(|| actual.as_str().map(|text| text.encode_utf16().count()));
+                length.and_then(|length| u64::try_from(length).ok()).map(serde_json::Number::from).is_some_and(|length| same(&Value::Number(length), &expected))
+            }
+            "some" => actual.as_array().is_some_and(|items| items.iter().any(|item| partial(item, &expected))),
+            "none" => actual.as_array().is_some_and(|items| !items.iter().any(|item| partial(item, &expected))),
+            "absent" => absent || (expected == json!("null-or-missing") && actual.is_null()),
+            "defined" => !absent && !actual.is_null(),
+            "closeTo" => {
+                let digits = step.get("digits").and_then(Value::as_i64).and_then(|digits| i32::try_from(digits).ok()).unwrap_or(2);
+                match (number(&actual), number(&expected)) {
+                    (Some(a), Some(b)) => (a - b).abs() < 10_f64.powi(-digits) / 2.0,
+                    _ => false,
+                }
+            }
+            "matches" => {
+                let flags = step.get("flags").map(as_text).unwrap_or_default();
+                actual.as_str().map(|text| text_matches(&as_text(&expected), text, flags.contains('i'))).transpose()?.unwrap_or(false)
+            }
+            "noKey" => !absent && !has_key_deep(&actual, &as_text(&expected)),
+            "greaterThan" => matches!((number(&actual), number(&expected)), (Some(a), Some(b)) if a > b),
+            "lessThan" => matches!((number(&actual), number(&expected)), (Some(a), Some(b)) if a < b),
+            other => return failed(format!("unknown expectation {other}")),
+        };
+        let shown: String = actual.to_string().chars().take(200).collect();
+        Ok((!ok).then(|| format!("{kind} {expected}: got {shown}")))
+    }
+}
+
+#[test]
+fn case_files_run_on_the_structural_engine() -> Fallible<()> {
+    // The engine's recursion needs more than a test thread's default stack (2 MB on Windows).
+    let worker = std::thread::Builder::new().stack_size(256 * 1024 * 1024).spawn(|| run_all().map_err(|error| error.to_string()))?;
+    match worker.join() {
+        Ok(result) => result.map_err(Into::into),
+        Err(_) => Err("the case runner thread panicked".into()),
+    }
+}
+
+fn run_all() -> Fallible<()> {
+    let directory = cases_dir();
+    let catalog_file = directory.join("generated/catalog.json");
+    if !catalog_file.exists() {
+        return Err("packages/rules-fixtures/cases/generated/catalog.json is missing: run `npm run cases:bases`".into());
+    }
+    let reference: Map<String, Value> = serde_json::from_str(&std::fs::read_to_string(catalog_file)?)?;
+    let mut shared = Shared { reference: Arc::new(reference), bases: HashMap::new(), contents: HashMap::new() };
+    let mut files: Vec<PathBuf> = std::fs::read_dir(&directory)?.filter_map(Result::ok).map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "json")).collect();
+    files.sort();
+    let mut report = Vec::new();
+    let mut totals: BTreeMap<&str, u64> = BTreeMap::new();
+    let mut failures = Vec::new();
+    for file in files {
+        let case: Value = serde_json::from_str(&std::fs::read_to_string(&file)?)?;
+        let name = file.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+        for test in case.get("tests").and_then(Value::as_array).into_iter().flatten() {
+            let mut run = Run {
+                shared: &mut shared, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
+                saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(),
+            };
+            let mut stop = None;
+            for (index, step) in test.get("steps").and_then(Value::as_array).into_iter().flatten().enumerate() {
+                if let Err(reason) = run.step(index, step) {
+                    stop = Some((index, reason));
+                    break;
+                }
+            }
+            let wrong: Vec<String> = run.expectations.iter().filter_map(|(index, problem)| problem.as_ref().map(|problem| format!("step {index}: {problem}"))).collect();
+            let checked = run.expectations.len();
+            let (outcome, detail) = match (&stop, wrong.is_empty()) {
+                (Some((index, Stop::Failed(message))), _) => ("fail", format!("step {index}: {message}")),
+                (_, false) => ("fail", wrong.join("; ")),
+                (Some((index, Stop::Unsupported(reason))), true) => ("unsupported", format!("step {index}: {reason}")),
+                (None, true) => ("pass", String::new()),
+            };
+            *totals.entry(outcome).or_default() += 1;
+            let test_name = test.get("name").cloned().unwrap_or(Value::Null);
+            if outcome == "fail" {
+                failures.push(format!("{name} :: {} :: {detail}", as_text(&test_name)));
+            }
+            report.push(json!({"file": name, "test": test_name, "outcome": outcome, "expectationsChecked": checked, "detail": detail}));
+        }
+    }
+    let out = json!({"totals": totals, "tests": report});
+    std::fs::write(directory.join("generated/rust-cases.json"), serde_json::to_string_pretty(&out)?)?;
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(format!("{} case tests failed on the structural engine:\n{}", failures.len(), failures.join("\n")).into())
+    }
+}
