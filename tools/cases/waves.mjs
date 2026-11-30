@@ -39,10 +39,25 @@ function family(file) {
 const rows = files.map(file => ({ file, name: nameOf(file), status: status(file), review: OUT_OF_SCOPE.test(readFileSync(join(root, file), "utf8")), family: family(file) }));
 
 if (process.argv[2] === "--plan") {
-  const [size, count] = [Number(process.argv[3] ?? 4), Number(process.argv[4] ?? 12)];
+  // Batches by runtime test count (from `vitest list --json` in .b5-cases-verify/list.json): an agent
+  // takes files until it has about `budget` tests, at most `size` files. A large file goes alone.
+  const [size, count, budget] = [Number(process.argv[3] ?? 4), Number(process.argv[4] ?? 12), Number(process.argv[5] ?? 60)];
+  const tests = new Map();
+  const listed = join(work, "list.json");
+  if (existsSync(listed)) for (const entry of JSON.parse(readFileSync(listed, "utf8"))) {
+    const name = String(entry.file).split(/[\/]/).pop().replace(/\.test\.ts$/, "");
+    tests.set(name, (tests.get(name) ?? 0) + 1);
+  }
   const queue = rows.filter(row => row.status === "todo" && !row.review).sort((a, b) => a.family.localeCompare(b.family) || a.file.localeCompare(b.file));
   const batches = [];
-  for (let at = 0; at < queue.length && batches.length < count; at += size) batches.push(queue.slice(at, at + size).map(row => row.file));
+  let current = [], load = 0;
+  for (const row of queue) {
+    const weight = tests.get(row.name) ?? 20;
+    if (current.length && (load + weight > budget || current.length >= size)) { batches.push(current); current = []; load = 0; }
+    current.push(row.file); load += weight;
+    if (batches.length >= count) break;
+  }
+  if (current.length && batches.length < count) batches.push(current);
   console.log(JSON.stringify(batches, null, 1));
 } else {
   const count = state => rows.filter(row => row.status === state).length;
