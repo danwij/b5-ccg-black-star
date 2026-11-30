@@ -412,6 +412,9 @@ impl Run<'_> {
         if let Some(items) = arg.get("$set") {
             return self.substitute(items);
         }
+        if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
+            return self.value(path);
+        }
         if arg.get("$invoke").is_some() || arg.get("$catalogValues").is_some() {
             return unsupported("`$invoke` and `$catalogValues` arguments");
         }
@@ -711,6 +714,9 @@ impl Run<'_> {
             }
             Err(error) if error.is_unsupported() => unsupported(error.to_string()),
             Err(error @ probe::ProbeError::UnknownMethod(_)) => unsupported(error.to_string()),
+            // The probe registry has its own argument conventions (IDs for objects, no `undefined`);
+            // a case written against the TypeScript signature is a contract gap, not an engine failure.
+            Err(error @ probe::ProbeError::Argument { .. }) => unsupported(format!("probe argument contract: {error}")),
             Err(error) => match throws {
                 Some(pattern) => {
                     let message = error.rejection().map_or_else(|| error.to_string(), str::to_owned);

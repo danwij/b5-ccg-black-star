@@ -157,6 +157,8 @@ class Run {
     if (arg && typeof arg === "object" && !Array.isArray(arg)) {
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
       if (typeof arg.$path === "string") return structuredClone(this.value(arg.$path));
+      // `JSON.parse(JSON.stringify(x))` in the original: functions and undefined fields drop out.
+      if (typeof arg.$jsonCopy === "string") return JSON.parse(JSON.stringify(this.value(arg.$jsonCopy)) ?? "null");
       if (Array.isArray(arg.$set)) return new Set(this.substitute(arg.$set) as unknown[]);
       if (arg.$engine === true) return this.engine;
       if (typeof arg.$card === "string") {
@@ -215,6 +217,8 @@ class Run {
 }
 
 const fail = (message: string): never => { throw new Error(message); };
+/** A copy of a result, or the result itself when it holds functions (`$jsonCopy` then reads it as JSON). */
+const cloneOrKeep = (value: unknown): unknown => { try { return structuredClone(value); } catch { return value; } };
 const str = (value: unknown, name: string): string => typeof value === "string" ? value : fail(`${name} must be a string`);
 
 function newEngineFromBase(run: Run, ref: BaseRef): Engine {
@@ -390,7 +394,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
             const value = (engine[method] as (...args: unknown[]) => unknown).apply(run.engine, args);
             if (step.throws !== undefined) {
               expectations.push({ step: index, op: "invoke", ok: false, detail: `expected ${method} to throw /${String(step.throws)}/, it returned` });
-            } else if (typeof step.as === "string") run.bindings.set(step.as, structuredClone(plain(value)));
+            } else if (typeof step.as === "string") run.bindings.set(step.as, cloneOrKeep(plain(value)));
           } catch (error) {
             if (step.throws === undefined) throw error;
             const message = error instanceof Error ? error.message : String(error);
@@ -405,7 +409,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           const fn = callable(name);
           if (typeof fn !== "function") fail(`call: no function ${name}`);
           const args = ((step.args ?? []) as Json[]).map(arg => run.argument(arg));
-          run.bindings.set(str(step.as, "as"), structuredClone(plain((fn as (...a: unknown[]) => unknown)(...args))));
+          run.bindings.set(str(step.as, "as"), cloneOrKeep(plain((fn as (...a: unknown[]) => unknown)(...args))));
           break;
         }
         case "save": run.saved.set(str(step.name, "name"), run.engine.snapshot()); break;

@@ -108,6 +108,7 @@ Arguments of `invoke` and `call`:
 | `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`) |
 | `{"$card": "<card id>"}` | the card definition from the engine's catalog (`currentAbility(state, card, def, ability, catalog)` takes one) |
 | `{"$catalogValues": true}` | `catalog.values()` |
+| `{"$jsonCopy": "<path>"}` | `JSON.parse(JSON.stringify(value))`: a JSON copy, without functions or undefined fields |
 | `{"$engine": true}` / `{"$catalog": true}` | the engine itself / its catalog Map, for helpers that take them (`capturePublicState(engine, seat, catalog, view)`) |
 
 ### Expectations
