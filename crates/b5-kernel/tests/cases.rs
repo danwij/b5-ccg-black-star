@@ -92,6 +92,10 @@ enum Position {
 }
 
 fn position(value: &Value, segment: &str) -> Option<Position> {
+    // `["key.with.dots"]`: an object key written whole.
+    if let Some(key) = segment.strip_prefix("[\"").and_then(|rest| rest.strip_suffix("\"]")) {
+        return Some(Position::Key(key.to_owned()));
+    }
     if let Some(inner) = segment.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')) {
         let items = value.as_array()?;
         if let Ok(index) = inner.parse::<i64>() {
@@ -303,9 +307,12 @@ impl Run<'_> {
             "result" => self.result.clone(),
             "catalog" => match rest.as_slice().first() {
                 // A filter searches the definitions.
-                Some(segment) if segment.starts_with('[') => Value::Array(self.slot()?.catalog.values().cloned().collect()),
+                Some(segment) if segment.starts_with('[') && !segment.starts_with("[\"") => {
+                    Value::Array(self.slot()?.catalog.values().cloned().collect())
+                }
                 _ => {
                     let id = rest.next().cloned().unwrap_or_default();
+                    let id = id.strip_prefix("[\"").and_then(|rest| rest.strip_suffix("\"]")).map_or(id.clone(), str::to_owned);
                     self.slot()?.catalog.get(&id).cloned().unwrap_or(Value::Null)
                 }
             },

@@ -122,6 +122,8 @@ const descend = (value: unknown, segment: string): unknown => {
     const field = segment.slice(5);
     return Array.isArray(value) ? value.reduce((total: number, item) => total + Number((item as Record<string, unknown>)?.[field] ?? 0), 0) : undefined;
   }
+  // `["key.with.dots"]`: an object key written whole.
+  if (segment.startsWith("[\"") && segment.endsWith("\"]")) return (value as Record<string, unknown>)[segment.slice(2, -2)];
   if (segment.startsWith("[")) {
     const inner = segment.slice(1, -1);
     if (!Array.isArray(value)) return undefined;
@@ -161,7 +163,12 @@ class Run {
     if (root === "state") value = this.engine.state;
     else if (root === "result") value = this.result;
     else if (root === "view") { value = this.engine.project(rest.shift() ?? ""); }
-    else if (root === "catalog") { value = rest[0]?.startsWith("[") ? [...this.catalog().values()] : this.catalog().get(rest.shift() ?? ""); }
+    else if (root === "catalog") {
+      const first = rest[0] ?? "";
+      const quoted = first.startsWith("[\"") && first.endsWith("\"]");
+      if (first.startsWith("[") && !quoted) value = [...this.catalog().values()];
+      else { rest.shift(); value = this.catalog().get(quoted ? first.slice(2, -2) : first); }
+    }
     else if (root.startsWith("$")) {
       if (!this.bindings.has(root.slice(1))) throw new Error(`unbound name ${root}`);
       value = this.bindings.get(root.slice(1));
@@ -238,6 +245,7 @@ class Run {
     const last = all.pop() ?? "";
     const parent = this.rawValue(all) as Record<string, unknown> | unknown[];
     if (!parent || typeof parent !== "object") throw new Error(`no object at ${all.join(".")}`);
+    if (last.startsWith("[\"") && last.endsWith("\"]")) return { parent, key: last.slice(2, -2) };
     if (last.startsWith("[")) {
       const inner = last.slice(1, -1);
       if (!Array.isArray(parent)) throw new Error(`cannot assign ${last}`);

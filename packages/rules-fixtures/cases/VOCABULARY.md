@@ -34,6 +34,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `catalog.<card id>.printedCost` | a card definition |
 | `$x.a` | a bound value |
 | `x[3]`, `x[-1]` | array index, `-1` is the last |
+| `x["a.b"]` | an object key containing dots, written whole: `state.instances["matrix-fixture.fleet-result-1-267"].zone` |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
 | `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring; `@` is the element itself (arrays of strings). With `[*…]` and `length`, a filtered count |
@@ -165,7 +166,7 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 - **`undefined`.** JSON has none: an argument the original leaves `undefined` is `null`; "is undefined" is `{"absent": true}`.
 - **Deck injections.** `inject` with `zone: "deck"` does not add the card to `state.deckOrder`; some fixtures' wrappers do. Follow it with `push` to `state.deckOrder.<seat>` when the original's helper does.
 - **Pushing a bound list.** `push` with `"${list}"` appends the list as one element; to append its elements, `set` the array or push each.
-- **Card IDs with dots.** `catalog.fixture.growth.learner` splits at the dots; use `catalog[id=fixture.growth.learner]`.
+- **IDs with dots.** `catalog.fixture.growth.learner` splits at the dots: write `catalog["fixture.growth.learner"]` (or `catalog[id=…]`), `state.instances["matrix-fixture.x-12"]`, or bind the ID and use `${name}` (a `${…}` value is never split).
 - **Comparing states without some fields** (the fixtures' `stable()`): `bind` the state, `delete` the fields on the bound copy (`$copy.receipts`), compare the copies. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
 - **Assertions inside helpers.** `expect` calls inside fixture helpers count in the original's assertion total. Translate them as expectations at the point the helper runs them, not as notes.
 - **Command results.** Only the last `command` / `choose` result is readable (`result`). Check it right after the step.
