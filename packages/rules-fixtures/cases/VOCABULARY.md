@@ -39,6 +39,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
 | `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring; `@` is the element itself (arrays of strings). With `[*…]` and `length`, a filtered count |
 | `x[*a=1][-1]` | the last matching element (`filter(…).at(-1)`) |
+| `state.instances[*ownerSeat=seat-human&zone=hand]` | on an object (a record), filters search its values: with `length`, a count of instances |
 | `x[*a=1]` | every matching element (an array): `{"path": "state.operations[*kind=gain]", "length": 2}` is a filtered count |
 | `catalog[behaviorRefsByRuleset.published-original-v1=event.feint]` | a card definition found by its fields |
 | `x.$map:id` | that field of every element, in order: `{"path": "state.pending.options.$map:id", "equals": ["pass", "decline"]}` for `options.map(o => o.id)` |

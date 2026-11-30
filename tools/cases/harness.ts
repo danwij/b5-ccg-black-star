@@ -126,6 +126,8 @@ const descend = (value: unknown, segment: string): unknown => {
   if (segment.startsWith("[\"") && segment.endsWith("\"]")) return (value as Record<string, unknown>)[segment.slice(2, -2)];
   if (segment.startsWith("[")) {
     const inner = segment.slice(1, -1);
+    // A filter on an object (a record such as `state.instances`) searches its values.
+    if (!Array.isArray(value) && typeof value === "object" && !/^-?\d+$/.test(inner)) value = Object.values(value as object);
     if (!Array.isArray(value)) return undefined;
     if (/^-?\d+$/.test(inner)) return value.at(Number(inner));
     // `[k=v&k2=v2]`: the first element matching every condition; `[*…]`: all of them (an array).

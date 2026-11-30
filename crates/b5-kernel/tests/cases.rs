@@ -327,6 +327,15 @@ impl Run<'_> {
         };
         let mut current = Some(start);
         for segment in rest {
+            // A filter on an object (a record such as `state.instances`) searches its values.
+            if let (Some(Value::Object(fields)), Some(conditions)) = (&current, segment.strip_prefix('[').and_then(|rest| rest.strip_suffix(']')).filter(|inner| !inner.starts_with('"') && inner.parse::<i64>().is_err())) {
+                let values: Vec<Value> = fields.values().cloned().collect();
+                current = match conditions.strip_prefix('*') {
+                    Some(all) => Some(Value::Array(values.into_iter().filter(|item| filter_matches(item, all)).collect())),
+                    None => values.into_iter().find(|item| filter_matches(item, conditions)),
+                };
+                continue;
+            }
             if let (Some(Value::Array(items)), Some(conditions)) = (&current, segment.strip_prefix("[*").and_then(|rest| rest.strip_suffix(']'))) {
                 current = Some(Value::Array(items.iter().filter(|item| filter_matches(item, conditions)).cloned().collect()));
                 continue;
