@@ -197,8 +197,22 @@ if (setting) {
   const request = (value: Json) => call(JSON.stringify(value));
 
   // Catalogs: register each distinct catalog once per process, keyed by content.
-  type CatalogEntry = { id: number; key: string; payload: string; definitions: unknown[]; text: string };
+  type CatalogEntry = { id: number; key: string; payload: string; definitions: unknown[]; text: string; released?: boolean };
   const catalogs = new WeakMap<object, CatalogEntry>();
+  // Registered catalogs by resident ID (entries of equal content share one), and those the current
+  // test used. Tests that edit definitions register a catalog each; the resident keeps every one
+  // (with its typed copy) until released, which reached 11 GB in one file.
+  const registered = new Map<number, CatalogEntry[]>();
+  const usedCatalogs = new Set<number>();
+  const releaseUnusedCatalogs = () => {
+    for (const [id, entries] of registered) {
+      if (usedCatalogs.has(id)) continue;
+      for (const entry of entries) entry.released = true;
+      registered.delete(id);
+      try { request({ op: "release-catalog", catalog: id }); } catch { /* panic already dropped it */ }
+    }
+    usedCatalogs.clear();
+  };
   /**
    * The engine's catalog, registered with the addon. Tests add or replace definitions
    * (catalog.set) after the engine is built; a changed catalog is a new registration under its new
@@ -222,11 +236,11 @@ if (setting) {
     if (!(catalog instanceof Map)) return undefined;
     const known = catalogs.get(catalog);
     let text: string | undefined;
-    if (known && known.definitions.length === catalog.size) {
+    if (known && !known.released && known.definitions.length === catalog.size) {
       let index = 0, unchanged = true;
       for (const definition of catalog.values()) if (definition !== known.definitions[index++]) { unchanged = false; break; }
-      if (unchanged && !deep) return known;
-      if (unchanged && (text = catalogText(catalog)) === known.text) return known;
+      if (unchanged && !deep) { usedCatalogs.add(known.id); return known; }
+      if (unchanged && (text = catalogText(catalog)) === known.text) { usedCatalogs.add(known.id); return known; }
     }
     // The same normalization as captureFixture: insertion-ordered lookup, locale-sorted deck order.
     text ??= catalogText(catalog);
@@ -240,8 +254,10 @@ if (setting) {
       if (!registered.ok) throw new Error(`register-catalog failed: ${registered.error}`);
       id = registered.value;
     }
-    const entry = { id: Number(id), key, payload, definitions: [...catalog.values()], text };
+    const entry: CatalogEntry = { id: Number(id), key, payload, definitions: [...catalog.values()], text };
     catalogs.set(catalog, entry);
+    registered.set(entry.id, [...(registered.get(entry.id) ?? []), entry]);
+    usedCatalogs.add(entry.id);
     return entry;
   };
 
@@ -819,9 +835,13 @@ if (setting) {
   afterEach(() => {
     // Engines may outlive a test (beforeAll); they reload on their next command.
     for (const session of [...live]) close(session);
+    // A catalog this test did not use goes; one a later test uses again is registered anew.
+    releaseUnusedCatalogs();
   });
 
   afterAll(() => {
+    for (const session of [...live]) close(session);
+    releaseUnusedCatalogs();
     Engine.prototype.apply = original;
     performance.now = realNow;
     for (const [method, implementation] of unwrapped) prototype[method] = implementation;

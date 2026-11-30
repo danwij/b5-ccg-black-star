@@ -22,6 +22,10 @@ enum Request {
     FindCatalog {
         key: String,
     },
+    /// Drop a registered catalog no open match uses, so a caller that registers many can free them.
+    ReleaseCatalog {
+        catalog: u32,
+    },
     /// Load a checkpoint into the typed model and export it again (the round-trip gate).
     ModelRoundTrip {
         snapshot: Value,
@@ -309,6 +313,16 @@ impl Sessions {
                 .catalog_keys
                 .get(&key)
                 .map_or(Value::Null, |id| (*id).into()),
+            Request::ReleaseCatalog { catalog } => {
+                if self.match_catalogs.values().any(|id| *id == catalog) {
+                    return Err("a resident match still uses this catalog".into());
+                }
+                self.catalogs
+                    .remove(&catalog)
+                    .ok_or("unknown resident catalog")?;
+                self.catalog_keys.retain(|_, id| *id != catalog);
+                Value::Null
+            }
             Request::Open {
                 snapshot,
                 catalog,
@@ -466,6 +480,17 @@ mod tests {
         let handle = handle.as_u64().ok_or("open returns a handle")?;
         let handle = u32::try_from(handle)?;
         assert!(sessions.live.contains_key(&handle));
+        let release = json!({"op":"release-catalog","catalog":id});
+        assert!(run(&mut sessions, release.clone()).is_err(), "an open match keeps its catalog");
+        run(&mut sessions, json!({"op":"close","handle":handle}))?;
+        assert_eq!(run(&mut sessions, release.clone())?, Value::Null);
+        assert_eq!(
+            run(&mut sessions, json!({"op":"find-catalog","key":"k"}))?,
+            Value::Null,
+            "a released catalog is no longer found"
+        );
+        assert!(sessions.catalogs.is_empty());
+        assert!(run(&mut sessions, release).is_err(), "released once");
         Ok(())
     }
 
