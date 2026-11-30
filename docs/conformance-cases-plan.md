@@ -147,9 +147,50 @@ What step 0 shows for the next steps:
 
 Survey the imports and `expect` patterns of all 568 files, and group the helpers by what they do to the board. Define the primitives that cover the most files, and implement them in both harnesses with tests. Define the base boards the most common setup helpers reach (`startAction`, `tensionTable` and similar).
 
-### Step 2: translation waves (about 3 to 4 weeks wall-clock)
+### Step 1 result (2026-11-30): vocabulary v1, and the suite is mostly one generated matrix
+
+Commits bb512ac4, c9aa701f, 5fa5a54a on `engine-cases`.
+
+**Survey** (`node tools/cases/survey.mjs`, text patterns over the 568 files):
+
+| Pattern | Calls | Files |
+|---|---|---|
+| Private engine method `engine["x"](…)` | 8,008 | 415, over **650 distinct methods** |
+| `injectCard` / `put` | 3,472 | 408 |
+| Direct state writes | 3,183 | 377 |
+| `chooseAction` (fabricated Action prompt) | 2,191 | 269 |
+| `currentAbility` | 378 | 90 |
+| Planners or spies (likely out of scope) | — | 78 |
+
+**Runtime tests** (`vitest list`): **48,499** in the 568 files, median 22 per file. The 8 `card-matrix-0N` shards hold **30,653 (63%)**: generated per card and layer from the card data. The other 560 files hold about 17,850.
+
+**Vocabulary v1** (`VOCABULARY.md`): bases from any fixture setup and its arguments (`{"op": "base", "fixture": "<module>#<function>", "args": [...]}`, written by the tools, so agents need no central base work); `action` (the fixtures' `chooseAction`, with `phase` / `opportunitySeat`); `<module>.<function>` calls into engine-kernel sources; `$card`, `$deck`, `$catalogValues`, `$jsonCopy` values; `$sum` paths; `notEquals`; `commandId`; `throws: true`.
+
+**Agent batch 2** (8 files, one per setup family, Haiku):
+
+| Measure | Result |
+|---|---|
+| Landed | **8 of 8 files, 328 tests**, all four gates, rechecked independently (with the pilot: 16 files, 359 tests, 2,289 expectations, 6 notes) |
+| First pass | 2 files landed outright; 6 stopped as `needs-primitive` on 6 to 12 tests each and landed after one resume (one needed two) |
+| Requests | 10 forms decided in one review round. 4 of the 6 blocked files waited on the same `notEquals` (the card-matrix property layer's replay test) |
+| Tool bugs found by agents | Gate 2 command naming broke when a fixture reused command IDs across engines and through restarts; fixed with per-engine names and restart lineage |
+| Agent cost | 8–16 minutes and 270k–330k tokens per file (35–59 tests each), about 7k tokens per test |
+| `set` steps | 3,007 of 9,782 steps (31%) |
+| Rust harness | 359 tests in 96 s: 19 pass, 340 unsupported, **0 fail**. Unsupported: 237 untranslated engine paths, 76 methods missing from the probe registry, 21 harness gaps (TypeScript-only `call`, seat views, flags), 6 probe argument mismatches |
+
+What step 1 changes:
+
+1. **Treat the card matrix separately.** Its 30,653 tests come from `card-matrix/probes.ts` (3,743 lines, 298 imports), which dispatches each card and layer to one of about 333 probe functions in the fixture modules (`probeTensionCore`, `probeTensionMechanism`, …), often with a sampled peer card. Translating each generated test by agent would cost roughly 210M tokens and produce near-identical files. The better unit is the probe function: translate each of the ~333 once into a case template with the card (and peer) as parameters, and generate the per-card cases from the matrix plan by program. That needs a template form in the vocabulary (parameters and an instance list). This is its own step (step 2b), about the size of 333 more small files.
+2. **The rest is tractable by agents.** About 17,850 tests in 560 files, at about 7k tokens and 25 tests per agent-hour: roughly 125M Haiku tokens and 700 agent-hours, which is about 4–6 days of wall-clock time at 12–15 agents if requests keep converging.
+3. **The probe registry is the Rust contract.** 82 of the 340 unsupported Rust tests stop on a missing or differently shaped probe (`resolveNextConflict`, `snapshot`, `activatedTargetLegal`'s arguments). The engine discussion should treat the methods case files `invoke` as an API to match, starting from the counts in `generated/rust-cases.json`.
+
+### Step 2: translation waves (about 4–6 days wall-clock for the 560 non-matrix files)
 
 Agents in batches. Primitive requests are reviewed and decided at least daily, and blocked files are queued again. Hard files go to the review list, not into a weaker translation.
+
+### Step 2b: the card matrix (to be sized)
+
+Add parameters to the case format (a test template with `params`, instantiated from the matrix plan in `card-matrix/plan.ts`). Agents translate the ~333 probe functions once each; a generator writes the per-card instances; the four gates run on a sample of each template, and the TypeScript harness runs every instance.
 
 ### Step 3: upkeep
 
@@ -162,9 +203,10 @@ Agents in batches. Primitive requests are reviewed and decided at least daily, a
 | Step | Effort |
 |---|---|
 | 0. Proof of concept | done (one session) |
-| 1. Vocabulary v1 and base boards | 3–5 days |
-| 2. Translation waves | 1.5–2.5 weeks wall-clock |
-| **Total** | **about 2.5–3.5 weeks** after step 0. The pilot files average 53 lines, against 43 across the 568 files (24,531 lines), so file length is not the risk. How deep the fixture helpers go is: the 8 pilot files reach about 10 fixture modules, and `packages/rules-fixtures/src` has 299 |
+| 1. Vocabulary v1 and base boards | done (one session) |
+| 2. Translation waves, 560 non-matrix files (~17,850 tests) | 4–6 days wall-clock, about 125M Haiku tokens |
+| 2b. Card matrix (30,653 generated tests) | ~333 probe templates by agent plus a generator: about 1 week, to be confirmed by a small template pilot |
+| **Total** | **about 2–2.5 weeks**, if requests keep converging as in batch 2 |
 
 ## Risks
 
