@@ -68,15 +68,16 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
   for (const [seatId, seat] of [[observation.recipient, "player"], [other, "opponent"]] as const) {
     if (!seatId) continue;
     const pile = publicDiscardPile(observation, seatId);
-    const shown = pile.cards.slice(0, Math.min(DISCARD_STACK, pile.ordered ? pile.cards.length : pile.knownTopCount ?? 0));
-    if (!shown.length) {
+    const shown = pile.cards.slice(0, Math.min(DISCARD_STACK, pile.count, pile.ordered ? pile.cards.length : pile.knownTopCount ?? 0));
+    if (!shown.length || pile.count > shown.length) {
       cards.push({
         instanceId: `discard-pile:${seatId}`,
         definitionId: `discard-pile:${seatId}`,
-        name: pile.count ? `Discard ${pile.count}` : "Discard",
+        name: "Discard pile",
         zone: "discard",
         seat,
-        order: 0,
+        order: shown.length,
+        pileCount: pile.count - shown.length,
         primaryType: "Character",
         ambassador: false,
       });
@@ -97,14 +98,11 @@ export function matchPresentation(observation: SeatObservation, catalog: readonl
         ambassador: false,
       });
     }
-    for (const zone of ["deck", "hand"] as const) {
-      if (zone === "hand" && seat === "player") continue;
-      const count = zone === "deck" ? observation.deckCounts[seatId] ?? 0 : observation.opponentHandCounts[seatId] ?? 0;
-      // A stack needs only one mesh; the actual count is shown in the controls.
-      for (let index = 0; index < (zone === "deck" ? Math.min(1, count) : count); index++) {
-        cards.push({ instanceId: `hidden:${seatId}:${zone}:${index}`, definitionId: "hidden", name: "Hidden card",
-          zone, seat, order: index, primaryType: "Character", ambassador: false });
-      }
+    cards.push({ instanceId: `hidden:${seatId}:deck:0`, definitionId: "hidden", name: "Draw pile",
+      zone: "deck", seat, order: 0, pileCount: observation.deckCounts[seatId] ?? 0, primaryType: "Character", ambassador: false });
+    for (let index = 0; seat === "opponent" && index < (observation.opponentHandCounts[seatId] ?? 0); index++) {
+      cards.push({ instanceId: `hidden:${seatId}:hand:${index}`, definitionId: "hidden", name: "Hidden card",
+        zone: "hand", seat, order: index, primaryType: "Character", ambassador: false });
     }
   }
   // Dialogue previews may reference an announced source or a public card outside

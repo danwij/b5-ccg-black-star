@@ -6,7 +6,7 @@ import { NullEngine, Scene, StandardMaterial } from "@babylonjs/core";
 import type { PublicCard, SeatObservation } from "@b5/rules-api";
 import { matchPresentation } from "./match-presentation";
 import { visualCardPose } from "./placement-geometry";
-import { frameCamera } from "./poses";
+import { frameCamera, pileExtraHeight } from "./poses";
 import { TablePreviewScreen } from "./table-preview-screen";
 import * as cardTextures from "./card-textures";
 
@@ -443,6 +443,15 @@ describe("live match presentation", () => {
     input.cards = [];
     expect(matchPresentation(input, []).faces.map(face => face.id)).toEqual(["hand"]);
   });
+  it("updates one anonymous draw pile per displayed seat, including empty piles", () => {
+    const input = observation();
+    const piles = (opponent: string) => matchPresentation(input, [], opponent).state.cards
+      .filter(card => card.zone === "deck")
+      .map(card => [card.instanceId, card.definitionId, card.pileCount]);
+    expect(piles("other")).toEqual([["hidden:you:deck:0", "hidden", 42], ["hidden:other:deck:0", "hidden", 38]]);
+    input.deckCounts.you = 0;
+    expect(piles("third")).toEqual([["hidden:you:deck:0", "hidden", 0], ["hidden:third:deck:0", "hidden", 20]]);
+  });
   it("routes only current authorized actions and never performs demo commands in a live match", () => {
     const view = new TablePreviewScreen({} as HTMLCanvasElement, { onExit() {}, onAccessibility() {}, onContextLost() {} });
     const presentation = matchPresentation(observation(), []);
@@ -474,16 +483,25 @@ describe("live match presentation", () => {
   it("renders only the confirmed top of a restored pile with an unordered tail", () => {
     const input = observation();
     input.cards.push(card("old", "you", "discard"), card("latest", "you", "discard"), card("their-top", "other", "discard"));
-    input.discardCounts = { you: 2, other: 1 };
+    input.discardCounts = { you: 32, other: 1 };
     input.discardPiles = {
       you: { topToBottom: ["latest"], complete: false, knownTopToBottom: ["latest"] },
       other: { topToBottom: ["their-top"], complete: true },
     };
     const presentation = matchPresentation(JSON.parse(JSON.stringify(input)), []);
     const discards = presentation.state.cards.filter(card => card.zone === "discard");
-    expect(discards.filter(card => card.seat === "player").map(card => card.instanceId)).toEqual(["latest"]);
+    const base = discards.find(card => card.instanceId === "discard-pile:you")!;
+    expect(base).toMatchObject({ pileCount: 31, order: 1 });
+    expect(discards.filter(card => card.seat === "player" && card.pileCount === undefined).map(card => card.instanceId)).toEqual(["latest"]);
     expect(discards.filter(card => card.seat === "opponent").map(card => card.instanceId)).toEqual(["their-top"]);
     expect(presentation.faces.some(face => face.id === "old")).toBe(false);
+    const camera = frameCamera("medium", 16 / 9);
+    const height = visualCardPose(presentation.state, "latest", camera).position.y;
+    const anonymous = matchPresentation({ ...input, discardPiles: {} }, []).state;
+    const marker = anonymous.cards.find(card => card.instanceId === "discard-pile:you")!;
+    expect(visualCardPose(anonymous, marker.instanceId, camera).position.y + pileExtraHeight(marker)).toBeCloseTo(height);
+    input.discardCounts.you = 2;
+    expect(visualCardPose(matchPresentation(input, []).state, "latest", camera).position.y).toBeLessThan(height);
   });
 
   it("opens a public discard pile and inspects a listed card", () => {

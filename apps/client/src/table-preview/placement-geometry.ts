@@ -1,6 +1,6 @@
 import type { CardPlacementPreview } from "@b5/rules-api";
 import type { DemoCard, DemoState } from "./demo-state";
-import { CARD_WIDTH, CARD_HEIGHT, CARD_THICKNESS, layoutPose, tableDivider, type CameraFrame, type CardPose } from "./poses";
+import { CARD_WIDTH, CARD_HEIGHT, CARD_THICKNESS, layoutPose, pileExtraHeight, tableDivider, type CameraFrame, type CardPose } from "./poses";
 import { ATTACHMENT_STEP_X, ATTACHMENT_STEP_Z, cardFootprints } from "./card-footprints";
 
 /** Shared table space halfway between the two seats, independent of the camera. */
@@ -38,9 +38,13 @@ export function createVisualCardPoseResolver(cards: readonly DemoCard[], camera:
   const footprints = cardFootprints(cards);
   const attachments = new Map<string, DemoCard[]>();
   const counts = new Map<string, number>();
+  const discardBaseHeight = new Map<DemoCard["seat"], number>();
   for (const card of cards) {
     const key = `${card.seat}:${card.zone}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (card.zone === "discard" && card.pileCount !== undefined) {
+      discardBaseHeight.set(card.seat, pileExtraHeight(card));
+    }
     if (card.zone === "table" && card.attachedTo) {
       const list = attachments.get(card.attachedTo) ?? [];
       list.push(card); attachments.set(card.attachedTo, list);
@@ -71,8 +75,9 @@ export function createVisualCardPoseResolver(cards: readonly DemoCard[], camera:
       return { ...pose, position: { x: pose.position.x+x*Math.cos(angle)+z*Math.sin(angle), y: pose.position.y-(CARD_THICKNESS+0.02)*(index+1), z: pose.position.z-x*Math.sin(angle)+z*Math.cos(angle) } };
     }
   }
+  const lift = card.zone === "discard" && card.pileCount === undefined ? discardBaseHeight.get(card.seat) ?? 0 : 0;
   const raised = (pose: CardPose): CardPose => ({...pose, position: {...pose.position,
-    y: pose.position.y + (footprints.get(card.instanceId)?.layers ?? 0) * (CARD_THICKNESS + 0.02)}});
+    y: pose.position.y + lift + (footprints.get(card.instanceId)?.layers ?? 0) * (CARD_THICKNESS + 0.02)}});
   if (card.zone === "table" && card.placementArea === "event")
     return raised({ position: { x: 2, y: CARD_THICKNESS, z: 0 }, rotation: { x: 0, y: 0, z: 0 } });
   if (card.zone === "table" && card.placementArea === "conflict") {
