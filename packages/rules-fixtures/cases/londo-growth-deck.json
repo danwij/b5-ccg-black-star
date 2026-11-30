@@ -1,0 +1,386 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/londo-growth-deck.test.ts",
+  "tests": [
+    {
+      "name": "R2:p65:e6 / the deck's weapon gives Londo two Strife and transfers to Lord Mollari for three",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:608",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "shadow"
+          ],
+          "as": "shadowBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowBefore",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "weapon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.definitionId",
+          "equals": "owner:258"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "strifeBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$strifeBefore",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:825",
+          "zone": "hand",
+          "as": "lord"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lord}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${subject}:${lord}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${lord}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${lord}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${lord}"
+            },
+            "strife"
+          ],
+          "as": "strifeAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$strifeAfter",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${lord}"
+            },
+            "shadow"
+          ],
+          "as": "shadowAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$shadowAfter",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${lord}"
+            },
+            {
+              "$card": "owner:825"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "leadership"
+        },
+        {
+          "op": "expect",
+          "path": "$leadership",
+          "equals": 3
+        }
+      ],
+      "notes": [
+        "expect(count(258)).toBe(1) (the test's own check of the curated seed deck list, tools/default-decks/seed.json, before the weapon is equipped): it reads no engine state, and the vocabulary has no path for the seed library, so it has no expectation here."
+      ]
+    },
+    {
+      "name": "the opening agenda discounts Morden at three marks and his printed marks feed Intrigue and power",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:608",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            "shadow"
+          ],
+          "as": "factionBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$factionBefore",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$card": "owner:940"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerBefore"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:940",
+          "zone": "hand",
+          "as": "morden"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${morden}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${morden}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${morden}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${morden}"
+            },
+            "shadow"
+          ],
+          "as": "mordenShadow"
+        },
+        {
+          "op": "expect",
+          "path": "$mordenShadow",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "factionMarkTotal",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            "shadow"
+          ],
+          "as": "factionAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$factionAfter",
+          "equals": 6
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "powerAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$powerAfter",
+          "equals": 53
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${morden}"
+            },
+            {
+              "$card": "owner:940"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$intrigue",
+          "equals": 6
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Londo's curated deck has an Intrigue conflict core, affordable defense and supported development",
+      "reason": "Reads the curated deck list (tools/default-decks/seed.json) and the card catalog only; it never builds an engine, applies a command or runs a rule. Its 182 assertions check deck composition, which is data, not engine behavior."
+    }
+  ]
+}

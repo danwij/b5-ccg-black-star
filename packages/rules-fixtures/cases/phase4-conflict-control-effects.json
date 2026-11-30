@@ -1,0 +1,1668 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-conflict-control-effects.test.ts",
+  "tests": [
+    {
+      "name": "Conflict control five: source, targets and printed effects > Hollow Victory applies the conflict initiation cost, not its agenda's sponsorship cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.conflictPolicies",
+          "some": {
+            "kind": "no-conflict-gains",
+            "conflictId": "${conflict.id}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Hollow Victory prevents both players' gains only from its own conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            3,
+            {
+              "conflictId": "${conflict.id}"
+            }
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            2,
+            {
+              "conflictId": "${conflict.id}"
+            }
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${human}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${narn}"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            1
+          ],
+          "as": "g3"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            2,
+            {
+              "conflictId": "other-conflict"
+            }
+          ],
+          "as": "g4"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 31
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 52
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Hollow Victory excludes card-origin conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].origin",
+          "value": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Hollow Victory excludes group-origin conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].origin",
+          "value": "group"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Hollow Victory excludes enhancement-origin conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].origin",
+          "value": "enhancement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Hollow Victory excludes war-origin conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].origin",
+          "value": "war"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Hollow Victory excludes event-origin conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].origin",
+          "value": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > a missing or invalid legacy initiation cost undefined is not silently treated as zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[id=${conflict.id}].initiationInfluenceCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > a missing or invalid legacy initiation cost -1 is not silently treated as zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiationInfluenceCost",
+          "value": -1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Hollow Victory's gain restriction is reversible and snapshots independently of its discarded source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "call",
+          "function": "stats.gainInfluence",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            2,
+            {
+              "conflictId": "${conflict.id}"
+            }
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 32
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Too Predictable pays three plus initiation cost and cancels the generated conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1549"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "equals": null
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Too Predictable rejects card sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1549"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].origin",
+          "value": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Too Predictable rejects event sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1549"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].origin",
+          "value": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > event-generated conflicts cannot be laundered through an agenda origin",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1549"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].generatedByEvent",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Too Predictable rejects insufficient payment before canceling",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1549"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].status",
+          "equals": "initiated"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > reversal of Too Predictable restores the same conflict without erasing its payments",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1549"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].id",
+          "equals": "${conflict.id}"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Pointing Fingers selects a different faction of the original race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1107"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+          "equals": "seat-narn-two"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Pointing Fingers retains the original conflict's target unrest requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1107"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:832",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].behaviorId",
+          "value": "conflict.loss-of-support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn-two].unrest",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Pointing Fingers cannot turn a character or race target into a faction target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1107"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].targetCardId",
+          "value": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1107"
+          ],
+          "as": "race"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].targetRace",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > reversing an earlier retarget cannot overwrite a later change",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1107"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].controlRevision",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > This Was a Mistake discards the actor's empty conflict card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "equals": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${physical}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "pH"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "pN"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "pS"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${pH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${pN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${pS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${physical}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "equals": "initiated"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > This Was a Mistake tests live opposition rather than the stored zero score",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy",
+            "entryGeneration": "${hostGen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].opposition",
+          "equals": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > automatic opposition prevents an apparently participant-free Mistake",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].automaticOpposition",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > a zero-ability participant does not by itself prohibit This Was a Mistake",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy",
+            "entryGeneration": "${hostGen}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "equals": "canceled"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > This Was a Mistake rejects foreign conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > This Was a Mistake rejects generated conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].origin",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].cardInstanceId",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > This Was a Mistake rejects irrevocable conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${physical}.sponsoredIrrevocable",
+          "value": {
+            "sourceId": "${host}",
+            "sourceGeneration": "${hostGen}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > Mistake negates direct initiation mark/unrest changes and reversal reapplies only actual removed amounts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiationOperations",
+          "value": [
+            {
+              "kind": "mark",
+              "targetId": "${host}",
+              "generation": "${hostGen}",
+              "mark": "doom",
+              "amount": 2
+            },
+            {
+              "kind": "unrest",
+              "seatId": "seat-human",
+              "amount": 3
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.doom",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.doom",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 4
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ],
+          "as": "native"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1699",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "native-initiation",
+            "chooserSeat": "seat-human",
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare With An Iron Fist"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationOperations",
+          "equals": [
+            {
+              "kind": "unrest",
+              "seatId": "seat-human",
+              "amount": 4
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > native conflict generation records its own applied initiation price independently of the source's sponsorship price",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.agenda.generate",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${agenda}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "military",
+                "initiationCost": 3
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1]",
+          "as": "generated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].origin",
+          "equals": "agenda"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].initiationInfluenceCost",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            "${generated}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > native event generation records an event origin and cannot be targeted by either origin-restricted event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "intrigue"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1]",
+          "as": "generated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].origin",
+          "equals": "event"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].generatedByEvent",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            "${generated}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > a cancellation source leaving cannot manufacture an aftermath window",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1549"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "beginResolution",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.resolvingConflictId",
+          "absent": "null-or-missing"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].won",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > legality and price previews for This Was a Mistake cannot execute the target conflict's loss effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532"
+          ],
+          "as": "catalog-source"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:1532",
+            {
+              "$card": "owner:752"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].behaviorId",
+          "value": "conflict.kidnapping"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].targetCardId",
+          "value": "${narnAmb}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narnAmb}.entryGeneration",
+          "as": "narnGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].targetCardGeneration",
+          "value": "${narnGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subject}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

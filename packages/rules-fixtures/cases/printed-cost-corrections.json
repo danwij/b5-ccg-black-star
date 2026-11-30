@@ -1,0 +1,271 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/printed-cost-corrections.test.ts",
+ "tests": [
+  {
+   "name": "owner-approved printed-cost scans, 6 November 2026; R1 no printed cost > an undefined-cost agenda can still be sponsored and replaced with the required rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "agenda-economy-fixtures#agendaSetup",
+     "args": [
+      "owner:902"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$definition.printedCost",
+     "equals": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=${seat}].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:951",
+     "zone": "hand",
+     "as": "replacement"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${replacement}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${replacement}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${replacement}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "owner-approved printed-cost scans, 6 November 2026; R1 no printed cost > Peace Accord pays its printed 1 and cannot be played with no available influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+     "args": [
+      "owner:1073"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "$definition.printedCost",
+     "equals": 1
+    },
+    {
+     "op": "base",
+     "fixture": "council-outcome-fixtures#councilOutcomeSetup",
+     "args": [
+      "owner:1073"
+     ],
+     "as": "unavailable"
+    },
+    {
+     "op": "bind",
+     "as": "ir",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${ir}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "yes"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "yes"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteEffect",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "owner-approved printed-cost scans, 6 November 2026; R1 no printed cost > You Do Not Understand pays 1 as well as requiring a Vorlon mark and two discarded cards",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1715",
+     "zone": "hand",
+     "as": "subject"
+    },
+    {
+     "op": "bind",
+     "as": "amb",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1715.printedCost",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "ir",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${ir}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  }
+ ]
+}

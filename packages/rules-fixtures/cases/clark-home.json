@@ -1,0 +1,11 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/clark-home.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > refuses an explicit missing-card curated-deck fixture before starting play",
+      "reason": "Builds no engine: it mocks the card catalog (vi.doMock) and asserts that createComputerSmokeMatch throws for a missing smoke-deck printing. It tests the computer-player smoke deck loader, not engine behavior."
+    }
+  ]
+}

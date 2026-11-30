@@ -1,0 +1,5645 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-ability-services-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:586 native action, exact costs and printed quantities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "n-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.effectCounters",
+          "value": {
+            "wisdom": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "n-4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "n-5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "owner:586 same-engine replay, both projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "save",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "r-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.effectCounters",
+          "value": {
+            "wisdom": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "r-4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "r-5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "aftState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "aftH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "aftN"
+        },
+        {
+          "op": "expect",
+          "path": "$aftState",
+          "notEquals": "${snap}"
+        },
+        {
+          "op": "restore",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "r-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.effectCounters",
+          "value": {
+            "wisdom": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "r-4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "r-5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "agState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "agH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "agN"
+        },
+        {
+          "op": "expect",
+          "path": "$agState",
+          "equals": "${aftState}"
+        },
+        {
+          "op": "expect",
+          "path": "$agH",
+          "equals": "${aftH}"
+        },
+        {
+          "op": "expect",
+          "path": "$agN",
+          "equals": "${aftN}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1063 native action, exact costs and printed quantities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "n-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities",
+          "commandId": "n-3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "int"
+        },
+        {
+          "op": "expect",
+          "path": "$int",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "lead"
+        },
+        {
+          "op": "expect",
+          "path": "$lead",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "owner:1063 same-engine replay, both projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "save",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "r-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities",
+          "commandId": "r-3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "int"
+        },
+        {
+          "op": "expect",
+          "path": "$int",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "lead"
+        },
+        {
+          "op": "expect",
+          "path": "$lead",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "aftState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "aftH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "aftN"
+        },
+        {
+          "op": "expect",
+          "path": "$aftState",
+          "notEquals": "${snap}"
+        },
+        {
+          "op": "restore",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "r-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities",
+          "commandId": "r-3"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "int"
+        },
+        {
+          "op": "expect",
+          "path": "$int",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "lead"
+        },
+        {
+          "op": "expect",
+          "path": "$lead",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "agState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "agH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "agN"
+        },
+        {
+          "op": "expect",
+          "path": "$agState",
+          "equals": "${aftState}"
+        },
+        {
+          "op": "expect",
+          "path": "$agH",
+          "equals": "${aftH}"
+        },
+        {
+          "op": "expect",
+          "path": "$agN",
+          "equals": "${aftN}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1711 native action, exact costs and printed quantities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "n-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "n-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "n-4"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:wave-conflict-${cs}",
+          "prefix": "service-action",
+          "commandId": "n-5"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}].sourceAbility",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}].asAbility",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ],
+          "as": "k"
+        },
+        {
+          "op": "expect",
+          "path": "$k",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[kind=media-diplomacy].conflictId",
+          "equals": "wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "owner:1711 same-engine replay, both projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "save",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "r-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "r-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "r-4"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:wave-conflict-${cs}",
+          "prefix": "service-action",
+          "commandId": "r-5"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}].sourceAbility",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}].asAbility",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ],
+          "as": "k"
+        },
+        {
+          "op": "expect",
+          "path": "$k",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[kind=media-diplomacy].conflictId",
+          "equals": "wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "aftState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "aftH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "aftN"
+        },
+        {
+          "op": "expect",
+          "path": "$aftState",
+          "notEquals": "${snap}"
+        },
+        {
+          "op": "restore",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "r-1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "r-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "r-4"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:wave-conflict-${cs}",
+          "prefix": "service-action",
+          "commandId": "r-5"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}].sourceAbility",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}].asAbility",
+          "equals": "diplomacy"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${target}]"
+            },
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ],
+          "as": "k"
+        },
+        {
+          "op": "expect",
+          "path": "$k",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[kind=media-diplomacy].conflictId",
+          "equals": "wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "agState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "agH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "agN"
+        },
+        {
+          "op": "expect",
+          "path": "$agState",
+          "equals": "${aftState}"
+        },
+        {
+          "op": "expect",
+          "path": "$agH",
+          "equals": "${aftH}"
+        },
+        {
+          "op": "expect",
+          "path": "$agN",
+          "equals": "${aftN}"
+        }
+      ]
+    },
+    {
+      "name": "owner:759 native action, exact costs and printed quantities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "filtered-deck-search"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fallback}",
+          "commandId": "n-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": 42
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "owner:759 same-engine replay, both projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "save",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "filtered-deck-search"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fallback}",
+          "commandId": "r-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": 42
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "aftState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "aftH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "aftN"
+        },
+        {
+          "op": "expect",
+          "path": "$aftState",
+          "notEquals": "${snap}"
+        },
+        {
+          "op": "restore",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "filtered-deck-search"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fallback}",
+          "commandId": "r-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": 42
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "agState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "agH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "agN"
+        },
+        {
+          "op": "expect",
+          "path": "$agState",
+          "equals": "${aftState}"
+        },
+        {
+          "op": "expect",
+          "path": "$agH",
+          "equals": "${aftH}"
+        },
+        {
+          "op": "expect",
+          "path": "$agN",
+          "equals": "${aftN}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1091 native action, exact costs and printed quantities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "n-1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search",
+          "commandId": "n-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": 42
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "owner:1091 same-engine replay, both projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "save",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search",
+          "commandId": "r-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": 42
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "aftState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "aftH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "aftN"
+        },
+        {
+          "op": "expect",
+          "path": "$aftState",
+          "notEquals": "${snap}"
+        },
+        {
+          "op": "restore",
+          "name": "s0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "r-1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search",
+          "commandId": "r-2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "equals": 42
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "agState"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "agH"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "agN"
+        },
+        {
+          "op": "expect",
+          "path": "$agState",
+          "equals": "${aftState}"
+        },
+        {
+          "op": "expect",
+          "path": "$agH",
+          "equals": "${aftH}"
+        },
+        {
+          "op": "expect",
+          "path": "$agN",
+          "equals": "${aftN}"
+        }
+      ]
+    },
+    {
+      "name": "Pestilence boosts only current nonzero abilities using Destiny on the Londo family",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "p1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "boost",
+          "commandId": "p2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 6
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "$psi",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Knowledge requires a Shadow Mark and cannot be paid from a missing requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "k1",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Yellow Journalism rotates the Media character, leaves its own rotation unchanged and restores spent influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "y1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "y1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "y2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "y3"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 100
+        },
+        {
+          "op": "expect",
+          "path": "state.sourceActions",
+          "some": {
+            "sourceId": "${target}",
+            "key": "media-restore"
+          }
+        }
+      ]
+    },
+    {
+      "name": "R2:p46:e6-e7 Gerontocracy creates an absent ability without changing its printed value",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 0,
+              "intrigue": 2,
+              "leadership": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "g1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "g1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.effectCounters",
+          "value": {
+            "wisdom": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "g2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "g3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "g4"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${targetDef}.printedAbilities.diplomacy",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Gerontocracy rejects a non-Hyach without spending its five tokens",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "h1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "h1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.effectCounters",
+          "value": {
+            "wisdom": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "h2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "h3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${friend}",
+          "commandId": "h4",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Gerontocracy's permanent result survives source loss and ends at a fresh target entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "q1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "q1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.effectCounters",
+          "value": {
+            "wisdom": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "q2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue",
+          "commandId": "q3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "q4"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "intr"
+        },
+        {
+          "op": "expect",
+          "path": "$intr",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "intr2"
+        },
+        {
+          "op": "expect",
+          "path": "$intr2",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Gerontocracy's collection is fixed at rotation; counters clear on a fresh entry and collection cannot sustain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "c1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "c1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${hyach}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.wisdom",
+          "equals": 0,
+          "default": 0
+        }
+      ]
+    },
+    {
+      "name": "Gerontocracy's ability choice survives JSON restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "j1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "j1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.effectCounters",
+          "value": {
+            "wisdom": 5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "j2"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "leadership",
+          "commandId": "jl"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "jt",
+          "allowError": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "leadership",
+          "commandId": "jl"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "jt",
+          "allowError": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${after}"
+        }
+      ]
+    },
+    {
+      "name": "Hump checks every printed ability rather than current damaged values: psi",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1,
+              "psi": 6
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "hp",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hump checks every printed ability rather than current damaged values: damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 2,
+              "leadership": 1
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "hp",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hump checks every printed ability rather than current damaged values: printed-change",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "hp",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Hump's ability bonus can sustain, creates no Psi and ends when readied",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "u1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "u1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "u2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities",
+          "commandId": "u3"
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "$psi",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Hump cancellation and its reversal affect the same ongoing action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "v1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "v1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "v2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "abilities",
+          "commandId": "v3"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$receipt"
+            }
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip2"
+        },
+        {
+          "op": "expect",
+          "path": "$dip2",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Hump's allowance pays for a later sponsorship by its host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "w1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "w1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "w2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount",
+          "commandId": "w3"
+        },
+        {
+          "op": "defineCard",
+          "id": "discount-child",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "discount-child",
+            "personalityKey": null,
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "species": [],
+            "name": "discount-child",
+            "identityClass": "multiple",
+            "printedCost": 4,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedText": ".",
+            "effectiveTextByRuleset": {
+              "published-original-v1": "."
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "discount-child",
+          "zone": "hand",
+          "as": "child"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${child}",
+          "prefix": "service-action",
+          "commandId": "w4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "w5"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${child}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Hump gives its foreign host's controller the allowance and it pays that host's sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "f1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "f0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount",
+          "commandId": "f00"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].assistantDiscounts",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].assistantDiscounts",
+          "some": {
+            "ambassadorId": "${target}",
+            "amount": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "foreign-discount-child",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "foreign-discount-child",
+            "personalityKey": null,
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "species": [],
+            "name": "foreign-discount-child",
+            "identityClass": "multiple",
+            "printedCost": 4,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedText": ".",
+            "effectiveTextByRuleset": {
+              "published-original-v1": "."
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "foreign-discount-child",
+          "zone": "hand",
+          "as": "fchild"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${fchild}",
+          "prefix": "service-action",
+          "commandId": "f2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${target}",
+          "commandId": "f3"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Hump's old allowance cannot affect a replacement target entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "o1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "o1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "o2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount",
+          "commandId": "o3"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "defineCard",
+          "id": "fresh-discount-child",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fresh-discount-child",
+            "personalityKey": null,
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "species": [],
+            "name": "fresh-discount-child",
+            "identityClass": "multiple",
+            "printedCost": 4,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedText": ".",
+            "effectiveTextByRuleset": {
+              "published-original-v1": "."
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fresh-discount-child"
+            },
+            null,
+            "${target}"
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Yellow Journalism gives Diplomacy permission, not permission to use Intrigue",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "yd1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "yd1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "yd2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "yd3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "yd4"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "contextualParticipationOptions",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            },
+            "support"
+          ],
+          "as": "o1"
+        },
+        {
+          "op": "expect",
+          "path": "$o1",
+          "some": {
+            "source": "diplomacy",
+            "as": "diplomacy"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "contextualParticipationOptions",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            },
+            "support"
+          ],
+          "as": "o2"
+        },
+        {
+          "op": "expect",
+          "path": "$o2",
+          "none": {
+            "source": "intrigue"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yellow Journalism's target choice restarts from JSON and rejects a replacement entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "yt1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "yt1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "yt2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "yt3"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "yt4"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "yt4"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${after}"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "yt4",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Knowledge's private selection restarts from JSON and reveals only the chosen modifier",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "ks1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fallback}",
+          "commandId": "ks2"
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "type": "public",
+            "summary": {
+              "$includes": "reveals Bombing Run"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "none": {
+            "type": "public",
+            "summary": {
+              "$includes": "reveals Decisive Tactics"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fallback}",
+          "commandId": "ks2"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${after}"
+        }
+      ]
+    },
+    {
+      "name": "Knowledge excludes damage and nonzero-only boosts but includes all-ability and explicit negative modifiers",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:753",
+          "zone": "deck",
+          "as": "kn0"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${kn0}"
+        },
+        {
+          "op": "invoke",
+          "method": "matchesDeckSearch",
+          "args": [
+            {
+              "$ref": "state.instances.${kn0}"
+            },
+            "military-leadership-event"
+          ],
+          "as": "m0"
+        },
+        {
+          "op": "expect",
+          "path": "$m0",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:13",
+          "zone": "deck",
+          "as": "kn1"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${kn1}"
+        },
+        {
+          "op": "invoke",
+          "method": "matchesDeckSearch",
+          "args": [
+            {
+              "$ref": "state.instances.${kn1}"
+            },
+            "military-leadership-event"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:301",
+          "zone": "deck",
+          "as": "kn2"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${kn2}"
+        },
+        {
+          "op": "invoke",
+          "method": "matchesDeckSearch",
+          "args": [
+            {
+              "$ref": "state.instances.${kn2}"
+            },
+            "military-leadership-event"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:813",
+          "zone": "deck",
+          "as": "kn3"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${kn3}"
+        },
+        {
+          "op": "invoke",
+          "method": "matchesDeckSearch",
+          "args": [
+            {
+              "$ref": "state.instances.${kn3}"
+            },
+            "military-leadership-event"
+          ],
+          "as": "m3"
+        },
+        {
+          "op": "expect",
+          "path": "$m3",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1485",
+          "zone": "deck",
+          "as": "kn4"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${kn4}"
+        },
+        {
+          "op": "invoke",
+          "method": "matchesDeckSearch",
+          "args": [
+            {
+              "$ref": "state.instances.${kn4}"
+            },
+            "military-leadership-event"
+          ],
+          "as": "m4"
+        },
+        {
+          "op": "expect",
+          "path": "$m4",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1658",
+          "zone": "deck",
+          "as": "kn5"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${kn5}"
+        },
+        {
+          "op": "invoke",
+          "method": "matchesDeckSearch",
+          "args": [
+            {
+              "$ref": "state.instances.${kn5}"
+            },
+            "military-leadership-event"
+          ],
+          "as": "m5"
+        },
+        {
+          "op": "expect",
+          "path": "$m5",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Knowledge rejects a stale deck entry without transferring a card or taking another payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "kr1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fallback}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fallback}",
+          "commandId": "kr2",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Pestilence snapshots marks and nonzero abilities at play, then expires at end of turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "ps1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "boost",
+          "commandId": "ps2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 4
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "int"
+        },
+        {
+          "op": "expect",
+          "path": "$int",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${londo}.marks.destiny",
+          "value": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip2"
+        },
+        {
+          "op": "expect",
+          "path": "$dip2",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip3"
+        },
+        {
+          "op": "expect",
+          "path": "$dip3",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:586 ordinary actions stop while the source text is blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:586"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "b-owner:586a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "b-owner:586b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "bx-owner:586",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1063 ordinary actions stop while the source text is blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "b-owner:1063a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "b-owner:1063b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "bx-owner:1063",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1711 ordinary actions stop while the source text is blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "b-owner:1711a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "b-owner:1711b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "bx-owner:1711",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Yellow Journalism permission is spent on one otherwise-ineligible conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "yp1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "yp1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "yp2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "yp3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "yp4"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:wave-conflict-${cs}",
+          "prefix": "service-action",
+          "commandId": "yp5"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "cs2"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs2}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:wave-conflict-${cs2}",
+          "prefix": "service-action",
+          "commandId": "yp6",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[kind=media-diplomacy].conflictId",
+          "equals": "wave-conflict-${cs}"
+        }
+      ]
+    },
+    {
+      "name": "Normal Diplomacy participation does not consume Yellow Journalism's exceptional permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "nd1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "nd1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "nd2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "nd3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "nd4"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:wave-conflict-${cs}",
+          "prefix": "service-action",
+          "commandId": "nd5"
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[kind=media-diplomacy].conflictId",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "cs2"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs2}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:wave-conflict-${cs2}",
+          "prefix": "service-action",
+          "commandId": "nd6"
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[kind=media-diplomacy].conflictId",
+          "equals": "wave-conflict-${cs2}"
+        }
+      ]
+    },
+    {
+      "name": "Yellow Journalism preserves a conflict's racial prohibition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "rp1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "rp1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "rp2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "rp3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "rp4"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].behaviorId",
+          "value": "conflict.pull-from-behind"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${target}:wave-conflict-${cs}",
+          "prefix": "service-action",
+          "commandId": "rp5",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Yellow Journalism's granting action can be canceled and restored without changing the recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1711"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "gc1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "gc1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "gc2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy",
+          "commandId": "gc3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "commandId": "gc4"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${friend}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "invoke",
+          "method": "contextualParticipationOptions",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            },
+            "support"
+          ],
+          "as": "o1"
+        },
+        {
+          "op": "expect",
+          "path": "$o1",
+          "none": {
+            "source": "diplomacy"
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$receipt"
+            }
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "invoke",
+          "method": "contextualParticipationOptions",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            },
+            "support"
+          ],
+          "as": "o2"
+        },
+        {
+          "op": "expect",
+          "path": "$o2",
+          "some": {
+            "source": "diplomacy"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pestilence's mode selection survives JSON restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "pm1"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "boost",
+          "commandId": "pm2"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "boost",
+          "commandId": "pm2"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "again"
+        },
+        {
+          "op": "expect",
+          "path": "$again",
+          "equals": "${after}"
+        }
+      ]
+    },
+    {
+      "name": "Pestilence counts Emperor Mollari versions and its direct bonuses support receipt reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:447",
+          "zone": "support",
+          "as": "emperor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${emperor}.marks",
+          "value": {
+            "destiny": 3
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action",
+          "commandId": "pe1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "boost",
+          "commandId": "pe2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip"
+        },
+        {
+          "op": "expect",
+          "path": "$dip",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.operations",
+          "some": {
+            "kind": "continuousAbility",
+            "targetInstanceId": "${target}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=continuousAbility]"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${targetDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dip2"
+        },
+        {
+          "op": "expect",
+          "path": "$dip2",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Hump's unused host-bound allowance follows permanent control transfer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1063"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.definitionId",
+          "as": "subjectDef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action",
+          "commandId": "t1a"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "commandId": "t1b"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "prefix": "service-action",
+          "commandId": "t2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "discount",
+          "commandId": "t3"
+        },
+        {
+          "op": "invoke",
+          "method": "transferControl",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "seat-narn",
+            {}
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].assistantDiscounts",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].assistantDiscounts",
+          "some": {
+            "ambassadorId": "${target}",
+            "amount": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "transferred-discount-child",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "transferred-discount-child",
+            "personalityKey": null,
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "species": [],
+            "name": "transferred-discount-child",
+            "identityClass": "multiple",
+            "printedCost": 4,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedText": ".",
+            "effectiveTextByRuleset": {
+              "published-original-v1": "."
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "transferred-discount-child",
+          "zone": "hand",
+          "as": "tchild"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${tchild}",
+          "prefix": "service-action",
+          "commandId": "t4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${target}",
+          "commandId": "t5"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

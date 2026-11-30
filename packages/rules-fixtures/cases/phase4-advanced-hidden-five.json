@@ -1,0 +1,4536 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-advanced-hidden-five.test.ts",
+ "tests": [
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:450 rejects rotated source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:450 rejects neutralized source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:450 rejects suppressed source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:796 rejects rotated source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:796 rejects neutralized source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:796 rejects suppressed source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:1557 rejects rotated source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:1557 rejects neutralized source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:1557 rejects suppressed source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Refa returns only another player's face-down contingency",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Refa must replace Prime Minister Refa and transfers all marks and attachments",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1134",
+     "zone": "innerCircle",
+     "as": "prior"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.attachedTo",
+     "value": "${prior}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "canSponsorResult"
+    },
+    {
+     "op": "expect",
+     "path": "$canSponsorResult",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "finishReplace",
+     "args": [
+      "seat-human",
+      "${prior}",
+      "${subject}",
+      {
+       "free": false,
+       "transferMarks": false
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.doom",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prior}.zone",
+     "equals": "removed"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Refa victory at 18 power against 1",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 18
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "none": {
+      "seatId": "seat-human"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Refa victory at 19 power against 11",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "some": {
+      "seatId": "seat-human"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "contains": {
+      "seatId": "seat-human",
+      "method": "standard"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Refa victory at 19 power against 10",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 19
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "some": {
+      "seatId": "seat-human"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "contains": {
+      "seatId": "seat-human",
+      "method": "major-margin"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:450 completes its legal native action and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "use",
+     "engine": "probe"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1134",
+     "zone": "innerCircle",
+     "as": "prior"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "finishReplace",
+     "args": [
+      "seat-human",
+      "${prior}",
+      "${subject}",
+      {
+       "free": false,
+       "transferMarks": false
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.doom",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[0]",
+     "equals": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "v_seat_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "v_seat_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "v_spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${v_seat_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${v_seat_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${v_spectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:796 completes its legal native action and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "use",
+     "engine": "probe"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "deck",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-narn",
+     "value": [
+      "${card}",
+      "inst-165",
+      "inst-103",
+      "inst-111",
+      "inst-171",
+      "inst-97",
+      "inst-145",
+      "inst-135",
+      "inst-131",
+      "inst-155",
+      "inst-143",
+      "inst-125",
+      "inst-133",
+      "inst-115",
+      "inst-175",
+      "inst-157",
+      "inst-139",
+      "inst-173",
+      "inst-117",
+      "inst-101",
+      "inst-151",
+      "inst-179",
+      "inst-95",
+      "inst-147",
+      "inst-119",
+      "inst-107",
+      "inst-163",
+      "inst-167",
+      "inst-149",
+      "inst-113",
+      "inst-169",
+      "inst-129",
+      "inst-161",
+      "inst-177",
+      "inst-141",
+      "inst-159",
+      "inst-109",
+      "inst-121",
+      "inst-153",
+      "inst-137",
+      "inst-123",
+      "inst-127"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "option": "${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.retainedDeckEntry.id",
+     "equals": "${card}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn",
+     "equals": [
+      "${card}",
+      "inst-165",
+      "inst-103",
+      "inst-111",
+      "inst-171",
+      "inst-97",
+      "inst-145",
+      "inst-135",
+      "inst-131",
+      "inst-155",
+      "inst-143",
+      "inst-125",
+      "inst-133",
+      "inst-115",
+      "inst-175",
+      "inst-157",
+      "inst-139",
+      "inst-173",
+      "inst-117",
+      "inst-101",
+      "inst-151",
+      "inst-179",
+      "inst-95",
+      "inst-147",
+      "inst-119",
+      "inst-107",
+      "inst-163",
+      "inst-167",
+      "inst-149",
+      "inst-113",
+      "inst-169",
+      "inst-129",
+      "inst-161",
+      "inst-177",
+      "inst-141",
+      "inst-159",
+      "inst-109",
+      "inst-121",
+      "inst-153",
+      "inst-137",
+      "inst-123",
+      "inst-127"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "v_seat_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "v_seat_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "v_spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${v_seat_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${v_seat_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${v_spectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:1154 completes its legal native action and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1154"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "use",
+     "engine": "probe"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:796",
+     "zone": "support",
+     "as": "teep"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${teep}.printedDelta.psi",
+     "value": 100
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${teep}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${target}].definitionId",
+     "equals": "owner:994"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "v_seat_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "v_seat_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "v_spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${v_seat_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${v_seat_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${v_spectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:1557 completes its legal native action and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "use",
+     "engine": "probe"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hidden-title-guess"
+    },
+    {
+     "op": "choose",
+     "option": "Newton's Third Law"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "matches": "^(deck|discard)$"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "v_seat_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "v_seat_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "v_spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${v_seat_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${v_seat_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${v_spectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:1581 completes its legal native action and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1581"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1581",
+      true
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "use",
+     "engine": "probe"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.intrigue",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${conflict}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "some": {
+      "id": "${hand}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 31
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "v_seat_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "v_seat_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "v_spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${v_seat_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${v_seat_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${v_spectator}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Lethke's mandatory custody choice preserves every unselected top card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-narn",
+     "as": "narnDeck"
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-human",
+     "as": "humanDeck"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.min",
+     "equals": 1
+    },
+    {
+     "op": "choose",
+     "option": "${narnDeck[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${humanDeck}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn",
+     "equals": [
+      "inst-103",
+      "inst-111",
+      "inst-171",
+      "inst-97",
+      "inst-145",
+      "inst-135",
+      "inst-131",
+      "inst-155",
+      "inst-143",
+      "inst-125",
+      "inst-133",
+      "inst-115",
+      "inst-175",
+      "inst-157",
+      "inst-139",
+      "inst-173",
+      "inst-117",
+      "inst-101",
+      "inst-151",
+      "inst-179",
+      "inst-95",
+      "inst-147",
+      "inst-119",
+      "inst-107",
+      "inst-163",
+      "inst-167",
+      "inst-149",
+      "inst-113",
+      "inst-169",
+      "inst-129",
+      "inst-161",
+      "inst-177",
+      "inst-141",
+      "inst-159",
+      "inst-109",
+      "inst-121",
+      "inst-153",
+      "inst-137",
+      "inst-123",
+      "inst-127"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.cards",
+     "none": {
+      "viewRef": "${narnDeck[0]}"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Lethke cannot release a retained card merely by healing, readying or blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "use",
+     "engine": "probe"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "deck",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-narn",
+     "value": [
+      "${card}",
+      "inst-165",
+      "inst-103",
+      "inst-111",
+      "inst-171",
+      "inst-97",
+      "inst-145",
+      "inst-135",
+      "inst-131",
+      "inst-155",
+      "inst-143",
+      "inst-125",
+      "inst-133",
+      "inst-115",
+      "inst-175",
+      "inst-157",
+      "inst-139",
+      "inst-173",
+      "inst-117",
+      "inst-101",
+      "inst-151",
+      "inst-179",
+      "inst-95",
+      "inst-147",
+      "inst-119",
+      "inst-107",
+      "inst-163",
+      "inst-167",
+      "inst-149",
+      "inst-113",
+      "inst-169",
+      "inst-129",
+      "inst-161",
+      "inst-177",
+      "inst-141",
+      "inst-159",
+      "inst-109",
+      "inst-121",
+      "inst-153",
+      "inst-137",
+      "inst-123",
+      "inst-127"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "option": "${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.retainedDeckEntry.id",
+     "equals": "${card}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn",
+     "equals": [
+      "${card}",
+      "inst-165",
+      "inst-103",
+      "inst-111",
+      "inst-171",
+      "inst-97",
+      "inst-145",
+      "inst-135",
+      "inst-131",
+      "inst-155",
+      "inst-143",
+      "inst-125",
+      "inst-133",
+      "inst-115",
+      "inst-175",
+      "inst-157",
+      "inst-139",
+      "inst-173",
+      "inst-117",
+      "inst-101",
+      "inst-151",
+      "inst-179",
+      "inst-95",
+      "inst-147",
+      "inst-119",
+      "inst-107",
+      "inst-163",
+      "inst-167",
+      "inst-149",
+      "inst-113",
+      "inst-169",
+      "inst-129",
+      "inst-161",
+      "inst-177",
+      "inst-141",
+      "inst-159",
+      "inst-109",
+      "inst-121",
+      "inst-153",
+      "inst-137",
+      "inst-123",
+      "inst-127"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "v_seat_human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "v_seat_narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "v_spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${v_seat_human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${v_seat_narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${v_spectator}"
+    },
+    {
+     "op": "use",
+     "engine": "probe"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.retainedDeckEntry",
+     "absent": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralizedAtTurn",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "option": "inst-61"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.retainedDeckEntry.id",
+     "as": "ref"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ref}.zone",
+     "equals": "outside"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Lethke restores original owner, even when control changes before neutralization",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-narn",
+     "as": "narnDeck"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "option": "${narnDeck[0]}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[0]",
+     "equals": "${narnDeck[0]}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Lethke rechecks all inspected deck tops at the custody decision",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-narn",
+     "value": [
+      "inst-127",
+      "inst-123",
+      "inst-137",
+      "inst-153",
+      "inst-121",
+      "inst-109",
+      "inst-159",
+      "inst-141",
+      "inst-177",
+      "inst-161",
+      "inst-129",
+      "inst-169",
+      "inst-113",
+      "inst-149",
+      "inst-167",
+      "inst-163",
+      "inst-107",
+      "inst-119",
+      "inst-147",
+      "inst-95",
+      "inst-179",
+      "inst-151",
+      "inst-101",
+      "inst-117",
+      "inst-173",
+      "inst-139",
+      "inst-157",
+      "inst-175",
+      "inst-115",
+      "inst-133",
+      "inst-125",
+      "inst-143",
+      "inst-155",
+      "inst-131",
+      "inst-135",
+      "inst-145",
+      "inst-97",
+      "inst-171",
+      "inst-111",
+      "inst-103",
+      "inst-165"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateBefore"
+    },
+    {
+     "op": "delete",
+     "path": "$stateBefore.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateBefore.currentArgs"
+    },
+    {
+     "op": "choose",
+     "option": "inst-61",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateNow"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.currentArgs"
+    },
+    {
+     "op": "expect",
+     "path": "$stateNow",
+     "equals": "${stateBefore}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Lethke does not draw, shuffle, forfeit or offer an action when all decks are empty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-95"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-97"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-101"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-103"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-107"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-109"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-111"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-113"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-115"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-117"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-119"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-121"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-123"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-125"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-127"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-129"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-131"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-133"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-135"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-137"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-139"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-141"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-143"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-145"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-147"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-149"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-151"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-153"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-155"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-157"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-159"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-161"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-163"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-165"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-167"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-169"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-171"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-173"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-175"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-177"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-179"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions",
+     "none": {
+      "eliminated": true
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Trakis commits a meaningful guess before private disclosure; a wrong guess preserves the target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${target}].definitionId",
+     "absent": true
+    },
+    {
+     "op": "choose",
+     "option": "Age of Conquest"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.faceDown",
+     "equals": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Trakis discards a correctly guessed contingency on a Centauri host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1134",
+     "zone": "support",
+     "as": "host"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "Newton's Third Law"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Trakis rejects insufficient payment before revealing or rotating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Trakis rejects a new incarnation of the guessed target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateBefore"
+    },
+    {
+     "op": "delete",
+     "path": "$stateBefore.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateBefore.currentArgs"
+    },
+    {
+     "op": "choose",
+     "option": "Newton's Third Law",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateNow"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.currentArgs"
+    },
+    {
+     "op": "expect",
+     "path": "$stateNow",
+     "equals": "${stateBefore}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Trakis's accepted result survives source departure during inspection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "Newton's Third Law"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "deck"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Undercover permits support of any race but opposition only from target-race members",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1581",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].targetRace",
+     "equals": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "oppose"
+     ],
+     "as": "opposeHost"
+    },
+    {
+     "op": "expect",
+     "path": "$opposeHost",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "support"
+     ],
+     "as": "supportHost"
+    },
+    {
+     "op": "expect",
+     "path": "$supportHost",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "foreign"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${foreign}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "oppose"
+     ],
+     "as": "opposeForeign"
+    },
+    {
+     "op": "expect",
+     "path": "$opposeForeign",
+     "equals": true
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:796 snapshots and resumes its meaningful hidden choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "inst-61"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateMain"
+    },
+    {
+     "op": "delete",
+     "path": "$stateMain.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateMain.currentArgs"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "mh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "mn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "ms"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "option": "inst-61"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateNow"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.currentArgs"
+    },
+    {
+     "op": "expect",
+     "path": "$stateNow",
+     "equals": "${stateMain}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${ms}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > owner:1557 snapshots and resumes its meaningful hidden choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1557"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "Newton's Third Law"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateMain"
+    },
+    {
+     "op": "delete",
+     "path": "$stateMain.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateMain.currentArgs"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "mh"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "mn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "ms"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "option": "Newton's Third Law"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateNow"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.currentArgs"
+    },
+    {
+     "op": "expect",
+     "path": "$stateNow",
+     "equals": "${stateMain}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${ms}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Undercover ignores reductions only for its initiator's current participant entries",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1581",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "opponent"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "entryGeneration": 1,
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${opponent}",
+      "targetId": "${host}",
+      "conflictId": "${conflict}",
+      "actor": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.attackDamageResistUntilEot",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.halfDamageWhenAttackedUntilEot",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      8,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${opponent}"
+      },
+      true
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 8
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      8,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${opponent}"
+      },
+      true
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 1
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Undercover does not bypass resistance in a different conflict or a new incarnation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1581",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "opponent"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "entryGeneration": 1,
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${opponent}",
+      "targetId": "${host}",
+      "conflictId": "unrelated",
+      "actor": "seat-narn"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.attackDamageResistUntilEot",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      8,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${opponent}"
+      },
+      true
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext.conflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      8,
+      "intrigue",
+      false,
+      {
+       "$ref": "state.instances.${opponent}"
+      },
+      true
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 5
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Undercover's bypass applies in the native simultaneous attack exchange",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1581",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "opponent"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opponent}.printedDelta.intrigue",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.intrigue",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.attackDamageResistUntilEot",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.halfDamageWhenAttackedUntilEot",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${conflict}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${opponent}:${host}:${conflict}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": 8
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Consultants permits Lethke's text, forbids attacks, and returns custody to the original deck",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.consultants",
+     "zone": "support",
+     "as": "group"
+    },
+    {
+     "op": "invoke",
+     "method": "consultantsStore",
+     "args": [
+      "seat-human",
+      "${group}",
+      "${subject}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "consultantsDeploy",
+     "args": [
+      "seat-human",
+      "${subject}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.suppressed",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "noAttack"
+    },
+    {
+     "op": "expect",
+     "path": "$noAttack",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-narn",
+     "as": "narnDeck"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "option": "${narnDeck[0]}"
+    },
+    {
+     "op": "invoke",
+     "method": "returnDeployedConsultants",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${group}.storedInstanceIds",
+     "contains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[0]",
+     "equals": "${narnDeck[0]}"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > a neutralized Consultant retains the attack restriction and returns only after recovery",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:796",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.consultants",
+     "zone": "support",
+     "as": "group"
+    },
+    {
+     "op": "invoke",
+     "method": "consultantsStore",
+     "args": [
+      "seat-human",
+      "${group}",
+      "${subject}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "consultantsDeploy",
+     "args": [
+      "seat-human",
+      "${subject}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "returnDeployedConsultants",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "noAttack"
+    },
+    {
+     "op": "expect",
+     "path": "$noAttack",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "returnDeployedConsultants",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "outside"
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Undercover suppresses Nafar's attack reduction offer while preserving non-attack protection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1581",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "opponent"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:959",
+     "zone": "support",
+     "as": "protector"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "entryGeneration": 1,
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${opponent}",
+      "targetId": "${host}",
+      "conflictId": "${conflict}",
+      "actor": "seat-narn"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "attackDamageProposal",
+     "args": [
+      {
+       "$ref": "state.instances.${opponent}"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      8,
+      "intrigue",
+      true,
+      false
+     ],
+     "as": "packet"
+    },
+    {
+     "op": "invoke",
+     "method": "damageProtectionOptions",
+     "args": [
+      {
+       "$path": "$packet"
+      }
+     ],
+     "as": "opt1"
+    },
+    {
+     "op": "expect",
+     "path": "$opt1",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "$packet",
+     "as": "packet2"
+    },
+    {
+     "op": "set",
+     "path": "$packet2.attack",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "damageProtectionOptions",
+     "args": [
+      {
+       "$path": "$packet2"
+      }
+     ],
+     "as": "opt2"
+    },
+    {
+     "op": "expect",
+     "path": "$opt2",
+     "some": {
+      "source": {
+       "id": "${protector}"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${protector}.rotated",
+     "equals": false
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Refa's thresholds do not block a fulfilled agenda victory",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:450"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1643",
+     "merge": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "agenda.vorlon-universe"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1643",
+     "zone": "agenda"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "contains": {
+      "seatId": "seat-human",
+      "method": "agenda"
+     }
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Psi Spies uses native faction-enhancement sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1154",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "wave-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    }
+   ],
+   "notes": []
+  },
+  {
+   "name": "Advanced hidden five (R1/REV03; R2:p63,p123,p126,p128) > Undercover privately inspects every target-race faction, then resumes after the final hand",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "advanced-hidden-five-fixtures#advancedSetup",
+     "args": [
+      "owner:1581",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn]",
+     "as": "narnFaction"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${narnFaction}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "seat-other-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].factionId",
+     "value": "other-narn"
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-other-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-other-narn",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-other-narn",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "thirdHost"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-other-narn].ambassadorInstanceId",
+     "value": "${thirdHost}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "first"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-other-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "invoke",
+     "method": "beginFollowInspection",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "race-hands"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "some": {
+      "id": "${first}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "none": {
+      "id": "${second}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "some": {
+      "id": "${second}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateMain"
+    },
+    {
+     "op": "delete",
+     "path": "$stateMain.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateMain.currentArgs"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "option": "done"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "stateNow"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$stateNow.currentArgs"
+    },
+    {
+     "op": "expect",
+     "path": "$stateNow",
+     "equals": "${stateMain}"
+    }
+   ],
+   "notes": []
+  }
+ ],
+ "outOfScope": []
+}

@@ -1,0 +1,3054 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-assembly-five.test.ts",
+ "tests": [
+  {
+   "name": "owner:1209 native legal effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1209"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${aftermath}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.usedUnique",
+     "contains": "owner:1209"
+    }
+   ]
+  },
+  {
+   "name": "owner:1209 same-engine replay and views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1209"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${aftermath}",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.usedUnique",
+     "contains": "owner:1209"
+    },
+    {
+     "op": "bind",
+     "as": "afterState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "afterH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "afterN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "notEquals": "${beforeState}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${aftermath}",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.usedUnique",
+     "contains": "owner:1209"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${afterState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    }
+   ],
+   "notes": [
+    "owner:1209 same-engine replay: expect(s.engine).toBe(engine) checks the fixture's own engine object (restore keeps the same object); a fixture-object check with no expectation."
+   ]
+  },
+  {
+   "name": "owner:277 native legal effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:277"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.second-councillor0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "second-councillor0",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.second-councillor0",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.second-councillor0",
+     "zone": "support",
+     "as": "second0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.second-councillor1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "second-councillor1",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.second-councillor1",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.second-councillor1",
+     "zone": "support",
+     "as": "second1"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${councillor}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${second0}",
+      "${second1}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${councillor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "owner:277 same-engine replay and views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:277"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.second-councillor0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "second-councillor0",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.second-councillor0",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.second-councillor0",
+     "zone": "support",
+     "as": "second0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.second-councillor1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "second-councillor1",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.second-councillor1",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.second-councillor1",
+     "zone": "support",
+     "as": "second1"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${councillor}",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${second0}",
+      "${second1}"
+     ],
+     "commandId": "replay-3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${councillor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "afterState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "afterH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "afterN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "notEquals": "${beforeState}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.second-councillor0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "second-councillor0",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.second-councillor0",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.second-councillor0",
+     "zone": "support",
+     "as": "second0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.second-councillor1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "second-councillor1",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.second-councillor1",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.second-councillor1",
+     "zone": "support",
+     "as": "second1"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${councillor}",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${second0}",
+      "${second1}"
+     ],
+     "commandId": "replay-3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${councillor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${afterState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    }
+   ],
+   "notes": [
+    "owner:277 same-engine replay: expect(s.engine).toBe(engine) checks the fixture's own engine object (restore keeps the same object); a fixture-object check with no expectation."
+   ]
+  },
+  {
+   "name": "owner:352 native legal effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:352"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "shadow"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "owner:352 same-engine replay and views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:352"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "shadow",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 12
+    },
+    {
+     "op": "bind",
+     "as": "afterState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "afterH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "afterN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "notEquals": "${beforeState}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "shadow",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 12
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${afterState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    }
+   ],
+   "notes": [
+    "owner:352 same-engine replay: expect(s.engine).toBe(engine) checks the fixture's own engine object (restore keeps the same object); a fixture-object check with no expectation."
+   ]
+  },
+  {
+   "name": "owner:1590 native legal effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1590"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.temporaryUntilEndOfTurn",
+     "equals": false,
+     "default": false
+    }
+   ]
+  },
+  {
+   "name": "owner:1590 same-engine replay and views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1590"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "commandId": "replay-3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.temporaryUntilEndOfTurn",
+     "equals": false,
+     "default": false
+    },
+    {
+     "op": "bind",
+     "as": "afterState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "afterH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "afterN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "notEquals": "${beforeState}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "commandId": "replay-3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.temporaryUntilEndOfTurn",
+     "equals": false,
+     "default": false
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${afterState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    }
+   ],
+   "notes": [
+    "owner:1590 same-engine replay: expect(s.engine).toBe(engine) checks the fixture's own engine object (restore keeps the same object); a fixture-object check with no expectation."
+   ]
+  },
+  {
+   "name": "owner:809 native legal effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:809"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "agree"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    }
+   ]
+  },
+  {
+   "name": "owner:809 same-engine replay and views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:809"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "agree",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-4"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "bind",
+     "as": "afterState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "afterH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "afterN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "notEquals": "${beforeState}"
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "agree",
+     "commandId": "replay-2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "commandId": "replay-4"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${afterState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${afterH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${afterN}"
+    }
+   ],
+   "notes": [
+    "owner:809 same-engine replay: expect(s.engine).toBe(engine) checks the fixture's own engine object (restore keeps the same object); a fixture-object check with no expectation."
+   ]
+  },
+  {
+   "name": "Rebirth refunds Unique use only when nobody discards, and another copy remains playable",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1209"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.usedUnique",
+     "none": "owner:1209"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1209",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${next}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Rebirth lets the affected faction discard an opponent-controlled aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1209"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${aftermath}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds.length",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Rebirth rejects a departed and reentered aftermath without refunding the paid event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1209"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${aftermath}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${aftermath}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Rebirth reversal restores its direct aftermath discard but does not refund Unique use",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1209"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${aftermath}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverseCard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverseCard}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.usedUnique",
+     "contains": "owner:1209"
+    }
+   ]
+  },
+  {
+   "name": "Grey Council requires strictly more rotations than unrest 1",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:277"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.other-councillor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "other-councillor",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.other-councillor",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.other-councillor",
+     "zone": "support",
+     "as": "c"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${councillor}"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${councillor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${c}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Grey Council requires strictly more rotations than unrest 2",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:277"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.other-councillor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "other-councillor",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.other-councillor",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.other-councillor",
+     "zone": "support",
+     "as": "c"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${councillor}"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${councillor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${c}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Grey Council lowers every Minbari faction after exceeding the highest unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:277"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "maSrc",
+     "path": "state.factions[1]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${maSrc}"
+    },
+    {
+     "op": "merge",
+     "path": "state.factions[-1]",
+     "value": {
+      "seatId": "minbari-a",
+      "factionId": "minbari-a",
+      "race": "Minbari",
+      "originalRace": "Minbari",
+      "displayName": "minbari-a",
+      "eliminated": false,
+      "forfeitCause": null,
+      "appliedInfluence": 0,
+      "influenceRating": 20
+     }
+    },
+    {
+     "op": "bind",
+     "as": "maPrefs",
+     "path": "state.preferences.seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.minbari-a",
+     "value": "${maPrefs}"
+    },
+    {
+     "op": "merge",
+     "path": "state.preferences.minbari-a",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "minbari-a"
+    },
+    {
+     "op": "inject",
+     "seat": "minbari-a",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "maAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${maAmb}.loyaltyRace",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=minbari-a].ambassadorInstanceId",
+     "value": "${maAmb}"
+    },
+    {
+     "op": "bind",
+     "as": "mzSrc",
+     "path": "state.factions[1]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${mzSrc}"
+    },
+    {
+     "op": "merge",
+     "path": "state.factions[-1]",
+     "value": {
+      "seatId": "minbari-z",
+      "factionId": "minbari-z",
+      "race": "Minbari",
+      "originalRace": "Minbari",
+      "displayName": "minbari-z",
+      "eliminated": false,
+      "forfeitCause": null,
+      "appliedInfluence": 0,
+      "influenceRating": 20
+     }
+    },
+    {
+     "op": "bind",
+     "as": "mzPrefs",
+     "path": "state.preferences.seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.minbari-z",
+     "value": "${mzPrefs}"
+    },
+    {
+     "op": "merge",
+     "path": "state.preferences.minbari-z",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "minbari-z"
+    },
+    {
+     "op": "inject",
+     "seat": "minbari-z",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "mzAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${mzAmb}.loyaltyRace",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=minbari-z].ambassadorInstanceId",
+     "value": "${mzAmb}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=minbari-a].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=minbari-z].unrest",
+     "value": 3
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.more-councillors0",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "more-councillors0",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.more-councillors0",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.assembly.more-councillors0",
+     "zone": "support",
+     "as": "mc0"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.more-councillors1",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "more-councillors1",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.more-councillors1",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.assembly.more-councillors1",
+     "zone": "support",
+     "as": "mc1"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.more-councillors2",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "more-councillors2",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.more-councillors2",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.assembly.more-councillors2",
+     "zone": "support",
+     "as": "mc2"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${councillor}",
+      "${mc0}",
+      "${mc1}",
+      "${mc2}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=minbari-a].unrest",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=minbari-z].unrest",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Grey Council excludes neutralized and rotated characters and permits an empty selection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:277"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${councillor}.neutralized",
+     "value": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.rotated-council",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "rotated-council",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.rotated-council",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.assembly.rotated-council",
+     "zone": "support",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${c}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${councillor}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${c}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Grey Council retains each player's decision and rejects another player's selection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:277"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.enemy-councillor",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "enemy-councillor",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.enemy-councillor",
+      "identityClass": "multiple",
+      "boldTraits": [
+       "Grey Council Member"
+      ],
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.assembly.enemy-councillor",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${other}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "${other}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${councillor}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${other}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Desperate Measures requires rating twelve, not temporary spending allowance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:352"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 11
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 30
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Desperate Measures uses printed Military, rounds a fraction upward and can target Vorlons",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:352"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.printedDelta.military",
+     "value": 40
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "vorlon"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.vorlonInfluence",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.shadowInfluence",
+     "equals": 12
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "Removing"
+    }
+   ]
+  },
+  {
+   "name": "Desperate Measures cannot remove a foreign location or a location controlled by another player",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:352"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.loyaltyRace",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Desperate Measures rejects a changed target between the location and elder choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:352"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.entryGeneration",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "shadow",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Unexpected Return requires a previously played replacement-only character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1590"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${returned}.discardedFromPlay",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Unexpected Return rejects another in-play copy and an identity removed from the game",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1590"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:928",
+     "zone": "support",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$path": "state.instances.${copy}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R2:p18:e9 Unexpected Return sends Chief Allan directly to the Inner Circle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1590",
+      {
+       "$card": "owner:232"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.lastEntryMethod",
+     "equals": "returnToPlay"
+    }
+   ]
+  },
+  {
+   "name": "R2:p129:e6 Unexpected Return ignores ordinary sponsorship marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1590"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.replacement-mark-example",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "replacement-mark-example",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {},
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.replacement-mark-example",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.assembly.replacement-marks"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${returned}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.assembly.replacement-mark-example",
+     "zone": "support",
+     "as": "returned"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${returned}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${returned}.lastEntryMethod",
+     "equals": "returnToPlay"
+    }
+   ]
+  },
+  {
+   "name": "Unexpected Return respects mark-acquisition bans despite ignoring sponsorship marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:1590"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.assembly.prohibited-return",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "name": "prohibited-return",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 4,
+       "leadership": 4
+      },
+      "printedMarks": {
+       "shadow": 1
+      },
+      "personalityKey": null,
+      "identityKey": "fixture.assembly.prohibited-return",
+      "identityClass": "multiple",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.mister-allan"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${returned}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.assembly.prohibited-return",
+     "zone": "support",
+     "as": "returned"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${returned}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:336",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.faceDown",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Liquidating Assets requires every other player's agreement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:809"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "stSrc",
+     "path": "state.factions[1]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${stSrc}"
+    },
+    {
+     "op": "merge",
+     "path": "state.factions[-1]",
+     "value": {
+      "seatId": "seat-third",
+      "factionId": "seat-third",
+      "race": "Centauri",
+      "originalRace": "Centauri",
+      "displayName": "seat-third",
+      "eliminated": false,
+      "forfeitCause": null,
+      "appliedInfluence": 0,
+      "influenceRating": 20
+     }
+    },
+    {
+     "op": "bind",
+     "as": "stPrefs",
+     "path": "state.preferences.seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": "${stPrefs}"
+    },
+    {
+     "op": "merge",
+     "path": "state.preferences.seat-third",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "seat-third"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-third",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "stAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${stAmb}.loyaltyRace",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-third].ambassadorInstanceId",
+     "value": "${stAmb}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "agree"
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-third",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "none": {
+      "kind": "liquidation-resolution"
+     },
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Liquidating Assets grants temporary availability without increasing power or rating",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:809"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "agree"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 40
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 20
+    }
+   ]
+  },
+  {
+   "name": "Liquidating Assets reversal removes the unused allowance and future resolution gain",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:809"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "agree"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reverseCard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reverseCard}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules",
+     "none": {
+      "kind": "liquidation-resolution"
+     },
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Liquidating Assets pays each other active player once at resolution, including no-conflict turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assembly-five-fixtures#assemblySetup",
+     "args": [
+      "owner:809"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "thSrc",
+     "path": "state.factions[1]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${thSrc}"
+    },
+    {
+     "op": "merge",
+     "path": "state.factions[-1]",
+     "value": {
+      "seatId": "third",
+      "factionId": "third",
+      "race": "Centauri",
+      "originalRace": "Centauri",
+      "displayName": "third",
+      "eliminated": false,
+      "forfeitCause": null,
+      "appliedInfluence": 0,
+      "influenceRating": 20
+     }
+    },
+    {
+     "op": "bind",
+     "as": "thPrefs",
+     "path": "state.preferences.seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${thPrefs}"
+    },
+    {
+     "op": "merge",
+     "path": "state.preferences.third",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.initiative",
+     "value": "third"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.narn.ambassador",
+     "zone": "innerCircle",
+     "as": "thAmb"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${thAmb}.loyaltyRace",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=third].ambassadorInstanceId",
+     "value": "${thAmb}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "agree"
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "third",
+     "option": "agree"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "third",
+     "option": "pass",
+     "prefix": "assembly-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=third].influenceRating",
+     "equals": 21
+    },
+    {
+     "op": "invoke",
+     "method": "settleLiquidationGains",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 21
+    }
+   ]
+  }
+ ]
+}

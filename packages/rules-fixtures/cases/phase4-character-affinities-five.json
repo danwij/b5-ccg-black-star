@@ -1,0 +1,1119 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-character-affinities-five.test.ts",
+ "tests": [
+  {
+   "name": "Korrinine live court counts > counts both titles on herself, and neutralized foreign characters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:762"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "aSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${aSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${aSerial}",
+      "personalityKey": "fixture.affinity-${aSerial}",
+      "name": "Affinity Seeress Imperial Telepath",
+      "printedRace": "Centauri",
+      "boldTraits": [
+       "Seeress",
+       "Imperial Telepath"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.affinity-${aSerial}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.neutralized",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 3
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 9
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${a}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 9
+    }
+   ]
+  },
+  {
+   "name": "Korrinine live court counts > does not count a non-Centauri Seeress for Diplomacy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:762"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "aSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${aSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${aSerial}",
+      "personalityKey": "fixture.affinity-${aSerial}",
+      "name": "Affinity Seeress",
+      "printedRace": "Human",
+      "boldTraits": [
+       "Seeress"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.affinity-${aSerial}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Korrinine live court counts > source blanking releases all of its own live bonuses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:762"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 1
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Korrinine live court counts > Centauri Emperor sponsorship discounts only the chosen Emperor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:762"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "emSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${emSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${emSerial}",
+      "personalityKey": "fixture.affinity-${emSerial}",
+      "name": "Affinity Emperor",
+      "printedRace": "Centauri",
+      "boldTraits": [
+       "Emperor"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.affinity-${emSerial}",
+     "zone": "innerCircle",
+     "as": "em"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      null,
+      "${ambassador}"
+     ],
+     "as": "normal"
+    },
+    {
+     "op": "expect",
+     "path": "$normal",
+     "equals": 8
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      null,
+      "${em}"
+     ],
+     "as": "discount"
+    },
+    {
+     "op": "expect",
+     "path": "$discount",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${em}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      null,
+      "${em}"
+     ],
+     "as": "again"
+    },
+    {
+     "op": "expect",
+     "path": "$again",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Lady Mariel wife counts and sponsor choice > her printed Strife is distinct from the bonus for two other wives",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:771"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "strife"
+     ],
+     "as": "s1"
+    },
+    {
+     "op": "expect",
+     "path": "$s1",
+     "equals": 1
+    },
+    {
+     "op": "serial",
+     "as": "aSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${aSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${aSerial}",
+      "personalityKey": "fixture.affinity-${aSerial}",
+      "name": "Affinity Wife of Londo",
+      "printedRace": "Centauri",
+      "boldTraits": [
+       "Wife of Londo"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.affinity-${aSerial}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "strife"
+     ],
+     "as": "s2"
+    },
+    {
+     "op": "expect",
+     "path": "$s2",
+     "equals": 1
+    },
+    {
+     "op": "serial",
+     "as": "bSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${bSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${bSerial}",
+      "personalityKey": "fixture.affinity-${bSerial}",
+      "name": "Affinity Wife of Londo",
+      "printedRace": "Centauri",
+      "boldTraits": [
+       "Wife of Londo"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.affinity-${bSerial}",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "strife"
+     ],
+     "as": "s3"
+    },
+    {
+     "op": "expect",
+     "path": "$s3",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${a}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "strife"
+     ],
+     "as": "s4"
+    },
+    {
+     "op": "expect",
+     "path": "$s4",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Lady Mariel wife counts and sponsor choice > a wife moving factions changes both positive and negative counts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:771"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "wSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${wSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${wSerial}",
+      "personalityKey": "fixture.affinity-${wSerial}",
+      "name": "Affinity Wife of Londo",
+      "printedRace": "Centauri",
+      "boldTraits": [
+       "Wife of Londo"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.affinity-${wSerial}",
+     "zone": "support",
+     "as": "w"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i1"
+    },
+    {
+     "op": "expect",
+     "path": "$i1",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${w}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i2"
+    },
+    {
+     "op": "expect",
+     "path": "$i2",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Lady Mariel wife counts and sponsor choice > only the faction ambassador has the normal-cost permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:771"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "serial",
+     "as": "otherSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${otherSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${otherSerial}",
+      "personalityKey": "fixture.affinity-${otherSerial}",
+      "name": "Affinity ",
+      "printedRace": "Human",
+      "boldTraits": [],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.affinity-${otherSerial}",
+     "zone": "innerCircle",
+     "as": "other"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      null,
+      "${ambassador}"
+     ],
+     "as": "amb"
+    },
+    {
+     "op": "expect",
+     "path": "$amb",
+     "equals": 8
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      null,
+      "${other}"
+     ],
+     "as": "oth"
+    },
+    {
+     "op": "expect",
+     "path": "$oth",
+     "equals": 16
+    }
+   ]
+  },
+  {
+   "name": "Lady Mariel wife counts and sponsor choice > blanking removes her counted Intrigue and conditional mark, retaining the printed mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:771"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "aSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${aSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${aSerial}",
+      "personalityKey": "fixture.affinity-${aSerial}",
+      "name": "Affinity Wife of Londo",
+      "printedRace": "Centauri",
+      "boldTraits": [
+       "Wife of Londo"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.affinity-${aSerial}",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "serial",
+     "as": "bSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${bSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${bSerial}",
+      "personalityKey": "fixture.affinity-${bSerial}",
+      "name": "Affinity Wife of Londo",
+      "printedRace": "Centauri",
+      "boldTraits": [
+       "Wife of Londo"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.affinity-${bSerial}",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${source}"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "i1"
+    },
+    {
+     "op": "expect",
+     "path": "$i1",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${source}"
+      },
+      "strife"
+     ],
+     "as": "s1"
+    },
+    {
+     "op": "expect",
+     "path": "$s1",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Trulann supporting affinities > uses a Crusade sponsor for normal foreign cost, not any arbitrary IC character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:1567"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "serial",
+     "as": "spSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.affinity-${spSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.affinity-${spSerial}",
+      "personalityKey": "fixture.affinity-${spSerial}",
+      "name": "Affinity Crusade",
+      "printedRace": "Human",
+      "boldTraits": [
+       "Crusade"
+      ],
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.affinity-${spSerial}",
+     "zone": "innerCircle",
+     "as": "sp"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      null,
+      "${sp}"
+     ],
+     "as": "sp1"
+    },
+    {
+     "op": "expect",
+     "path": "$sp1",
+     "equals": 9
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${definition.id}"
+      },
+      null,
+      "${ambassador}"
+     ],
+     "as": "sp2"
+    },
+    {
+     "op": "expect",
+     "path": "$sp2",
+     "equals": 18
+    }
+   ]
+  },
+  {
+   "name": "owner:57 excludes a stale hand entry without paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:57"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ambassador}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "owner:762 excludes a stale hand entry without paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:762"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ambassador}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "owner:771 excludes a stale hand entry without paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:771"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ambassador}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "owner:801 excludes a stale hand entry without paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:801"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ambassador}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "owner:1567 excludes a stale hand entry without paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "character-affinities-five-fixtures#setup",
+     "args": [
+      "owner:1567"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ambassador}.rotated",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

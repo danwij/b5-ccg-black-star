@@ -1,0 +1,596 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-agenda-victory-rumor-boundary.test.ts",
+  "tests": [
+    {
+      "name": "OOPF and trait acquisition exclude native Rumor Mongers enhancement restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-victory-five-fixtures#agendaVictorySetup",
+          "args": [
+            "owner:1050"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "sponsor:${subject}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1264",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "group"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "sponsor:${group}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${group}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.agv-rumor-character",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.agv-rumor-character",
+            "name": "agv-rumor-character",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.agv-rumor-character",
+            "identityClass": "limited",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.agv-rumor-character",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "incoming"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3",
+          "some": {
+            "id": "entry-promotion:rumor:${group}:2:${incoming}:1"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:rumor:${group}:2:${incoming}:1",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.attachedTo",
+          "equals": "${group}"
+        },
+        {
+          "op": "invoke",
+          "method": "agendaVictoryPeopleTargets",
+          "args": [
+            "seat-human"
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${incoming}"
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.agv-real-trait-recipient",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.agv-real-trait-recipient",
+            "name": "agv-real-trait-recipient",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.agv-real-trait-recipient",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.agv-real-trait-recipient",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.agv-rumor-trait-event",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.agv-rumor-trait-event",
+            "name": "agv-rumor-trait-event",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.agv-rumor-trait-event",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.event.grant-nightwatch"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.agv-rumor-trait-event",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts4"
+        },
+        {
+          "op": "expect",
+          "path": "$opts4",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${incoming}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.acquiredTraits",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.printedDelta",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.convertedCardType",
+          "equals": "enhancement"
+        }
+      ]
+    },
+    {
+      "name": "OOPF and trait acquisition exclude native Rumor Mongers enhancement restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "agenda-victory-five-fixtures#agendaVictorySetup",
+          "args": [
+            "owner:1050"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "sponsor:${subject}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1264",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "group"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "sponsor:${group}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${group}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.agv-rumor-character",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.agv-rumor-character",
+            "name": "agv-rumor-character",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.agv-rumor-character",
+            "identityClass": "limited",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.agv-rumor-character",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "incoming"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3",
+          "some": {
+            "id": "entry-promotion:rumor:${group}:2:${incoming}:1"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "entry-promotion:rumor:${group}:2:${incoming}:1",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.attachedTo",
+          "equals": "${group}"
+        },
+        {
+          "op": "invoke",
+          "method": "agendaVictoryPeopleTargets",
+          "args": [
+            "seat-human"
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${incoming}"
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.agv-real-trait-recipient",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.agv-real-trait-recipient",
+            "name": "agv-real-trait-recipient",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.agv-real-trait-recipient",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.agv-real-trait-recipient",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.agv-rumor-trait-event",
+          "from": "fixture.human.officer",
+          "set": {
+            "id": "fixture.services.agv-rumor-trait-event",
+            "name": "agv-rumor-trait-event",
+            "primaryType": "event",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.agv-rumor-trait-event",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.event.grant-nightwatch"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.agv-rumor-trait-event",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "event"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts4"
+        },
+        {
+          "op": "expect",
+          "path": "$opts4",
+          "some": {
+            "id": "play:${event}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${incoming}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.acquiredTraits",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.printedDelta",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.convertedCardType",
+          "equals": "enhancement"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

@@ -1,0 +1,7404 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-conflict-boundaries-five.test.ts",
+  "tests": [
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:956 whole printed text through native actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${mem}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ownTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatedTurn",
+          "value": "${ownTurn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "serial",
+          "as": "tgtA"
+        },
+        {
+          "op": "serial",
+          "as": "tgtB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgtA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${tgtB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${tgtA}",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "bind",
+          "as": "unrelated",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.id",
+          "value": "unrelated"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.targetCardId",
+          "value": "${tgt}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:956 snapshot preserves projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${mem}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ownTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatedTurn",
+          "value": "${ownTurn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "serial",
+          "as": "tgtA"
+        },
+        {
+          "op": "serial",
+          "as": "tgtB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgtA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${tgtB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${tgtA}",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "bind",
+          "as": "unrelated",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.id",
+          "value": "unrelated"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.targetCardId",
+          "value": "${tgt}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:1045 whole printed text through native actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${mem}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "foA"
+        },
+        {
+          "op": "serial",
+          "as": "foB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${foA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${foB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${foA}",
+          "zone": "support",
+          "as": "fo"
+        },
+        {
+          "op": "bind",
+          "as": "check",
+          "path": "state.conflicts[id=${cid}]"
+        },
+        {
+          "op": "set",
+          "path": "$check.id",
+          "value": "later"
+        },
+        {
+          "op": "set",
+          "path": "$check.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$check.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${fo}"
+            },
+            {
+              "$path": "$check"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:1045 snapshot preserves projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${mem}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "foA"
+        },
+        {
+          "op": "serial",
+          "as": "foB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${foA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${foB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${foA}",
+          "zone": "support",
+          "as": "fo"
+        },
+        {
+          "op": "bind",
+          "as": "check",
+          "path": "state.conflicts[id=${cid}]"
+        },
+        {
+          "op": "set",
+          "path": "$check.id",
+          "value": "later"
+        },
+        {
+          "op": "set",
+          "path": "$check.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$check.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${fo}"
+            },
+            {
+              "$path": "$check"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:1131 whole printed text through native actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${mem}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 29
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:1131 snapshot preserves projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${mem}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 29
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:1167 whole printed text through native actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1167"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1167"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${mem}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": 1
+        },
+        {
+          "op": "serial",
+          "as": "foA"
+        },
+        {
+          "op": "serial",
+          "as": "foB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${foA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${foB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${foA}",
+          "zone": "support",
+          "as": "fo"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${fo}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:1167 snapshot preserves projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1167"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1167"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${mem}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "equals": 1
+        },
+        {
+          "op": "serial",
+          "as": "foA"
+        },
+        {
+          "op": "serial",
+          "as": "foB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${foA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${foB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${foA}",
+          "zone": "support",
+          "as": "fo"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${fo}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:1358 whole printed text through native actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${mem}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 42
+        },
+        {
+          "op": "invoke",
+          "method": "conflictParticipationUnrestricted",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > owner:1358 snapshot preserves projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${mem}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 42
+        },
+        {
+          "op": "invoke",
+          "method": "conflictParticipationUnrestricted",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > My Hands Are Tied can be reversed without refunding its payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${mem}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ownTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatedTurn",
+          "value": "${ownTurn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "serial",
+          "as": "tgtA"
+        },
+        {
+          "op": "serial",
+          "as": "tgtB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgtA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${tgtB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${tgtA}",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "bind",
+          "as": "unrelated",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.id",
+          "value": "unrelated"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.targetCardId",
+          "value": "${tgt}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 80
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > My Hands Are Tied condition is checked when played, not after a later initiation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > My Hands Are Tied allows faction cards, race targets and an initiated conflict card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${mem}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ownTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatedTurn",
+          "value": "${ownTurn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "serial",
+          "as": "tgtA"
+        },
+        {
+          "op": "serial",
+          "as": "tgtB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgtA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${tgtB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${tgtA}",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "bind",
+          "as": "unrelated",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.id",
+          "value": "unrelated"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.targetCardId",
+          "value": "${tgt}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$c.id",
+          "value": "other"
+        },
+        {
+          "op": "set",
+          "path": "$c.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$c.targetRace",
+          "value": "Narn"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$path": "$c"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": true
+        },
+        {
+          "op": "delete",
+          "path": "$c.targetRace"
+        },
+        {
+          "op": "set",
+          "path": "$c.targetCardId",
+          "value": "${narnAmb}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$path": "$c"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > My Hands Are Tied does not grandfather a newly initiated unrelated conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${mem}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ownTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatedTurn",
+          "value": "${ownTurn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "serial",
+          "as": "tgtA"
+        },
+        {
+          "op": "serial",
+          "as": "tgtB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgtA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${tgtB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${tgtA}",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "bind",
+          "as": "unrelated",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.id",
+          "value": "unrelated"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.targetCardId",
+          "value": "${tgt}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$c.id",
+          "value": "new"
+        },
+        {
+          "op": "set",
+          "path": "$c.initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "$c.targetCardId",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$path": "$c"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$path": "$c"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Order Maintained requires all three Vorlon marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Order Maintained produces no future restriction or elder gain after losing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].automaticOpposition",
+          "value": 100
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "none": {
+            "kind": "military-elder-fleets-only"
+          },
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Order Maintained affects next turn only, including attacks and accompanying leaders",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "shipA"
+        },
+        {
+          "op": "serial",
+          "as": "shipB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${shipA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${shipB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${shipA}",
+          "zone": "support",
+          "as": "ship"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${ship}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "check",
+          "path": "state.conflicts[id=${cid}]"
+        },
+        {
+          "op": "set",
+          "path": "$check.id",
+          "value": "next"
+        },
+        {
+          "op": "set",
+          "path": "$check.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$check.commitments",
+          "value": []
+        },
+        {
+          "op": "serial",
+          "as": "shadowA"
+        },
+        {
+          "op": "serial",
+          "as": "shadowB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${shadowA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${shadowB}",
+            "primaryType": "fleet",
+            "printedRace": "Shadow",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${shadowA}",
+          "zone": "support",
+          "as": "shadow"
+        },
+        {
+          "op": "serial",
+          "as": "leaderA"
+        },
+        {
+          "op": "serial",
+          "as": "leaderB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${leaderA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${leaderB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${leaderA}",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${ship}"
+            },
+            {
+              "$path": "$check"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${ship}"
+            },
+            {
+              "$path": "$check"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${shadow}"
+            },
+            {
+              "$path": "$check"
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${leader}:${shadow}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${shadow}"
+            },
+            {
+              "$path": "$check"
+            }
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${shadow}"
+            },
+            {
+              "$path": "$check"
+            }
+          ],
+          "as": "r5"
+        },
+        {
+          "op": "expect",
+          "path": "$r5",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Prey on the Weak ties for most support gain influence before both lose it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "paA"
+        },
+        {
+          "op": "serial",
+          "as": "paB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${paA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${paB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${paA}",
+          "zone": "support",
+          "as": "pa"
+        },
+        {
+          "op": "serial",
+          "as": "pbA"
+        },
+        {
+          "op": "serial",
+          "as": "pbB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${pbA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${pbB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${pbA}",
+          "zone": "support",
+          "as": "pb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${pa}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${pb}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 40
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 30
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Pull From Behind rejects an influence tie without consuming the card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1167"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Pull From Behind rejects a power tie even with uniquely lowest influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1167"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Pull From Behind rejects influence below ten",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1167"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Show the Colors pays nobody for tied highest support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "paA"
+        },
+        {
+          "op": "serial",
+          "as": "paB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${paA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${paB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${paA}",
+          "zone": "support",
+          "as": "pa"
+        },
+        {
+          "op": "serial",
+          "as": "pbA"
+        },
+        {
+          "op": "serial",
+          "as": "pbB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${pbA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${pbB}",
+            "primaryType": "fleet",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${pbA}",
+          "zone": "support",
+          "as": "pb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${pa}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${pb}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 40
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 30
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Show the Colors admits attacks only by a fleet at war with that target faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "tgA"
+        },
+        {
+          "op": "serial",
+          "as": "tgB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${tgB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${tgA}",
+          "zone": "support",
+          "as": "tg"
+        },
+        {
+          "op": "serial",
+          "as": "atA"
+        },
+        {
+          "op": "serial",
+          "as": "atB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${atA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${atB}",
+            "primaryType": "fleet",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${atA}",
+          "zone": "support",
+          "as": "at"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${tg}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${at}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "length": 0
+        },
+        {
+          "op": "invoke",
+          "method": "declareWar",
+          "args": [
+            "seat-narn",
+            "seat-human",
+            "self"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${at}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "some": {
+            "id": "${tg}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${at}:${tg}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tg}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > a pending supported-side choice survives snapshot and rejects a stale participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${cd}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participation-side"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cd}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[instanceId=${cd}].sideSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > multi-side conversion retains the selected source through the side continuation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cd}.abilityConversions",
+          "value": [
+            {
+              "source": "diplomacy",
+              "as": "military",
+              "untilTurn": "${turnNow}"
+            },
+            {
+              "source": "intrigue",
+              "as": "military",
+              "untilTurn": "${turnNow}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${cd}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participation-side"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[instanceId=${cd}].sourceAbility",
+          "equals": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[instanceId=${cd}].asAbility",
+          "equals": "military"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[instanceId=${cd}].sideSeat",
+          "equals": "seat-narn"
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > My Hands Are Tied retains Level's permission without bypassing the restriction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${mem}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ownTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatedTurn",
+          "value": "${ownTurn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "serial",
+          "as": "tgtA"
+        },
+        {
+          "op": "serial",
+          "as": "tgtB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgtA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${tgtB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${tgtA}",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "bind",
+          "as": "unrelated",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.id",
+          "value": "unrelated"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.targetCardId",
+          "value": "${tgt}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$c.id",
+          "value": "restricted"
+        },
+        {
+          "op": "set",
+          "path": "$c.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$c.commitments",
+          "value": []
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${c}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "ev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${ev}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${cd}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "restricted"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$ref": "state.conflicts[id=restricted]"
+            },
+            "support"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > My Hands Are Tied permits a conflict targeting an initiated conflict card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "serial",
+          "as": "memA"
+        },
+        {
+          "op": "serial",
+          "as": "memB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${memA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${memB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${memA}",
+          "zone": "support",
+          "as": "mem"
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${mem}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ownTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatedTurn",
+          "value": "${ownTurn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "serial",
+          "as": "tgtA"
+        },
+        {
+          "op": "serial",
+          "as": "tgtB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgtA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${tgtB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${tgtA}",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "bind",
+          "as": "unrelated",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.id",
+          "value": "unrelated"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "$unrelated.targetCardId",
+          "value": "${tgt}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${tgt}"
+            },
+            {
+              "$path": "$unrelated"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1131",
+          "zone": "support",
+          "as": "owned"
+        },
+        {
+          "op": "bind",
+          "as": "c",
+          "path": "state.conflicts[0]"
+        },
+        {
+          "op": "set",
+          "path": "$c.id",
+          "value": "target-conflict"
+        },
+        {
+          "op": "set",
+          "path": "$c.initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "$c.targetCardId",
+          "value": "${owned}"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$path": "$c"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Order Maintained counts completed tens rather than rounding its elder reward",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "shipA"
+        },
+        {
+          "op": "serial",
+          "as": "shipB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${shipA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${shipB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${shipA}",
+          "zone": "support",
+          "as": "ship"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ship}.printedDelta.military",
+          "value": -6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${ship}:${cid}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].support",
+          "equals": 19
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Order Maintained survives source departure and does not affect Diplomacy conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "shipA"
+        },
+        {
+          "op": "serial",
+          "as": "shipB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${shipA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${shipB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${shipA}",
+          "zone": "support",
+          "as": "ship"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${ship}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "bind",
+          "as": "next",
+          "path": "state.conflicts[id=${cid}]"
+        },
+        {
+          "op": "set",
+          "path": "$next.type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "$next.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$next.id",
+          "value": "next"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$path": "$next"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "$next.type",
+          "value": "military"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTextAllows",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$path": "$next"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Order Maintained blocks Level's non-Military character participation next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1045"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "shipA"
+        },
+        {
+          "op": "serial",
+          "as": "shipB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${shipA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${shipB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${shipA}",
+          "zone": "support",
+          "as": "ship"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${ship}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "bind",
+          "as": "next",
+          "path": "state.conflicts[id=${cid}]"
+        },
+        {
+          "op": "set",
+          "path": "$next.id",
+          "value": "next"
+        },
+        {
+          "op": "set",
+          "path": "$next.status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "$next.commitments",
+          "value": []
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${next}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "ev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cd}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "next"
+        },
+        {
+          "op": "invoke",
+          "method": "contextualParticipationOptions",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$ref": "state.conflicts[id=next]"
+            },
+            "support"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "notEquals": []
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${cd}"
+            },
+            {
+              "$ref": "state.conflicts[id=next]"
+            },
+            "support"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Prey on the Weak records zero-support players and allows support of another side",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${cd}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].sides.seat-human",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].sides.seat-narn",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 39
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 31
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Prey on the Weak uses current damaged strength at Resolution",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "paA"
+        },
+        {
+          "op": "serial",
+          "as": "paB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${paA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${paB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${paA}",
+          "zone": "support",
+          "as": "pa"
+        },
+        {
+          "op": "serial",
+          "as": "pbA"
+        },
+        {
+          "op": "serial",
+          "as": "pbB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${pbA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${pbB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${pbA}",
+          "zone": "support",
+          "as": "pb"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${pa}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${pb}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${pb}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].sides.seat-narn",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Prey on the Weak prints a faction influence reward despite having no onWin gain op",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "conflictCanLoseInfluence",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            [
+              "seat-narn"
+            ]
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictParticipationUnrestricted",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Show the Colors allows Level's character participant but still forbids character attackers",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "serial",
+          "as": "enA"
+        },
+        {
+          "op": "serial",
+          "as": "enB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${enA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${enB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${enA}",
+          "zone": "support",
+          "as": "en"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:797",
+          "zone": "hand",
+          "as": "ev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cd}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${cd}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "declareWar",
+          "args": [
+            "seat-narn",
+            "seat-human",
+            "self"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${en}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "length": 0
+        },
+        {
+          "op": "serial",
+          "as": "shipA"
+        },
+        {
+          "op": "serial",
+          "as": "shipB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${shipA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${shipB}",
+            "primaryType": "fleet",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${shipA}",
+          "zone": "support",
+          "as": "ship"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ship}.abilityConversions",
+          "value": [
+            {
+              "source": "military",
+              "as": "diplomacy",
+              "untilTurn": 1
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${ship}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "some": {
+            "id": "${cd}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${ship}:${cd}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cd}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Show the Colors protects its participants from outside-conflict character attacks too",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "tgA"
+        },
+        {
+          "op": "serial",
+          "as": "tgB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${tgA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${tgB}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${tgA}",
+          "zone": "support",
+          "as": "tg"
+        },
+        {
+          "op": "serial",
+          "as": "atA"
+        },
+        {
+          "op": "serial",
+          "as": "atB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${atA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${atB}",
+            "primaryType": "character",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${atA}",
+          "zone": "support",
+          "as": "at"
+        },
+        {
+          "op": "serial",
+          "as": "shipA"
+        },
+        {
+          "op": "serial",
+          "as": "shipB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${shipA}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "boundary-peer-${shipB}",
+            "primaryType": "fleet",
+            "printedRace": "Narn",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "military": 25
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "boundary-peer-${shipA}",
+          "zone": "support",
+          "as": "ship"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${tg}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${tg}"
+            },
+            {
+              "$ref": "state.instances.${at}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${tg}"
+            },
+            {
+              "$ref": "state.instances.${ship}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "declareWar",
+          "args": [
+            "seat-narn",
+            "seat-human",
+            "self"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${tg}"
+            },
+            {
+              "$ref": "state.instances.${at}"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${tg}"
+            },
+            {
+              "$ref": "state.instances.${ship}"
+            }
+          ],
+          "as": "c4"
+        },
+        {
+          "op": "expect",
+          "path": "$c4",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > My Hands Are Tied does not count a cancelled unrevealed declaration as initiated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:956"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].declaredTurn",
+          "value": "${turnNow}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].status",
+          "value": "canceled"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies",
+          "length": 0,
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > a conversion becoming zero before the side answer is rejected rather than silently replaced",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1358"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "serial",
+          "as": "cdA"
+        },
+        {
+          "op": "serial",
+          "as": "cdB"
+        },
+        {
+          "op": "defineCard",
+          "id": "boundary-peer-${cdA}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "boundary-peer-${cdB}",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedMarks": {},
+            "boldTraits": [],
+            "printedAbilities": {
+              "diplomacy": 8,
+              "intrigue": 7,
+              "leadership": 2
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "boundary-peer-${cdA}",
+          "zone": "support",
+          "as": "cd"
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cd}.abilityConversions",
+          "value": [
+            {
+              "source": "diplomacy",
+              "as": "military",
+              "untilTurn": "${turnNow}"
+            },
+            {
+              "source": "intrigue",
+              "as": "military",
+              "untilTurn": "${turnNow}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${cd}:${cid}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participation-side"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cd}.printedDelta.intrigue",
+          "value": -7
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cd}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "length": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}
