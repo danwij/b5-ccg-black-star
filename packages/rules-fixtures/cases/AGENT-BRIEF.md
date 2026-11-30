@@ -11,7 +11,8 @@ Read fully:
 ## For each of your files, in order
 
 1. Read the test file and every fixture helper it calls (follow the imports).
-2. `npm run cases:show -- <test file>`: each test's exact name, assertion count and concrete commands.
+2. `npm run cases:show -- <test file>`: each test's exact name, assertion count, engines and command count. Then, one test (or a few) at a time, `npm run cases:show -- <test file> --test "<part of the name>"` for its concrete commands. Never print every test's commands at once: large files print tens of thousands of lines.
+   Work test by test in large files: translate one test (or one generated group), verify, then the next.
 3. Write `packages/rules-fixtures/cases/<test file name without .test.ts>.json`. For repetitive files, generate it with a script in your own scratchpad subfolder named after the file (other agents share the scratchpad); the case file itself is plain JSON.
 4. `npm run cases:verify -- <test file>` until it prints PASS. Each failure names the step or the first differing state path.
 5. A file whose tests are not engine tests at all (they never build an engine, or they test a computer player) lists them under `outOfScope` with the reason.

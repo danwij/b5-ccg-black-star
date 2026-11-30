@@ -1,6 +1,8 @@
 // Case-file tooling (docs/conformance-cases-plan.md).
 //   npm run cases:verify -- <original test file> [...]   the four gates for each file's case file
-//   npm run cases:show -- <original test file>           the original's tests, assertion counts and commands
+//   npm run cases:show -- <original test file> [--test <text>]...
+//       Without --test: each test's name, assertion count, engines and command count (a summary).
+//       With --test: the commands of the tests whose names contain any of the texts.
 //   npm run cases:bases                                  rewrite packages/rules-fixtures/cases/bases/*.json
 // Case files live at packages/rules-fixtures/cases/<test file name without .test.ts>.json.
 import { spawnSync } from "node:child_process";
@@ -17,7 +19,13 @@ const vitest = (files, env) => spawnSync("npx", ["vitest", "run", "--config", co
   cwd: root, env: { ...process.env, ...env }, encoding: "utf8", shell: true,
 });
 
-const [mode, ...inputs] = process.argv[2]?.startsWith("--") ? [process.argv[2], ...process.argv.slice(3)] : ["--verify", ...process.argv.slice(2)];
+const [mode, ...rest] = process.argv[2]?.startsWith("--") ? [process.argv[2], ...process.argv.slice(3)] : ["--verify", ...process.argv.slice(2)];
+// `--test <text>` filters (cases:show only); everything else is a test file.
+const filters = [], inputs = [];
+for (let at = 0; at < rest.length; at += 1) {
+  if (rest[at] === "--test") filters.push(rest[++at] ?? "");
+  else inputs.push(rest[at]);
+}
 
 if (mode === "--bases") {
   const run = vitest(["tools/cases/make-bases.test.ts"], { CASES_MAKE_BASES: "1" });
@@ -44,6 +52,9 @@ for (const input of inputs) {
   if (mode === "--show") {
     for (const line of readFileSync(capture, "utf8").split("\n").filter(Boolean)) {
       const test = JSON.parse(line);
+      const shown = filters.length > 0 && filters.some(text => test.name.includes(text));
+      if (!filters.length) { console.log(`${test.name}\n   assertions ${test.assertions}, engines ${test.finals.length}, commands ${test.commands.length}`); continue; }
+      if (!shown) continue;
       console.log(`\n== ${test.name}\n   assertions ${test.assertions}, engines ${test.finals.length}, commands ${test.commands.length}`);
       for (const [index, entry] of test.commands.entries()) {
         console.log(`   ${String(index).padStart(3)} engine ${entry.engine} ${entry.actor} ${entry.kind} ${JSON.stringify(entry.args).slice(0, 400)}${entry.ok ? "" : ` -> error ${entry.error}`}`);
