@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Comparison } from "../kernel-parity/shadow-compare";
-import { registerEngine, renameIds, startCapture, stopCapture, type Capture } from "./capture";
+import { registerEngine, renameForeignIds, renameIds, startCapture, stopCapture, type Capture } from "./capture";
 import { CASES_DIR, expectationCount, mutated, prepare, readCase, runTest, type CaseTest } from "./harness";
 
 const gates = process.env.CASES_GATES;
@@ -66,22 +66,41 @@ function gatesFor(test: CaseTest, original: (Capture & { assertions: number }) |
   return out;
 }
 
-/** The original without the engines bases built and discarded in their setup, renumbered like the case. */
-function withoutDiscarded(full: Capture, raw: Capture): Capture {
-  if (!raw.discarded.some(count => count > 0)) return full;
-  const toCase = new Map<number, number>();
+/**
+ * The original split as the case sees it. A base stands for its fixture's setup: the commands on
+ * the engines it built and discarded, and the first `skip` commands on its own engine. Those are
+ * left out and named `#base-<n>` in the order they ran, as make-bases names them; the other
+ * commands are renumbered to the case's engines.
+ */
+function splitOriginal(full: Capture, raw: Capture) {
+  const toCase = new Map<number, number>(), discardedOf = new Map<number, number>();
   let at = 0;
-  raw.discarded.forEach((count, engine) => { at += count; toCase.set(at, engine); at += 1; });
+  raw.discarded.forEach((count, engine) => {
+    for (let gone = 0; gone < count; gone += 1) discardedOf.set(at + gone, engine);
+    at += count;
+    toCase.set(at, engine);
+    at += 1;
+  });
   for (let original = at; original < full.finals.length; original += 1) toCase.set(original, raw.finals.length + original - at);
-  return {
-    ...full,
-    commands: full.commands.filter(entry => toCase.has(entry.engine)).map(entry => ({ ...entry, engine: toCase.get(entry.engine)! })),
-    finals: full.finals.filter((_, engine) => toCase.has(engine)),
-  };
+  const own = new Map<number, number>(), counter = new Map<number, number>();
+  const setupNames: Array<[number, string, string]> = [];
+  const nextName = (engine: number) => { const n = counter.get(engine) ?? 0; counter.set(engine, n + 1); return `#base-${n}`; };
+  const kept: Capture["commands"] = [];
+  for (const entry of full.commands) {
+    const owner = discardedOf.get(entry.engine);
+    if (owner !== undefined) { setupNames.push([owner, entry.id, nextName(owner)]); continue; }
+    const engine = toCase.get(entry.engine) ?? entry.engine;
+    const count = (own.get(engine) ?? 0) + 1;
+    own.set(engine, count);
+    if (count <= (raw.skips[engine] ?? 0)) { setupNames.push([engine, entry.id, nextName(engine)]); continue; }
+    kept.push({ ...entry, engine });
+  }
+  return { kept, setupNames, finals: full.finals.filter((_, engine) => !discardedOf.has(engine)) };
 }
 
 function sameRun(original0: Capture, raw: Capture, comparison: Comparison): [boolean, string?] {
-  const full = withoutDiscarded(original0, raw);
+  const split = splitOriginal(original0, raw);
+  const full: Capture = { ...original0, commands: split.kept, finals: split.finals };
   // Commands a base stands for (its fixture setup) are left out of the original, per engine, and
   // named `#base-<n>` as in the base file. The rest are named by their order in each run.
   // Fixtures can reuse a command ID on different engines (IDs built from nextSerial), so names are
@@ -103,16 +122,9 @@ function sameRun(original0: Capture, raw: Capture, comparison: Comparison): [boo
     return chain;
   };
   const forEngine = (names: Names, engine: number) => new Map([...names.global, ...lineage(engine).flatMap(at => [...(names.engines.get(at) ?? [])])]);
-  const seen = new Map<number, number>();
   const originalNames = named();
-  const setupNames: Array<[number, string, string]> = [];
-  const kept = full.commands.filter(entry => {
-    const count = (seen.get(entry.engine) ?? 0) + 1;
-    seen.set(entry.engine, count);
-    if (count > (raw.skips[entry.engine] ?? 0)) return true;
-    setupNames.push([entry.engine, entry.id, `#base-${count - 1}`]);
-    return false;
-  });
+  const { setupNames } = split;
+  const kept = full.commands;
   // Compared commands claim the run-wide names first: a restarted engine inherits its parent's
   // receipts, while a base's setup ID only means something on that base's own engine.
   kept.forEach((entry, index) => assign(originalNames, entry.engine, entry.id, `#cmd-${index}`));
@@ -123,9 +135,9 @@ function sameRun(original0: Capture, raw: Capture, comparison: Comparison): [boo
     ...capture,
     commands: commands.map(entry => {
       const map = forEngine(names, entry.engine);
-      return { ...entry, result: renameIds(entry.result, map), state: renameIds(entry.state, map) };
+      return { ...entry, result: renameIds(entry.result, map), state: renameForeignIds(renameIds(entry.state, map)) };
     }),
-    finals: capture.finals.map((text, engine) => renameIds(text, forEngine(names, engine))),
+    finals: capture.finals.map((text, engine) => renameForeignIds(renameIds(text, forEngine(names, engine)))),
   });
   const original = rename(full, kept, originalNames);
   const actual = rename(raw, raw.commands, caseNames);

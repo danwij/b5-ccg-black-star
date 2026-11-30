@@ -11,7 +11,7 @@ import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
 import { BASES, bindingsOf, type Built } from "./bases";
-import { engineNumber, renameIds, startCapture, stopCapture } from "./capture";
+import { engineNumber, renameForeignIds, renameIds, startCapture, stopCapture } from "./capture";
 import { basePath, baseRef, CASES_DIR, readCase, type BaseRef } from "./harness";
 
 const RACES = ["Human", "Narn", "Minbari", "Centauri", "Vorlon", "Shadow", "Non-Aligned"];
@@ -94,13 +94,17 @@ it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards
     for (const [id, definition] of catalog) if (JSON.stringify(reference.get(id)) !== JSON.stringify(definition)) catalogPatches[id] = definition;
     for (const id of reference.keys()) if (!catalog.has(id)) catalogPatches[id] = null;
     // Setup command IDs depend on the fixture's global counter; gate 2 renames them the same way.
-    const names = new Map(setup.map((entry, position) => [entry.id, `#base-${position}`]));
-    const state = JSON.parse(renameIds(JSON.stringify(built.engine.snapshot()), names));
+    // Every setup command, on any engine the fixture built, in the order they ran: the returned
+    // state can hold receipts copied from a discarded engine.
+    const names = new Map(capture.commands.map((entry, position) => [entry.id, `#base-${position}`]));
+    // The bindings can hold copies of engine data too (a fixture's bag), so they are renamed with the state.
+    const renamed = JSON.parse(renameForeignIds(renameIds(JSON.stringify({ bindings: bindingsOf(built.bind), state: built.engine.snapshot() }), names)));
+    const state = renamed.state;
     const file = join(CASES_DIR, "bases", path);
     mkdirSync(dirname(file), { recursive: true });
     // Write to a temporary name and rename, so a concurrent reader never sees half a file.
     const temporary = `${file}.${process.pid}.tmp`;
-    writeFileSync(temporary, `${JSON.stringify({ ref, skipCommands: setup.length, discardedEngines: final, bindings: bindingsOf(built.bind), catalogPatches, state })}\n`);
+    writeFileSync(temporary, `${JSON.stringify({ ref, skipCommands: setup.length, discardedEngines: final, bindings: renamed.bindings, catalogPatches, state })}\n`);
     renameSync(temporary, file);
   }
 }, 600_000);

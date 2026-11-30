@@ -6,6 +6,19 @@
 export function renameIds(text: string, names: ReadonlyMap<string, string>): string {
   return [...names].sort((a, b) => b[0].length - a[0].length).reduce((out, [id, name]) => out.split(JSON.stringify(id)).join(JSON.stringify(name)), text);
 }
+/**
+ * Command IDs neither run knows (commands a fixture ran outside the capture, such as at module load,
+ * numbered by a process-wide counter) become `#foreign-<n>` in order of first appearance. Names that
+ * gate 2 or a base already gave (`#cmd-`, `#base-`) are kept.
+ */
+export function renameForeignIds(text: string): string {
+  const order: string[] = [];
+  for (const match of text.matchAll(/"commandId":("(?:[^"\\]|\\.)*")/g)) {
+    const id = JSON.parse(match[1]) as string;
+    if (!/^#(cmd|base)-\d+$/.test(id) && !order.includes(id)) order.push(id);
+  }
+  return order.reduce((out, id, position) => out.split(JSON.stringify(id)).join(JSON.stringify(`#foreign-${position}`)), text);
+}
 import { Engine } from "@b5/engine-kernel";
 import type { CommandResult, MatchCommand } from "@b5/rules-api";
 
