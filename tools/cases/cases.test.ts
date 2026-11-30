@@ -125,9 +125,18 @@ function sameRun(full: Capture, raw: Capture, comparison: Comparison): [boolean,
     const state = comparison.first("state", JSON.parse(left.state), JSON.parse(right.state));
     if (state) return [false, `command ${index} (${left.kind}) after-state differs at ${state.path}: ${state.detail}`];
   }
-  if (original.finals.length !== actual.finals.length) return [false, `original ended with ${original.finals.length} engines, case ${actual.finals.length}`];
+  // A restart the original never used again (no command, no projection) is invisible to its
+  // capture; the case registers every restart. Leave out such engines when they ended as their parent did.
+  const used = new Set(actual.commands.map(entry => entry.engine));
+  const finals = actual.finals.filter((text, engine) => {
+    const parent = raw.parents[engine] ?? -1;
+    return !(parent >= 0 && !used.has(engine) && text === actual.finals[parent]);
+  });
+  const extra = actual.finals.length - finals.length;
+  const compared = original.finals.length === actual.finals.length ? actual.finals : original.finals.length === finals.length ? finals : undefined;
+  if (!compared) return [false, `original ended with ${original.finals.length} engines, case ${actual.finals.length}${extra ? ` (${extra} unused restarts)` : ""}`];
   for (const [index, final] of original.finals.entries()) {
-    const state = comparison.first("state", JSON.parse(final), JSON.parse(actual.finals[index]));
+    const state = comparison.first("state", JSON.parse(final), JSON.parse(compared[index]));
     if (state) return [false, `engine ${index} final state differs at ${state.path}: ${state.detail}`];
   }
   return [true];
