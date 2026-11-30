@@ -22,7 +22,7 @@ Useful specification sections: 2 sources/authority; 4-10 rules; 11 modularity; 1
 
 ## Evidence and status
 
-For each rule, check the implementation-spec section, clarifications/decisions (`packages/rules-original/src/clarifications.ts`, `decisions.ts`), local `rule_books/1. B5r13.md` (R1) and `rule_books/2. Enginechanges.md` (RE, profile-scoped), then R2/R3 mirrors. Keep Engine functional changes, Nexus, proposed errata and house policies distinct from `published-original-v1`. Compilation date is not the date of every included ruling. Preserve unresolved decisions D01-D08 until the repository records actual evidence resolving them; do not assume they are permanently unresolved either.
+For each rule, check the implementation-spec section, clarifications/decisions (`packages/rules-original/src/clarifications.ts`, `decisions.ts`), local `rule_books/1. B5r13.md` (R1) and `rule_books/2. Enginechanges.md` (RE, profile-scoped), then R2/R3 mirrors. Keep Engine functional changes, Nexus, proposed errata and house policies distinct from `published-original-v1`. Compilation date is not the date of every included ruling. Decisions D01-D08 carry their current status in `decisions.ts`; follow that record and reopen one only on new evidence.
 
 Imported is not implemented; implemented is not reviewed/tested/enabled. Disable only the affected unsupported card/mechanism in enforced pools and disclose it. Never silently implement an unsupported effect as a no-op.
 

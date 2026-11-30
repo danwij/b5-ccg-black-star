@@ -15,7 +15,7 @@
 
 ## Rust Safety Rules
 
-1. **NO UNSAFE CODE.** Do not write, modify, or review `unsafe` blocks. If a change requires unsafe code, stop and ask the user to implement it. Keep `#![forbid(unsafe_code)]` enabled wherever it already applies.
-2. **NO `.unwrap()`.** Propagate errors with `?`. When converting an `Option` to a `Result`, use `.ok_or_else()` with a meaningful error, then propagate it with `?`.
-3. **NO PLACEHOLDERS.** Deliver complete, production-ready code.
-4. **SAFETY COMMENTS.** Any unavoidable unsafe boundary implemented by the user, such as FFI, must expose a safe API and include a `// SAFETY:` comment explaining the invariant. Rule 1 still applies to the agent.
+1. **No unsafe code.** Do not write, modify, or review `unsafe` blocks. If a change requires unsafe code, stop and ask the user to implement it. Keep `#![forbid(unsafe_code)]` enabled wherever it already applies.
+2. **No `.unwrap()`.** Propagate errors with `?`. When converting an `Option` to a `Result`, use `.ok_or_else()` with a meaningful error, then propagate it with `?`.
+3. **No placeholders.** Leave no `todo!()`, `unimplemented!()` or stub logic in delivered code.
+4. **Safety comments.** Any unavoidable unsafe boundary implemented by the user, such as FFI, must expose a safe API and include a `// SAFETY:` comment explaining the invariant. Rule 1 still applies to the agent.
