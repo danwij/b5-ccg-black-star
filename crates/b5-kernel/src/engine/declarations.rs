@@ -811,6 +811,7 @@ impl Engine {
                     | "aftermath-copies"
                     | "location-draw-keep"
                     | "location-damage-restore"
+                    | "activated-conflict-strength"
             )
         ) {
             return unsupported(match flow {
@@ -841,6 +842,9 @@ impl Engine {
         }
         if flow == Some("location-damage-restore") {
             return self.finish_damage_restore(actor, &option, pending);
+        }
+        if flow == Some("activated-conflict-strength") {
+            return self.finish_conflict_strength(actor, &option, pending);
         }
         if flow == Some("activate-choice") {
             return self.finish_activation_choice(actor, &option, pending);
