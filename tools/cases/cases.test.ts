@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { Comparison } from "../kernel-parity/shadow-compare";
 import { registerEngine, renameIds, startCapture, stopCapture, type Capture } from "./capture";
-import { CASES_DIR, expectationCount, mutated, readCase, runTest, type CaseTest } from "./harness";
+import { CASES_DIR, expectationCount, mutated, prepare, readCase, runTest, type CaseTest } from "./harness";
 
 const gates = process.env.CASES_GATES;
 
@@ -15,7 +15,8 @@ if (!gates) {
   for (const file of readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort()) {
     const cases = readCase(join(CASES_DIR, file));
     describe(file, () => {
-      for (const test of cases.tests) it(test.name, () => {
+      for (const test of cases.tests) it(test.name, async () => {
+        await prepare(cases);
         const run = runTest(test);
         for (const outcome of run.expectations) expect(outcome.detail, `step ${outcome.step}`).toBeUndefined();
         expect(run.error, "a step failed").toBeUndefined();
@@ -23,8 +24,9 @@ if (!gates) {
     });
   }
 } else {
-  it(`gates for ${gates}`, () => {
+  it(`gates for ${gates}`, async () => {
     const cases = readCase(gates);
+    await prepare(cases);
     const originals = new Map(readFileSync(process.env.CASES_ORIGINAL ?? "", "utf8").split("\n").filter(Boolean)
       .map(line => JSON.parse(line) as Capture & { name: string; assertions: number }).map(entry => [entry.name, entry]));
     const comparison = new Comparison();

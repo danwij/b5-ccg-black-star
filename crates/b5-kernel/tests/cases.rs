@@ -203,14 +203,19 @@ struct Shared {
     reference: Arc<Map<String, Value>>,
     bases: HashMap<String, Arc<Value>>,
     contents: HashMap<String, Arc<Content>>,
+    /// `generated/base-index.json`: "file|test|step" to the base file of a fixture base step.
+    index: Map<String, Value>,
+    /// `generated/decks.json`: the starter deck per race, for `{"$deck": race}`.
+    decks: Map<String, Value>,
 }
 
 impl Shared {
+    /// A base by its file, relative to `cases/bases`.
     fn base(&mut self, name: &str) -> Fallible<Arc<Value>> {
         if let Some(base) = self.bases.get(name) {
             return Ok(base.clone());
         }
-        let text = std::fs::read_to_string(cases_dir().join("bases").join(format!("{name}.json")))?;
+        let text = std::fs::read_to_string(cases_dir().join("bases").join(name))?;
         let base = Arc::new(serde_json::from_str::<Value>(&text)?);
         self.bases.insert(name.to_owned(), base.clone());
         Ok(base)
@@ -219,6 +224,8 @@ impl Shared {
 
 struct Run<'s> {
     shared: &'s mut Shared,
+    /// "file|test|", the prefix of this test's base-index keys.
+    key: String,
     slots: HashMap<String, Slot>,
     current: String,
     bindings: HashMap<String, Value>,
@@ -291,6 +298,13 @@ impl Run<'_> {
     }
 
     fn substitute(&self, value: &Value) -> Step<Value> {
+        if let Some(race) = value.get("$deck").filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
+            let race = as_text(&self.substitute(race)?);
+            return match self.shared.decks.get(&race) {
+                Some(deck) => Ok(deck.clone()),
+                None => failed(format!("no starter deck for {race} in generated/decks.json")),
+            };
+        }
         Ok(match value {
             Value::String(text) => {
                 if let Some(name) = text.strip_prefix("${").and_then(|rest| rest.strip_suffix('}')).filter(|name| !name.contains('}')) {
@@ -406,7 +420,13 @@ impl Run<'_> {
         let op = step.get("op").and_then(Value::as_str).unwrap_or_default();
         match op {
             "base" => {
-                let name = text("base")?;
+                let name = match step.get("base") {
+                    Some(_) => format!("{}.json", text("base")?),
+                    None => match self.shared.index.get(&format!("{}{index}", self.key)).and_then(Value::as_str) {
+                        Some(path) => path.to_owned(),
+                        None => return failed("no base-index entry for this fixture base: run `npm run cases:bases`"),
+                    },
+                };
                 let base = self.shared.base(&name).map_err(|error| Stop::Failed(error.to_string()))?;
                 let mut catalog = None;
                 let patches = base.get("catalogPatches").and_then(Value::as_object);
@@ -459,6 +479,22 @@ impl Run<'_> {
             "command" => {
                 let args = self.substitute(&step.get("args").cloned().unwrap_or_else(|| json!({})))?;
                 self.command(&text("actor")?, &text("kind")?, args, field("allowError") == Value::Bool(true))?;
+            }
+            "action" => {
+                // The fixtures' chooseAction: a one-option Action prompt, then its answer.
+                let (actor, option) = (text("actor")?, text("option")?);
+                let prefix = if step.get("prefix").is_some() { text("prefix")? } else { "wave-action".to_owned() };
+                let slot = self.slot_mut()?;
+                let serial = slot.state.get("nextSerial").and_then(Value::as_u64).unwrap_or_default();
+                let decision = format!("{prefix}-{serial}");
+                let Some(state) = slot.state.as_object_mut() else { return failed("state is an object") };
+                state.insert("nextSerial".to_owned(), json!(serial + 1));
+                state.insert("pending".to_owned(), json!({
+                    "decisionId": decision, "chooserSeat": actor, "kind": "action", "optional": false, "visibility": "public",
+                    "prompt": "Action", "publicPrompt": "Action", "options": [{"id": option, "label": option}], "min": 1, "max": 1,
+                    "resume": {"flow": "action"},
+                }));
+                self.command(&actor, "submitChoice", json!({"decisionId": decision, "optionIds": [option]}), field("allowError") == Value::Bool(true))?;
             }
             "choose" => {
                 let pending = self.value("state.pending")?;
@@ -737,7 +773,13 @@ fn run_all() -> Fallible<()> {
         return Err("packages/rules-fixtures/cases/generated/catalog.json is missing: run `npm run cases:bases`".into());
     }
     let reference: Map<String, Value> = serde_json::from_str(&std::fs::read_to_string(catalog_file)?)?;
-    let mut shared = Shared { reference: Arc::new(reference), bases: HashMap::new(), contents: HashMap::new() };
+    let read_map = |name: &str| -> Fallible<Map<String, Value>> {
+        Ok(serde_json::from_str(&std::fs::read_to_string(directory.join("generated").join(name))?)?)
+    };
+    let mut shared = Shared {
+        reference: Arc::new(reference), bases: HashMap::new(), contents: HashMap::new(),
+        index: read_map("base-index.json")?, decks: read_map("decks.json")?,
+    };
     let mut files: Vec<PathBuf> = std::fs::read_dir(&directory)?.filter_map(Result::ok).map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "json")).collect();
     files.sort();
@@ -748,8 +790,9 @@ fn run_all() -> Fallible<()> {
         let case: Value = serde_json::from_str(&std::fs::read_to_string(&file)?)?;
         let name = file.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
         for test in case.get("tests").and_then(Value::as_array).into_iter().flatten() {
+            let key = format!("{name}|{}|", test.get("name").and_then(Value::as_str).unwrap_or_default());
             let mut run = Run {
-                shared: &mut shared, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
+                shared: &mut shared, key, slots: HashMap::new(), current: String::new(), bindings: HashMap::new(),
                 saved: HashMap::new(), result: Value::Null, serial: 0, expectations: Vec::new(),
             };
             let mut stop = None;

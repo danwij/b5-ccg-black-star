@@ -1,21 +1,80 @@
-// `npm run cases:bases`: run every base builder and write packages/rules-fixtures/cases/bases/*.json.
-// Each base is the builder's snapshot, the catalog entries that differ from catalogMap(), the number
-// of commands the builder applied (gate 2 skips them in the original capture), and its bindings.
-import { mkdirSync, writeFileSync } from "node:fs";
+// `npm run cases:bases`: write packages/rules-fixtures/cases/bases/**.json. Named bases come from
+// tools/cases/bases.ts; fixture bases (`{"op": "base", "fixture": "<module>#<function>", "args": [...]}`)
+// are every fixture call the case files reference, run once. Each base is the builder's snapshot, the
+// catalog entries that differ from catalogMap(), the number of commands the builder applied (gate 2
+// skips them in the original capture) and its bindings. Also writes, for the Rust harness, the
+// reference catalog, the starter decks and an index from each base step to its file (cases/generated).
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { it } from "vitest";
-import { catalogMap } from "@b5/card-catalog";
+import { catalogMap, starterDeck } from "@b5/card-catalog";
+import { Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
-import { BASES, bindingsOf } from "./bases";
+import { BASES, bindingsOf, type Built } from "./bases";
 import { renameIds, startCapture, stopCapture } from "./capture";
-import { CASES_DIR } from "./harness";
+import { basePath, baseRef, CASES_DIR, readCase, type BaseRef } from "./harness";
 
-it.runIf(process.env.CASES_MAKE_BASES === "1")("writes the base boards", () => {
+const RACES = ["Human", "Narn", "Minbari", "Centauri", "Vorlon", "Shadow", "Non-Aligned"];
+
+/** Fixture arguments: `{"$card": id}` is a catalog definition, `{"$deck": race}` a starter deck; the rest as written. */
+function fixtureArgument(arg: unknown, catalog: Map<string, CardDefinition>): unknown {
+  if (arg && typeof arg === "object" && !Array.isArray(arg)) {
+    const value = arg as Record<string, unknown>;
+    if (typeof value.$card === "string") {
+      const card = catalog.get(value.$card);
+      if (!card) throw new Error(`no card ${value.$card}`);
+      return card;
+    }
+    if (typeof value.$deck === "string") return starterDeck(value.$deck);
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fixtureArgument(item, catalog)]));
+  }
+  return Array.isArray(arg) ? arg.map(item => fixtureArgument(item, catalog)) : arg;
+}
+
+async function builderFor(ref: BaseRef): Promise<() => Built> {
+  if (ref.base) {
+    const named = BASES[ref.base];
+    if (!named) throw new Error(`no named base ${ref.base} in tools/cases/bases.ts`);
+    return named;
+  }
+  const [module, fn] = (ref.fixture ?? "").split("#");
+  const loaded = await import(`../../packages/rules-fixtures/src/${module}.ts`) as Record<string, unknown>;
+  const builder = loaded[fn];
+  if (typeof builder !== "function") throw new Error(`${module} exports no function ${fn}`);
+  return () => {
+    const result = (builder as (...args: unknown[]) => unknown)(...(ref.args ?? []).map(arg => fixtureArgument(arg, catalogMap())));
+    if (result instanceof Engine) return { engine: result };
+    const bag = result as Record<string, unknown> | null;
+    const engine = bag?.engine ?? bag?.e;
+    if (!(engine instanceof Engine)) throw new Error(`${ref.fixture} returned no engine (expected an Engine or a bag with engine / e)`);
+    return { engine, bind: bag ?? undefined };
+  };
+}
+
+it.runIf(process.env.CASES_MAKE_BASES === "1")("writes the base boards", async () => {
   const reference = catalogMap();
-  // The Rust harness reads the reference catalog from a file; it is derived data, not committed.
-  mkdirSync(join(CASES_DIR, "generated"), { recursive: true });
-  writeFileSync(join(CASES_DIR, "generated", "catalog.json"), JSON.stringify(Object.fromEntries(reference)));
-  for (const [name, build] of Object.entries(BASES)) {
+  const generated = join(CASES_DIR, "generated");
+  mkdirSync(generated, { recursive: true });
+  writeFileSync(join(generated, "catalog.json"), JSON.stringify(Object.fromEntries(reference)));
+  const decks: Record<string, unknown> = {};
+  for (const race of RACES) { try { decks[race] = starterDeck(race); } catch { /* no starter deck */ } }
+  writeFileSync(join(generated, "decks.json"), JSON.stringify(decks));
+
+  // Every base the case files use, plus every named base; the index maps "file|test|step" to a file.
+  const refs = new Map<string, BaseRef>(Object.keys(BASES).map(name => [basePath({ base: name }), { base: name }]));
+  const index: Record<string, string> = {};
+  for (const file of readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort()) {
+    for (const test of readCase(join(CASES_DIR, file)).tests) for (const [step, entry] of test.steps.entries()) {
+      if (entry.op !== "base") continue;
+      const ref = baseRef(entry);
+      refs.set(basePath(ref), ref);
+      index[`${file}|${test.name}|${step}`] = basePath(ref);
+    }
+  }
+  writeFileSync(join(generated, "base-index.json"), JSON.stringify(index, null, 1));
+
+  for (const [path, ref] of refs) {
+    const build = await builderFor(ref);
     startCapture();
     const built = build();
     const capture = stopCapture();
@@ -23,11 +82,11 @@ it.runIf(process.env.CASES_MAKE_BASES === "1")("writes the base boards", () => {
     const catalogPatches: Record<string, CardDefinition | null> = {};
     for (const [id, definition] of catalog) if (JSON.stringify(reference.get(id)) !== JSON.stringify(definition)) catalogPatches[id] = definition;
     for (const id of reference.keys()) if (!catalog.has(id)) catalogPatches[id] = null;
-    const file = join(CASES_DIR, "bases", `${name}.json`);
-    mkdirSync(dirname(file), { recursive: true });
     // Setup command IDs depend on the fixture's global counter; gate 2 renames them the same way.
-    const names = new Map(capture.commands.map((entry, index) => [entry.id, `#base-${index}`]));
+    const names = new Map(capture.commands.map((entry, position) => [entry.id, `#base-${position}`]));
     const state = JSON.parse(renameIds(JSON.stringify(built.engine.snapshot()), names));
-    writeFileSync(file, `${JSON.stringify({ name, skipCommands: capture.commands.length, bindings: bindingsOf(built.bind), catalogPatches, state })}\n`);
+    const file = join(CASES_DIR, "bases", path);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify({ ref, skipCommands: capture.commands.length, bindings: bindingsOf(built.bind), catalogPatches, state })}\n`);
   }
-});
+}, 600_000);

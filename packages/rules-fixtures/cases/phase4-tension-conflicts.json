@@ -7,73 +7,7 @@
    "steps": [
     {
      "op": "base",
-     "base": "action/human-narn"
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:107",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.attack-outpost"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:260",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.condemn-deportations"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:1170",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.punitive-sanctions"
-      }
-     }
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].unrest",
-     "value": 1
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].unrest",
-     "value": 1
+     "fixture": "tension-conflicts-fixtures#tensionTable"
     },
     {
      "op": "set",
@@ -296,73 +230,7 @@
    "steps": [
     {
      "op": "base",
-     "base": "action/human-narn"
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:107",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.attack-outpost"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:260",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.condemn-deportations"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:1170",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.punitive-sanctions"
-      }
-     }
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].unrest",
-     "value": 1
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].unrest",
-     "value": 1
+     "fixture": "tension-conflicts-fixtures#tensionTable"
     },
     {
      "op": "set",
@@ -527,35 +395,7 @@
      "as": "event"
     },
     {
-     "op": "serial",
-     "as": "wave"
-    },
-    {
-     "op": "set",
-     "path": "state.pending",
-     "value": {
-      "decisionId": "wave-action-${wave}",
-      "chooserSeat": "seat-human",
-      "kind": "action",
-      "optional": false,
-      "visibility": "public",
-      "prompt": "Action",
-      "publicPrompt": "Action",
-      "options": [
-       {
-        "id": "play:${event}",
-        "label": "play:${event}"
-       }
-      ],
-      "min": 1,
-      "max": 1,
-      "resume": {
-       "flow": "action"
-      }
-     }
-    },
-    {
-     "op": "choose",
+     "op": "action",
      "actor": "seat-human",
      "option": "play:${event}"
     },
@@ -627,73 +467,7 @@
    "steps": [
     {
      "op": "base",
-     "base": "action/human-narn"
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:107",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.attack-outpost"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:260",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.condemn-deportations"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:1170",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.punitive-sanctions"
-      }
-     }
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].unrest",
-     "value": 1
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].unrest",
-     "value": 1
+     "fixture": "tension-conflicts-fixtures#tensionTable"
     },
     {
      "op": "set",
@@ -816,74 +590,8 @@
    "steps": [
     {
      "op": "base",
-     "base": "action/human-narn",
+     "fixture": "tension-conflicts-fixtures#tensionTable",
      "as": "capped"
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:107",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.attack-outpost"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:260",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.condemn-deportations"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:1170",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.punitive-sanctions"
-      }
-     }
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].unrest",
-     "value": 1
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].unrest",
-     "value": 1
     },
     {
      "op": "set",
@@ -974,74 +682,8 @@
     },
     {
      "op": "base",
-     "base": "action/human-narn",
+     "fixture": "tension-conflicts-fixtures#tensionTable",
      "as": "rising"
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:107",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.attack-outpost"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:260",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.condemn-deportations"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:1170",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.punitive-sanctions"
-      }
-     }
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].unrest",
-     "value": 1
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].unrest",
-     "value": 1
     },
     {
      "op": "set",
@@ -1137,73 +779,7 @@
    "steps": [
     {
      "op": "base",
-     "base": "action/human-narn"
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:107",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.attack-outpost"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:260",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.condemn-deportations"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:1170",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.punitive-sanctions"
-      }
-     }
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].unrest",
-     "value": 1
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].unrest",
-     "value": 1
+     "fixture": "tension-conflicts-fixtures#tensionTable"
     },
     {
      "op": "set",
@@ -1453,74 +1029,8 @@
     },
     {
      "op": "base",
-     "base": "action/human-narn",
+     "fixture": "tension-conflicts-fixtures#tensionTable",
      "as": "wide"
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:107",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.attack-outpost"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:260",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.condemn-deportations"
-      }
-     }
-    },
-    {
-     "op": "patchCard",
-     "id": "owner:1170",
-     "merge": {
-      "coverageByRuleset": {
-       "published-original-v1": "enabled"
-      },
-      "behaviorRefsByRuleset": {
-       "published-original-v1": "conflict.punitive-sanctions"
-      }
-     }
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].unrest",
-     "value": 1
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].influenceRating",
-     "value": 12
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].appliedInfluence",
-     "value": 0
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].unrest",
-     "value": 1
     },
     {
      "op": "set",

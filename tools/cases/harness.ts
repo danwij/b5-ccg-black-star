@@ -1,10 +1,11 @@
 // TypeScript harness for engine case files (docs/conformance-cases-plan.md). Runs one case test's
 // steps against the TypeScript engine and reports each expectation. The vocabulary is defined in
 // packages/rules-fixtures/cases/VOCABULARY.md; every op here must be listed there.
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { catalogMap } from "@b5/card-catalog";
+import { catalogMap, starterDeck } from "@b5/card-catalog";
 import * as kernel from "@b5/engine-kernel";
 import { Engine, type CardInstance } from "@b5/engine-kernel";
 import type { CardDefinition, CommandResult, ZoneName } from "@b5/rules-api";
@@ -25,11 +26,51 @@ export type Outcome = { step: number; op: string; ok: boolean; detail?: string }
 export type RunResult = { expectations: Outcome[]; error?: { step: number; op: string; message: string } };
 
 export const readCase = (file: string): CaseFile => JSON.parse(readFileSync(file, "utf8")) as CaseFile;
+
+/** A base reference: a named builder (`base`) or a fixture function and its arguments (`fixture`, `args`). */
+export type BaseRef = { base?: string; fixture?: string; args?: Json[] };
+export const baseRef = (step: Step): BaseRef => ({
+  ...(typeof step.base === "string" ? { base: step.base } : {}),
+  ...(typeof step.fixture === "string" ? { fixture: step.fixture, args: Array.isArray(step.args) ? step.args : [] } : {}),
+});
+/** The base file for a reference, relative to `cases/bases`. Fixture bases are keyed by a hash of their arguments. */
+export function basePath(ref: BaseRef): string {
+  if (ref.base) return `${ref.base}.json`;
+  const [module, fn] = (ref.fixture ?? "").split("#");
+  if (!/^[a-z0-9/-]+$/.test(module ?? "") || !/^\w+$/.test(fn ?? "")) throw new Error(`bad fixture reference ${ref.fixture}; use "<module>#<function>"`);
+  const hash = createHash("sha256").update(JSON.stringify(ref.args ?? [])).digest("hex").slice(0, 16);
+  return `fixture/${module}/${fn}/${hash}.json`;
+}
 const bases = new Map<string, Base>();
-export const readBase = (name: string): Base => {
-  let base = bases.get(name);
-  if (!base) bases.set(name, (base = JSON.parse(readFileSync(join(CASES_DIR, "bases", `${name}.json`), "utf8")) as Base));
+export const readBase = (ref: BaseRef): Base => {
+  const path = basePath(ref);
+  let base = bases.get(path);
+  if (!base) {
+    let text: string;
+    try { text = readFileSync(join(CASES_DIR, "bases", path), "utf8"); } catch { throw new Error(`no base file for ${JSON.stringify(ref)}; run npm run cases:bases`); }
+    bases.set(path, (base = JSON.parse(text) as Base));
+  }
   return base;
+};
+
+/** Modules `call` may reach by `<module>.<function>`: engine-kernel source files, loaded by `prepare`. */
+const modules = new Map<string, Record<string, unknown>>();
+/** Load the modules a case file's `call` steps name. Run before `runTest`. */
+export async function prepare(cases: CaseFile): Promise<void> {
+  for (const test of cases.tests) for (const step of test.steps) {
+    if (step.op !== "call" || typeof step.function !== "string" || !step.function.includes(".")) continue;
+    const module = step.function.slice(0, step.function.lastIndexOf("."));
+    if (modules.has(module)) continue;
+    if (!/^[a-z0-9-]+$/.test(module)) throw new Error(`bad module name ${module}`);
+    modules.set(module, await import(`../../packages/engine-kernel/src/${module}.ts`) as Record<string, unknown>);
+  }
+}
+const callable = (name: string): unknown => {
+  const dot = name.lastIndexOf(".");
+  if (dot < 0) return (kernel as unknown as Record<string, unknown>)[name];
+  const module = modules.get(name.slice(0, dot));
+  if (!module) throw new Error(`module ${name.slice(0, dot)} not loaded; call prepare() first`);
+  return module[name.slice(dot + 1)];
 };
 
 /** Paths: `state.a.b`, `x[3]`, `x[-1]`, `x[key=value]` (first element whose key equals value), roots
@@ -88,6 +129,9 @@ class Run {
 
   /** `${name}` and `${name.path}` inside strings; a string that is only a reference keeps the value's type. */
   substitute(value: Json): unknown {
+    if (value && typeof value === "object" && !Array.isArray(value) && typeof value.$deck === "string" && Object.keys(value).length === 1) {
+      return starterDeck(String(this.substitute(value.$deck)));
+    }
     if (typeof value === "string") {
       const whole = /^\$\{([^}]+)\}$/.exec(value);
       if (whole) return this.value(`$${whole[1]}`);
@@ -109,6 +153,11 @@ class Run {
       if (typeof arg.$path === "string") return structuredClone(this.value(arg.$path));
       if (Array.isArray(arg.$set)) return new Set(this.substitute(arg.$set) as unknown[]);
       if (arg.$engine === true) return this.engine;
+      if (typeof arg.$card === "string") {
+        const card = this.catalog().get(String(this.substitute(arg.$card)));
+        if (!card) throw new Error(`no card ${String(arg.$card)}`);
+        return card;
+      }
       if (arg.$catalog === true) return this.catalog();
       if (arg.$invoke && typeof arg.$invoke === "object" && !Array.isArray(arg.$invoke)) {
         const { method, args } = arg.$invoke as { method: string; args?: Json[] };
@@ -160,8 +209,9 @@ class Run {
 const fail = (message: string): never => { throw new Error(message); };
 const str = (value: unknown, name: string): string => typeof value === "string" ? value : fail(`${name} must be a string`);
 
-function newEngineFromBase(run: Run, name: string): Engine {
-  const base = readBase(name);
+function newEngineFromBase(run: Run, ref: BaseRef): Engine {
+  const base = readBase(ref);
+  const name = JSON.stringify(ref);
   const catalog = catalogMap();
   for (const [id, definition] of Object.entries(base.catalogPatches)) {
     if (definition === null) catalog.delete(id); else catalog.set(id, structuredClone(definition));
@@ -243,7 +293,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
     try {
       const at = (key: string) => run.substitute(step[key] ?? null);
       switch (step.op) {
-        case "base": setEngine(newEngineFromBase(run, str(step.base, "base")), typeof step.as === "string" ? step.as : "main", readBase(str(step.base, "base")).skipCommands); break;
+        case "base": { const ref = baseRef(step); setEngine(newEngineFromBase(run, ref), typeof step.as === "string" ? step.as : "main", readBase(ref).skipCommands); break; }
         case "use": { const engine = run.engines.get(str(step.engine, "engine")); if (!engine) fail(`no engine ${String(step.engine)}`); run.engine = engine!; break; }
         case "restart": {
           const snapshot = JSON.parse(JSON.stringify(run.engine.snapshot())) as kernel.MatchState;
@@ -264,6 +314,16 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           const options = step.options !== undefined ? at("options") as string[] : [str(at("option"), "option")];
           run.result = run.command(actor, "submitChoice", { decisionId: pending!.decisionId, optionIds: options });
           if (!run.result.ok && !step.allowError) fail(`choose ${options.join(",")} failed: ${run.result.error?.message}`);
+          break;
+        }
+        case "action": {
+          // The fixtures' chooseAction: a one-option Action prompt, then its answer.
+          const actor = str(at("actor"), "actor"), option = str(at("option"), "option");
+          const prefix = step.prefix === undefined ? "wave-action" : str(at("prefix"), "prefix");
+          run.engine.state.pending = { decisionId: `${prefix}-${run.engine.state.nextSerial++}`, chooserSeat: actor, kind: "action", optional: false,
+            visibility: "public", prompt: "Action", publicPrompt: "Action", options: [{ id: option, label: option }], min: 1, max: 1, resume: { flow: "action" } } as kernel.MatchState["pending"];
+          run.result = run.command(actor, "submitChoice", { decisionId: run.engine.state.pending!.decisionId, optionIds: [option] });
+          if (!run.result.ok && !step.allowError) fail(`action ${option} failed: ${run.result.error?.message}`);
           break;
         }
         case "set": { const { parent, key } = run.parentOf(str(step.path, "path")); (parent as Record<string | number, unknown>)[key] = at("value"); break; }
@@ -329,8 +389,8 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
         }
         case "call": {
           const name = str(step.function, "function");
-          const fn = (kernel as unknown as Record<string, unknown>)[name];
-          if (typeof fn !== "function") fail(`call: @b5/engine-kernel exports no function ${name}`);
+          const fn = callable(name);
+          if (typeof fn !== "function") fail(`call: no function ${name}`);
           const args = ((step.args ?? []) as Json[]).map(arg => run.argument(arg));
           run.bindings.set(str(step.as, "as"), structuredClone(plain((fn as (...a: unknown[]) => unknown)(...args))));
           break;

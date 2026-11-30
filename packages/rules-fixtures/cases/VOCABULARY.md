@@ -1,4 +1,4 @@
-# Engine case vocabulary (v0.1)
+# Engine case vocabulary (v1)
 
 Every engine test becomes a JSON case file at `packages/rules-fixtures/cases/<test file name without .test.ts>.json`. A TypeScript harness (`tools/cases/harness.ts`) and a Rust harness (`crates/b5-kernel/tests/cases.rs`) run the same files. Only the ops below exist. **Do not invent ops or fields.** If a test needs something this list cannot express, see "When something is missing".
 
@@ -44,12 +44,14 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 
 | Op | Fields | Does |
 |---|---|---|
-| `base` | `base`, `as?` | Starts an engine from `cases/bases/<base>.json` and makes it current. Binds the base's names. `as` names the engine (default `main`). |
+| `base` | `fixture` + `args?`, or `base`; `as?` | Starts an engine from a base board and makes it current. Binds the base's names. `as` names the engine (default `main`). |
 | `use` | `engine` | Makes a named engine current. |
 | `restart` | `as?` | A new engine from a JSON copy of the current one's snapshot, sharing its catalog (as `restart()` / `serviceRestart()` in the fixtures). It becomes current. |
 | `save` / `restore` | `name` | `engine.snapshot()` / `engine.restore()`. |
 
-Bases (only the vocabulary owner adds one, in `tools/cases/bases.ts`):
+**Fixture bases (the usual case).** `{"op": "base", "fixture": "<module>#<function>", "args": [...]}` runs that function from `packages/rules-fixtures/src/<module>.ts` once, with those arguments, and stores the result as a snapshot under `cases/bases/fixture/` (`npm run cases:verify` does this for you). The function must return an Engine, or a bag with an `engine` or `e` field, as the setup helpers do. Arguments are JSON, plus `{"$card": "<card id>"}` for a catalog definition (`serviceSetup(id, peer)` with a peer card) and `{"$deck": "<race>"}` for a starter deck. Use the setup function the original test calls, with the same arguments: `serviceSetup("owner:275")` is `{"op": "base", "fixture": "ongoing-twenty-fixtures#serviceSetup", "args": ["owner:275"]}`. The base's bindings are the bag's fields (strings as is; instances by `id`; factions by `seatId`). A setup the test calls with changing state in between is not a base: call the setup, then translate what the test does afterwards.
+
+**Named bases** (for setups that are not one fixture call; only the vocabulary owner adds one, in `tools/cases/bases.ts`):
 
 | Base | Fixture | Binds |
 |---|---|---|
@@ -68,6 +70,7 @@ Open a base file to see its exact bindings and state.
 
 | Op | Fields | Does |
 |---|---|---|
+| `action` | `actor`, `option`, `prefix?`, `allowError?` | The fixtures' `chooseAction`: sets a one-option Action prompt with decision ID `<prefix>-<nextSerial++>` and answers it. `prefix` is the helper's: `wave-action` (default, `passive-wave-fixtures`), `service-action` (`finite-services-five-fixtures`, `ongoing-twenty-fixtures`), `response-action` (`aftermath-response-five-fixtures`). |
 | `command` | `actor`, `kind`, `args?`, `allowError?` | `engine.apply` with a fresh command ID and the current version. Fails the test if rejected, unless `allowError: true` (then check `result`). |
 | `choose` | `option` or `options`, `actor?`, `allowError?` | `submitChoice` on the pending decision. With `actor`, fails if someone else is choosing (as `play()`). |
 
@@ -91,7 +94,7 @@ Open a base file to see its exact bindings and state.
 | Op | Fields | Does |
 |---|---|---|
 | `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, and counts as an expectation. |
-| `call` | `function`, `args?`, `as` | Calls a function exported by `@b5/engine-kernel` and binds its result. |
+| `call` | `function`, `args?`, `as` | Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`). |
 
 Arguments of `invoke` and `call`:
 
@@ -102,6 +105,7 @@ Arguments of `invoke` and `call`:
 | `{"$path": "<path>"}` | a copy of any path's value (`{"$path": "view.seat-human"}`) |
 | `{"$set": [...]}` | a `Set` |
 | `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`) |
+| `{"$card": "<card id>"}` | the card definition from the engine's catalog (`currentAbility(state, card, def, ability, catalog)` takes one) |
 | `{"$engine": true}` / `{"$catalog": true}` | the engine itself / its catalog Map, for helpers that take them (`capturePublicState(engine, seat, catalog, view)`) |
 
 ### Expectations
@@ -135,7 +139,9 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 
 ## Common patterns
 
-- **Fabricated Action prompt.** Fixtures such as `chooseAction` create a pending Action decision and then answer it. Write `serial` (the decision ID uses `nextSerial`), `set` `state.pending` to the same object the helper builds, then `choose`.
+- **Fabricated Action prompt.** `chooseAction(engine, actor, option)` is the `action` op with the helper's prefix. Other helpers that build a different pending object: `serial`, `set` `state.pending` to the same object, then `choose`.
+- **Starter decks.** `starterDeck(race)` anywhere a value goes is `{"$deck": "<race>"}` (for example in `submitDeck` args).
+- **Derived reads.** `currentAbility(engine.state, card, def, "diplomacy", catalog)` is `call` `stats.currentAbility` with args `[{"$ref": "state"}, {"$ref": "state.instances.${card}"}, {"$card": "<definition id>"}, "diplomacy", {"$catalog": true}]`.
 - **Computed values.** The vocabulary has no arithmetic or search. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
 - **Assertions inside helpers.** `expect` calls inside fixture helpers count in the original's assertion total. Translate them as expectations at the point the helper runs them, not as notes.
 - **Command results.** Only the last `command` / `choose` result is readable (`result`). Check it right after the step.
