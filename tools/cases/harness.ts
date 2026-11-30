@@ -112,6 +112,8 @@ const descend = (value: unknown, segment: string): unknown => {
     const keys = segment.slice(5).split(".");
     return Array.isArray(value) ? value.map(item => keys.reduce((found: unknown, key) => found && typeof found === "object" ? (found as Record<string, unknown>)[key] : undefined, item)) : undefined;
   }
+  // `$indexOf:<value>`: the position of that element in an array (-1 when absent), for order checks.
+  if (segment.startsWith("$indexOf:")) return Array.isArray(value) ? value.findIndex(item => String(item) === segment.slice(9)) : undefined;
   // `$size`: an array's length or an object's key count. `$from:<n>`: an array from index n (`slice(n)`).
   if (segment === "$size") return Array.isArray(value) ? value.length : typeof value === "object" ? Object.keys(value as object).length : undefined;
   if (segment.startsWith("$from:")) return Array.isArray(value) ? value.slice(Number(segment.slice(6))) : undefined;
@@ -212,7 +214,7 @@ class Run {
   argument(arg: Json): unknown {
     if (Array.isArray(arg)) return arg.map(item => this.argument(item));
     if (arg && typeof arg === "object" && !Array.isArray(arg)) {
-      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number"];
+      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max"];
       // An ordinary object: its fields are arguments too, so a `$ref` inside it stays live.
       if (!Object.keys(arg).some(key => special.includes(key))) return Object.fromEntries(Object.entries(arg).map(([key, item]) => [key, this.argument(item)]));
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));

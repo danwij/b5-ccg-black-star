@@ -353,6 +353,16 @@ impl Run<'_> {
                 };
                 continue;
             }
+            if let Some(wanted) = segment.strip_prefix("$indexOf:") {
+                current = match current {
+                    Some(Value::Array(items)) => {
+                        let found = items.iter().position(|item| as_text(item) == wanted);
+                        Some(found.map_or_else(|| json!(-1), |at| json!(at)))
+                    }
+                    Some(_) | None => None,
+                };
+                continue;
+            }
             if segment == "$size" {
                 current = current.and_then(|value| match value {
                     Value::Array(items) => Some(json!(items.len())),
