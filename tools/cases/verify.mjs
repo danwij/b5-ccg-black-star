@@ -6,7 +6,7 @@
 //   npm run cases:bases                                  rewrite packages/rules-fixtures/cases/bases/*.json
 // Case files live at packages/rules-fixtures/cases/<test file name without .test.ts>.json.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -38,6 +38,10 @@ function captureOriginal(input) {
   const original = resolve(input);
   const name = basename(original).replace(/\.test\.ts$/, "");
   const capture = join(work, `${name}.original.jsonl`);
+  // The original test does not change while it is being translated: reuse its capture unless the
+  // test file or the capture tool is newer, or CASES_FRESH=1.
+  const newest = Math.max(statSync(original).mtimeMs, statSync(join(root, "tools/cases/capture.ts")).mtimeMs);
+  if (process.env.CASES_FRESH !== "1" && existsSync(capture) && statSync(capture).mtimeMs > newest && statSync(capture).size > 0) return { name, capture };
   rmSync(capture, { force: true });
   const run = vitest([relative(root, original).replaceAll("\\", "/")], { CASES_CAPTURE_OUT: capture });
   if (!existsSync(capture)) { console.log(`${name}: the original test produced no capture\n${run.stdout.slice(-2000)}${run.stderr.slice(-2000)}`); return undefined; }

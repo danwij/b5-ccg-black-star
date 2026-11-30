@@ -298,7 +298,8 @@ function check(run: Run, step: Step): string | undefined {
 }
 
 /** Run one test. A failed expectation is reported and the run continues; a failed step stops it. */
-export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine) => void): RunResult {
+/** `stopAfter`: stop once that many expectations ran (gate 3 needs nothing after the changed one). */
+export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine) => void, stopAfter = Infinity): RunResult {
   const run = new Run();
   const expectations: Outcome[] = [];
   const setEngine = (engine: Engine, name = "main", skip = 0, parent?: Engine) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip, parent); };
@@ -420,6 +421,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
     } catch (error) {
       return { expectations, error: { step: index, op: step.op, message: error instanceof Error ? error.message : String(error) } };
     }
+    if (expectations.length >= stopAfter) break;
   }
   return { expectations };
 }
