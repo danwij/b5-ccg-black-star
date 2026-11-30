@@ -2017,6 +2017,439 @@
      "equals": 6
     }
    ]
+  },
+  {
+   "name": "Attachment policies / R1 actions, enhancements, victory; R2:p59:e2-e6,p68:e10,p91:e3 > Preeminence follows a live attachment and its effective behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-policies-five-fixtures#attachmentSetup",
+     "args": [
+      "owner:1126"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live1"
+    },
+    {
+     "op": "expect",
+     "path": "$live1.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached1"
+    },
+    {
+     "op": "expect",
+     "path": "$cached1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live2"
+    },
+    {
+     "op": "expect",
+     "path": "$live2.agenda.major",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached2"
+    },
+    {
+     "op": "expect",
+     "path": "$cached2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live3"
+    },
+    {
+     "op": "expect",
+     "path": "$live3.agenda.major",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached3"
+    },
+    {
+     "op": "expect",
+     "path": "$cached3",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${ownId}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live4"
+    },
+    {
+     "op": "expect",
+     "path": "$live4.agenda.major",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached4"
+    },
+    {
+     "op": "expect",
+     "path": "$cached4",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${agendaId}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live5"
+    },
+    {
+     "op": "expect",
+     "path": "$live5.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached5"
+    },
+    {
+     "op": "expect",
+     "path": "$cached5",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:757",
+     "zone": "support",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.attachedTo",
+     "value": "${agendaId}"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live6"
+    },
+    {
+     "op": "expect",
+     "path": "$live6.agenda.major",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached6"
+    },
+    {
+     "op": "expect",
+     "path": "$cached6",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${copy}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1126",
+     "as": "def"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.copiedCard",
+     "value": {
+      "generation": {
+       "$add": [
+        "${gen}",
+        0
+       ]
+      },
+      "scope": "all",
+      "definition": "${def}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${agendaId}"
+      }
+     ],
+     "as": "live7"
+    },
+    {
+     "op": "expect",
+     "path": "$live7.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.withProjectionStatCache",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      },
+      {
+       "$fn": {
+        "$invoke": {
+         "method": "behavior",
+         "args": [
+          {
+           "$ref": "state.instances.${agendaId}"
+          }
+         ],
+         "path": "agenda.major"
+        }
+       }
+      }
+     ],
+     "as": "cached7"
+    },
+    {
+     "op": "expect",
+     "path": "$cached7",
+     "equals": true
+    }
+   ]
   }
  ],
  "outOfScope": []

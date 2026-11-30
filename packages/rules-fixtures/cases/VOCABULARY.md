@@ -39,6 +39,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
 | `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring; `@` is the element itself (arrays of strings). With `[*…]` and `length`, a filtered count |
+| `state.operations[*id in ${ids}]` | `in`: the key equals one of a bound list's values (`ids.includes(x.id)`), for "the entries this play lists by ID" |
 | `x[*a=1][-1]` | the last matching element (`filter(…).at(-1)`) |
 | `state.instances[*ownerSeat=seat-human&zone=hand]` | on an object (a record), filters search its values: with `length`, a count of instances |
 | `x[*a=1]` | every matching element (an array): `{"path": "state.operations[*kind=gain]", "length": 2}` is a filtered count |
@@ -78,6 +79,8 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `service/feint` | `feintSetup()` | the fixture's fields: `seat`, `other`, `subject`, `subjectId`, `host`, … (strings as is; instances by `id`; factions by `seatId`) |
 | `service/owner-275` | `serviceSetup("owner:275")` | as above |
 | `monitored/owner-240`, `/owner-1128` | `monitoredSetup(id, paymentsCopySetup(id))` | as above |
+| `computer-smoke/human-home-politics-23`, `-reversed` | `createComputerSmokeMatch(23, { opponentDeckId: "human-home-politics", reverseSeats })` | — |
+| `clark-setup/human-narn` | clark-home.test.ts's `new Engine("clark-setup", …)`, no commands applied | — |
 
 Open a base file to see its exact bindings and state.
 
@@ -97,7 +100,7 @@ Open a base file to see its exact bindings and state.
 | `merge` | `path`, `value` | `Object.assign` into the object at `path`. |
 | `push` | `path`, `value` | Appends; an array `value` appends each element. A missing array is created first (`x ??= []`). `at` inserts at that index (`0` = the front, as `unshift`). |
 | `delete` | `path` | Removes a key or array element. |
-| `engineFlag` | `name`, `value` | Sets an engine field that stays set for the following steps (`recordingEventEffects`); `invoke` `flags` last for one call only. |
+| `engineFlag` | `name`, `value` | Sets an engine field that stays set for the following steps (`recordingEventEffects`); `invoke` `flags` last for one call only. `value` is an argument (below), so a scope a method opens around a callback is written as the field it sets: `{"state": {"$ref": "state"}, "text": {"$newMap": true}, "entries": {"$newMap": true}}`, then `null` to close it. |
 | `serial` | `as` | Binds `state.nextSerial` and increments it (fixtures that name things `x-${engine.state.nextSerial++}`). |
 | `inject` | `seat`, `definition`, `zone?`, `set?`, `as?` | `injectCard(engine, seat, catalog.get(definition), zone ?? "support")`, then `Object.assign(card, set)`. Binds the instance ID. |
 | `find` | `definition`, `seat?`, `zone?`, `index?`, `as` | Binds the ID of the `index`-th (default 0) instance like `cards(state, seat, definition, zone)`. |
@@ -120,7 +123,10 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `{"$ref": "<path>"}` | the live object at a state path, for methods that change their argument (`scoreConflict(conflict)`) |
 | `{"$path": "<path>"}` | a copy of any path's value (`{"$path": "view.seat-human"}`) |
 | `{"$set": [...]}` | a `Set` |
-| `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`) |
+| `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`); `"path": "agenda.major"` reads one part of it (`behavior(x)?.agenda?.major`) |
+| `{"$fn": <argument>}` | a callback that evaluates that argument each time it is called (`() => engine.behavior(x)?.agenda?.major` is `{"$fn": {"$invoke": {…, "path": "agenda.major"}}}`) |
+| `{"$out": "rows"}` | a new empty array the callee fills (an out-parameter), bound as `rows` for later steps (`$rows.$sum:amount`) |
+| `{"$newMap": true}` | a new empty `Map` |
 | `{"$card": "<card id>"}` | the card definition from the engine's catalog (`currentAbility(state, card, def, ability, catalog)` takes one) |
 | `{"$catalogValues": true}` | `catalog.values()` |
 | `{"$min": [a, b]}` / `{"$max": [a, b]}` | the smallest / largest: `Math.min(5, before + 1)` is `{"$min": [5, {"$add": ["${before}", 1]}]}` |

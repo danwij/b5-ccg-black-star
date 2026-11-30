@@ -1,16 +1,606 @@
 {
   "schema": "b5.engine-case.v1",
   "source": "packages/rules-fixtures/src/clark-home.test.ts",
-  "tests": [],
-  "outOfScope": [
+  "tests": [
     {
       "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > sets initial unrest and applies the complete Inner Circle gate to the enabled Coup",
-      "reason": "Setup is a computer-player smoke match: createComputerSmokeMatch(23, { opponentDeckId: \"human-home-politics\" }) from tools/import/src/computer-player-smoke, which loads saved curated decks and runs the smoke opening. The probe then reads that match's Narn Home Faction and Clark's marks. Smoke-match setups are not engine cases, so the test is listed here rather than translated."
+      "steps": [
+        {
+          "op": "base",
+          "base": "computer-smoke/human-home-politics-23"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=narn].ambassadorInstanceId",
+          "as": "clark"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "conspiracy"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "doom"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${clark}"
+            },
+            "shadow"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x0"
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x1"
+        },
+        {
+          "op": "inject",
+          "seat": "narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "x2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${x0}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${x2}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.suppressed",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].unrest",
+          "equals": 2
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${clark}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": true
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorInnerCircleAllowed",
+          "args": [
+            "narn",
+            {
+              "$card": "owner:1130"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1130].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1130].behaviorRefsByRuleset.published-original-v1",
+          "equals": "enhancement.presidential-coup"
+        }
+      ]
     },
     {
-      "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > sets up Clark's saved 60-card deck and Sarah opening in both seat orders",
-      "reason": "Setup is a computer-player smoke match in both seat orders (createComputerSmokeMatch(23, { opponentDeckId: \"human-home-politics\", reverseSeats })). The assertions read the smoke match's seat list, saved 60-card deck and opening hands, which come from the curated deck library rather than an engine fixture setup."
+      "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > sets up Clark's saved 60-card deck and opening in both seat orders",
+      "steps": [
+        {
+          "op": "base",
+          "base": "computer-smoke/human-home-politics-23"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions.$map:seatId",
+          "equals": [
+            "human",
+            "narn"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].homeFaction",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=narn].length",
+          "equals": 60
+        },
+        {
+          "op": "expect",
+          "path": "view.narn.hand.length",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "view.narn.hand.$map:definitionId",
+          "contains": "owner:659"
+        },
+        {
+          "op": "expect",
+          "path": "view.narn.hand.$map:definitionId",
+          "contains": "owner:1479"
+        },
+        {
+          "op": "expect",
+          "path": "view.narn.hand.$map:definitionId",
+          "contains": "owner:1131"
+        },
+        {
+          "op": "expect",
+          "path": "state.manifest.packages[id=module-home-factions]",
+          "defined": true
+        },
+        {
+          "op": "base",
+          "base": "computer-smoke/human-home-politics-23-reversed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions.$map:seatId",
+          "equals": [
+            "narn",
+            "human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=narn].homeFaction",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=narn].length",
+          "equals": 60
+        },
+        {
+          "op": "expect",
+          "path": "view.narn.hand.length",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "view.narn.hand.$map:definitionId",
+          "contains": "owner:659"
+        },
+        {
+          "op": "expect",
+          "path": "view.narn.hand.$map:definitionId",
+          "contains": "owner:1479"
+        },
+        {
+          "op": "expect",
+          "path": "view.narn.hand.$map:definitionId",
+          "contains": "owner:1131"
+        },
+        {
+          "op": "expect",
+          "path": "state.manifest.packages[id=module-home-factions]",
+          "defined": true
+        }
+      ],
+      "notes": [
+        "The sorted-hand toEqual is a length check plus one contains per card."
+      ]
     },
+    {
+      "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > rejects Clark as a normal Babylon 5 faction's starting ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "base": "clark-setup/human-narn"
+        },
+        {
+          "op": "command",
+          "actor": "human",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "command",
+          "actor": "human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Human",
+              "cards": [
+                {
+                  "definitionId": "owner:1692",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.diplomat",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.cruiser",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.officer",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.veteran",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.zero-cost",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.ability-four",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.outpost",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.ministry",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.aide",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.training",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.lose-two",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.transfer-one",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage-five",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.double",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.reverse-gain",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.reverse-build",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.shadow-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.trade",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.isa",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.civil-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.end-civil-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.force-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.replace",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.human.hand[definitionId=owner:1692].viewRef",
+          "as": "amb"
+        },
+        {
+          "op": "bind",
+          "path": "view.human.hand[definitionId=fixture.human.diplomat].viewRef",
+          "as": "dip"
+        },
+        {
+          "op": "bind",
+          "path": "view.human.hand[definitionId=fixture.human.cruiser].viewRef",
+          "as": "cru"
+        },
+        {
+          "op": "bind",
+          "path": "view.human.hand[definitionId=fixture.event.gain-one].viewRef",
+          "as": "gain"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[0].unrest",
+          "as": "before"
+        },
+        {
+          "op": "command",
+          "actor": "human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${amb}",
+            "otherIds": [
+              "${dip}",
+              "${cru}",
+              "${gain}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "contains": "Home Faction"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[0].unrest",
+          "equals": "${before}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
     {
       "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > refuses an explicit missing-card curated-deck fixture before starting play",
       "reason": "Builds no engine: it mocks the card catalog (vi.doMock) and asserts that createComputerSmokeMatch throws for a missing smoke-deck printing. It tests the computer-player smoke deck loader, not engine behavior."

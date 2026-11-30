@@ -3338,6 +3338,930 @@
           }
         }
       ]
+    },
+    {
+      "name": "A Call For Help records one reversible action through contextual ability and side choices",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:4",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.a-call-for-help"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:637",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hidden-pressures"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1185",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.racial-command"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1514",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.the-upper-hand"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "ser2"
+        },
+        {
+          "op": "defineCard",
+          "id": "directed-${ser2}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "directed-${ser2}"
+            ],
+            "name": "Human 1",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "directed-${ser2}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "directed-${ser2}",
+          "zone": "innerCircle",
+          "as": "ic1",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narn}.definitionId",
+          "as": "narnDef"
+        },
+        {
+          "op": "patchCard",
+          "id": "${narnDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 5
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1520",
+          "zone": "support",
+          "as": "att"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.attachedTo",
+          "value": "${narn}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narn}.entryGeneration",
+          "as": "narnGen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.aftermathControl",
+          "value": {
+            "hostGeneration": "${narnGen}",
+            "conflictType": "diplomacy",
+            "ability": "intrigue"
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.power-politics-generated",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": true,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [
+              "intrigue"
+            ],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "review-chain-contextual"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:4",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "path": "state.actionOrdinal.seat-human",
+          "as": "ordinal",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "join:${narn}:review-chain-contextual:support"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participation-ability"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participation-side"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=review-chain-contextual].commitments[instanceId=${narn}&role=support]",
+          "partial": {
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "sourceAbility": "intrigue"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.actionOrdinal.seat-human",
+          "equals": {
+            "$add": [
+              "${ordinal}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${event}]",
+          "as": "played"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds",
+          "as": "ids"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${ids}&kind=forcedRotation]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${ids}&kind=participationWithdrawal]",
+          "length": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${played.id}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narn}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=review-chain-contextual].commitments[instanceId=${narn}&role=support]",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=review-chain-contextual].commitments[instanceId=${narn}&role=oppose]",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "A Call For Help records one reversible action through conversion ability and side choices",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:4",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.a-call-for-help"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:637",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hidden-pressures"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1185",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.racial-command"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1514",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.the-upper-hand"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "ser2"
+        },
+        {
+          "op": "defineCard",
+          "id": "directed-${ser2}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "directed-${ser2}"
+            ],
+            "name": "Human 1",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "directed-${ser2}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "directed-${ser2}",
+          "zone": "innerCircle",
+          "as": "ic1",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${narn}.definitionId",
+          "as": "narnDef"
+        },
+        {
+          "op": "patchCard",
+          "id": "${narnDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 5
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narn}.abilityConversions",
+          "value": [
+            {
+              "source": "intrigue",
+              "as": "diplomacy",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.power-politics-generated",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": true,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "review-chain-conversion"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:4",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "path": "state.actionOrdinal.seat-human",
+          "as": "ordinal",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "join:${narn}:review-chain-conversion:support"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-ability-use"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participation-side"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=review-chain-conversion].commitments[instanceId=${narn}&role=support]",
+          "partial": {
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "sourceAbility": "intrigue"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.actionOrdinal.seat-human",
+          "equals": {
+            "$add": [
+              "${ordinal}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${event}]",
+          "as": "played"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${event}].operationIds",
+          "as": "ids"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${ids}&kind=forcedRotation]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*id in ${ids}&kind=participationWithdrawal]",
+          "length": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${played.id}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narn}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=review-chain-conversion].commitments[instanceId=${narn}&role=support]",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=review-chain-conversion].commitments[instanceId=${narn}&role=oppose]",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "directed admission neither reuses nor poisons ordinary forecast permissions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:4",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.a-call-for-help"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:637",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hidden-pressures"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1185",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.racial-command"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1514",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.the-upper-hand"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "ser2"
+        },
+        {
+          "op": "defineCard",
+          "id": "directed-${ser2}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "directed-${ser2}"
+            ],
+            "name": "Human 1",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "identityKey": "directed-${ser2}",
+            "identityClass": "multiple",
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "directed-${ser2}",
+          "zone": "innerCircle",
+          "as": "ic1",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.rally-the-people",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "review-scope"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "saved"
+        },
+        {
+          "op": "engineFlag",
+          "name": "participationReadScope",
+          "value": {
+            "state": {
+              "$ref": "state"
+            },
+            "text": {
+              "$newMap": true
+            },
+            "entries": {
+              "$newMap": true
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${narn}"
+            },
+            {
+              "$ref": "state.conflicts[id=review-scope]"
+            },
+            "support"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "callForHelpOptions",
+          "args": [
+            "seat-human",
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "join:${narn}:review-scope:support"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${narn}"
+            },
+            {
+              "$ref": "state.conflicts[id=review-scope]"
+            },
+            "support"
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": false
+        },
+        {
+          "op": "engineFlag",
+          "name": "participationReadScope",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${saved}"
+        }
+      ]
     }
   ]
 }

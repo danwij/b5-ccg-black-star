@@ -92,15 +92,22 @@ const plain = (value: unknown): unknown => {
 // nested (`a.b`); `@` is the element itself (arrays of strings).
 const filterMatcher = (conditions: string) => {
   const parsed = conditions.split("&").map(condition => {
+    // `key in a,b` (or a JSON list, as Rust interpolates one): the key equals one of the listed values.
+    const among = / in (.*)$/.exec(condition);
+    if (among) {
+      const key = condition.slice(0, among.index), list = among[1].startsWith("[") ? (JSON.parse(among[1]) as unknown[]).map(String) : among[1].split(",");
+      return { keys: key === "@" ? [] : key.split("."), wanted: "", contains: false, list };
+    }
     const at = condition.indexOf("=");
     const contains = condition[at - 1] === "~";
     const key = condition.slice(0, contains ? at - 1 : at);
-    return { keys: key === "@" ? [] : key.split("."), wanted: condition.slice(at + 1), contains };
+    return { keys: key === "@" ? [] : key.split("."), wanted: condition.slice(at + 1), contains, list: undefined as string[] | undefined };
   });
-  return (item: unknown) => item !== null && item !== undefined && parsed.every(({ keys, wanted, contains }) => {
+  return (item: unknown) => item !== null && item !== undefined && parsed.every(({ keys, wanted, contains, list }) => {
     let found: unknown = item;
     for (const key of keys) found = found && typeof found === "object" ? (found as Record<string, unknown>)[key] : undefined;
     if (found === undefined || found === null) return false;
+    if (list) return list.includes(String(found));
     return contains ? String(found).includes(wanted) : String(found) === wanted;
   });
 };
@@ -214,10 +221,15 @@ class Run {
   argument(arg: Json): unknown {
     if (Array.isArray(arg)) return arg.map(item => this.argument(item));
     if (arg && typeof arg === "object" && !Array.isArray(arg)) {
-      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max"];
+      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$out", "$fn", "$newMap"];
       // An ordinary object: its fields are arguments too, so a `$ref` inside it stays live.
       if (!Object.keys(arg).some(key => special.includes(key))) return Object.fromEntries(Object.entries(arg).map(([key, item]) => [key, this.argument(item)]));
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
+      // `{"$out": name}`: a new array the callee fills (an out-parameter), bound as `name`.
+      if (typeof arg.$out === "string") { const out: unknown[] = []; this.bindings.set(arg.$out, out); return out; }
+      // `{"$fn": <argument>}`: a callback that evaluates that argument each time it is called.
+      if (arg.$fn !== undefined) { const body = arg.$fn as Json; return () => this.argument(body); }
+      if (arg.$newMap === true) return new Map();
       if (typeof arg.$path === "string") return structuredClone(this.value(arg.$path));
       // `JSON.parse(JSON.stringify(x))` in the original: functions and undefined fields drop out.
       if (typeof arg.$jsonCopy === "string") return JSON.parse(JSON.stringify(this.value(arg.$jsonCopy)) ?? "null");
@@ -231,10 +243,12 @@ class Run {
       if (arg.$catalog === true) return this.catalog();
       if (arg.$catalogValues === true) return this.catalog().values();
       if (arg.$invoke && typeof arg.$invoke === "object" && !Array.isArray(arg.$invoke)) {
-        const { method, args } = arg.$invoke as { method: string; args?: Json[] };
+        const { method, args, path } = arg.$invoke as { method: string; args?: Json[]; path?: string };
         const engine = this.engine as unknown as Record<string, (...a: unknown[]) => unknown>;
         if (typeof engine[method] !== "function") throw new Error(`no engine method ${method}`);
-        return engine[method].apply(this.engine, (args ?? []).map(item => this.argument(item)));
+        const result = engine[method].apply(this.engine, (args ?? []).map(item => this.argument(item)));
+        // `path`: one part of the result (`behavior(x)?.agenda?.major` is `"path": "agenda.major"`).
+        return path === undefined ? result : segments(path).reduce(descend, result);
       }
     }
     return this.substitute(arg);
@@ -369,6 +383,14 @@ function check(run: Run, step: Step): string | undefined {
   }
 }
 
+// Every field a catalog definition has. A `set` or `merge` key outside it is a typo the engine would
+// silently ignore (the Rust harness rejects it when it reads the definition).
+let cardFields: Set<string> | undefined;
+function checkCardFields(op: string, ...parts: unknown[]): void {
+  cardFields ??= new Set([...catalogMap().values()].flatMap(definition => Object.keys(definition)));
+  for (const part of parts) for (const key of Object.keys((part ?? {}) as object)) if (!cardFields.has(key)) fail(`${op}: no card field ${key}`);
+}
+
 /** Run one test. A failed expectation is reported and the run continues; a failed step stops it. */
 /** `stopAfter`: stop once that many expectations ran (gate 3 needs nothing after the changed one). */
 export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine, discarded?: number) => void, stopAfter = Infinity): RunResult {
@@ -436,6 +458,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           const from = step.from === undefined ? undefined : run.catalog().get(str(at("from"), "from"));
           if (step.from !== undefined && !from) fail(`defineCard: no card ${String(step.from)}`);
           const id = str(at("id"), "id");
+          checkCardFields("defineCard", at("set"));
           run.catalog().set(id, { ...(from ?? {}), ...(at("set") as object ?? {}), id } as CardDefinition);
           break;
         }
@@ -443,6 +466,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           const id = str(at("id"), "id");
           const card = run.catalog().get(id);
           if (!card) fail(`patchCard: no card ${id}`);
+          checkCardFields("patchCard", at("set"), at("merge"));
           const merged: Record<string, unknown> = { ...card!, ...((at("set") ?? {}) as object) };
           for (const [key, value] of Object.entries((at("merge") ?? {}) as Record<string, unknown>)) merged[key] = { ...(merged[key] as object), ...(value as object) };
           run.catalog().set(id, merged as unknown as CardDefinition);
@@ -457,7 +481,8 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           break;
         }
         // An engine field that stays set (`recordingEventEffects`), unlike `invoke` flags.
-        case "engineFlag": (run.engine as unknown as Record<string, unknown>)[str(step.name, "name")] = at("value"); break;
+        // Its value is an argument, so it can hold live objects (`{"$ref": "state"}`, `{"$newMap": true}`).
+        case "engineFlag": (run.engine as unknown as Record<string, unknown>)[str(step.name, "name")] = run.argument((step.value ?? null) as Json); break;
         case "serial": run.bindings.set(str(step.as, "as"), run.engine.state.nextSerial++); break;
         case "find": {
           const seat = step.seat === undefined ? undefined : str(at("seat"), "seat");

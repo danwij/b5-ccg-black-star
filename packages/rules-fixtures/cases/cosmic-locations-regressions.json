@@ -1,2088 +1,2223 @@
 {
- "schema": "b5.engine-case.v1",
- "source": "packages/rules-fixtures/src/cosmic-locations-regressions.test.ts",
- "tests": [
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > commits owner:1030 against a natively declared Attack Outpost",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1030",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.attack-outpost].id",
-     "as": "outpostId"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "${outpostId}",
-     "zone": "hand",
-     "as": "peer"
-    },
-    {
-     "op": "set",
-     "path": "state.tensions.Narn->Human",
-     "value": 3
-    },
-    {
-     "op": "set",
-     "path": "state.phase",
-     "value": "conflict"
-    },
-    {
-     "op": "set",
-     "path": "state.substep",
-     "value": "declare"
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].conflictDeclared",
-     "value": false
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].conflictDeclared",
-     "value": false
-    },
-    {
-     "op": "set",
-     "path": "state.cursor",
-     "value": 1
-    },
-    {
-     "op": "invoke",
-     "method": "promptConflict",
-     "args": []
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.options",
-     "some": {
-      "id": "declare:${peer}"
-     }
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "declare:${peer}"
-    },
-    {
-     "op": "expect",
-     "path": "state.conflicts[cardInstanceId=${peer}].targetLocationId",
-     "equals": "${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.conflicts[cardInstanceId=${peer}].commitments",
-     "some": {
-      "instanceId": "${loc}",
-      "role": "oppose"
-     }
-    },
-    {
-     "op": "invoke",
-     "method": "conflictStrength",
-     "args": [
-      {
-       "$ref": "state.conflicts[cardInstanceId=${peer}]"
-      }
-     ],
-     "as": "strength"
-    },
-    {
-     "op": "expect",
-     "path": "$strength.opposition",
-     "equals": 20
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > commits owner:1360 against a natively declared Attack Outpost",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1360",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.attack-outpost].id",
-     "as": "outpostId"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "${outpostId}",
-     "zone": "hand",
-     "as": "peer"
-    },
-    {
-     "op": "set",
-     "path": "state.tensions.Narn->Human",
-     "value": 3
-    },
-    {
-     "op": "set",
-     "path": "state.phase",
-     "value": "conflict"
-    },
-    {
-     "op": "set",
-     "path": "state.substep",
-     "value": "declare"
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].conflictDeclared",
-     "value": false
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-narn].conflictDeclared",
-     "value": false
-    },
-    {
-     "op": "set",
-     "path": "state.cursor",
-     "value": 1
-    },
-    {
-     "op": "invoke",
-     "method": "promptConflict",
-     "args": []
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.options",
-     "some": {
-      "id": "declare:${peer}"
-     }
-    },
-    {
-     "op": "choose",
-     "actor": "seat-narn",
-     "option": "declare:${peer}"
-    },
-    {
-     "op": "expect",
-     "path": "state.conflicts[cardInstanceId=${peer}].targetLocationId",
-     "equals": "${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.conflicts[cardInstanceId=${peer}].commitments",
-     "some": {
-      "instanceId": "${loc}",
-      "role": "oppose"
-     }
-    },
-    {
-     "op": "invoke",
-     "method": "conflictStrength",
-     "args": [
-      {
-       "$ref": "state.conflicts[cardInstanceId=${peer}]"
-      }
-     ],
-     "as": "strength"
-    },
-    {
-     "op": "expect",
-     "path": "$strength.opposition",
-     "equals": 50
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > matrix fleet probe exercises the positive Observation Post interaction",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[primaryType=fleet&printedRace=Vorlon]",
-     "as": "fleetDef"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[primaryType=fleet&printedRace=Vorlon].id",
-     "as": "fleetId"
-    },
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable",
-     "as": "probe"
-    },
-    {
-     "op": "expect",
-     "path": "$fleetDef.primaryType",
-     "equals": "fleet"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "${fleetId}",
-     "zone": "support",
-     "as": "fleet"
-    },
-    {
-     "op": "invoke",
-     "method": "markTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${fleet}"
-      },
-      "strife"
-     ],
-     "as": "before"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1030",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "invoke",
-     "method": "markTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${fleet}"
-      },
-      "strife"
-     ],
-     "as": "after"
-    },
-    {
-     "op": "expect",
-     "path": "$after",
-     "equals": {
-      "$add": [
-       "${before}",
-       1
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > matrix conflict probe exercises Attack Outpost against Sigma 957",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.attack-outpost]",
-     "as": "outpostDef"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.attack-outpost].id",
-     "as": "outpostId"
-    },
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable",
-     "as": "probe"
-    },
-    {
-     "op": "expect",
-     "path": "$outpostDef.primaryType",
-     "equals": "conflict"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1360",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "${outpostId}",
-     "zone": "support",
-     "as": "peer"
-    },
-    {
-     "op": "serial",
-     "as": "cSerial"
-    },
-    {
-     "op": "set",
-     "path": "state.conflicts",
-     "value": [
-      {
-       "id": "cosmic-conflict-${cSerial}",
-       "origin": "card",
-       "initiatorSeat": "seat-narn",
-       "type": "military",
-       "cardInstanceId": null,
-       "revealedCardId": null,
-       "behaviorId": "conflict.military",
-       "faceDown": false,
-       "status": "initiated",
-       "resolveFirst": false,
-       "rewardMargin": null,
-       "multiSide": false,
-       "war": false,
-       "automaticOpposition": 0,
-       "targetLocationId": "${loc}",
-       "targetFactionSeat": "seat-human",
-       "targetCardId": null,
-       "alternateParticipationAbilities": [],
-       "participantHalfDamageSeats": [],
-       "commitments": [],
-       "won": null,
-       "rewardThresholdMet": null,
-       "contested": null,
-       "support": 0,
-       "opposition": 0,
-       "sides": {},
-       "declarationOrder": 0,
-       "immediateAftermaths": [],
-       "selectedFilter": null,
-       "locationsCapturedIds": [],
-       "locationsNeutralizedIds": []
-      }
-     ]
-    },
-    {
-     "op": "invoke",
-     "method": "commitTargetedLocationOpposition",
-     "args": [
-      {
-       "$ref": "state.conflicts[0]"
-      }
-     ]
-    },
-    {
-     "op": "set",
-     "path": "state.conflicts[0].cardInstanceId",
-     "value": "${peer}"
-    },
-    {
-     "op": "set",
-     "path": "state.conflicts[0].behaviorId",
-     "value": "conflict.attack-outpost"
-    },
-    {
-     "op": "set",
-     "path": "state.conflicts[0].type",
-     "value": "military"
-    },
-    {
-     "op": "set",
-     "path": "state.conflicts[0].commitments",
-     "value": []
-    },
-    {
-     "op": "invoke",
-     "method": "commitTargetedLocationOpposition",
-     "args": [
-      {
-       "$ref": "state.conflicts[0]"
-      }
-     ]
-    },
-    {
-     "op": "expect",
-     "path": "state.conflicts[0].commitments",
-     "some": {
-      "instanceId": "${loc}"
-     }
-    },
-    {
-     "op": "invoke",
-     "method": "conflictStrength",
-     "args": [
-      {
-       "$ref": "state.conflicts[0]"
-      }
-     ],
-     "as": "strength"
-    },
-    {
-     "op": "expect",
-     "path": "$strength.opposition",
-     "equals": 50
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > matrix immunity probe exercises Sponsor Rebels against Vorlon Space",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.sponsor-rebels]",
-     "as": "rebelsDef"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.sponsor-rebels].id",
-     "as": "rebelsId"
-    },
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable",
-     "as": "probe"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "expect",
-     "path": "$rebelsDef.primaryType",
-     "equals": "conflict"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 3
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1641",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "${rebelsId}",
-     "zone": "support",
-     "as": "peer"
-    },
-    {
-     "op": "invoke",
-     "method": "locationConflictTargets",
-     "args": [
-      "seat-narn",
-      {
-       "type": "intrigue"
-      },
-      {
-       "otherController": false
-      }
-     ],
-     "as": "targets"
-    },
-    {
-     "op": "expect",
-     "path": "$targets",
-     "none": {
-      "id": "loc-target:${loc}"
-     }
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > matrix character probe makes the sampled character the Doom recipient",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[\"fixture.human.diplomat\"]",
-     "as": "dipDef"
-    },
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable",
-     "as": "probe"
-    },
-    {
-     "op": "expect",
-     "path": "$dipDef.primaryType",
-     "equals": "character"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "fixture.human.diplomat",
-     "zone": "innerCircle",
-     "as": "peer"
-    },
-    {
-     "op": "set",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "value": "${peer}"
-    },
-    {
-     "op": "invoke",
-     "method": "markTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${peer}"
-      },
-      "doom"
-     ],
-     "as": "before"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1367",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "inst-1"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "invoke",
-     "method": "markTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${peer}"
-      },
-      "doom"
-     ],
-     "as": "after"
-    },
-    {
-     "op": "expect",
-     "path": "$after",
-     "equals": {
-      "$add": [
-       "${before}",
-       1
-      ]
-     }
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
-     "as": "nAmb"
-    },
-    {
-     "op": "invoke",
-     "method": "markTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${nAmb}"
-      },
-      "doom"
-     ],
-     "as": "narnDoom"
-    },
-    {
-     "op": "expect",
-     "path": "$narnDoom",
-     "equals": 0
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > offers Vorlon Space rotation natively without deleting the next action choice",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 3
-    },
-    {
-     "op": "command",
-     "actor": "seat-human",
-     "kind": "setPreference",
-     "args": {
-      "autoDeclineOptional": false
-     }
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1641",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "decline"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.resume.flow",
-     "equals": "elder-location-rotate"
-    },
-    {
-     "op": "bind",
-     "path": "state.vorlonInfluence",
-     "as": "before"
-    },
-    {
-     "op": "save",
-     "name": "rotation"
-    },
-    {
-     "op": "restore",
-     "name": "rotation"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "loc:${loc}:vorlon"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.rotated",
-     "equals": true
-    },
-    {
-     "op": "expect",
-     "path": "state.vorlonInfluence",
-     "equals": {
-      "$add": [
-       "${before}",
-       1
-      ]
-     }
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.resume.flow",
-     "equals": "action"
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > rejects a later Vorlon Space entry answering an earlier rotation offer",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 3
-    },
-    {
-     "op": "command",
-     "actor": "seat-human",
-     "kind": "setPreference",
-     "args": {
-      "autoDeclineOptional": false
-     }
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1641",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "decline"
-    },
-    {
-     "op": "save",
-     "name": "offer"
-    },
-    {
-     "op": "restore",
-     "name": "offer"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${loc}.entryGeneration",
-     "value": 3
-    },
-    {
-     "op": "bind",
-     "path": "state.vorlonInfluence",
-     "as": "before"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "loc:${loc}:vorlon",
-     "allowError": true
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": false
-    },
-    {
-     "op": "expect",
-     "path": "state.vorlonInfluence",
-     "equals": "${before}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.rotated",
-     "equals": false
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after source-leaves",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
-     "as": "nAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${nAmb}.marks.shadow",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1732",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "value": 1
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard",
-     "as": "ship"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "activate:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.resume.flow",
-     "equals": "shadow-ship-return"
-    },
-    {
-     "op": "save",
-     "name": "returned"
-    },
-    {
-     "op": "restore",
-     "name": "returned"
-    },
-    {
-     "op": "invoke",
-     "method": "moveZone",
-     "args": [
-      {
-       "$ref": "state.instances.${loc}"
-      },
-      "discard"
-     ]
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${hAmb}|${ship}",
-     "allowError": true
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": false
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "equals": 1
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${ship}.zone",
-     "equals": "discard"
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after source-blanked",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
-     "as": "nAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${nAmb}.marks.shadow",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1732",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "value": 1
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard",
-     "as": "ship"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "activate:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.resume.flow",
-     "equals": "shadow-ship-return"
-    },
-    {
-     "op": "save",
-     "name": "returned"
-    },
-    {
-     "op": "restore",
-     "name": "returned"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${loc}.suppressed",
-     "value": true
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${hAmb}|${ship}",
-     "allowError": true
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": false
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "equals": 1
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${ship}.zone",
-     "equals": "discard"
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after source-neutralized",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
-     "as": "nAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${nAmb}.marks.shadow",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1732",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "value": 1
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard",
-     "as": "ship"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "activate:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.resume.flow",
-     "equals": "shadow-ship-return"
-    },
-    {
-     "op": "save",
-     "name": "returned"
-    },
-    {
-     "op": "restore",
-     "name": "returned"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${loc}.neutralized",
-     "value": true
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${hAmb}|${ship}",
-     "allowError": true
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": false
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "equals": 1
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${ship}.zone",
-     "equals": "discard"
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after holder-entry",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
-     "as": "nAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${nAmb}.marks.shadow",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1732",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "value": 1
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard",
-     "as": "ship"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "activate:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.resume.flow",
-     "equals": "shadow-ship-return"
-    },
-    {
-     "op": "save",
-     "name": "returned"
-    },
-    {
-     "op": "restore",
-     "name": "returned"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.entryGeneration",
-     "value": 2
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${hAmb}|${ship}",
-     "allowError": true
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": false
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "equals": 1
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${ship}.zone",
-     "equals": "discard"
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after ship-entry",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
-     "as": "nAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${nAmb}.marks.shadow",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1732",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "value": 1
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard",
-     "as": "ship"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "activate:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.resume.flow",
-     "equals": "shadow-ship-return"
-    },
-    {
-     "op": "save",
-     "name": "returned"
-    },
-    {
-     "op": "restore",
-     "name": "returned"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${ship}.entryGeneration",
-     "value": 2
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${hAmb}|${ship}",
-     "allowError": true
-    },
-    {
-     "op": "expect",
-     "path": "result.ok",
-     "equals": false
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "equals": 1
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${ship}.zone",
-     "equals": "discard"
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > completes a restored Shadow Ship return once with the original entries",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
-     "as": "nAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${nAmb}.marks.shadow",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1732",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "value": 1
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard",
-     "as": "ship"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1334",
-     "zone": "discard"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "activate:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.pending.resume.flow",
-     "equals": "shadow-ship-return"
-    },
-    {
-     "op": "save",
-     "name": "returned"
-    },
-    {
-     "op": "restore",
-     "name": "returned"
-    },
-    {
-     "op": "choose",
-     "actor": "seat-human",
-     "option": "${hAmb}|${ship}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${hAmb}.marks.shadow",
-     "equals": 0
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${ship}.zone",
-     "equals": "hand"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${ship}.ownerSeat",
-     "equals": "seat-human"
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > excludes untargetable locations from generic targeting and activation",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 3
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1641",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "invoke",
-     "method": "targetsFor",
-     "args": [
-      "seat-narn",
-      "any-in-play"
-     ],
-     "as": "targets"
-    },
-    {
-     "op": "expect",
-     "path": "$targets",
-     "none": {
-      "id": "${loc}"
-     }
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "fixture.narn.diplomat",
-     "zone": "support",
-     "as": "source"
-    },
-    {
-     "op": "invoke",
-     "method": "activatedTargetLegal",
-     "args": [
-      "seat-narn",
-      {
-       "$ref": "state.instances.${source}"
-      },
-      {
-       "rotate": true,
-       "target": "any-in-play",
-       "validateTargets": true,
-       "ops": [
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/cosmic-locations-regressions.test.ts",
+  "tests": [
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > commits owner:1030 against a natively declared Attack Outpost",
+      "steps": [
         {
-         "op": "dealDamage",
-         "amount": 1,
-         "attack": false
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.attack-outpost].id",
+          "as": "outpostId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${outpostId}",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "declare:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].targetLocationId",
+          "equals": "${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].commitments",
+          "some": {
+            "instanceId": "${loc}",
+            "role": "oppose"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.opposition",
+          "equals": 20
         }
-       ]
-      },
-      {
-       "$ref": "state.instances.${loc}"
-      }
-     ],
-     "as": "legal"
-    },
-    {
-     "op": "expect",
-     "path": "$legal",
-     "equals": false
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > does not sponsor Salvage Yard onto immune Vorlon Space",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 3
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1641",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "bind",
-     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.salvage-yard].id",
-     "as": "yardId"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "${yardId}",
-     "zone": "hand",
-     "as": "yard"
-    },
-    {
-     "op": "invoke",
-     "method": "enhancementAttachmentLegal",
-     "args": [
-      {
-       "$ref": "state.instances.${yard}"
-      },
-      {
-       "$ref": "state.instances.${loc}"
-      }
-     ],
-     "as": "legal"
-    },
-    {
-     "op": "expect",
-     "path": "$legal",
-     "equals": false
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > does not accept immune Vorlon Space as a Surgical Strike asset",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 3
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1641",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "push",
-     "path": "state.relations",
-     "value": {
-      "id": "review-war",
-      "kind": "war",
-      "parties": [
-       "seat-human",
-       "seat-narn"
       ]
-     }
     },
     {
-     "op": "bind",
-     "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.surgical-strike].id",
-     "as": "surgicalId"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "${surgicalId}",
-     "zone": "hand",
-     "as": "ss"
-    },
-    {
-     "op": "invoke",
-     "method": "behavior",
-     "args": [
-      {
-       "$ref": "state.instances.${ss}"
-      }
-     ],
-     "as": "beh",
-     "live": true
-    },
-    {
-     "op": "invoke",
-     "method": "conflictAssetLegal",
-     "args": [
-      "seat-narn",
-      {
-       "$ref": "state.instances.${loc}"
-      },
-      {
-       "$ref": "$beh.conflict"
-      }
-     ],
-     "as": "legal"
-    },
-    {
-     "op": "expect",
-     "path": "$legal",
-     "equals": false
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > lets the sponsor's fleet attack an opposing uncontrolled Observation Post",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 2
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1030",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "push",
-     "path": "state.conflicts",
-     "value": {
-      "id": "uncontrolled-defense",
-      "origin": "card",
-      "initiatorSeat": "seat-human",
-      "type": "military",
-      "cardInstanceId": null,
-      "revealedCardId": null,
-      "behaviorId": "conflict.diplomacy",
-      "faceDown": false,
-      "status": "initiated",
-      "resolveFirst": false,
-      "rewardMargin": null,
-      "multiSide": false,
-      "war": false,
-      "automaticOpposition": 0,
-      "targetLocationId": "${loc}",
-      "targetFactionSeat": null,
-      "targetCardId": null,
-      "alternateParticipationAbilities": [],
-      "participantHalfDamageSeats": [],
-      "commitments": [],
-      "won": null,
-      "rewardThresholdMet": null,
-      "contested": null,
-      "support": 0,
-      "opposition": 0,
-      "sides": {},
-      "declarationOrder": 0,
-      "immediateAftermaths": [],
-      "selectedFilter": null,
-      "locationsCapturedIds": [],
-      "locationsNeutralizedIds": []
-     }
-    },
-    {
-     "op": "invoke",
-     "method": "commitTargetedLocationOpposition",
-     "args": [
-      {
-       "$ref": "state.conflicts[id=uncontrolled-defense]"
-      }
-     ]
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "fixture.human.cruiser",
-     "zone": "support",
-     "as": "fleet"
-    },
-    {
-     "op": "invoke",
-     "method": "attackTargets",
-     "args": [
-      {
-       "$ref": "state.instances.${fleet}"
-      },
-      {
-       "$ref": "state.conflicts[id=uncontrolled-defense]"
-      }
-     ],
-     "as": "targets"
-    },
-    {
-     "op": "expect",
-     "path": "$targets",
-     "some": {
-      "id": "${loc}"
-     }
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "attack:${fleet}:${loc}:uncontrolled-defense"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.normalDamage",
-     "greaterThan": 0
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > shows Observation Post Strife in the same public and faction accounting as combat",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 2
-    },
-    {
-     "op": "bind",
-     "path": "catalog[primaryType=fleet&printedRace=Vorlon].id",
-     "as": "fleetId"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "${fleetId}",
-     "zone": "support",
-     "as": "fleet"
-    },
-    {
-     "op": "call",
-     "function": "stats.factionMarkCount",
-     "args": [
-      {
-       "$ref": "state"
-      },
-      {
-       "$ref": "state.factions[seatId=seat-narn]"
-      },
-      "strife",
-      {
-       "$catalog": true
-      }
-     ],
-     "as": "before"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1030",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "call",
-     "function": "stats.factionMarkCount",
-     "args": [
-      {
-       "$ref": "state"
-      },
-      {
-       "$ref": "state.factions[seatId=seat-narn]"
-      },
-      "strife",
-      {
-       "$catalog": true
-      }
-     ],
-     "as": "after"
-    },
-    {
-     "op": "expect",
-     "path": "$after",
-     "equals": {
-      "$add": [
-       "${before}",
-       1
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > commits owner:1360 against a natively declared Attack Outpost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1360",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.attack-outpost].id",
+          "as": "outpostId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${outpostId}",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "declare:${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].targetLocationId",
+          "equals": "${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${peer}].commitments",
+          "some": {
+            "instanceId": "${loc}",
+            "role": "oppose"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${peer}]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.opposition",
+          "equals": 50
+        }
       ]
-     }
     },
     {
-     "op": "invoke",
-     "method": "markTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${fleet}"
-      },
-      "strife"
-     ],
-     "as": "fleetStrife"
-    },
-    {
-     "op": "expect",
-     "path": "view.seat-narn.cards[viewRef=${fleet}].marks.strife",
-     "equals": "${fleetStrife}"
-    }
-   ]
-  },
-  {
-   "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > depletes Observation Post's Strife when purged instead of regenerating it",
-   "steps": [
-    {
-     "op": "base",
-     "fixture": "cosmic-locations-fixtures#cosmicTable"
-    },
-    {
-     "op": "bind",
-     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
-     "as": "hAmb"
-    },
-    {
-     "op": "set",
-     "path": "state.instances.${hAmb}.marks.vorlon",
-     "value": 2
-    },
-    {
-     "op": "bind",
-     "path": "catalog[primaryType=fleet&printedRace=Vorlon].id",
-     "as": "fleetId"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-narn",
-     "definition": "${fleetId}",
-     "zone": "support",
-     "as": "fleet"
-    },
-    {
-     "op": "invoke",
-     "method": "markTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${fleet}"
-      },
-      "strife"
-     ],
-     "as": "before"
-    },
-    {
-     "op": "inject",
-     "seat": "seat-human",
-     "definition": "owner:1030",
-     "zone": "hand",
-     "as": "loc"
-    },
-    {
-     "op": "action",
-     "actor": "seat-human",
-     "option": "sponsor:${loc}"
-    },
-    {
-     "op": "expect",
-     "path": "state.instances.${loc}.zone",
-     "equals": "support"
-    },
-    {
-     "op": "invoke",
-     "method": "applyOps",
-     "args": [
-      "seat-narn",
-      {
-       "$ref": "state.instances.${loc}"
-      },
-      [
-       {
-        "op": "purgeMark",
-        "mark": "strife",
-        "amount": 1
-       }
-      ],
-      [
-       "${fleet}"
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > lets the Sleeping location's controller order the simultaneously discarded hand",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "nAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nAmb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1367",
+          "zone": "hand",
+          "as": "sleeping"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${sleeping}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sleeping}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "hand",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "matches": "^discard-(command-)?order$"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "save",
+          "name": "ordering"
+        },
+        {
+          "op": "restore",
+          "name": "ordering"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${second}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "inst-93"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "inst-99"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "inst-105"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "matches": "^(?!discard-(command-)?order$)"
+        },
+        {
+          "op": "bind",
+          "path": "state.discardOrder.seat-narn.$indexOf:${second}",
+          "as": "is"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-narn.$indexOf:${first}",
+          "greaterThan": "${is}"
+        }
       ]
-     ]
     },
     {
-     "op": "invoke",
-     "method": "markTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${fleet}"
-      },
-      "strife"
-     ],
-     "as": "after"
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > matrix fleet probe exercises the positive Observation Post interaction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&printedRace=Vorlon]",
+          "as": "fleetDef"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&printedRace=Vorlon].id",
+          "as": "fleetId"
+        },
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable",
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "$fleetDef.primaryType",
+          "equals": "fleet"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${fleetId}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
     },
     {
-     "op": "expect",
-     "path": "$after",
-     "equals": 0
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > matrix conflict probe exercises Attack Outpost against Sigma 957",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.attack-outpost]",
+          "as": "outpostDef"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.attack-outpost].id",
+          "as": "outpostId"
+        },
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable",
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "$outpostDef.primaryType",
+          "equals": "conflict"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1360",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${outpostId}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "cosmic-conflict-${cSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${loc}",
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "commitTargetedLocationOpposition",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].cardInstanceId",
+          "value": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].behaviorId",
+          "value": "conflict.attack-outpost"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "military"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "commitTargetedLocationOpposition",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments",
+          "some": {
+            "instanceId": "${loc}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.opposition",
+          "equals": 50
+        }
+      ]
     },
     {
-     "op": "save",
-     "name": "purged"
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > matrix immunity probe exercises Sponsor Rebels against Vorlon Space",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.sponsor-rebels]",
+          "as": "rebelsDef"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.sponsor-rebels].id",
+          "as": "rebelsId"
+        },
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable",
+          "as": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "expect",
+          "path": "$rebelsDef.primaryType",
+          "equals": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${rebelsId}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "locationConflictTargets",
+          "args": [
+            "seat-narn",
+            {
+              "type": "intrigue"
+            },
+            {
+              "otherController": false
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "loc-target:${loc}"
+          }
+        }
+      ]
     },
     {
-     "op": "restore",
-     "name": "purged"
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > matrix character probe makes the sampled character the Doom recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[\"fixture.human.diplomat\"]",
+          "as": "dipDef"
+        },
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable",
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "$dipDef.primaryType",
+          "equals": "character"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "doom"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1367",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "doom"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "nAmb"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${nAmb}"
+            },
+            "doom"
+          ],
+          "as": "narnDoom"
+        },
+        {
+          "op": "expect",
+          "path": "$narnDoom",
+          "equals": 0
+        }
+      ]
     },
     {
-     "op": "invoke",
-     "method": "purgeableMarkTotal",
-     "args": [
-      {
-       "$ref": "state.instances.${fleet}"
-      },
-      "strife"
-     ],
-     "as": "purgeable"
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > offers Vorlon Space rotation natively without deleting the next action choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "elder-location-rotate"
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "before"
+        },
+        {
+          "op": "save",
+          "name": "rotation"
+        },
+        {
+          "op": "restore",
+          "name": "rotation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "loc:${loc}:vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "action"
+        }
+      ]
     },
     {
-     "op": "expect",
-     "path": "$purgeable",
-     "equals": 0
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > rejects a later Vorlon Space entry answering an earlier rotation offer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "save",
+          "name": "offer"
+        },
+        {
+          "op": "restore",
+          "name": "offer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.entryGeneration",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "loc:${loc}:vorlon",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after source-leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "nAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nAmb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard",
+          "as": "ship"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "shadow-ship-return"
+        },
+        {
+          "op": "save",
+          "name": "returned"
+        },
+        {
+          "op": "restore",
+          "name": "returned"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hAmb}|${ship}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ship}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after source-blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "nAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nAmb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard",
+          "as": "ship"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "shadow-ship-return"
+        },
+        {
+          "op": "save",
+          "name": "returned"
+        },
+        {
+          "op": "restore",
+          "name": "returned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hAmb}|${ship}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ship}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after source-neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "nAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nAmb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard",
+          "as": "ship"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "shadow-ship-return"
+        },
+        {
+          "op": "save",
+          "name": "returned"
+        },
+        {
+          "op": "restore",
+          "name": "returned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.neutralized",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hAmb}|${ship}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ship}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after holder-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "nAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nAmb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard",
+          "as": "ship"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "shadow-ship-return"
+        },
+        {
+          "op": "save",
+          "name": "returned"
+        },
+        {
+          "op": "restore",
+          "name": "returned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hAmb}|${ship}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ship}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > revalidates Shadow Ship return after ship-entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "nAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nAmb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard",
+          "as": "ship"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "shadow-ship-return"
+        },
+        {
+          "op": "save",
+          "name": "returned"
+        },
+        {
+          "op": "restore",
+          "name": "returned"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ship}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hAmb}|${ship}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ship}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > completes a restored Shadow Ship return once with the original entries",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "nAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${nAmb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard",
+          "as": "ship"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "shadow-ship-return"
+        },
+        {
+          "op": "save",
+          "name": "returned"
+        },
+        {
+          "op": "restore",
+          "name": "returned"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hAmb}|${ship}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hAmb}.marks.shadow",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ship}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ship}.ownerSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > excludes untargetable locations from generic targeting and activation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-narn",
+            "any-in-play"
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${loc}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "rotate": true,
+              "target": "any-in-play",
+              "validateTargets": true,
+              "ops": [
+                {
+                  "op": "dealDamage",
+                  "amount": 1,
+                  "attack": false
+                }
+              ]
+            },
+            {
+              "$ref": "state.instances.${loc}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > does not sponsor Salvage Yard onto immune Vorlon Space",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.salvage-yard].id",
+          "as": "yardId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${yardId}",
+          "zone": "hand",
+          "as": "yard"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${yard}"
+            },
+            {
+              "$ref": "state.instances.${loc}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > does not accept immune Vorlon Space as a Surgical Strike asset",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "review-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.surgical-strike].id",
+          "as": "surgicalId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${surgicalId}",
+          "zone": "hand",
+          "as": "ss"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${ss}"
+            }
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictAssetLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            {
+              "$ref": "$beh.conflict"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > lets the sponsor's fleet attack an opposing uncontrolled Observation Post",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "uncontrolled-defense",
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": "${loc}",
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "commitTargetedLocationOpposition",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=uncontrolled-defense]"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.conflicts[id=uncontrolled-defense]"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "some": {
+            "id": "${loc}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${fleet}:${loc}:uncontrolled-defense"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.normalDamage",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > shows Observation Post Strife in the same public and faction accounting as combat",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&printedRace=Vorlon].id",
+          "as": "fleetId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${fleetId}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "fleetStrife"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards[viewRef=${fleet}].marks.strife",
+          "equals": "${fleetStrife}"
+        }
+      ]
+    },
+    {
+      "name": "cosmic location review / published-original-v1 / printed clauses and R1 marks > depletes Observation Post's Strife when purged instead of regenerating it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "cosmic-locations-fixtures#cosmicTable"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hAmb}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet&printedRace=Vorlon].id",
+          "as": "fleetId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${fleetId}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            [
+              {
+                "op": "purgeMark",
+                "mark": "strife",
+                "amount": {
+                  "$add": [
+                    "${before}",
+                    1
+                  ]
+                }
+              }
+            ],
+            [
+              "${fleet}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": 0
+        },
+        {
+          "op": "save",
+          "name": "purged"
+        },
+        {
+          "op": "restore",
+          "name": "purged"
+        },
+        {
+          "op": "invoke",
+          "method": "purgeableMarkTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "purgeable"
+        },
+        {
+          "op": "expect",
+          "path": "$purgeable",
+          "equals": 0
+        }
+      ]
     }
-   ]
-  }
- ],
- "outOfScope": []
+  ],
+  "outOfScope": []
 }

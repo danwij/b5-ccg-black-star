@@ -78,6 +78,22 @@
         { "op": "expect", "path": "view.seat-narn.factions[seatId=seat-human].powerBreakdown.$json", "notContains": "Payoff" },
         { "op": "expect", "path": "view.seat-narn.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Face-down card effect: previous action", "amount": -1 } }
       ]
+    },
+    {
+      "name": "public power calculation > omits reversed effects and calculates the same total with and without explanation",
+      "steps": [
+        { "op": "base", "fixture": "council-timing-five-fixtures#timingSetup", "args": ["owner:368"] },
+        { "op": "engineFlag", "name": "recordingEventEffects", "value": true },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${subject}" }, [{ "op": "powerBonus", "amount": 2 }], []] },
+        { "op": "engineFlag", "name": "recordingEventEffects", "value": false },
+        { "op": "invoke", "method": "reverseBenefit", "args": [{ "$ref": "state.operations[kind=powerBonus]" }] },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }, false, { "$out": "rows" }], "as": "explained" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "plain" },
+        { "op": "expect", "path": "$explained", "equals": "${plain}" },
+        { "op": "bind", "as": "rating", "path": "state.factions[seatId=seat-human].influenceRating" },
+        { "op": "expect", "path": "$rows.$sum:amount", "equals": "${rating}" },
+        { "op": "expect", "path": "$rows", "none": { "amount": 2 } }
+      ]
     }
   ],
   "outOfScope": []

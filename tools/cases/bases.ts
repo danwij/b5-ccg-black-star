@@ -11,6 +11,7 @@ import { feintSetup } from "../../packages/rules-fixtures/src/tactics-feint-fixt
 import { serviceSetup } from "../../packages/rules-fixtures/src/ongoing-twenty-fixtures";
 import { monitoredSetup } from "../../packages/rules-fixtures/src/monitored-deal-native-fixtures";
 import { paymentsCopySetup } from "../../packages/rules-fixtures/src/final-payments-copy-fixtures";
+import { createComputerSmokeMatch } from "../import/src/computer-player-smoke";
 
 /** What a builder hands back: the engine, plus objects whose IDs become the base's bindings. */
 export type Built = { engine: Engine; bind?: Record<string, unknown> };
@@ -55,6 +56,16 @@ export const BASES: Record<string, () => Built> = {
   "service/feint": () => bag(feintSetup() as unknown as Record<string, unknown>),
   "service/owner-275": () => bag(serviceSetup("owner:275") as unknown as Record<string, unknown>),
   "monitored/owner-240": () => bag(monitoredSetup("owner:240", paymentsCopySetup("owner:240")) as unknown as Record<string, unknown>),
+  // The computer-player smoke match: Clark's saved Narn Home Faction deck against human-home-politics.
+  "computer-smoke/human-home-politics-23": () => ({ engine: createComputerSmokeMatch(23, { opponentDeckId: "human-home-politics" }) }),
+  "computer-smoke/human-home-politics-23-reversed": () => ({ engine: createComputerSmokeMatch(23, { opponentDeckId: "human-home-politics", reverseSeats: true }) }),
+  // clark-home.test.ts's own table: default selection, Human and Narn seats without designations, seed 23.
+  "clark-setup/human-narn": () => ({
+    engine: new Engine("clark-setup", resolvePackages(DEFAULT_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "test" }), [
+      { seatId: "human", factionId: "h", race: "Human", designations: [], displayName: "Human" },
+      { seatId: "narn", factionId: "n", race: "Narn", designations: [], displayName: "Narn" },
+    ], 23, { catalog: catalogMap() }),
+  }),
   "monitored/owner-1128": () => bag(monitoredSetup("owner:1128", paymentsCopySetup("owner:1128")) as unknown as Record<string, unknown>),
 };
 

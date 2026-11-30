@@ -9611,6 +9611,589 @@
      "equals": 0
     }
    ]
+  },
+  {
+   "name": "Typed sponsorship discounts, construction tokens and group sponsorship > owner:33: sampled Ur'nammu retains exactly one printed Strife mark in combat",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33",
+      {
+       "$card": "owner:1607"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:33"
+      },
+      "${ability}",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      {
+       "$card": "owner:1607"
+      },
+      "${ability}",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "peerRating"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.marks.strife",
+     "as": "placed",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1607.printedMarks.strife",
+     "as": "printed",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:33"
+      },
+      "${ability}",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${before}",
+         {
+          "$mul": [
+           -1,
+           {
+            "$add": [
+             "${peerRating}",
+             {
+              "$mul": [
+               2,
+               {
+                "$add": [
+                 "${placed}",
+                 "${printed}"
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Typed sponsorship discounts, construction tokens and group sponsorship > owner:360: sampled Ur'nammu retains exactly one printed Strife mark in combat",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360",
+      {
+       "$card": "owner:1607"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.${ability}",
+     "value": 100
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1607.printedAbilities.${ability}",
+     "as": "peerPrinted",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1607.printedMarks.strife",
+     "as": "printed",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:360.printedAbilities.${ability}",
+     "as": "subjPrinted",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         {
+          "$add": [
+           "${peerPrinted}",
+           100
+          ]
+         },
+         {
+          "$mul": [
+           2,
+           "${printed}"
+          ]
+         }
+        ]
+       },
+       {
+        "$add": [
+         {
+          "$mul": [
+           -1,
+           {
+            "$add": [
+             "${subjPrinted}",
+             20
+            ]
+           }
+          ]
+         },
+         1
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Typed sponsorship discounts, construction tokens and group sponsorship > owner:898: sampled Ur'nammu retains exactly one printed Strife mark in combat",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "passive-wave-fixtures#passiveSetup",
+     "args": [
+      {
+       "$card": "owner:898"
+      },
+      {
+       "$card": "owner:1607"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.neutralizedAtTurn",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.leadership",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.leadership",
+     "value": 30
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "tseat"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "${tseat}",
+         "sideSeat": "${tseat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "owner:1607"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "hostRating"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1607.printedMarks.strife",
+     "as": "printed",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${host}:${target}:wave-conflict-${cs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${hostRating}",
+         2
+        ]
+       },
+       {
+        "$mul": [
+         2,
+         "${printed}"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Typed sponsorship discounts, construction tokens and group sponsorship > owner:1059: sampled Ur'nammu retains exactly one printed Strife mark in combat",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attachment-combat-fixtures#attachmentSetup",
+     "args": [
+      "owner:1059",
+      {
+       "$card": "owner:1607"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.ambassador",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1607.printedAbilities.diplomacy",
+     "as": "hostPrinted",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.ambassador\"].printedAbilities.diplomacy",
+     "as": "peerPrinted",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": {
+      "$add": [
+       4,
+       {
+        "$mul": [
+         -1,
+         "${hostPrinted}"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.leadership",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.diplomacy",
+     "value": {
+      "$add": [
+       6,
+       {
+        "$mul": [
+         -1,
+         "${peerPrinted}"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.leadership",
+     "value": 40
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.controllerSeat",
+     "as": "tseat"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${peer}",
+         "seatId": "${tseat}",
+         "sideSeat": "${tseat}",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "owner:1607"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "initial"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1607.printedMarks.strife",
+     "as": "printed",
+     "default": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${host}:${peer}:wave-conflict-${cs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.normalDamage",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${initial}",
+         3
+        ]
+       },
+       {
+        "$mul": [
+         2,
+         "${printed}"
+        ]
+       }
+      ]
+     }
+    }
+   ]
   }
  ],
  "outOfScope": []
