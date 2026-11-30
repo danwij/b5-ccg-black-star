@@ -857,7 +857,7 @@ impl Run<'_> {
             _ => found,
         };
         let absent = actual.get("$undefined").is_some();
-        let kinds = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"];
+        let kinds = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey"];
         let present: Vec<&str> = kinds.into_iter().filter(|kind| step.get(*kind).is_some()).collect();
         let [kind] = present.as_slice() else { return failed("expect needs exactly one kind") };
         let expected = self.substitute(&step.get(*kind).cloned().unwrap_or(Value::Null))?;
@@ -901,6 +901,8 @@ impl Run<'_> {
             }
             "noKey" => !absent && !has_key_deep(&actual, &as_text(&expected)),
             "greaterThan" => matches!((number(&actual), number(&expected)), (Some(a), Some(b)) if a > b),
+            "atLeast" => matches!((number(&actual), number(&expected)), (Some(a), Some(b)) if a >= b),
+            "atMost" => matches!((number(&actual), number(&expected)), (Some(a), Some(b)) if a <= b),
             "lessThan" => matches!((number(&actual), number(&expected)), (Some(a), Some(b)) if a < b),
             other => return failed(format!("unknown expectation {other}")),
         };

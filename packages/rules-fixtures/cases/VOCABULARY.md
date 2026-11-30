@@ -34,6 +34,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `catalog.<card id>.printedCost` | a card definition |
 | `$x.a` | a bound value |
 | `x[3]`, `x[-1]` | array index, `-1` is the last |
+| `x.seat-third` | an ordinary key (dashes are fine). Bare brackets are never keys: `x[seat-third]` is a filter or index; quote it, `x["seat-third"]`, or use the dot form |
 | `x["a.b"]` | an object key containing dots, written whole: `state.instances["matrix-fixture.fleet-result-1-267"].zone` |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
@@ -143,6 +144,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `closeTo` (+ `digits`, default 2) | numerically close | `toBeCloseTo` |
 | `matches` (+ `flags`) | the string matches the regex | `toMatch` |
 | `greaterThan` / `lessThan` | numeric comparison | `toBeGreaterThan` |
+| `atLeast` / `atMost` | numeric comparison including equality | `toBeGreaterThanOrEqual`, `toBeLessThanOrEqual` |
 | `noKey` | no object at any depth has this key | `expect(JSON.stringify(x).includes('"key":')).toBe(false)` |
 
 Inside the expected value of `partial`, `some` and `none`, a field may be a matcher instead of a value: `{"$includes": "passes"}` (a string containing it) or `{"$matches": "<regex>"}`. For example `events.some(e => e.summary.includes("passes"))` is `{"op": "expect", "path": "state.events", "some": {"summary": {"$includes": "passes"}}}`.

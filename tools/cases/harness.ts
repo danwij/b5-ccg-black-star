@@ -320,7 +320,7 @@ const partial = (actual: unknown, expected: unknown): boolean => {
 const show = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 200);
 
 /** The expectation kinds of an `expect` step, in the order checked. Exactly one per step. */
-export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"] as const;
+export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey"] as const;
 
 /** True when some object at any depth of `value` has `key`. */
 const hasKeyDeep = (value: unknown, key: string): boolean => {
@@ -361,6 +361,8 @@ function check(run: Run, step: Step): string | undefined {
     case "matches": return typeof actual === "string" && new RegExp(String(expected), String(step.flags ?? "")).test(actual) ? undefined : `expected to match /${String(expected)}/, ${got}`;
     case "greaterThan": return typeof actual === "number" && actual > Number(expected) ? undefined : `expected > ${show(expected)}, ${got}`;
     case "lessThan": return typeof actual === "number" && actual < Number(expected) ? undefined : `expected < ${show(expected)}, ${got}`;
+    case "atLeast": return typeof actual === "number" && actual >= Number(expected) ? undefined : `expected >= ${show(expected)}, ${got}`;
+    case "atMost": return typeof actual === "number" && actual <= Number(expected) ? undefined : `expected <= ${show(expected)}, ${got}`;
     case "noKey": return actual !== undefined && !hasKeyDeep(actual, String(expected)) ? undefined : `expected no key ${show(expected)} at any depth, ${actual === undefined ? got : "found one"}`;
   }
 }
@@ -526,7 +528,7 @@ export function mutated(test: CaseTest, n: number): CaseTest {
     else if (kind === "noKey") { delete step.noKey; step.absent = true; }
     else if (kind === "notEquals") { delete step.notEquals; step.equals = value; }
     else if (kind === "notContains") { delete step.notContains; step.contains = value; }
-    else if (typeof value === "number") step[kind] = kind === "closeTo" ? value + 1 : kind === "greaterThan" ? 1e15 : kind === "lessThan" ? -1e15 : value + 1;
+    else if (typeof value === "number") step[kind] = kind === "closeTo" ? value + 1 : kind === "greaterThan" || kind === "atLeast" ? 1e15 : kind === "lessThan" || kind === "atMost" ? -1e15 : value + 1;
     else if (typeof value === "boolean") step[kind] = !value;
     else if (typeof value === "string") step[kind] = kind === "contains" ? "\u0000never" : `${value}\u0000`;
     else if (value === null) step[kind] = "\u0000never";
