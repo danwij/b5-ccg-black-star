@@ -1,0 +1,6544 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-deck-hand-inspection.test.ts",
+ "tests": [
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: an empty inspection/reveal deck does not draw or forfeit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "hand-inspection"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: an empty inspection/reveal deck does not draw or forfeit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "hand-inspection"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1199: an empty inspection/reveal deck does not draw or forfeit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-95"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-97"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-101"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-103"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-107"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-109"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-111"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-113"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-115"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-117"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-119"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-121"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-123"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-125"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-127"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-129"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-131"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-133"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-135"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-137"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-139"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-141"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-143"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-145"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-147"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-149"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-151"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-153"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-155"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-157"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-159"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-161"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-163"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-165"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-167"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-169"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-171"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-173"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-175"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-177"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-179"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.status",
+     "equals": "playing"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "hand-inspection"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "d"
+    },
+    {
+     "op": "expect",
+     "path": "$d",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Abbut's ongoing conversion supports scoped cancellation and reversal without refunding payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:24"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "conversion"
+    },
+    {
+     "op": "invoke",
+     "method": "conversionSources",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "psi"
+     ],
+     "as": "src1"
+    },
+    {
+     "op": "expect",
+     "path": "$src1",
+     "contains": "intrigue"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "invoke",
+     "method": "conversionSources",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "psi"
+     ],
+     "as": "src2"
+    },
+    {
+     "op": "expect",
+     "path": "$src2",
+     "notContains": "intrigue"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${receipt}"
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "conversionSources",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "psi"
+     ],
+     "as": "src3"
+    },
+    {
+     "op": "expect",
+     "path": "$src3",
+     "contains": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > PCI can follow a normal card declaration, and declining the additional conflict advances",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      false
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand",
+     "as": "normal"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${normal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "declare-inspection:${subject}:${gen}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "declare"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > PCI winning inspection resumes the real resolution/aftermath pipeline",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      false
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pci-resolution",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.pci-resolution",
+      "printedAbilities": {
+       "psi": 5
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pci-resolution",
+     "zone": "support",
+     "as": "supporter"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": [
+      {
+       "instanceId": "${supporter}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "psi",
+       "asAbility": "psi"
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${cid}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "inspection-bottom"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].deckInspectionReward.applied",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > PCI rejects rotated and neutralized declaration sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canDeclarePsiInspection",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ok1"
+    },
+    {
+     "op": "expect",
+     "path": "$ok1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canDeclarePsiInspection",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ok2"
+    },
+    {
+     "op": "expect",
+     "path": "$ok2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Portents can use two paid Seeresses for two independently chosen hands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1113",
+      true
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.portents-seeress",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.portents-seeress",
+      "boldTraits": [
+       "Seeress"
+      ],
+      "identityClass": "multiple"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.portents-seeress",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.portents-seeress",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}",
+      "${b}"
+     ]
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat:seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspection-hand-target"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat:seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Portents reversal does not undo rotation costs or damage triggered by paying them",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1113",
+      true
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.portents-seeress",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.portents-seeress",
+      "boldTraits": [
+       "Seeress"
+      ],
+      "identityClass": "multiple"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.portents-seeress",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.inspection-addiction",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.inspection-addiction",
+      "primaryType": "aftermath",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "aftermath.stim-addiction"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.inspection-addiction",
+     "zone": "support",
+     "as": "att"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${att}.attachedTo",
+     "value": "${a}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "rec",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "absent": true
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-human",
+      "${rec}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > PCI rechecks a selected source entry before accepting its target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      false
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].factionId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "declare-psi-inspection"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations rejects replace-only characters even when affordable",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.lady-natoth"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:24: complete printed behavior and sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:24",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inspect"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-91"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards.$map:id",
+     "equals": [
+      "inst-161",
+      "inst-177",
+      "inst-141",
+      "inst-159",
+      "inst-109",
+      "inst-121",
+      "inst-153",
+      "inst-137",
+      "inst-123",
+      "inst-127"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.abilityConversions",
+     "some": {
+      "source": "intrigue",
+      "as": "psi"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1113: complete printed behavior and sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1113",
+      true
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.matrix-seeress",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.matrix-seeress",
+      "boldTraits": [
+       "Seeress"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.matrix-seeress",
+     "zone": "support",
+     "as": "seer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "hand",
+     "as": "handPeer"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${seer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${seer}.rotated",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat:seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "some": {
+      "id": "${handPeer}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].irreversibleReason",
+     "matches": ".+"
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: complete printed behavior and sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards.$map:id",
+     "equals": [
+      "inst-61",
+      "inst-23"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-61"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "inst-23",
+      "inst-19",
+      "inst-59",
+      "inst-13",
+      "inst-5",
+      "inst-53",
+      "inst-15",
+      "inst-57",
+      "inst-77",
+      "inst-29",
+      "inst-63",
+      "inst-51",
+      "inst-43",
+      "inst-73",
+      "inst-17",
+      "inst-35",
+      "inst-65",
+      "inst-75",
+      "inst-89",
+      "inst-21",
+      "inst-45",
+      "inst-85",
+      "inst-27",
+      "inst-47",
+      "inst-49",
+      "inst-41",
+      "inst-67",
+      "inst-33",
+      "inst-39",
+      "inst-83",
+      "inst-71",
+      "inst-11",
+      "inst-87",
+      "inst-31",
+      "inst-69",
+      "inst-9",
+      "inst-79",
+      "inst-55",
+      "inst-81",
+      "inst-25",
+      "inst-61"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151",
+      false
+     ],
+     "as": "extra"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen2",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].cardInstanceId",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].origin",
+     "equals": "group"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "equals": false
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: complete printed behavior and sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards.$map:id",
+     "equals": [
+      "inst-61",
+      "inst-23"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-61"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "inst-23",
+      "inst-19",
+      "inst-59",
+      "inst-13",
+      "inst-5",
+      "inst-53",
+      "inst-15",
+      "inst-57",
+      "inst-77",
+      "inst-29",
+      "inst-63",
+      "inst-51",
+      "inst-43",
+      "inst-73",
+      "inst-17",
+      "inst-35",
+      "inst-65",
+      "inst-75",
+      "inst-89",
+      "inst-21",
+      "inst-45",
+      "inst-85",
+      "inst-27",
+      "inst-47",
+      "inst-49",
+      "inst-41",
+      "inst-67",
+      "inst-33",
+      "inst-39",
+      "inst-83",
+      "inst-71",
+      "inst-11",
+      "inst-87",
+      "inst-31",
+      "inst-69",
+      "inst-9",
+      "inst-79",
+      "inst-55",
+      "inst-81",
+      "inst-25",
+      "inst-61"
+     ]
+    },
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      false
+     ],
+     "as": "extra"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen2",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].cardInstanceId",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].origin",
+     "equals": "group"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "equals": false
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1199: complete printed behavior and sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "matches": "^(support|discard)$"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 13
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:24: neutralization and blanking stop future activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:24"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: neutralization and blanking stop future activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: neutralization and blanking stop future activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1199: neutralization and blanking stop future activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:24: departure and serialized projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:24",
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1113: departure and serialized projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1113",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: departure and serialized projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151",
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: departure and serialized projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1199: departure and serialized projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "proj",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${proj}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: inspect top two and optionally bottom exactly one without incidental reorder",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards.$map:id",
+     "equals": [
+      "inst-61",
+      "inst-23"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspection-bottom"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-61"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "inst-23",
+      "inst-19",
+      "inst-59",
+      "inst-13",
+      "inst-5",
+      "inst-53",
+      "inst-15",
+      "inst-57",
+      "inst-77",
+      "inst-29",
+      "inst-63",
+      "inst-51",
+      "inst-43",
+      "inst-73",
+      "inst-17",
+      "inst-35",
+      "inst-65",
+      "inst-75",
+      "inst-89",
+      "inst-21",
+      "inst-45",
+      "inst-85",
+      "inst-27",
+      "inst-47",
+      "inst-49",
+      "inst-41",
+      "inst-67",
+      "inst-33",
+      "inst-39",
+      "inst-83",
+      "inst-71",
+      "inst-11",
+      "inst-87",
+      "inst-31",
+      "inst-69",
+      "inst-9",
+      "inst-79",
+      "inst-55",
+      "inst-81",
+      "inst-25",
+      "inst-61"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: decline preserves order and stale inspected entries cannot move",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "b0",
+     "path": "state.deckOrder.seat-human[0]"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "inst-61",
+      "inst-23",
+      "inst-19",
+      "inst-59",
+      "inst-13",
+      "inst-5",
+      "inst-53",
+      "inst-15",
+      "inst-57",
+      "inst-77",
+      "inst-29",
+      "inst-63",
+      "inst-51",
+      "inst-43",
+      "inst-73",
+      "inst-17",
+      "inst-35",
+      "inst-65",
+      "inst-75",
+      "inst-89",
+      "inst-21",
+      "inst-45",
+      "inst-85",
+      "inst-27",
+      "inst-47",
+      "inst-49",
+      "inst-41",
+      "inst-67",
+      "inst-33",
+      "inst-39",
+      "inst-83",
+      "inst-71",
+      "inst-11",
+      "inst-87",
+      "inst-31",
+      "inst-69",
+      "inst-9",
+      "inst-79",
+      "inst-55",
+      "inst-81",
+      "inst-25"
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${b0}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${b0}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: additional cardless Psi conflict does not consume the ordinary declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].origin",
+     "equals": "group"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].cardInstanceId",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].type",
+     "equals": "psi"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "declare"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: winning conflict inspects four after source removal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pci-support",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.pci-support",
+      "printedAbilities": {
+       "psi": 4
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pci-support",
+     "zone": "support",
+     "as": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": [
+      {
+       "instanceId": "${support}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "psi",
+       "asAbility": "psi"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards.$map:id",
+     "equals": [
+      "inst-165",
+      "inst-103",
+      "inst-111",
+      "inst-171"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1151: canceled and lost conflicts grant no inspection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].won",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: inspect top two and optionally bottom exactly one without incidental reorder",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards.$map:id",
+     "equals": [
+      "inst-61",
+      "inst-23"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspection-bottom"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-61"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "inst-23",
+      "inst-19",
+      "inst-59",
+      "inst-13",
+      "inst-5",
+      "inst-53",
+      "inst-15",
+      "inst-57",
+      "inst-77",
+      "inst-29",
+      "inst-63",
+      "inst-51",
+      "inst-43",
+      "inst-73",
+      "inst-17",
+      "inst-35",
+      "inst-65",
+      "inst-75",
+      "inst-89",
+      "inst-21",
+      "inst-45",
+      "inst-85",
+      "inst-27",
+      "inst-47",
+      "inst-49",
+      "inst-41",
+      "inst-67",
+      "inst-33",
+      "inst-39",
+      "inst-83",
+      "inst-71",
+      "inst-11",
+      "inst-87",
+      "inst-31",
+      "inst-69",
+      "inst-9",
+      "inst-79",
+      "inst-55",
+      "inst-81",
+      "inst-25",
+      "inst-61"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: decline preserves order and stale inspected entries cannot move",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "b0",
+     "path": "state.deckOrder.seat-human[0]"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "inst-61",
+      "inst-23",
+      "inst-19",
+      "inst-59",
+      "inst-13",
+      "inst-5",
+      "inst-53",
+      "inst-15",
+      "inst-57",
+      "inst-77",
+      "inst-29",
+      "inst-63",
+      "inst-51",
+      "inst-43",
+      "inst-73",
+      "inst-17",
+      "inst-35",
+      "inst-65",
+      "inst-75",
+      "inst-89",
+      "inst-21",
+      "inst-45",
+      "inst-85",
+      "inst-27",
+      "inst-47",
+      "inst-49",
+      "inst-41",
+      "inst-67",
+      "inst-33",
+      "inst-39",
+      "inst-83",
+      "inst-71",
+      "inst-11",
+      "inst-87",
+      "inst-31",
+      "inst-69",
+      "inst-9",
+      "inst-79",
+      "inst-55",
+      "inst-81",
+      "inst-25"
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${b0}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${b0}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: additional cardless Psi conflict does not consume the ordinary declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].origin",
+     "equals": "group"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].cardInstanceId",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].type",
+     "equals": "psi"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "declare"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: winning conflict inspects four after source removal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pci-support",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.pci-support",
+      "printedAbilities": {
+       "psi": 4
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pci-support",
+     "zone": "support",
+     "as": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": [
+      {
+       "instanceId": "${support}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "psi",
+       "asAbility": "psi"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards.$map:id",
+     "equals": [
+      "inst-165",
+      "inst-103",
+      "inst-111",
+      "inst-171"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1152: canceled and lost conflicts grant no inspection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${gen}"
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].won",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].won",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > later PCI sponsorship exemption does not remove its in-play Corps classification",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ip"
+    },
+    {
+     "op": "expect",
+     "path": "$ip",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1152",
+     "zone": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "psiCorpsCard",
+     "args": [
+      {
+       "$card": "owner:1152"
+      }
+     ],
+     "as": "pc"
+    },
+    {
+     "op": "expect",
+     "path": "$pc",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1152"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > later PCI costs half with a Psi Cop ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1152",
+      true
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.human.ambassador",
+     "set": {
+      "boldTraits": [
+       "Ambassador",
+       "Starting Ambassador",
+       "Psi Cop"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1152"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > R2's named Corps classification and entry exemption also cover the original PCI printing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ip"
+    },
+    {
+     "op": "expect",
+     "path": "$ip",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1151"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > PCI printings share Limited identity while retaining distinct complete behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1151",
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1151.identityKey",
+     "equals": "identity.psi-corps-intelligence"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1152.identityKey",
+     "equals": "identity.psi-corps-intelligence"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1152.behaviorRefsByRuleset.published-original-v1",
+     "notEquals": "group.psi-corps-intelligence-original"
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "owner:1152"
+      }
+     ],
+     "as": "ia1"
+    },
+    {
+     "op": "expect",
+     "path": "$ia1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "owner:1152"
+      }
+     ],
+     "as": "ia2"
+    },
+    {
+     "op": "expect",
+     "path": "$ia2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Portents rotates a selected subset, then offers one inspection per paid Seeress",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1113",
+      true
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.portents-seeress",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.portents-seeress",
+      "boldTraits": [
+       "Seeress"
+      ],
+      "identityClass": "multiple"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.portents-seeress",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.portents-seeress",
+     "zone": "support",
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspection-rotation-costs"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspection-hand-target"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat:seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].irreversibleReason",
+     "matches": ".+"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Portents allows zero rotations and declines unused inspection opportunities",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1113",
+      true
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.portents-seeress",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.portents-seeress",
+      "boldTraits": [
+       "Seeress"
+      ],
+      "identityClass": "multiple"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.portents-seeress",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "inspection-hand-target"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Portents rejects a selected Seeress that left before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1113",
+      true
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.portents-seeress",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.portents-seeress",
+      "boldTraits": [
+       "Seeress"
+      ],
+      "identityClass": "multiple"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.portents-seeress",
+     "zone": "support",
+     "as": "a"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${a}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${a}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations sponsors a legal character without influence or a ready sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations discards a non-character and starting ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top",
+      "primaryType": "event"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ],
+     "as": "second"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top",
+      "startingAmbassador": true
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations checks required marks even when no influence payment is required",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.sponsor-conspiracy-4"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations leaves an otherwise eligible Drakh on top",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top",
+      "printedRace": "Drakh",
+      "subtypes": [
+       "Drakh"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].drakh",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[0]",
+     "equals": "${top}"
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations rejects unaffordable activation before revealing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 46
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=0 recipient=0 funds=0 restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "some": {
+      "definitionId": "fixture.ranger-top",
+      "playerSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=2 recipient=0 funds=0 restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       7
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "some": {
+      "definitionId": "fixture.ranger-top",
+      "playerSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=0 recipient=3 funds=3 restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 47
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "some": {
+      "definitionId": "fixture.ranger-top",
+      "playerSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=2 recipient=3 funds=3 restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 47
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       7
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "some": {
+      "definitionId": "fixture.ranger-top",
+      "playerSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=0 recipient=3 funds=2 restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 48
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=2 recipient=3 funds=2 restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 48
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       7
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=0 recipient=0 funds=0 restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "some": {
+      "definitionId": "fixture.ranger-top",
+      "playerSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=2 recipient=0 funds=0 restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       7
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "some": {
+      "definitionId": "fixture.ranger-top",
+      "playerSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=0 recipient=3 funds=3 restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 47
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "some": {
+      "definitionId": "fixture.ranger-top",
+      "playerSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=2 recipient=3 funds=3 restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 47
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       7
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.lastEntryMethod",
+     "equals": "sponsor"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.sponsoredBySeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "some": {
+      "definitionId": "fixture.ranger-top",
+      "playerSeat": "seat-narn"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=0 recipient=3 funds=2 restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 48
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > Ranger Operations keeps reveal and sponsorship payers distinct actor=2 recipient=3 funds=2 restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-hand-inspection-fixtures#deckInspectionSetup",
+     "args": [
+      "owner:1199",
+      false
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.ranger-top",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.ranger-top"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.ranger-top",
+     "zone": "deck",
+     "as": "top"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:558",
+     "zone": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 48
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "as": "hB",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "nB",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${hB}",
+       7
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${nB}",
+       0
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-91.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.sponsoredCardHistory",
+     "absent": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "Deck and hand inspection batch / R2:p94,p96-p97 > owner:1113: neutralization and blanking stop future activation",
+   "reason": "returns before building an engine (the original's first statement is an early return for owner:1113), so it runs no engine assertions"
+  }
+ ]
+}

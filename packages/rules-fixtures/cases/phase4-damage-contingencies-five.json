@@ -1,0 +1,4719 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-damage-contingencies-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:371 actual damage proposal, reveal, effect and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:371"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:518 actual damage proposal, reveal, effect and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:518"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1173 actual damage proposal, reveal, effect and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:1173"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1281 actual damage proposal, reveal, effect and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:1281"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|${replacement}].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1672 actual damage proposal, reveal, effect and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:1672"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": false
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:371 snapshots the actual optional damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:518 snapshots the actual optional damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1173 snapshots the actual optional damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1281 snapshots the actual optional damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1672 snapshots the actual optional damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        }
+      ]
+    },
+    {
+      "name": "owner:371 rejects stale contingency host entries without consuming the source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "option": "${rev}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:518 rejects stale contingency host entries without consuming the source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "option": "${rev}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1173 rejects stale contingency host entries without consuming the source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "option": "${rev}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1281 rejects stale contingency host entries without consuming the source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "option": "${rev}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1672 rejects stale contingency host entries without consuming the source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "option": "${rev}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:371 own blanked text cannot supply a damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$includes": "reveal:${source}|"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:518 own blanked text cannot supply a damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$includes": "reveal:${source}|"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1173 own blanked text cannot supply a damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$includes": "reveal:${source}|"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1281 own blanked text cannot supply a damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$includes": "reveal:${source}|"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1672 own blanked text cannot supply a damage response",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$includes": "reveal:${source}|"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:371 declining keeps the contingency and resolves original incoming damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:518 declining keeps the contingency and resolves original incoming damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:1173 declining keeps the contingency and resolves original incoming damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1281 declining keeps the contingency and resolves original incoming damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:1672 declining keeps the contingency and resolves original incoming damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "choose",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "owner:371 unrevealed source names are not exposed to the opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.$json",
+          "notContains": "${definition.name}"
+        }
+      ]
+    },
+    {
+      "name": "owner:518 unrevealed source names are not exposed to the opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.$json",
+          "notContains": "${definition.name}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1173 unrevealed source names are not exposed to the opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.$json",
+          "notContains": "${definition.name}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1281 unrevealed source names are not exposed to the opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.$json",
+          "notContains": "${definition.name}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1672 unrevealed source names are not exposed to the opponent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.$json",
+          "notContains": "${definition.name}"
+        }
+      ]
+    },
+    {
+      "name": "owner:371 direct event damage resumes from an authoritative command checkpoint once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.damage-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-command-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[*sourceInstanceId=${event}]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "owner:1173 direct event damage resumes from an authoritative command checkpoint once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 15
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.damage-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-command-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 15
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[*sourceInstanceId=${event}]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "owner:1672 direct event damage resumes from an authoritative command checkpoint once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.damage-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-command-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "bind",
+          "as": "mh",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "mn",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "ms",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mh}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mn}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${ms}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[*sourceInstanceId=${event}]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Direct Link permits rotated unneutralized teeps and leaves them rotated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Direct Link excludes neutralized recipients and noncharacter Psi values",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.neutralized",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "fleetS"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-guard-${fleetS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.damage-guard-${fleetS}",
+            "personalityKey": "fixture.damage-guard-${fleetS}",
+            "boldTraits": [],
+            "printedMarks": {},
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.damage-guard-${fleetS}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${fleet}.printedDelta",
+          "value": {
+            "psi": 8
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "reveal:${source}|${replacement}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "reveal:${source}|${fleet}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Direct Link requires an effective teep at placement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "hostS"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-guard-${hostS}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.damage-guard-${hostS}",
+            "personalityKey": "fixture.damage-guard-${hostS}",
+            "boldTraits": [],
+            "printedMarks": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 4,
+              "leadership": 20,
+              "psi": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.damage-guard-${hostS}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${host}.printedDelta",
+          "value": {
+            "psi": -4
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "$beh.contingency"
+            }
+          ],
+          "as": "hosts"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts",
+          "none": {
+            "id": "${host}"
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${host}.printedDelta",
+          "value": {
+            "psi": -3
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "Direct Link redirects actual severe damage to an unneutralized teep",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.severe-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-command-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.severeDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Redirected event damage has a reversible receipt on the actual recipient, without refunding the contingency",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.damage-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[kind=damage&targetInstanceId=${replacement}&amount=5]",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=damage&targetInstanceId=${replacement}&amount=5]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Purple Files checks Intrigue only at placement [R2:p95:e5]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "intrigue": -4
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Purple Files cannot be placed below four Intrigue",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "hostS"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-guard-${hostS}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.damage-guard-${hostS}",
+            "personalityKey": "fixture.damage-guard-${hostS}",
+            "boldTraits": [],
+            "printedMarks": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 4,
+              "leadership": 20,
+              "psi": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.damage-guard-${hostS}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${host}.printedDelta",
+          "value": {
+            "intrigue": -1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "$beh.contingency"
+            }
+          ],
+          "as": "hosts"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts",
+          "none": {
+            "id": "${host}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Purple Files does not reveal against nonlethal damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": -1
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Screened requires another ready controlled fleet and does not rotate it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Screened preserves the originally attacked fleet's return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${replacement}.printedDelta",
+          "value": {
+            "military": 10
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|${replacement}].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamageTaken.amount",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Screened rejects a replacement entry changed after the choice was offered",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${replacement}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${source}|${replacement}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "owner:518 never reveals against ordinary direct damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.damage-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "damage-command-protection"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "First One Protection needs the Shadow War only for placement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "$beh.contingency"
+            }
+          ],
+          "as": "hosts"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${ambassador}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowWar",
+          "value": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "First One Protection cannot reveal while its faction has a shadow Mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "First One Protection cannot reveal while its faction has a vorlon Mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "First One Protection requires an elder fleet or a currently marked attacker",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "We Die for The One uses the effective Ranger One role, not a character name",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "tdef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${tdef}.name",
+          "notEquals": "Ranger One"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "We Die for The One cannot use a rotated Ranger host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Ranger One alone is not the Ranger placement trait",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#setup",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "hostS"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-guard-${hostS}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.damage-guard-${hostS}",
+            "personalityKey": "fixture.damage-guard-${hostS}",
+            "boldTraits": [
+              "Ranger One"
+            ],
+            "printedMarks": {},
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 4,
+              "leadership": 20,
+              "psi": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.damage-guard-${hostS}",
+          "zone": "support",
+          "as": "host"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "$beh.contingency"
+            }
+          ],
+          "as": "hosts"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts",
+          "none": {
+            "id": "${host}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Screened does not intercept direct damage from a Drakh Raiders ability",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1281"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:408",
+          "zone": "support",
+          "as": "raider"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${raider}.printedDelta",
+          "value": {
+            "military": 50
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${raider}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "damage-command-protection"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "We Die for The One can protect a Ranger One in another faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.ownerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.ownerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].commitments[0].seatId",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "We Die for The One can redirect severe damage to a ready Ranger",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1672"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.severe-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.severeDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "First One Protection prevents an unmarked Shadow fleet's attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "tgtS"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-guard-${tgtS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.damage-guard-${tgtS}",
+            "personalityKey": "fixture.damage-guard-${tgtS}",
+            "boldTraits": [],
+            "printedMarks": {},
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.damage-guard-${tgtS}",
+          "zone": "support",
+          "as": "tgt"
+        },
+        {
+          "op": "serial",
+          "as": "atkrS"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.damage-guard-${atkrS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.damage-guard-${atkrS}",
+            "personalityKey": "fixture.damage-guard-${atkrS}",
+            "boldTraits": [],
+            "printedMarks": {},
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.damage-guard-${atkrS}",
+          "zone": "support",
+          "as": "atkr"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.damage-guard-${atkrS}",
+          "set": {
+            "printedRace": "Shadow"
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${atkr}.printedDelta",
+          "value": {
+            "military": -15
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cf"
+        },
+        {
+          "op": "bind",
+          "as": "cfc",
+          "path": "state.instances.${tgt}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cf}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${tgt}",
+                  "seatId": "${cfc}",
+                  "sideSeat": "${cfc}",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${atkr}:${tgt}:wave-conflict-${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tgt}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "A second Direct Link cannot answer the same damage occurrence after redirection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:371",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.attachedTo",
+          "value": "${replacement}"
+        },
+        {
+          "op": "bind",
+          "as": "rg",
+          "path": "state.instances.${replacement}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.contingencyHostGeneration",
+          "value": "${rg}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$includes": "reveal:${second}|"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Direct Link may protect the original attacker from return damage without changing his outgoing damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${replacement}.printedDelta",
+          "value": {
+            "diplomacy": -5
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cr"
+        },
+        {
+          "op": "bind",
+          "as": "crc",
+          "path": "state.instances.${attacker}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cr}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "${crc}",
+                  "sideSeat": "${crc}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${target}:${attacker}:wave-conflict-${cr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "First One Protection cannot prevent ordinary return damage to an attacking character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:518"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "cr"
+        },
+        {
+          "op": "bind",
+          "as": "crc",
+          "path": "state.instances.${attacker}.controllerSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cr}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "${crc}",
+                  "sideSeat": "${crc}",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${target}:${attacker}:wave-conflict-${cr}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "A duplicate accepted redirect command does not repeat damage, cost or contingency discard",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.damage-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "bind",
+          "as": "dec",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${rev}"
+            ]
+          },
+          "commandId": "dedup-direct-link"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${dec}",
+            "optionIds": [
+              "${rev}"
+            ]
+          },
+          "commandId": "dedup-direct-link"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Redirected direct damage checks neutralization and excess severe damage on the new recipient",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:371"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.printedDelta",
+          "value": {
+            "leadership": -17,
+            "diplomacy": -4,
+            "intrigue": -3,
+            "psi": -3
+          }
+        },
+        {
+          "op": "serial",
+          "as": "eventn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.guard-event-${eventn}",
+          "from": "fixture.event.direct-damage-five",
+          "set": {
+            "identityKey": "fixture.guard-event-${eventn}",
+            "identityClass": "unique",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.damage-sequence"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.guard-event-${eventn}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "rev",
+          "path": "state.pending.options[id~=reveal:${source}|].id"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "option": "${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Purple Files rechecks lethal damage after Na'Far reduces the same proposed packet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "damage-contingencies-five-fixtures#prepareDamage",
+          "args": [
+            "owner:1173"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "tdef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdef}",
+          "set": {
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:960",
+          "zone": "support",
+          "as": "nafar"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${target}:${c.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "damage-protection"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": {
+              "$includes": "reveal:${source}|"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "option": "${nafar}|${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 17
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${nafar}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ]
+}

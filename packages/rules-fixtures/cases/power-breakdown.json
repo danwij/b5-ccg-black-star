@@ -1,0 +1,84 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/power-breakdown.test.ts",
+  "tests": [
+    {
+      "name": "public power calculation > explains influence-only restrictions without counting suppressed permanent power",
+      "steps": [
+        { "op": "base", "fixture": "power-basis-card-fixtures#powerSetup" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].powerBonus", "value": 9 },
+        { "op": "bind", "as": "rating", "path": "state.factions[seatId=seat-human].influenceRating" },
+        { "op": "bind", "as": "power", "path": "view.seat-human.factions[seatId=seat-human].power" },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].power", "equals": "${rating}" },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].powerBreakdown.$sum:amount", "equals": "${power}" },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].powerBreakdown", "some": { "label": { "$includes": "restricted to influence only" } } }
+      ]
+    },
+    {
+      "name": "public power calculation > explains Payoff's permanent minus one after the action and after reconnect",
+      "steps": [
+        { "op": "base", "fixture": "council-timing-five-fixtures#timingSetup", "args": ["owner:368"] },
+        { "op": "action", "actor": "seat-human", "option": "place:${subject}" },
+        { "op": "expect", "path": "state.instances.${subject}.faceDown", "equals": true },
+        { "op": "set", "path": "state.preferences.seat-human.autoDeclineOptional", "value": false },
+        { "op": "bind", "as": "voteDef", "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.call-vote].id" },
+        { "op": "inject", "seat": "seat-human", "definition": "${voteDef}", "zone": "hand", "as": "event" },
+        { "op": "action", "actor": "seat-human", "option": "play:${event}" },
+        { "op": "choose", "actor": "seat-human", "option": "decline" },
+        { "op": "choose", "actor": "seat-human", "option": "reveal:${subject}" },
+        { "op": "bind", "as": "mainHuman", "path": "view.seat-human" },
+        { "op": "bind", "as": "mainNarn", "path": "view.seat-narn" },
+        { "op": "bind", "as": "mainSpectator", "path": "view.spectator" },
+        { "op": "restart", "as": "restored" },
+        { "op": "expect", "path": "view.seat-human", "equals": "${mainHuman}" },
+        { "op": "expect", "path": "view.seat-narn", "equals": "${mainNarn}" },
+        { "op": "expect", "path": "view.spectator", "equals": "${mainSpectator}" },
+        { "op": "use", "engine": "main" },
+        { "op": "bind", "as": "powMainHuman", "path": "view.seat-human.factions[seatId=seat-human].power" },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Diplomatic Payoff: power cost to cancel a council vote", "amount": -1 } },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].powerBreakdown.$sum:amount", "equals": "${powMainHuman}" },
+        { "op": "bind", "as": "powMainNarn", "path": "view.seat-narn.factions[seatId=seat-human].power" },
+        { "op": "expect", "path": "view.seat-narn.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Diplomatic Payoff: power cost to cancel a council vote", "amount": -1 } },
+        { "op": "expect", "path": "view.seat-narn.factions[seatId=seat-human].powerBreakdown.$sum:amount", "equals": "${powMainNarn}" },
+        { "op": "bind", "as": "powMainSpectator", "path": "view.spectator.factions[seatId=seat-human].power" },
+        { "op": "expect", "path": "view.spectator.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Diplomatic Payoff: power cost to cancel a council vote", "amount": -1 } },
+        { "op": "expect", "path": "view.spectator.factions[seatId=seat-human].powerBreakdown.$sum:amount", "equals": "${powMainSpectator}" },
+        { "op": "use", "engine": "restored" },
+        { "op": "bind", "as": "powRestoredHuman", "path": "view.seat-human.factions[seatId=seat-human].power" },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Diplomatic Payoff: power cost to cancel a council vote", "amount": -1 } },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].powerBreakdown.$sum:amount", "equals": "${powRestoredHuman}" },
+        { "op": "bind", "as": "powRestoredNarn", "path": "view.seat-narn.factions[seatId=seat-human].power" },
+        { "op": "expect", "path": "view.seat-narn.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Diplomatic Payoff: power cost to cancel a council vote", "amount": -1 } },
+        { "op": "expect", "path": "view.seat-narn.factions[seatId=seat-human].powerBreakdown.$sum:amount", "equals": "${powRestoredNarn}" },
+        { "op": "bind", "as": "powRestoredSpectator", "path": "view.spectator.factions[seatId=seat-human].power" },
+        { "op": "expect", "path": "view.spectator.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Diplomatic Payoff: power cost to cancel a council vote", "amount": -1 } },
+        { "op": "expect", "path": "view.spectator.factions[seatId=seat-human].powerBreakdown.$sum:amount", "equals": "${powRestoredSpectator}" }
+      ]
+    },
+    {
+      "name": "public power calculation > keeps spending separate from power and reconciles legacy permanent adjustments",
+      "steps": [
+        { "op": "base", "fixture": "council-timing-five-fixtures#timingSetup", "args": ["owner:368"] },
+        { "op": "set", "path": "state.factions[seatId=seat-human].powerBonus", "value": -3 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].appliedInfluence", "value": 4 },
+        { "op": "bind", "as": "rating", "path": "state.factions[seatId=seat-human].influenceRating" },
+        { "op": "bind", "as": "power", "path": "view.seat-human.factions[seatId=seat-human].power" },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].power", "equals": { "$add": ["${rating}", -3] } },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Other permanent power gains / losses from previous effects", "amount": -3 } },
+        { "op": "expect", "path": "view.seat-human.factions[seatId=seat-human].powerBreakdown.$sum:amount", "equals": "${power}" }
+      ]
+    },
+    {
+      "name": "public power calculation > does not name an unrevealed source in public power details",
+      "steps": [
+        { "op": "base", "fixture": "council-timing-five-fixtures#timingSetup", "args": ["owner:368"] },
+        { "op": "action", "actor": "seat-human", "option": "place:${subject}" },
+        { "op": "expect", "path": "state.instances.${subject}.faceDown", "equals": true },
+        { "op": "invoke", "method": "applyOps", "args": ["seat-human", { "$ref": "state.instances.${subject}" }, [{ "op": "powerBonus", "amount": -1 }], []] },
+        { "op": "expect", "path": "view.seat-narn.factions[seatId=seat-human].powerBreakdown.$json", "notContains": "Payoff" },
+        { "op": "expect", "path": "view.seat-narn.factions[seatId=seat-human].powerBreakdown", "contains": { "label": "Face-down card effect: previous action", "amount": -1 } }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

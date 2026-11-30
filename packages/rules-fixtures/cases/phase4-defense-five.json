@@ -1,0 +1,4159 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-defense-five.test.ts",
+ "tests": [
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > owner:195 implements its complete printed behavior and snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks",
+     "value": {
+      "destiny": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "replace"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prior}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBabylonInfluence",
+     "args": [],
+     "as": "eff"
+    },
+    {
+     "op": "expect",
+     "path": "$eff",
+     "equals": 7
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments[-1].amount",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments[-1].role",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "resolution-character-opposition"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments[-1].role",
+     "equals": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].opposition",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "as": "mH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "mS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${mS}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > owner:196 implements its complete printed behavior and snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:196"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:196"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks",
+     "value": {
+      "destiny": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "replace"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prior}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBabylonInfluence",
+     "args": [],
+     "as": "eff"
+    },
+    {
+     "op": "expect",
+     "path": "$eff",
+     "equals": 7
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments[-1].amount",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments[-1].role",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "resolution-character-opposition"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments[-1].role",
+     "equals": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].opposition",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "as": "mH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "mS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${mS}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > owner:232 implements its complete printed behavior and snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks",
+     "value": {
+      "destiny": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "replace"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prior}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "conspiracy"
+     ],
+     "as": "m0"
+    },
+    {
+     "op": "expect",
+     "path": "$m0",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 9
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:232"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rI"
+    },
+    {
+     "op": "expect",
+     "path": "$rI",
+     "equals": 8
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:232"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rD"
+    },
+    {
+     "op": "expect",
+     "path": "$rD",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "dynamicAttackResistance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "dar"
+    },
+    {
+     "op": "expect",
+     "path": "$dar",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "mH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "mS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${mS}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > owner:281 implements its complete printed behavior and snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks",
+     "value": {
+      "destiny": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "replace"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prior}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "bind",
+     "as": "hedronnKey",
+     "path": "catalog[\"owner:628\"].identityKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.bannedIdentityKeys",
+     "contains": "${hedronnKey}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "dynamicAttackResistance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      true
+     ],
+     "as": "dar1"
+    },
+    {
+     "op": "expect",
+     "path": "$dar1",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "dynamicAttackResistance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "dar0"
+    },
+    {
+     "op": "expect",
+     "path": "$dar0",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "mH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "mS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${mS}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > owner:392 implements its complete printed behavior and snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:392"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:392"
+     ],
+     "as": "probe"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks",
+     "value": {
+      "destiny": 2,
+      "conspiracy": 2
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.lastEntryMethod",
+     "equals": "replace"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prior}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:23",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "attachedTo": "${host}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "mH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "mS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${mS}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > owner:195 forbids normal sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > owner:196 forbids normal sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:196"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > owner:232 forbids normal sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley's live Babylon bonus survives neutralization and ends on blanking or departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBabylonInfluence",
+     "args": [],
+     "as": "eff"
+    },
+    {
+     "op": "expect",
+     "path": "$eff",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBabylonInfluence",
+     "args": [],
+     "as": "eff"
+    },
+    {
+     "op": "expect",
+     "path": "$eff",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBabylonInfluence",
+     "args": [],
+     "as": "eff"
+    },
+    {
+     "op": "expect",
+     "path": "$eff",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBabylonInfluence",
+     "args": [],
+     "as": "eff"
+    },
+    {
+     "op": "expect",
+     "path": "$eff",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley cannot use the action on a non-Crusade conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley chooses any supported side of Well of Forever before paying rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.well-of-forever",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": true,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-group-support-side"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "rN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments[-1].sideSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${rN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${rS}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley support uses native cancellation and reversal without making a participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].support",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${receipt}"
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].support",
+     "equals": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Chief's new Babylon-scaled ability is rechecked for neutralization when the bonus falls",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley's accepted support persists if its source leaves, while Babylon's live bonus ends",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].support",
+     "equals": 8
+    },
+    {
+     "op": "invoke",
+     "method": "effectiveBabylonInfluence",
+     "args": [],
+     "as": "eff"
+    },
+    {
+     "op": "expect",
+     "path": "$eff",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > The two Lochley printings cannot coexist as separate personalities",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "owner:196"
+      }
+     ],
+     "as": "ia1"
+    },
+    {
+     "op": "expect",
+     "path": "$ia1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "identityAllows",
+     "args": [
+      {
+       "$card": "owner:196"
+      }
+     ],
+     "as": "ia2"
+    },
+    {
+     "op": "expect",
+     "path": "$ia2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley's resolution opposition is optional and needs no rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "accept",
+      "decline"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley snapshots before the resolution choice and uses current Babylon influence on acceptance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 8
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "bind",
+     "as": "rH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "rN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].opposition",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${rN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${rS}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley excludes a fleet target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleetCard"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetCardId",
+     "value": "${fleetCard}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-character-opposition"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley excludes a foreign-character target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-character-opposition"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley excludes a player target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetCardId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-character-opposition"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley excludes a stale-entry target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetCardGeneration",
+     "value": {
+      "$add": [
+       "${hostGen}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-character-opposition"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Chief Allan rejects non-Human factions before replacing or paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prior}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Chief's promotion is free and the Babylon fractions round down independently",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 7
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:232"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 7
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:232"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "dynamicAttackResistance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      true
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:232"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:232"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r4"
+    },
+    {
+     "op": "expect",
+     "path": "$r4",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "dynamicAttackResistance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      true
+     ],
+     "as": "d2"
+    },
+    {
+     "op": "expect",
+     "path": "$d2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Chief transfers other marks but excludes Conspiracy without producing a purge",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks",
+     "value": {
+      "conspiracy": 3,
+      "destiny": 2,
+      "doom": 1
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "conspiracy"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "destiny"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "doom"
+     ],
+     "as": "m3"
+    },
+    {
+     "op": "expect",
+     "path": "$m3",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann offers a real choice of Vorlon source after entering and transferring marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "entry-mark-purge"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "${host}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "vorlon"
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "vorlon"
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann cannot purge through Ulkesh Kosh's cannot (R2:p49:e7)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1573",
+     "zone": "support",
+     "as": "ulkesh"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "entry-mark-purge"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "vorlon"
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann's mandatory purge snapshots and resumes with the same recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "bind",
+     "as": "rH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "rN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "rS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "vorlon"
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "vorlon"
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${rH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${rN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${rS}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann cannot decline the purge or submit a source from another faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "foreign",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${foreign}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "vorlon"
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann rejects a stale mark-source entry without purging or moving it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${hostGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "vorlon"
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann counts neutralized Warrior Caste characters only in his Inner Circle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "dynamicAttackResistance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      true
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "dynamicAttackResistance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      true
+     ],
+     "as": "d2"
+    },
+    {
+     "op": "expect",
+     "path": "$d2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Chief excludes transferred attachment Conspiracy while preserving the attachment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.defense-conspiracy-attachment",
+     "from": "fixture.event.spend-three",
+     "set": {
+      "identityKey": "fixture.defense-conspiracy-attachment",
+      "primaryType": "enhancement",
+      "printedMarks": {
+       "conspiracy": 1
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.defense-conspiracy-attachment",
+     "zone": "support",
+     "as": "attachment",
+     "set": {
+      "marks": {},
+      "attachedTo": "${prior}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attachment}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "conspiracy"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Chief's promotion obeys a transferred cannot-promote aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:767",
+     "zone": "support",
+     "as": "attachment",
+     "set": {
+      "attachedTo": "${prior}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attachment}.attachedTo",
+     "equals": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann already blanked by a transferred Forced Impairment does not create a purge trigger",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:543",
+     "zone": "support",
+     "as": "impairment",
+     "set": {
+      "attachedTo": "${prior}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "blank"
+    },
+    {
+     "op": "expect",
+     "path": "$blank",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "entry-mark-purge"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "vorlon"
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Chief's Babylon resistance reduces actual native attack damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:232"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.babylon5Influence",
+     "value": 10
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.defense-chief-attacker",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.defense-chief-attacker",
+      "printedAbilities": {
+       "intrigue": 5,
+       "diplomacy": 12
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.defense-chief-attacker",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "subjGen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${subject}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${subject}",
+         "entryGeneration": "${subjGen}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${enemy}:${subject}:${conflict}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.normalDamage",
+     "equals": 9
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley rejects a changed target generation at the resolution choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${hostGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "accept",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].strengthAdjustments",
+     "absent": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Lochley's resolution trigger survives neutralization but is suppressed by blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:195"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "resolution-character-opposition"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-narn",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${host}",
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": [],
+       "targetCardGeneration": "${hostGen}",
+       "initiatingCardTraits": [
+        "Crusade"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-character-opposition"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Dodger rejects a Won aftermath without paying its rotate/discard cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:392"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.won",
+     "zone": "support",
+     "as": "card",
+     "set": {
+      "attachedTo": "${host}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "beh",
+     "live": true
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${beh.character.activated}",
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "legal",
+     "live": true
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann and Hedronn are one personality, and the removal ban survives blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs1"
+    },
+    {
+     "op": "expect",
+     "path": "$cs1",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:628",
+     "zone": "hand",
+     "as": "hedronn"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${hedronn}"
+      }
+     ],
+     "as": "cs2"
+    },
+    {
+     "op": "expect",
+     "path": "$cs2",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "hedronnKey",
+     "path": "catalog[\"owner:628\"].identityKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.bannedIdentityKeys",
+     "contains": "${hedronnKey}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Coplann may sponsor normally when Hedronn is absent and bans his future entry (R2:p25:e8)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:281"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "hedronnKey",
+     "path": "catalog[\"owner:628\"].identityKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.bannedIdentityKeys",
+     "contains": "${hedronnKey}"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Dodger keeps the meaningful target choice and discards himself as the cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:392"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:23",
+     "zone": "support",
+     "as": "a",
+     "set": {
+      "attachedTo": "${host}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:23",
+     "zone": "support",
+     "as": "b",
+     "set": {
+      "attachedTo": "${host}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${b}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Replacement defense five (R1 entry/resolution; R2:p25,p49) > Dodger rejects a Lost aftermath on another player's character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "defense-five-fixtures#defenseSetup",
+     "args": [
+      "owner:392"
+     ],
+     "as": "main"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${prior}:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "host2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:23",
+     "zone": "support",
+     "as": "target",
+     "set": {
+      "attachedTo": "${host2}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "beh",
+     "live": true
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${beh.character.activated}",
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "legal",
+     "live": true
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

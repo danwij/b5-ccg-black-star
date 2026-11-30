@@ -398,6 +398,9 @@ impl Run<'_> {
     }
 
     fn substitute(&self, value: &Value) -> Step<Value> {
+        if value.get("$number").is_some() {
+            return unsupported("non-finite numbers (`$number`)");
+        }
         for (op, unit) in [("$add", 0.0_f64), ("$mul", 1.0_f64), ("$min", f64::INFINITY), ("$max", f64::NEG_INFINITY)] {
             if let Some(terms) = value.get(op).and_then(Value::as_array).filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
                 let mut total = unit;
@@ -409,6 +412,10 @@ impl Run<'_> {
                         "$min" => total.min(number),
                         _ => total.max(number),
                     };
+                }
+                // Whole results stay integers, as in JavaScript, so engine fields typed as integers accept them.
+                if total.fract() == 0.0 && total.abs() < 9_007_199_254_740_992.0 {
+                    return Ok(json!(format!("{total:.0}").parse::<i64>()?));
                 }
                 return serde_json::Number::from_f64(total).map(Value::Number).map_or_else(|| failed(format!("{op} gave a non-finite number")), Ok);
             }
@@ -885,7 +892,8 @@ impl Run<'_> {
         }
         let number = |value: &Value| value.as_f64();
         let ok = match *kind {
-            "equals" => !absent && same(&actual, &expected),
+            // As vitest's `toEqual(undefined)`: missing equals missing.
+            "equals" => if expected.get("$undefined").is_some() { absent } else { !absent && same(&actual, &expected) },
             // As vitest's `not.toEqual`: a missing value is also "not equal".
             "notEquals" => absent || !same(&actual, &expected),
             "partial" => !absent && partial(&actual, &expected),
