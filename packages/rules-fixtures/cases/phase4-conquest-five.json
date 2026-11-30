@@ -1,0 +1,2683 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-conquest-five.test.ts",
+ "tests": [
+  {
+   "name": "Conquest five > owner:44 runs its complete mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:44"
+     ],
+     "as": "throwaway"
+    },
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:44"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 17
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > owner:86 runs its complete mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ],
+     "as": "throwaway"
+    },
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "canDeclareRecapture",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cd"
+    },
+    {
+     "op": "expect",
+     "path": "$cd",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > owner:605 runs its complete mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ],
+     "as": "throwaway"
+    },
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${location}.definitionId",
+     "as": "locDef"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.convertedCardType",
+     "equals": "enhancement"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       10
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > owner:1248 runs its complete mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1248"
+     ],
+     "as": "throwaway"
+    },
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1248"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 17
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 15
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > owner:1469 runs its complete mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1469"
+     ],
+     "as": "throwaway"
+    },
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1469"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:427",
+     "as": "home",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${home}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 17
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Age of Conquest draws three and gains two only on a real conquest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand]",
+     "length": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 17
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*kind=gainInfluence][-1].conflictId",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Age of Conquest may decline and retains hidden contingency and private agenda identity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.legalActions",
+     "equals": []
+    },
+    {
+     "op": "choose",
+     "option": "decline",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 15
+    },
+    {
+     "op": "expect",
+     "path": "state.events[*type=public].$json",
+     "notContains": "As It Was Meant To Be"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Age of Conquest never triggers for ordinary control transfer",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {}
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": [],
+     "as": "ret"
+    },
+    {
+     "op": "expect",
+     "path": "$ret",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Age of Conquest cannot be hosted by Imperialism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:44",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.imperialism].id",
+     "as": "impId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${impId}",
+     "as": "host",
+     "zone": "agenda"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "contingencyHosts",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "${beh.contingency}"
+     ],
+     "as": "hosts"
+    },
+    {
+     "op": "expect",
+     "path": "$hosts.$map:id",
+     "notContains": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > owner:44 preserves a pending reveal through snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:44"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "wH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "wN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "wS"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${wH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${wN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${wS}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > owner:605 preserves a pending reveal through snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "wH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "wN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "wS"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${wH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${wN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${wS}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Age of Conquest rejects an obsolete source entry without granting anything",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Ground Forces is inactive while hidden, then adds real Military and ends on blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${location}.definitionId",
+     "as": "locDef"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": {
+      "$add": [
+       "${before}",
+       10
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      },
+      {
+       "$card": "${locDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m3"
+    },
+    {
+     "op": "expect",
+     "path": "$m3",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Ground Forces needs conquest capability, not simply a location target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].war",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": [],
+     "as": "ret"
+    },
+    {
+     "op": "expect",
+     "path": "$ret",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Ground Forces can reveal while the conqueror is currently losing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].support",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "value": 100
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": [],
+     "as": "ret"
+    },
+    {
+     "op": "expect",
+     "path": "$ret",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.convertedCardType",
+     "equals": "enhancement"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Ground Forces rejects a conflict whose location target changed during its choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].targetLocationId",
+     "value": null
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Ground Forces is discarded by conquest using native attachment cleanup",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-narn",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Armed Resistance requires sponsorship provenance and a currently conquered foreign controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.sponsoredBySeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      }
+     ],
+     "as": "l2"
+    },
+    {
+     "op": "expect",
+     "path": "$l2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.sponsoredBySeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${location}"
+      }
+     ],
+     "as": "l3"
+    },
+    {
+     "op": "expect",
+     "path": "$l3",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Armed Resistance enters through sponsorship and increases the current controller's unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${location}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Armed Resistance declares a cardless extra conflict with one source use per turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=conflict&coverageByRuleset.published-original-v1=enabled].id",
+     "as": "confId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${confId}",
+     "as": "extra",
+     "zone": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare-recapture:${subject}:${sg}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[recaptureSource.id=${subject}].type",
+     "equals": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[recaptureSource.id=${subject}].cardInstanceId",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[recaptureSource.id=${subject}].commitments",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[recaptureSource.id=${subject}].targetLocationId",
+     "equals": "${location}"
+    },
+    {
+     "op": "invoke",
+     "method": "canDeclareRecapture",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cd"
+    },
+    {
+     "op": "expect",
+     "path": "$cd",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Armed Resistance recaptures at margin 9",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].war",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].support",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${location}.entryGeneration",
+     "as": "lg"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].recaptureSource",
+     "value": {
+      "id": "${subject}",
+      "generation": "${sg}",
+      "locationId": "${location}",
+      "locationGeneration": "${lg}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Armed Resistance recaptures at margin 10",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].war",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].support",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${location}.entryGeneration",
+     "as": "lg"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].recaptureSource",
+     "value": {
+      "id": "${subject}",
+      "generation": "${sg}",
+      "locationId": "${location}",
+      "locationGeneration": "${lg}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Revenge gains power from directed Centauri tension with no Centauri seat",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1248"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions[\"Human->Centauri\"]",
+     "value": 4
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 19
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Revenge grants conquest income only for Centauri locations and public active source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1248"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:219",
+     "as": "centauri",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${centauri}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 17
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:219",
+     "as": "next",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${next}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 17
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Terra Firma counts species homeworlds toward three but requires true faction homeworlds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1469"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:427",
+     "as": "earth",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:896",
+     "as": "species",
+     "zone": "support"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[printedRace=Narn&primaryType=location&behaviorRefsByRuleset.published-original-v1=location.racial-homeworld].id",
+     "as": "narnHw"
+    },
+    {
+     "op": "invoke",
+     "method": "allFactionHomeworlds",
+     "args": [
+      "seat-human"
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${narnHw}",
+     "as": "narn",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "allFactionHomeworlds",
+     "args": [
+      "seat-human"
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "checkVictory",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.winners",
+     "contains": {
+      "seatId": "seat-human",
+      "method": "major-homeworlds"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Armed Resistance can be used after the ordinary declaration without consuming a conflict card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[primaryType=aftermath&coverageByRuleset.published-original-v1=enabled].id",
+     "as": "afId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${afId}",
+     "as": "aftermath",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "declare-recapture:${subject}:${sg}"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Armed Resistance rejects a different location entry at reward settlement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].support",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${location}.entryGeneration",
+     "as": "lg"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].recaptureSource",
+     "value": {
+      "id": "${subject}",
+      "generation": "${sg}",
+      "locationId": "${location}",
+      "locationGeneration": "${lg}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.entryGeneration",
+     "value": {
+      "$add": [
+       "${lg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyConflictCardRewards",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > A second Age of Conquest printing cannot answer the same occurrence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:44"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:44",
+     "as": "copy",
+     "zone": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${copy}.attachedTo",
+     "value": "${agenda}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "conquest-response"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 17
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copy}.faceDown",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > owner:44 can be placed through the normal contingency command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:44",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > owner:605 can be placed through the normal contingency command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Terra Firma's species homeworld does not replace Zhabar for Non-Aligned",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1469"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Non-Aligned"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:427",
+     "as": "a",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:896",
+     "as": "b",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:906",
+     "as": "c",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "allFactionHomeworlds",
+     "args": [
+      "seat-human"
+     ],
+     "as": "f1"
+    },
+    {
+     "op": "expect",
+     "path": "$f1",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1731",
+     "as": "d",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "allFactionHomeworlds",
+     "args": [
+      "seat-human"
+     ],
+     "as": "f2"
+    },
+    {
+     "op": "expect",
+     "path": "$f2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Ground Forces rejects a replaced host entry at the reveal boundary",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${location}.entryGeneration",
+     "as": "lg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.entryGeneration",
+     "value": {
+      "$add": [
+       "${lg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Age of Conquest rejects a departed agenda host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "reveal",
+     "actor": "seat-human",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Ground Forces does not open a retrospective response for a newly placed contingency",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": [],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${location}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": [],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Armed Resistance blanking removes its future declaration without reversing entry unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:86",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "invoke",
+     "method": "canDeclareRecapture",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cd"
+    },
+    {
+     "op": "expect",
+     "path": "$cd",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Revenge's instantaneous income persists when its agenda leaves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1248"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:219",
+     "as": "centauri",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${centauri}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 17
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": 17
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Terra Firma excludes ordinary locations from income and hidden text from victory",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:1469"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${location}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 15
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:427",
+     "as": "home",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "transferControl",
+     "args": [
+      {
+       "$ref": "state.instances.${home}"
+      },
+      "seat-human",
+      {
+       "asLocationCapture": true,
+       "captureMethod": "war",
+       "conflict": {
+        "$ref": "state.conflicts[id=${conflict.id}]"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 15
+    }
+   ]
+  },
+  {
+   "name": "Conquest five > Ground Forces does not reinterpret a departed location's later entry as a new targeting occurrence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conquest-five-fixtures#conquestSetup",
+     "args": [
+      "owner:605",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": [],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${location}.entryGeneration",
+     "as": "lg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.entryGeneration",
+     "value": {
+      "$add": [
+       "${lg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflict.id}].controlRevision",
+     "as": "cr",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].controlRevision",
+     "value": {
+      "$add": [
+       "${cr}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${location}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promptConquestResponse",
+     "args": [],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "Conquest five > Revenge R2:p100:e9 gives actual Military during exchange and neutralizes after its bonus expires",
+   "reason": "Replaces engine.checkNeutralization with a recording wrapper (a spy); the recorded per-call states are the assertion, which no engine harness can observe."
+  }
+ ]
+}
