@@ -45,7 +45,7 @@ if (process.argv[2] === "--plan") {
   const tests = new Map();
   const listed = join(work, "list.json");
   if (existsSync(listed)) for (const entry of JSON.parse(readFileSync(listed, "utf8"))) {
-    const name = String(entry.file).split(/[\/]/).pop().replace(/\.test\.ts$/, "");
+    const name = String(entry.file).split(/[\\/]/).pop().replace(/\.test\.ts$/, "");
     tests.set(name, (tests.get(name) ?? 0) + 1);
   }
   const queue = rows.filter(row => row.status === "todo" && !row.review).sort((a, b) => a.family.localeCompare(b.family) || a.file.localeCompare(b.file));
