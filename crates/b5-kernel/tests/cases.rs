@@ -114,6 +114,20 @@ fn position(value: &Value, segment: &str) -> Option<Position> {
 /// nested, and `@` is the element itself.
 fn filter_matches(item: &Value, conditions: &str) -> bool {
     conditions.split('&').all(|condition| {
+        // `key in a,b` or `key in ["a","b"]`: the key equals one of the listed values.
+        if let Some((key, list)) = condition.split_once(" in ") {
+            let listed: Vec<String> = match serde_json::from_str::<Vec<Value>>(list) {
+                Ok(items) => items.iter().map(as_text).collect(),
+                Err(_) => list.split(',').map(str::to_owned).collect(),
+            };
+            let mut found = Some(item);
+            if key != "@" {
+                for part in key.split('.') {
+                    found = found.and_then(|value| value.get(part));
+                }
+            }
+            return found.is_some_and(|value| !value.is_null() && listed.contains(&as_text(value)));
+        }
         let Some((key, wanted)) = condition.split_once('=') else { return false };
         let (key, contains) = match key.strip_suffix('~') {
             Some(key) => (key, true),
@@ -363,6 +377,17 @@ impl Run<'_> {
                 };
                 continue;
             }
+            // `.length` of an array or a string, as in JavaScript (an object's `length` key otherwise).
+            if segment == "length" {
+                if let Some(Value::Array(items)) = &current {
+                    current = Some(json!(items.len()));
+                    continue;
+                }
+                if let Some(Value::String(text)) = &current {
+                    current = Some(json!(text.encode_utf16().count()));
+                    continue;
+                }
+            }
             if segment == "$size" {
                 current = current.and_then(|value| match value {
                     Value::Array(items) => Some(json!(items.len())),
@@ -532,8 +557,8 @@ impl Run<'_> {
         if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
             return self.value(path);
         }
-        if arg.get("$invoke").is_some() || arg.get("$catalogValues").is_some() {
-            return unsupported("`$invoke` and `$catalogValues` arguments");
+        if ["$invoke", "$catalogValues", "$out", "$fn", "$newMap"].iter().any(|key| arg.get(key).is_some()) {
+            return unsupported("`$invoke`, `$catalogValues`, `$out`, `$fn` and `$newMap` arguments");
         }
         self.substitute(arg)
     }
