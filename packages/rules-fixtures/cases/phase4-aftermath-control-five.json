@@ -1,0 +1,5754 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-aftermath-control-five.test.ts",
+ "tests": [
+  {
+   "name": "Aftermath control five > owner:881 printed command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:881"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Master of Deception"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "entryGeneration": "${hostGen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "none": {
+      "instanceId": "${host}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1004 printed command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "enemyGen",
+     "path": "state.instances.${enemy}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${fleet}",
+      "targetId": "${enemy}",
+      "attackerGeneration": "${fleetGen}",
+      "targetGeneration": "${enemyGen}",
+      "conflictId": "${conflict.id}",
+      "actor": "seat-human",
+      "attackOption": "attack",
+      "attackerRace": "Human",
+      "targetRace": "Narn",
+      "targetType": "fleet"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1166 printed command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "promptActionStartPayments",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1520 printed command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "attachedParticipationAbilities",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": [
+      "diplomacy"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "attachedParticipationAbilities",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1650 printed command path",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "doom"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w1"
+    },
+    {
+     "op": "expect",
+     "path": "$w1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      true
+     ],
+     "as": "w2"
+    },
+    {
+     "op": "expect",
+     "path": "$w2",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w3"
+    },
+    {
+     "op": "expect",
+     "path": "$w3",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      true
+     ],
+     "as": "w4"
+    },
+    {
+     "op": "expect",
+     "path": "$w4",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       {
+        "$add": [
+         "${turn}",
+         2
+        ]
+       },
+       "${doom}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w5"
+    },
+    {
+     "op": "expect",
+     "path": "$w5",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       {
+        "$add": [
+         "${turn}",
+         3
+        ]
+       },
+       "${doom}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w6"
+    },
+    {
+     "op": "expect",
+     "path": "$w6",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:881 rejects wrong conflict type or outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:881"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": false
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Master of Deception"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1004 rejects wrong conflict type or outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1166 rejects wrong conflict type or outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1520 rejects wrong conflict type or outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "special"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1650 rejects wrong conflict type or outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:881 rejects duplicate retained target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:881"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Master of Deception"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:881",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "${beh.aftermath.target}",
+      null,
+      "${beh.aftermath}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1004 rejects duplicate retained target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1004",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "${beh.aftermath.target}",
+      null,
+      "${beh.aftermath}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1166 rejects duplicate retained target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1166",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "${beh.aftermath.target}",
+      null,
+      "${beh.aftermath}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1520 rejects duplicate retained target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1520",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "${beh.aftermath.target}",
+      null,
+      "${beh.aftermath}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1650 rejects duplicate retained target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1650",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "${beh.aftermath.target}",
+      null,
+      "${beh.aftermath}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 881 R2:p71:e6 requires actual Intrigue participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:881"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Master of Deception"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 881 scoped guard and reversible ready receipt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:881"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Master of Deception"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "entryGeneration": "${hostGen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "none": {
+      "instanceId": "${host}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "cp"
+    },
+    {
+     "op": "expect",
+     "path": "$cp",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "receipt",
+     "path": "state.operations[kind=readyAction].readyReceipt"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseReadyAction",
+     "args": [
+      "${receipt}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "some": {
+      "instanceId": "${host}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 records support ability rather than attack, not its converted label",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "at": 0,
+     "value": {
+      "instanceId": "${host}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "attack",
+      "sourceAbility": "psi",
+      "asAbility": "psi"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathControl.ability",
+     "equals": "diplomacy"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${hostGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "attachedParticipationAbilities",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 does not teach from attacks or leadership",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "fleetCommit",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${fleet}]"
+    },
+    {
+     "op": "bind",
+     "as": "firstCommit",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0]"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      "${firstCommit}",
+      "${fleetCommit}"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "attack",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "any-participant",
+      null,
+      "${beh.aftermath}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${host}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1166 offers penalty even when payment affordable; once per Action round",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "promptActionStartPayments",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "unrest"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptActionStartPayments",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resentment-upkeep",
+     "default": "none"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1166 unable to pay still chooses unrest and rejects stale amount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 50
+    },
+    {
+     "op": "invoke",
+     "method": "promptActionStartPayments",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "unrest"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 4
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "unrest",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1166 requires Military win margin ten, not nine or another type",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].support",
+     "value": 25
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "value": 16
+    },
+    {
+     "op": "invoke",
+     "method": "discardAftermathsOnHostFactionWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].support",
+     "value": 26
+    },
+    {
+     "op": "invoke",
+     "method": "discardAftermathsOnHostFactionWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1650 no effect below five; Doom extends ready only",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "value": 9
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       4
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w1"
+    },
+    {
+     "op": "expect",
+     "path": "$w1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      true
+     ],
+     "as": "w2"
+    },
+    {
+     "op": "expect",
+     "path": "$w2",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1520 source blanking, departure and host generation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "attachedParticipationAbilities",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "notEquals": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "attachedParticipationAbilities",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "length": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${hostGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "attachedParticipationAbilities",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1650 source blanking, departure and host generation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w1"
+    },
+    {
+     "op": "expect",
+     "path": "$w1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w2"
+    },
+    {
+     "op": "expect",
+     "path": "$w2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${hostGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "walkaboutRestriction",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "w3"
+    },
+    {
+     "op": "expect",
+     "path": "$w3",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1004 no fleet attack means no eligibility; no neutralization needed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].attacks",
+     "value": []
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].attackNeutralizations",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1004 future fleets, designated fleet targets and depletion",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "enemyGen",
+     "path": "state.instances.${enemy}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${fleet}",
+      "targetId": "${enemy}",
+      "attackerGeneration": "${fleetGen}",
+      "targetGeneration": "${enemyGen}",
+      "conflictId": "${conflict.id}",
+      "actor": "seat-human",
+      "attackOption": "attack",
+      "attackerRace": "Human",
+      "targetRace": "Narn",
+      "targetType": "fleet"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "fs",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${fs}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${fs}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 6
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${fs}",
+     "zone": "support",
+     "as": "fleet2"
+    },
+    {
+     "op": "bind",
+     "as": "fleet2Gen",
+     "path": "state.instances.${fleet2}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "enemyGen",
+     "path": "state.instances.${enemy}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${fleet2}",
+      "targetId": "${enemy}",
+      "attackerGeneration": "${fleet2Gen}",
+      "targetGeneration": "${enemyGen}",
+      "actor": "seat-human",
+      "conflictId": "${conflict.id}",
+      "attackOption": "attack",
+      "targetType": "fleet"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet2}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet2}.contextualMarkGrants[0].purged",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet2}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m3"
+    },
+    {
+     "op": "expect",
+     "path": "$m3",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:881 snapshot roundtrip",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:881"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Master of Deception"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ac",
+     "path": "state.instances.${subject}.aftermathControl"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${beforeState}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathControl",
+     "equals": "${ac}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1004 snapshot roundtrip",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ac",
+     "path": "state.instances.${subject}.aftermathControl"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${beforeState}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathControl",
+     "equals": "${ac}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1166 snapshot roundtrip",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ac",
+     "path": "state.instances.${subject}.aftermathControl"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${beforeState}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathControl",
+     "equals": "${ac}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1520 snapshot roundtrip",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ac",
+     "path": "state.instances.${subject}.aftermathControl"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${beforeState}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathControl",
+     "equals": "${ac}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > owner:1650 snapshot roundtrip",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "beforeState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ac",
+     "path": "state.instances.${subject}.aftermathControl"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${beforeState}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathControl",
+     "equals": "${ac}"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 881 discards on a declared attack, including outside its recorded conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:881"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Master of Deception"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "fs",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${fs}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${fs}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 20,
+       "psi": 20,
+       "leadership": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${fs}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "as": "targetGen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${target}",
+       "entryGeneration": "${targetGen}",
+       "seatId": "seat-narn",
+       "sideSeat": "seat-narn",
+       "role": "oppose",
+       "sourceAbility": "intrigue",
+       "asAbility": "intrigue"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${host}:${target}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1004 accepted attacks are recorded without neutralization",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].attacks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "fleetDefId",
+     "path": "state.instances.${fleet}.definitionId"
+    },
+    {
+     "op": "patchCard",
+     "id": "${fleetDefId}",
+     "set": {
+      "printedAbilities": {
+       "military": 20
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${fleet}",
+       "entryGeneration": "${fleetGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${enemy}:${fleet}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].attacks",
+     "equals": [
+      {
+       "attackerSeat": "seat-narn",
+       "targetSeat": "seat-human",
+       "targetType": "fleet"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1004 Strife changes real outgoing damage, not return damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "as": "enemyGen",
+     "path": "state.instances.${enemy}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${enemy}",
+       "entryGeneration": "${enemyGen}",
+       "seatId": "seat-narn",
+       "sideSeat": "seat-narn",
+       "role": "oppose",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${fleet}:${enemy}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.severeDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.severeDamage",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "strife"
+     ],
+     "as": "m"
+    },
+    {
+     "op": "expect",
+     "path": "$m",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1004 R2:p80:e7 Quality Leadership permits cumulative distinct hosts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1179",
+     "zone": "support",
+     "as": "aura"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${aura}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "fs",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${fs}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${fs}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 6,
+       "intrigue": 6,
+       "psi": 6,
+       "leadership": 6
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${fs}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1004",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict.id}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${fleet}",
+       "entryGeneration": "${fleetGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${copy}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${copy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${copy}.attachedTo",
+     "equals": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "enemyGen",
+     "path": "state.instances.${enemy}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${fleet}",
+      "targetId": "${enemy}",
+      "attackerGeneration": "${fleetGen}",
+      "targetGeneration": "${enemyGen}",
+      "conflictId": "${conflict.id}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m"
+    },
+    {
+     "op": "expect",
+     "path": "$m",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1004 designation survives an attacker's departure; wrong target seat/type never grants Strife",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "fs",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${fs}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${fs}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 8,
+       "intrigue": 8,
+       "psi": 8,
+       "leadership": 8
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${fs}",
+     "zone": "support",
+     "as": "enemy2"
+    },
+    {
+     "op": "bind",
+     "as": "enemy2Gen",
+     "path": "state.instances.${enemy2}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${fleet}",
+      "targetId": "${enemy2}",
+      "attackerGeneration": "${fleetGen}",
+      "targetGeneration": "${enemy2Gen}",
+      "conflictId": "${conflict.id}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext.targetId",
+     "value": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext.targetGeneration",
+     "value": "${fleetGen}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1004 source removal and fleet control change end a grant without refreshing a purged mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "enemyGen",
+     "path": "state.instances.${enemy}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${fleet}",
+      "targetId": "${enemy}",
+      "attackerGeneration": "${fleetGen}",
+      "targetGeneration": "${enemyGen}",
+      "conflictId": "${conflict.id}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m3"
+    },
+    {
+     "op": "expect",
+     "path": "$m3",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 uses the remembered ability through the normal support pipeline",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${conflict.id}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy:diplomacy:full",
+     "allowError": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]",
+     "partial": {
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}].commitments[instanceId=${host}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ],
+     "as": "c"
+    },
+    {
+     "op": "expect",
+     "path": "$c",
+     "equals": 8
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 multi-ability memory choice survives restore and rechecks entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "entryGeneration": "${hostGen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "oppose",
+      "sourceAbility": "psi",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "aftermath-learn"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "ability:psi"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.aftermathControl.ability",
+     "equals": "psi"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1650 blocks event readying and the automatic Ready round but not this turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "readyTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "preserve": false
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "readyTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "preserve": false
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "finishReady",
+     "args": [
+      {
+       "$set": []
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1650 bans ambassadors even when they participated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1650"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "value": "${host}"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Walkabout"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1166 zero unrest still offers payment or deliberate unrest; source blanking suppresses upkeep",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promptActionStartPayments",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resentment-upkeep",
+     "default": "none"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptActionStartPayments",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[0].id",
+     "equals": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[1].id",
+     "equals": "unrest"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "length": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1166 blanking suppresses its Military-win discard condition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1166"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Public Resentment"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].support",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].opposition",
+     "value": 10
+    },
+    {
+     "op": "invoke",
+     "method": "discardAftermathsOnHostFactionWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "discardAftermathsOnHostFactionWin",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 retains Diplomacy participation in diplomacy conflicts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "contains": {
+      "source": "diplomacy",
+      "as": "diplomacy"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 retains Diplomacy participation in intrigue conflicts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "intrigue"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "contains": {
+      "source": "diplomacy",
+      "as": "diplomacy"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 retains Diplomacy participation in psi conflicts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "psi"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "contains": {
+      "source": "diplomacy",
+      "as": "diplomacy"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 retains Diplomacy participation in leadership conflicts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "leadership"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "contains": {
+      "source": "diplomacy",
+      "as": "diplomacy"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 retains Diplomacy participation in military conflicts",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "military"
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict.id}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "contains": {
+      "source": "diplomacy",
+      "as": "diplomacy"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 881 declining Hunted's ready cost does not withdraw or prohibit participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:881"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Master of Deception"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:664",
+     "zone": "support",
+     "as": "att"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${att}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].won",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${host}",
+       "entryGeneration": "${hostGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "intrigue",
+       "asAbility": "intrigue"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ready-action-cost"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "some": {
+      "instanceId": "${host}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.participationGuards",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1520 stale remembered-host choice rejects without playing the aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1520"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": {
+      "instanceId": "${host}",
+      "entryGeneration": "${hostGen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "oppose",
+      "sourceAbility": "psi",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "There Is Danger, Remember"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.entryGeneration",
+     "value": {
+      "$add": [
+       "${hostGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "ability:psi",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Aftermath control five > 1004 a recovered aftermath creates a fresh source entry instead of reviving depleted grants",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "aftermath-control-five-fixtures#controlSetup",
+     "args": [
+      "owner:1004"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "first",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.contextualMarkGrants[0].purged",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict.id}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "fleetGen",
+     "path": "state.instances.${fleet}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": [
+      {
+       "instanceId": "${fleet}",
+       "entryGeneration": "${fleetGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "ser"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "control-play-${ser}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "No Mercy"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.entryGeneration",
+     "greaterThan": "${first}"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileFleetAttackMarks",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "enemyGen",
+     "path": "state.instances.${enemy}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${fleet}",
+      "targetId": "${enemy}",
+      "attackerGeneration": "${fleetGen}",
+      "targetGeneration": "${enemyGen}",
+      "conflictId": "${conflict.id}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m"
+    },
+    {
+     "op": "expect",
+     "path": "$m",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.contextualMarkGrants[0].purged",
+     "equals": 1
+    }
+   ]
+  }
+ ]
+}

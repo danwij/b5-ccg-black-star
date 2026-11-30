@@ -4214,6 +4214,123 @@
       ]
     },
     {
+      "name": "Pestilence searches effect text rather than the card name",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "Wife of Londo named decoy",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Wife of Londo named decoy",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "species": [],
+            "personalityKey": null,
+            "identityKey": "Wife of Londo named decoy",
+            "identityClass": "multiple",
+            "printedCost": 4,
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedText": ".",
+            "effectiveTextByRuleset": {
+              "published-original-v1": "."
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "Wife of Londo named decoy",
+          "zone": "deck",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${card}",
+            "${fallback}",
+            "inst-61",
+            "inst-23",
+            "inst-19",
+            "inst-59",
+            "inst-13",
+            "inst-5",
+            "inst-53",
+            "inst-15",
+            "inst-57",
+            "inst-77",
+            "inst-29",
+            "inst-63",
+            "inst-51",
+            "inst-43",
+            "inst-73",
+            "inst-17",
+            "inst-35",
+            "inst-65",
+            "inst-75",
+            "inst-89",
+            "inst-21",
+            "inst-45",
+            "inst-85",
+            "inst-27",
+            "inst-47",
+            "inst-49",
+            "inst-41",
+            "inst-67",
+            "inst-33",
+            "inst-39",
+            "inst-83",
+            "inst-71",
+            "inst-11",
+            "inst-87",
+            "inst-31",
+            "inst-69",
+            "inst-9",
+            "inst-79",
+            "inst-55",
+            "inst-81",
+            "inst-25",
+            "matrix-owner-320-273"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
       "name": "Pestilence snapshots marks and nonzero abilities at play, then expires at end of turn",
       "steps": [
         {
@@ -5637,6 +5754,1072 @@
           "op": "expect",
           "path": "state.factions[seatId=seat-narn].appliedInfluence",
           "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Pestilence's game-text search includes printed boldface text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "bold-only-wife",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "bold-only-wife",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "species": [],
+            "personalityKey": null,
+            "identityKey": "bold-only-wife",
+            "identityClass": "multiple",
+            "printedCost": 4,
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 2,
+              "leadership": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Wife of Londo"
+            ],
+            "normalizedTraits": [
+              "Wife of Londo"
+            ],
+            "printedText": "A simple ability.",
+            "effectiveTextByRuleset": {
+              "published-original-v1": "A simple ability."
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "bold-only-wife",
+          "zone": "deck",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${card}",
+            "inst-61",
+            "inst-23",
+            "inst-19",
+            "inst-59",
+            "inst-13",
+            "inst-5",
+            "inst-53",
+            "inst-15",
+            "inst-57",
+            "inst-77",
+            "inst-29",
+            "inst-63",
+            "inst-51",
+            "inst-43",
+            "inst-73",
+            "inst-17",
+            "inst-35",
+            "inst-65",
+            "inst-75",
+            "inst-89",
+            "inst-21",
+            "inst-45",
+            "inst-85",
+            "inst-27",
+            "inst-47",
+            "inst-49",
+            "inst-41",
+            "inst-67",
+            "inst-33",
+            "inst-39",
+            "inst-83",
+            "inst-71",
+            "inst-11",
+            "inst-87",
+            "inst-31",
+            "inst-69",
+            "inst-9",
+            "inst-79",
+            "inst-55",
+            "inst-81",
+            "inst-25",
+            "matrix-owner-769-272",
+            "matrix-owner-320-273"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fallback}.zone",
+          "equals": "deck"
+        }
+      ]
+    },
+    {
+      "name": "owner:759 an empty search still pays, shuffles and completes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:759"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-5"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-9"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-11"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-13"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-15"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-17"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-19"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-21"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-23"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-25"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-27"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-29"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-31"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-33"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-35"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-39"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-41"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-43"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-45"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-47"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-49"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-51"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-53"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-55"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-57"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-59"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-61"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-63"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-65"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-67"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-69"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-71"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-73"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-75"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-77"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-79"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-81"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-83"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-85"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-87"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-89"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-owner-159-272"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-owner-320-273"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search",
+          "default": "none"
+        }
+      ]
+    },
+    {
+      "name": "owner:1091 an empty search still pays, shuffles and completes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-services-five-fixtures#serviceSetup",
+          "args": [
+            "owner:1091"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-5"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-9"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-11"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-13"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-15"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-17"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-19"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-21"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-23"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-25"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-27"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-29"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-31"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-33"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-35"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-39"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-41"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-43"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-45"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-47"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-49"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-51"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-53"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-55"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-57"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-59"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-61"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-63"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-65"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-67"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-69"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-71"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-73"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-75"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-77"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-79"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-81"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-83"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-85"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-87"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-89"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-owner-769-272"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.matrix-owner-320-273"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "filtered-deck-search",
+          "default": "none"
         }
       ]
     }

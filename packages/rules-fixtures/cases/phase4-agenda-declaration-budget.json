@@ -3,6 +3,1220 @@
  "source": "packages/rules-fixtures/src/phase4-agenda-declaration-budget.test.ts",
  "tests": [
   {
+   "name": "Full Mobilization Opportunity reserves both physical reveal requirements bank=6 restart=false R1p12+RE",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+     "args": [
+      "owner:558"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1042",
+     "zone": "hand",
+     "as": "opportunity"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opportunity}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${opportunity}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${opportunity}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.first-reserved-conflict",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "first-reserved-conflict",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": null,
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": null,
+      "personalityKey": null,
+      "identityKey": "fixture.services.first-reserved-conflict",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.agenda-round.conflict"
+      },
+      "id": "fixture.services.first-reserved-conflict"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.first-reserved-conflict",
+     "zone": "hand",
+     "as": "first"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${first}.marks",
+     "value": {}
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.second-reserved-conflict",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "second-reserved-conflict",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": null,
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": null,
+      "personalityKey": null,
+      "identityKey": "fixture.services.second-reserved-conflict",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.agenda-round.conflict"
+      },
+      "id": "fixture.services.second-reserved-conflict"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.second-reserved-conflict",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 84
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${first}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "declare:${second}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${second}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*initiatorSeat=seat-human&status=initiated]",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       4
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Full Mobilization Opportunity reserves both physical reveal requirements bank=8 restart=false R1p12+RE",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+     "args": [
+      "owner:558"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1042",
+     "zone": "hand",
+     "as": "opportunity"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opportunity}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${opportunity}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${opportunity}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.first-reserved-conflict",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "first-reserved-conflict",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": null,
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": null,
+      "personalityKey": null,
+      "identityKey": "fixture.services.first-reserved-conflict",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.agenda-round.conflict"
+      },
+      "id": "fixture.services.first-reserved-conflict"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.first-reserved-conflict",
+     "zone": "hand",
+     "as": "first"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${first}.marks",
+     "value": {}
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.second-reserved-conflict",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "second-reserved-conflict",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": null,
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": null,
+      "personalityKey": null,
+      "identityKey": "fixture.services.second-reserved-conflict",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.agenda-round.conflict"
+      },
+      "id": "fixture.services.second-reserved-conflict"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.second-reserved-conflict",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 82
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${first}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "declare:${second}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${second}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*initiatorSeat=seat-human&status=initiated]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Full Mobilization Opportunity reserves both physical reveal requirements bank=6 restart=true R1p12+RE",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+     "args": [
+      "owner:558"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1042",
+     "zone": "hand",
+     "as": "opportunity"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opportunity}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${opportunity}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${opportunity}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.first-reserved-conflict",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "first-reserved-conflict",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": null,
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": null,
+      "personalityKey": null,
+      "identityKey": "fixture.services.first-reserved-conflict",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.agenda-round.conflict"
+      },
+      "id": "fixture.services.first-reserved-conflict"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.first-reserved-conflict",
+     "zone": "hand",
+     "as": "first"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${first}.marks",
+     "value": {}
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.second-reserved-conflict",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "second-reserved-conflict",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": null,
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": null,
+      "personalityKey": null,
+      "identityKey": "fixture.services.second-reserved-conflict",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.agenda-round.conflict"
+      },
+      "id": "fixture.services.second-reserved-conflict"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.second-reserved-conflict",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 84
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart",
+     "as": "r3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${first}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "declare:${second}"
+     }
+    },
+    {
+     "op": "restart",
+     "as": "r4"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${second}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*initiatorSeat=seat-human&status=initiated]",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       4
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Full Mobilization Opportunity reserves both physical reveal requirements bank=8 restart=true R1p12+RE",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "agenda-rounds-five-fixtures#agendaRoundSetup",
+     "args": [
+      "owner:558"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart",
+     "as": "r1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "restart",
+     "as": "r2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "options": [
+      "decline"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1042",
+     "zone": "hand",
+     "as": "opportunity"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${opportunity}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${opportunity}",
+     "prefix": "service-action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${opportunity}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.first-reserved-conflict",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "first-reserved-conflict",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": null,
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": null,
+      "personalityKey": null,
+      "identityKey": "fixture.services.first-reserved-conflict",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.agenda-round.conflict"
+      },
+      "id": "fixture.services.first-reserved-conflict"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.first-reserved-conflict",
+     "zone": "hand",
+     "as": "first"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${first}.marks",
+     "value": {}
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.second-reserved-conflict",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "second-reserved-conflict",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": null,
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": null,
+      "personalityKey": null,
+      "identityKey": "fixture.services.second-reserved-conflict",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.agenda-round.conflict"
+      },
+      "id": "fixture.services.second-reserved-conflict"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.second-reserved-conflict",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.marks",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 82
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "restart",
+     "as": "r3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${first}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "declare:${second}"
+     }
+    },
+    {
+     "op": "restart",
+     "as": "r4"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${second}"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[*initiatorSeat=seat-human&status=initiated]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       8
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
    "name": "Full Mobilization combines play/reveal and deferred initiation application bank=6 restart=false R1costs+RE",
    "steps": [
     {

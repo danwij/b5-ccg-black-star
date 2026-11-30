@@ -13,7 +13,9 @@ export type CapturedCommand = { id: string; engine: number; actor: string; kind:
 /** `parents[e]` is the engine `e` was restarted from (case runs only), or -1. */
 export type Capture = { commands: CapturedCommand[]; finals: string[]; skips: number[]; parents: number[] };
 
-let active: { engines: Engine[]; commands: CapturedCommand[]; skips: number[]; parents: number[] } | undefined;
+// Engines are numbered when they first apply or project, in both runs; the case harness's
+// registrations (setup skip, restart parent) are kept per engine object until then.
+let active: { engines: Engine[]; commands: CapturedCommand[]; meta: Map<Engine, { skip: number; parent?: Engine }> } | undefined;
 let depth = 0;
 const original = Engine.prototype.apply;
 const originalProject = Engine.prototype.project;
@@ -43,24 +45,30 @@ Engine.prototype.project = function (this: Engine, ...args: Parameters<Engine["p
   return originalProject.apply(this, args);
 };
 
-export function startCapture(): void { active = { engines: [], commands: [], skips: [], parents: [] }; }
+export function startCapture(): void { active = { engines: [], commands: [], meta: new Map() }; }
 
 /** The case harness registers each engine it creates, with the setup commands its base stands for. */
 export function registerEngine(engine: Engine, skip: number, parent?: Engine): void {
   if (!active) return;
-  const position = index(engine);
-  active.skips[position] = skip;
-  active.parents[position] = parent ? index(parent) : -1;
+  active.meta.set(engine, { skip, parent });
+  // In the original, a fixture setup's own commands number its engine at once.
+  if (skip > 0) index(engine);
 }
 
 export function stopCapture(): Capture {
   if (!active) return { commands: [], finals: [], skips: [], parents: [] };
-  const { engines, commands, skips, parents } = active;
+  const { engines, commands, meta } = active;
   active = undefined;
+  // A parent that never ran (a restart of a restart) passes its own parent on.
+  const parentOf = (engine: Engine): number => {
+    let parent = meta.get(engine)?.parent;
+    while (parent && !engines.includes(parent)) parent = meta.get(parent)?.parent;
+    return parent ? engines.indexOf(parent) : -1;
+  };
   return {
     commands,
     finals: engines.map(engine => JSON.stringify(engine.state)),
-    skips: engines.map((_, position) => skips[position] ?? 0),
-    parents: engines.map((_, position) => parents[position] ?? -1),
+    skips: engines.map(engine => meta.get(engine)?.skip ?? 0),
+    parents: engines.map(parentOf),
   };
 }
