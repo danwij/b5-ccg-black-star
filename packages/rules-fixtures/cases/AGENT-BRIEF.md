@@ -28,6 +28,10 @@ If `packages/rules-fixtures/cases/<name>.json` already exists, an earlier agent 
 - Never weaken, drop or fake an expectation, and never add a note just to pass gate 4. Each original assertion, including those inside helpers, becomes an expectation, as many times as it runs.
 - If a file still fails after two full rewrite attempts, stop on that file and go to the next.
 
+## Before you report
+
+Run `cases:verify` in the foreground (it can take many minutes; that is expected) and read its PASS or FAIL line before reporting. Stop any background command or monitor you started. Report once.
+
 ## Report
 
 When all your files are done, reply with one line per file and nothing else:
