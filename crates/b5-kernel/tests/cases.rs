@@ -267,7 +267,12 @@ impl Run<'_> {
             out.push_str(before);
             let Some(end) = after.find('}') else { return failed(format!("unclosed reference in {text}")) };
             let name = after.get(2..end).unwrap_or_default();
-            out.push_str(&as_text(&self.value(&format!("${name}"))?));
+            let value = self.value(&format!("${name}"))?;
+            // Nothing there is an error, so a check never passes on a missing value.
+            if value.is_null() || value.get("$undefined").is_some() {
+                return failed(format!("${{{name}}} holds nothing (bound to a missing value?)"));
+            }
+            out.push_str(&as_text(&value));
             rest = after.get(end + 1..).unwrap_or_default();
         }
         out.push_str(rest);

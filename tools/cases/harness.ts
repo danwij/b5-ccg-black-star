@@ -132,7 +132,14 @@ class Run {
 
   /** Split first, then fill `${name}` references in each segment, so values with dots stay one key. */
   segments(path: string): string[] {
-    return segments(path).map(segment => segment.replace(/\$\{([^}]+)\}/g, (_, name: string) => String(this.value(`$${name}`))));
+    return segments(path).map(segment => segment.replace(/\$\{([^}]+)\}/g, (_, name: string) => this.interpolated(name)));
+  }
+
+  /** A `${name}` inside a path or string. Nothing there is an error, so a check never passes on "undefined". */
+  interpolated(name: string): string {
+    const value = this.value(`$${name}`);
+    if (value === undefined || value === null) throw new Error(`\${${name}} holds nothing (bound to a missing value?)`);
+    return String(value);
   }
 
   value(path: string): unknown {
@@ -168,7 +175,7 @@ class Run {
       const whole = /^\$\{([^}]+)\}$/.exec(value);
       // A copy, so a pushed or assigned value never aliases the binding.
       if (whole) return structuredClone(this.value(`$${whole[1]}`));
-      return value.replace(/\$\{([^}]+)\}/g, (_, name: string) => String(this.value(`$${name}`)));
+      return value.replace(/\$\{([^}]+)\}/g, (_, name: string) => this.interpolated(name));
     }
     if (Array.isArray(value)) return value.map(item => this.substitute(item));
     if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, this.substitute(item)]));
