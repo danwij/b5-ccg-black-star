@@ -18,7 +18,7 @@ export type Step = { op: string; [key: string]: Json };
 export type CaseTest = { name: string; steps: Step[]; notes?: string[] };
 export type CaseFile = { schema: string; source: string; tests: CaseTest[]; outOfScope?: Array<{ name: string; reason: string }> };
 export type Base = {
-  name: string; skipCommands: number; bindings: Record<string, unknown>;
+  name: string; skipCommands: number; discardedEngines?: number; bindings: Record<string, unknown>;
   catalogPatches: Record<string, CardDefinition | null>; state: kernel.MatchState;
 };
 
@@ -369,15 +369,15 @@ function check(run: Run, step: Step): string | undefined {
 
 /** Run one test. A failed expectation is reported and the run continues; a failed step stops it. */
 /** `stopAfter`: stop once that many expectations ran (gate 3 needs nothing after the changed one). */
-export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine) => void, stopAfter = Infinity): RunResult {
+export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine, discarded?: number) => void, stopAfter = Infinity): RunResult {
   const run = new Run();
   const expectations: Outcome[] = [];
-  const setEngine = (engine: Engine, name = "main", skip = 0, parent?: Engine) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip, parent); };
+  const setEngine = (engine: Engine, name = "main", skip = 0, parent?: Engine, discarded = 0) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip, parent, discarded); };
   for (const [index, step] of test.steps.entries()) {
     try {
       const at = (key: string) => run.substitute(step[key] ?? null);
       switch (step.op) {
-        case "base": { const ref = baseRef(step); setEngine(newEngineFromBase(run, ref), typeof step.as === "string" ? step.as : "main", readBase(ref).skipCommands); break; }
+        case "base": { const ref = baseRef(step), base = readBase(ref); setEngine(newEngineFromBase(run, ref), typeof step.as === "string" ? step.as : "main", base.skipCommands, undefined, base.discardedEngines ?? 0); break; }
         case "use": { const engine = run.engines.get(str(step.engine, "engine")); if (!engine) fail(`no engine ${String(step.engine)}`); run.engine = engine!; break; }
         case "restart": {
           // `state`: start from a bound state instead (`new Engine(…, JSON.parse(saved))`).

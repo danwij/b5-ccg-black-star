@@ -66,7 +66,22 @@ function gatesFor(test: CaseTest, original: (Capture & { assertions: number }) |
   return out;
 }
 
-function sameRun(full: Capture, raw: Capture, comparison: Comparison): [boolean, string?] {
+/** The original without the engines bases built and discarded in their setup, renumbered like the case. */
+function withoutDiscarded(full: Capture, raw: Capture): Capture {
+  if (!raw.discarded.some(count => count > 0)) return full;
+  const toCase = new Map<number, number>();
+  let at = 0;
+  raw.discarded.forEach((count, engine) => { at += count; toCase.set(at, engine); at += 1; });
+  for (let original = at; original < full.finals.length; original += 1) toCase.set(original, raw.finals.length + original - at);
+  return {
+    ...full,
+    commands: full.commands.filter(entry => toCase.has(entry.engine)).map(entry => ({ ...entry, engine: toCase.get(entry.engine)! })),
+    finals: full.finals.filter((_, engine) => toCase.has(engine)),
+  };
+}
+
+function sameRun(original0: Capture, raw: Capture, comparison: Comparison): [boolean, string?] {
+  const full = withoutDiscarded(original0, raw);
   // Commands a base stands for (its fixture setup) are left out of the original, per engine, and
   // named `#base-<n>` as in the base file. The rest are named by their order in each run.
   // Fixtures can reuse a command ID on different engines (IDs built from nextSerial), so names are

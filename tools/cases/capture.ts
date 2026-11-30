@@ -10,12 +10,13 @@ import { Engine } from "@b5/engine-kernel";
 import type { CommandResult, MatchCommand } from "@b5/rules-api";
 
 export type CapturedCommand = { id: string; engine: number; actor: string; kind: string; args: unknown; ok: boolean; error?: string; result: string; state: string };
-/** `parents[e]` is the engine `e` was restarted from (case runs only), or -1. */
-export type Capture = { commands: CapturedCommand[]; finals: string[]; skips: number[]; parents: number[] };
+/** `parents[e]` is the engine `e` was restarted from (case runs only), or -1. `discarded[e]`: engines
+ * the base of `e` built and threw away during its setup (they come just before it in the original). */
+export type Capture = { commands: CapturedCommand[]; finals: string[]; skips: number[]; parents: number[]; discarded: number[] };
 
 // Engines are numbered when they first apply or project, in both runs; the case harness's
 // registrations (setup skip, restart parent) are kept per engine object until then.
-let active: { engines: Engine[]; commands: CapturedCommand[]; meta: Map<Engine, { skip: number; parent?: Engine }> } | undefined;
+let active: { engines: Engine[]; commands: CapturedCommand[]; meta: Map<Engine, { skip: number; parent?: Engine; discarded?: number }> } | undefined;
 let depth = 0;
 const original = Engine.prototype.apply;
 const originalProject = Engine.prototype.project;
@@ -45,18 +46,21 @@ Engine.prototype.project = function (this: Engine, ...args: Parameters<Engine["p
   return originalProject.apply(this, args);
 };
 
+/** The number the capture gives `engine` (numbering it now if it has none). */
+export function engineNumber(engine: Engine): number { return index(engine); }
+
 export function startCapture(): void { active = { engines: [], commands: [], meta: new Map() }; }
 
 /** The case harness registers each engine it creates, with the setup commands its base stands for. */
-export function registerEngine(engine: Engine, skip: number, parent?: Engine): void {
+export function registerEngine(engine: Engine, skip: number, parent?: Engine, discarded = 0): void {
   if (!active) return;
-  active.meta.set(engine, { skip, parent });
+  active.meta.set(engine, { skip, parent, discarded });
   // In the original, a fixture setup's own commands number its engine at once.
-  if (skip > 0) index(engine);
+  if (skip > 0 || discarded > 0) index(engine);
 }
 
 export function stopCapture(): Capture {
-  if (!active) return { commands: [], finals: [], skips: [], parents: [] };
+  if (!active) return { commands: [], finals: [], skips: [], parents: [], discarded: [] };
   const { engines, commands, meta } = active;
   active = undefined;
   // A parent that never ran (a restart of a restart) passes its own parent on.
@@ -70,5 +74,6 @@ export function stopCapture(): Capture {
     finals: engines.map(engine => JSON.stringify(engine.state)),
     skips: engines.map(engine => meta.get(engine)?.skip ?? 0),
     parents: engines.map(parentOf),
+    discarded: engines.map(engine => meta.get(engine)?.discarded ?? 0),
   };
 }
