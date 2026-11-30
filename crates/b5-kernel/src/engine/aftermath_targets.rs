@@ -621,6 +621,68 @@ impl Engine {
         Ok(found)
     }
 
+    // ts: Engine.combatAftermathSeats
+    pub(crate) fn combat_aftermath_seats(
+        &self,
+        actor: &str,
+        conflict: &ConflictState,
+        kind: &str,
+    ) -> EngineResult<Vec<String>> {
+        let attacks = || {
+            self.state
+                .attack_history
+                .iter()
+                .flatten()
+                .filter(|h| h.completed && h.conflict_id.as_deref() == Some(conflict.id.as_str()))
+        };
+        let initiator = conflict.initiator_seat.as_str();
+        let mut found = Vec::new();
+        for entry in active_factions(&self.state) {
+            let seat = entry.seat_id.as_str();
+            let eligible = if kind == "guilt" {
+                seat == initiator
+                    && conflict
+                        .recovery_neutralizations
+                        .iter()
+                        .flatten()
+                        .any(|e| e.seat_id == seat)
+            } else if kind == "apology" {
+                !self.aftermath_protected(initiator)
+                    && seat != initiator
+                    && attacks().any(|h| {
+                        h.attacker_seat.as_deref() == Some(initiator)
+                            && match &h.neutralized_targets {
+                                Some(targets) => targets
+                                    .iter()
+                                    .any(|v| v.seat_id == seat && v.r#type == "fleet"),
+                                None => {
+                                    h.neutralized == Some(true)
+                                        && h.target_seat == seat
+                                        && h.target_type.as_deref() == Some("fleet")
+                                }
+                            }
+                    })
+            } else {
+                initiator == actor
+                    && seat != actor
+                    && !self.conflict_targets_controller(conflict, seat)?
+                    && (conflict
+                        .commitments
+                        .iter()
+                        .any(|e| e.seat_id == seat && e.role == CommitmentRole::Oppose)
+                        || attacks().any(|h| {
+                            h.attacker_seat.as_deref() == Some(seat)
+                                && h.target_seat == actor
+                                && h.target_type.as_deref() == Some("character")
+                        }))
+            };
+            if eligible {
+                found.push(format!("seat:{seat}"));
+            }
+        }
+        Ok(found)
+    }
+
     // ts: Engine.unprotectedAftermathTargets
     fn unprotected_aftermath_targets(
         &self,
@@ -663,7 +725,9 @@ impl Engine {
         }
         let ids = |cards: Vec<&CardInstance>| cards.into_iter().map(|card| card.id.clone()).collect();
         if let Some(effect) = effect {
-            guard(effect.combat_consequence.is_some(), "combatAftermathSeats")?;
+            if let Some(kind) = &effect.combat_consequence {
+                return self.combat_aftermath_seats(actor, conflict, &text(kind)?);
+            }
             if truthy(effect.any_character_target) {
                 let mut found = Vec::new();
                 for card in self.state.instances.values() {

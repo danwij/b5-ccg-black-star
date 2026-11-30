@@ -85,6 +85,7 @@ mod replacement;
 mod response_window;
 mod reversal;
 mod reward_conversion;
+mod reward_ops;
 mod setup;
 mod shadow_war;
 mod sponsor_acolyte;

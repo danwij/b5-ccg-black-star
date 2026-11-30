@@ -1933,6 +1933,12 @@ impl Engine {
         if amount <= 0.0 {
             return Ok(());
         }
+        self.command_damage_protection_guard(id)?;
+        self.add_attack_damage(id, amount)
+    }
+
+    // ts: Engine.protectCommandDamage
+    pub(super) fn command_damage_protection_guard(&self, id: &str) -> EngineResult<()> {
         guard(
             self.state
                 .instances
@@ -1956,8 +1962,7 @@ impl Engine {
                     .is_some_and(|t| !t.is_empty())
                 || self.state.gestalts.as_ref().is_some_and(|g| !g.is_empty()),
             "protectCommandDamage",
-        )?;
-        self.add_attack_damage(id, amount)
+        )
     }
 
     // ts: Engine.addNormalDamage, with the batch's protection bypass
@@ -1970,36 +1975,11 @@ impl Engine {
         if super::blanking::unstuck_placeholder(Some(card)) || amount <= 0.0 || card.neutralized {
             return Ok(());
         }
-        // `absorbSanctuary`
-        for source in self.reader().attached_cards(&card.id) {
-            guard(
-                self.in_play(source)
-                    && !self.host_text_blanked(source)?
-                    && self.behavior(source)?.is_some_and(|b| {
-                        b.aftermath
-                            .as_ref()
-                            .is_some_and(|a| a.sanctuary.is_some())
-                    }),
-                "absorbSanctuary",
-            )?;
-        }
-        // `noteDrawDamage`
-        let discard_at_draw = card.normal_damage + card.severe_damage == 0
-            && self.in_play(card)
-            && !self.host_text_blanked(card)?
-            && self.behavior(card)?.is_some_and(|b| {
-                b.fleet
-                    .as_ref()
-                    .is_some_and(|f| f.discard_at_draw_when_damaged == Some(true))
-            })
-            && card.discard_on_draw_turn.is_none();
+        self.sanctuary_guard(id)?;
+        self.note_draw_damage(id)?;
         let turn = self.state.turn;
-        let draw = self.state.phase == crate::model::PhaseName::Draw;
         let amount = safe_integer(amount, "addNormalDamage")?;
         let card = self.attack_card_mut(id)?;
-        if discard_at_draw {
-            card.discard_on_draw_turn = Some(turn + i64::from(draw));
-        }
         let taken = card
             .normal_damage_taken
             .as_ref()
@@ -2012,6 +1992,44 @@ impl Engine {
         card.normal_damage += amount;
         card.last_normal_damage_turn = Some(turn);
         card.last_damage_turn = Some(turn);
+        Ok(())
+    }
+
+    // ts: Engine.absorbSanctuary
+    /// Absorbing damage is not translated.
+    pub(super) fn sanctuary_guard(&self, id: &str) -> EngineResult<()> {
+        for source in self.reader().attached_cards(id) {
+            guard(
+                self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.behavior(source)?.is_some_and(|b| {
+                        b.aftermath
+                            .as_ref()
+                            .is_some_and(|a| a.sanctuary.is_some())
+                    }),
+                "absorbSanctuary",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.noteDrawDamage, for positive damage
+    pub(super) fn note_draw_damage(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.attack_card(id)?;
+        let discard_at_draw = card.normal_damage + card.severe_damage == 0
+            && self.in_play(card)
+            && !self.host_text_blanked(card)?
+            && self.behavior(card)?.is_some_and(|b| {
+                b.fleet
+                    .as_ref()
+                    .is_some_and(|f| f.discard_at_draw_when_damaged == Some(true))
+            })
+            && card.discard_on_draw_turn.is_none();
+        if discard_at_draw {
+            let turn = self.state.turn
+                + i64::from(self.state.phase == crate::model::PhaseName::Draw);
+            self.attack_card_mut(id)?.discard_on_draw_turn = Some(turn);
+        }
         Ok(())
     }
 

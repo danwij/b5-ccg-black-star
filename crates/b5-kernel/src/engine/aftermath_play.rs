@@ -330,10 +330,6 @@ impl Engine {
         guard(effect.settlement.is_some(), "prepareSettlement")?;
         guard(effect.attack_mark.is_some(), "attackMarkChoices")?;
         guard(
-            effect.combat_consequence.is_some(),
-            "finishAftermathPlay: a combat consequence",
-        )?;
-        guard(
             effect.ops.iter().any(|op| {
                 matches!(
                     op.op(),
@@ -496,6 +492,18 @@ impl Engine {
             }
             None => None,
         };
+        let consequence = match &effect.combat_consequence {
+            Some(kind) => {
+                let mut op = Map::new();
+                op.insert("op".to_owned(), json!("combatAftermath"));
+                op.insert("kind".to_owned(), json!(kind));
+                op.insert("conflictId".to_owned(), json!(conflict_id));
+                let op = Value::Object(op);
+                ops.push(literal(op.clone())?);
+                Some(op)
+            }
+            None => None,
+        };
         let effect_targets = targets.to_vec();
         let banned_seats = if targets.is_empty() {
             vec![actor.to_owned()]
@@ -548,11 +556,12 @@ impl Engine {
                 .map(|entry| entry.id.clone())
                 .collect();
             let mut ops_json = super::content::aftermath_ops_json(&behavior_id)?;
-            if let Some(op) = settlement {
+            let added: Vec<Value> = settlement.into_iter().chain(consequence).collect();
+            if !added.is_empty() {
                 let mut listed: Vec<Value> = serde_json::from_str(&ops_json).map_err(|error| {
                     EngineError::Unrepresentable(format!("aftermath ops: {error}"))
                 })?;
-                listed.push(op);
+                listed.extend(added);
                 ops_json = Value::Array(listed).to_string();
             }
             let play = literal(json!({

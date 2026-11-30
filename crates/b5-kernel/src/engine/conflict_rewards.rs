@@ -92,10 +92,8 @@ fn reward_op_path(op: &str) -> &'static str {
     match op {
         "continuityCard" => "applyOps: continuityCard",
         "neutralizeTarget" => "applyOps: neutralizeTarget",
-        "dealSevereDamage" => "applyOps: dealSevereDamage",
         "protectionExchange" => "applyOps: protectionExchange",
         "conditionAftermath" => "applyOps: conditionAftermath",
-        "damageParticipantFleets" => "applyOps: damageParticipantFleets",
         "offerDiscardedConflict" => "applyOps: offerDiscardedConflict",
         "takeControl" => "applyOps: takeControl",
         "convertMark" => "applyOps: convertMark",
@@ -109,6 +107,14 @@ fn reward_op_path(op: &str) -> &'static str {
         "conflictBenefit" => "applyOps: conflictBenefit",
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
         "purgeFactionMark" => "applyOps: purgeFactionMark",
+        "conscriptFirstOwnRace" => "applyOps: conscriptFirstOwnRace",
+        "callVote" => "applyOps: callVote",
+        "stealInitiatorNonInfluenceBenefits" => "applyOps: stealInitiatorNonInfluenceBenefits",
+        "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
+        "discardSupportingFleetLeadersOnePerSeat" => "applyOps: discardSupportingFleetLeadersOnePerSeat",
+        "initiatorPowerBonusRotatingMedia" => "applyOps: initiatorPowerBonusRotatingMedia",
+        "rescueNeutralizedFleetLeader" => "applyOps: rescueNeutralizedFleetLeader",
+        "transferInfluence" => "applyOps: transferInfluence",
         _ => "applyOps: another reward op",
     }
 }
@@ -769,6 +775,24 @@ impl Engine {
                             || kind == "rotateTargetIfReady"
                             || kind == "casualtyAftermath"
                             || kind == "casualtyTreatment"
+                            || kind == "reverseLastGain"
+                            || kind == "tryReverseBuild"
+                            || kind == "scheduleReadyPayment"
+                            || kind == "loseTurnGains"
+                            || kind == "drawPerOwnSupportingCharacters"
+                            || kind == "grantAlternateParticipation"
+                            || kind == "stealInitiatorConflictInfluenceGains"
+                            || kind == "takeOutsideIntoHand"
+                            || kind == "dealSevereDamage"
+                            || kind == "dealSevereDamagePerTargetDoomMarks"
+                            || kind == "dealDamagePerOwnNonNeutralizedInnerCircle"
+                            || kind == "dealDamagePerTargetFactionDoomMarks"
+                            || kind == "damageParticipantFleets"
+                            || kind == "damageInitiatorSupportingCharactersPerFailureMargin"
+                            || kind == "damageParticipantCharactersPerDoomMarks"
+                            || kind == "printedAllAbilitiesPerTargetMarks"
+                            || kind == "combatAftermath"
+                            || kind == "discardTopOfDeck"
                         }),
                     "applyOps: card targets",
                 )?;
@@ -788,6 +812,8 @@ impl Engine {
                         | "scheduleTemporaryInfluence"
                         | "casualtyAftermath"
                         | "casualtyTreatment"
+                        | "scheduleReadyPayment"
+                        | "loseTurnGains"
                 )
             ) {
                 self.check_shadow_war_threshold()?;
@@ -1463,12 +1489,29 @@ impl Engine {
                 };
                 let amount = amount()?;
                 let record = op.get("record").is_some_and(|r| r.as_bool() == Some(true));
-                guard(record, "applyOps: a recorded unrest change")?;
                 for seat in recipients {
                     let before = faction(&self.state, &seat)?.unrest;
                     self.set_unrest(&seat, before as f64 + amount, source_id, actor)?;
                     let after = faction(&self.state, &seat)?.unrest;
+                    let start = self.state.change_log.len();
                     self.record_unrest_change(&seat, after - before)?;
+                    if record {
+                        let changes: Vec<(i64, String)> = self
+                            .state
+                            .change_log
+                            .iter()
+                            .skip(start)
+                            .map(|change| (change.amount, change.id.clone()))
+                            .collect();
+                        for (changed, change_id) in changes {
+                            self.record_benefit(json!({
+                                "kind": "directedChange",
+                                "seatId": actor,
+                                "amount": changed,
+                                "ruleEffectId": change_id,
+                            }))?;
+                        }
+                    }
                 }
                 Ok(())
             }
@@ -1493,7 +1536,13 @@ impl Engine {
                     "sourceInstanceId": source_id,
                 }))
             }
-            other => Err(EngineError::Unsupported(reward_op_path(other))),
+            other => {
+                if self.apply_combat_reward_op(actor, source_id, op, targets)? {
+                    Ok(())
+                } else {
+                    Err(EngineError::Unsupported(reward_op_path(other)))
+                }
+            }
         }
     }
 
@@ -2328,6 +2377,18 @@ impl Engine {
     // ts: Engine.loseRating
     /// The rating lost, for a loss attributed to the rewarding conflict.
     pub(crate) fn lose_rating(&mut self, seat: &str, amount: f64, floor: f64) -> EngineResult<i64> {
+        self.lose_rating_from(seat, amount, floor, None)
+    }
+
+    /// `lose_rating` with TypeScript's `origin`: `Some` names the conflict (or none) in place of
+    /// the rewarding one.
+    pub(crate) fn lose_rating_from(
+        &mut self,
+        seat: &str,
+        amount: f64,
+        floor: f64,
+        origin: Option<Option<String>>,
+    ) -> EngineResult<i64> {
         guard(
             amount > 0.0
                 && self
@@ -2349,7 +2410,8 @@ impl Engine {
         entry.applied_influence -= from_applied;
         entry.influence_rating -= lost;
         reconcile_restricted_influence(entry);
-        let conflict_id = self.context.conflict_reward_context_id.clone();
+        let conflict_id =
+            origin.unwrap_or_else(|| self.context.conflict_reward_context_id.clone());
         if lost > 0 {
             self.queue_influence_loss_guard(seat)?;
         }
