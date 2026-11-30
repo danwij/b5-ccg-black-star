@@ -5007,13 +5007,11 @@
     {
      "op": "patchCard",
      "id": "owner:1377",
-     "set": {
       "merge": {
        "behaviorRefsByRuleset": {
         "published-original-v1": "enhancement.something-in-the-air"
        }
       }
-     }
     },
     {
      "op": "set",
