@@ -1,6 +1,6 @@
 import type { PracticeDeckSummary } from "@b5/protocol";
 import type { OwnerCardFace } from "@b5/card-catalog/face";
-import { deckButton as button, deckField as field, deckGroup as group, deckImage, deckText as text, openDeckDialog } from "./deck-dialog";
+import { deckButton as button, deckFace, deckField as field, deckGroup as group, deckText as text, openDeckDialog, withDeckFace } from "./deck-dialog";
 
 /** The same deck chooser serves practice, private-table seats and new tables. */
 export function requestLobbyFaction(background: HTMLElement, decks: PracticeDeckSummary[], catalog: readonly OwnerCardFace[],
@@ -21,10 +21,10 @@ export function requestLobbyFaction(background: HTMLElement, decks: PracticeDeck
       if (selected && !filtered.includes(selected)) { selected = undefined; detail = false; list = false; }
       page = Math.min(page, Math.max(0, Math.ceil(filtered.length / pageSize) - 1));
       const browse = group("deck-scroll deck-stack",
-        ...filtered.slice(page * pageSize, (page + 1) * pageSize).map(deck => button(`deck:${deck.id}`,
+        ...filtered.slice(page * pageSize, (page + 1) * pageSize).map(deck => withDeckFace(button(`deck:${deck.id}`,
           `${deck.title}\n${deck.opening[0] ?? "Ambassador"} · ${deck.factionLabel ?? deck.race} · ${deck.cardCount} cards${reason(deck) ? ` · ${reason(deck)}` : ""}`,
           () => { selected = deck; detail = true; list = false; draw(); if (dialog.width() < 900) dialog.focus("back-results"); },
-          { selected: selected?.id === deck.id })),
+          { selected: selected?.id === deck.id }), faces.get(deck.ambassadorPrintingId))),
         ...(!filtered.length ? [text(decks.length ? "No decks match. Change the search or faction." : "There are no decks to choose from."),
           ...(decks.length ? [button("clear", "Clear filters", () => { query = ""; race = ""; draw(); dialog.focus("deck-search"); })] : [])] : []),
         ...(filtered.length > pageSize ? [group("deck-row",
@@ -39,16 +39,21 @@ export function requestLobbyFaction(background: HTMLElement, decks: PracticeDeck
       const preview = group("deck-scroll deck-stack", ...(deck ? [
         ...(compact ? [button("back-results", "Back to results", () => { detail = false; list = false; draw(); dialog.focus(`deck:${deck.id}`); })] : []),
         text(deck.title, "h2"), text(`${deck.factionLabel ?? deck.race} · ${deck.cardCount} cards`),
-        ...(face?.imageFile ? [deckImage(`/assets/cards/${encodeURIComponent(face.imageFile)}`, face.name)] : []),
         text(`Starts in play: ${deck.opening[0] ?? "Ambassador"}`),
+        ...(face ? [deckFace(face)] : []),
         text(`Starts in hand: ${deck.opening.slice(1).join(", ")}`),
+        group("deck-row", ...[deck.secondaryAmbassadorPrintingId, ...deck.openingPrintingIds].flatMap(id => {
+          const openingFace = id === undefined ? undefined : faces.get(id);
+          return openingFace ? [deckFace(openingFace)] : [];
+        })),
         ...(deck.contextualCards ?? []).map(rule => text(`Against a ${rule.opponentRace} seat, use ${rule.name}. Otherwise use ${rule.fallbackName}.`)),
         ...(reason(deck) ? [text(reason(deck)!)] : []),
         button("show-list", list ? "Hide full deck" : "Inspect full deck", () => { list = !list; draw(); }),
         ...(!list && deck.description ? [text(deck.description)] : []),
         ...(list ? deck.cards.map(card => {
           const face = faces.get(card.printingId);
-          return text(`${card.count} × ${face?.name ?? "Printing"} · ${face?.edition ?? ""} #${card.printingId}`);
+          return group("deck-face-row", ...(face ? [deckFace(face)] : []),
+            text(`${card.count} × ${face?.name ?? "Printing"} · ${face?.edition ?? ""} #${card.printingId}`));
         }) : []),
       ] : [text("Select a deck to see its opening and full list.")]));
       preview.dataset.scroll = "deck-preview";
