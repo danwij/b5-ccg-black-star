@@ -126,7 +126,7 @@ impl Engine {
     }
 
     // ts: Engine.markRotated, with the rest of Engine.rotateCard
-    fn mark_rotated_for_cost(&mut self, id: &str) -> EngineResult<()> {
+    pub(crate) fn mark_rotated_for_cost(&mut self, id: &str) -> EngineResult<()> {
         let card = self
             .state
             .instances

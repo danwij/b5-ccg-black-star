@@ -91,7 +91,6 @@ pub(crate) const DISCARDED_ENTRY_FIELDS: [&str; 46] = [
 fn reward_op_path(op: &str) -> &'static str {
     match op {
         "continuityCard" => "applyOps: continuityCard",
-        "neutralizeTarget" => "applyOps: neutralizeTarget",
         "protectionExchange" => "applyOps: protectionExchange",
         "conditionAftermath" => "applyOps: conditionAftermath",
         "offerDiscardedConflict" => "applyOps: offerDiscardedConflict",
@@ -113,7 +112,6 @@ fn reward_op_path(op: &str) -> &'static str {
         "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",
         "discardSupportingFleetLeadersOnePerSeat" => "applyOps: discardSupportingFleetLeadersOnePerSeat",
         "initiatorPowerBonusRotatingMedia" => "applyOps: initiatorPowerBonusRotatingMedia",
-        "rescueNeutralizedFleetLeader" => "applyOps: rescueNeutralizedFleetLeader",
         "transferInfluence" => "applyOps: transferInfluence",
         _ => "applyOps: another reward op",
     }
@@ -794,6 +792,12 @@ impl Engine {
                             || kind == "printedAllAbilitiesPerTargetMarks"
                             || kind == "combatAftermath"
                             || kind == "discardTopOfDeck"
+                            || kind == "combatHistoryEvent"
+                            || kind == "neutralizeTarget"
+                            || kind == "neutralizeReversibly"
+                            || kind == "agendaRoundNeutralize"
+                            || kind == "rescueNeutralizedFleetLeader"
+                            || kind == "removeFromGame"
                         }),
                     "applyOps: card targets",
                 )?;
@@ -815,6 +819,8 @@ impl Engine {
                         | "casualtyTreatment"
                         | "scheduleReadyPayment"
                         | "loseTurnGains"
+                        | "neutralizeReversibly"
+                        | "agendaRoundNeutralize"
                 )
             ) {
                 self.check_shadow_war_threshold()?;
@@ -1568,10 +1574,24 @@ impl Engine {
     ) -> EngineResult<()> {
         let Some(target) = targets
             .first()
-            .and_then(|id| self.state.instances.get(id))
+            .filter(|id| self.state.instances.contains_key(*id))
         else {
             return Err(EngineError::Rejected("Choose a fleet to repair.".to_owned()));
         };
+        let base = self.repair_base_military(target)?;
+        let op = serde_json::from_value(json!({
+            "op": "removeDamage",
+            "kind": "normal",
+            "amount": amount * (base / per).floor(),
+            "repair": true,
+        }))
+        .map_err(|error| EngineError::Unrepresentable(format!("a repair op: {error}")))?;
+        self.apply_ops(actor, source_id, &[op], targets)
+    }
+
+    // ts: Engine.repairBaseMilitary
+    pub(crate) fn repair_base_military(&self, id: &str) -> EngineResult<f64> {
+        let target = self.instance(id)?;
         // `restingAbility`: Military with every card ready, no leader and no conflict.
         let mut resting = self.state.clone();
         let characters: Vec<String> = self
@@ -1607,15 +1627,7 @@ impl Engine {
             .instances
             .get(&target.id)
             .ok_or(EngineError::Invariant("a resting card"))?;
-        let base = reader.pre_damage_ability(card, &definition, AbilityName::Military, &[])?;
-        let op = serde_json::from_value(json!({
-            "op": "removeDamage",
-            "kind": "normal",
-            "amount": amount * (base / per).floor(),
-            "repair": true,
-        }))
-        .map_err(|error| EngineError::Unrepresentable(format!("a repair op: {error}")))?;
-        self.apply_ops(actor, source_id, &[op], targets)
+        reader.pre_damage_ability(card, &definition, AbilityName::Military, &[])
     }
 
     // ts: the removeDamage op of Engine.applyApplicableOps

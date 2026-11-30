@@ -38,6 +38,7 @@ pub mod content;
 mod continuity;
 mod conflict_rewards;
 mod conflict_scoring;
+mod combat_events;
 mod conflict_initiation;
 mod continuity_reconcile;
 mod declare_admission;

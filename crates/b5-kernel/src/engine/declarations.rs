@@ -778,6 +778,8 @@ impl Engine {
                     | "event-rotation-cost"
                     | "player-intervention-prevent"
                     | "player-intervention-discard"
+                    | "combat-history-choice"
+                    | "event-mark-cost"
                     | "discard"
                     | "buy"
                     | "forfeit-pick"
@@ -862,6 +864,12 @@ impl Engine {
             }
             Some("player-intervention-discard") => {
                 return self.finish_intervention_discard(&option, pending);
+            }
+            Some("event-mark-cost") => {
+                return self.finish_event_mark_cost(actor, &option, pending);
+            }
+            Some("combat-history-choice") => {
+                return self.finish_combat_history_choice(actor, &option, pending);
             }
             _ => {}
         }

@@ -1234,8 +1234,8 @@ impl Engine {
                 current.fleet_retaliation_done = Some(true);
             }
         }
-        self.attack_check_neutralization(&attack.target)?;
-        self.attack_check_neutralization(&attack.attacker)?;
+        self.check_neutralization(&attack.target)?;
+        self.check_neutralization(&attack.attacker)?;
         let attacker = self.attack_card(&attack.attacker)?;
         let target = self.attack_card(&attack.target)?;
         guard(
@@ -1351,7 +1351,7 @@ impl Engine {
             "anyContingencyMatches: postAttack",
         )?;
         self.state.attack_context = None;
-        self.attack_check_neutralization(&attack.attacker)?;
+        self.check_neutralization(&attack.attacker)?;
         // `promptSquadronTransferIfNeeded`
         if self.state.pending.is_none() {
             for id in [&attack.target, &attack.attacker] {
@@ -2047,7 +2047,7 @@ impl Engine {
             return Ok(());
         }
         let was_neutralized = card.neutralized;
-        self.attack_check_neutralization(&proposal.recipient_id)?;
+        self.check_neutralization(&proposal.recipient_id)?;
         let card = self.attack_card(&proposal.recipient_id)?;
         if was_neutralized || !card.neutralized || proposal.attack != Some(true) {
             return Ok(());
@@ -2218,9 +2218,10 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.checkNeutralization, during an attack
-    fn attack_check_neutralization(&mut self, id: &str) -> EngineResult<()> {
-        let card = self.attack_card(id)?;
+    // ts: Engine.checkNeutralization
+    /// Only positive normal damage can neutralize; a card without it is left alone.
+    pub(crate) fn check_neutralization(&mut self, id: &str) -> EngineResult<()> {
+        let card = self.instance(id)?;
         guard(card.medical_treatment.is_some(), "settleMedicalTreatment")?;
         if card.normal_damage < 1
             || card.ignore_normal_damage_until_eot == Some(true)
@@ -2247,20 +2248,27 @@ impl Engine {
             "checkNeutralization",
         )?;
         let card_type = definition.primary_type;
-        // `neutralizeFleetLeaders` and `applyFleetSevereToLeaders`
-        guard(
-            card_type == CardType::Fleet && !leaders_for_fleet(&self.state, id).is_empty(),
-            "neutralizeFleetLeaders",
-        )?;
         let card = self.attack_card_mut(id)?;
         card.normal_damage = 0;
         card.severe_damage += excess;
-        self.mark_neutralized_by_attack(id)?;
+        self.mark_neutralized(id)?;
         if self.attack_card(id)?.zone == ZoneName::Hand {
             return Ok(());
         }
         let turn = self.state.turn;
         self.attack_card_mut(id)?.neutralized_at_turn = Some(turn);
+        if card_type == CardType::Fleet {
+            self.neutralize_fleet_leaders(id)?;
+            // `applyFleetSevereToLeaders`
+            guard(
+                excess > 0
+                    && !leaders_for_fleet(&self.state, id).is_empty()
+                    && !self
+                        .active_turn_rules(TurnRuleKind::FleetSevereToLeader)
+                        .is_empty(),
+                "applyFleetSevereToLeaders",
+            )?;
+        }
         if card_type == CardType::Location {
             for conflict in &mut self.state.conflicts {
                 if matches!(
@@ -2276,13 +2284,12 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.markNeutralized, during an attack
-    fn mark_neutralized_by_attack(&mut self, id: &str) -> EngineResult<()> {
-        guard(
-            self.context.effect_application.is_some(),
-            "markNeutralized: during an effect",
-        )?;
-        let card = self.attack_card(id)?;
+    // ts: Engine.markNeutralized
+    pub(crate) fn mark_neutralized(&mut self, id: &str) -> EngineResult<()> {
+        if !self.effect_application_allows(id)? {
+            return Ok(());
+        }
+        let card = self.instance(id)?;
         if super::blanking::unstuck_placeholder(Some(card)) || card.neutralized {
             return Ok(());
         }
@@ -2417,10 +2424,12 @@ impl Engine {
             .as_ref()
             .map(|context| context.conflict_id.clone());
         let resolving = self.state.resolving_conflict_id.clone();
+        let current = self.current_resolving()?.map(|c| c.id.clone());
+        let rewarding = self.context.conflict_reward_context_id.clone();
         // A neutralization inside an aftermath play is not recorded for recovery.
         let from_aftermath = self.context.aftermath_play_context_id.is_some();
-        let recovery_type =
-            !from_aftermath && matches!(card_type, CardType::Character | CardType::Fleet);
+        let combatant = matches!(card_type, CardType::Character | CardType::Fleet);
+        let recovery_type = !from_aftermath && combatant;
         let type_value = text(card_type)?;
         for conflict in &mut self.state.conflicts {
             let live = conflict.status == crate::model::ConflictStateStatus::Initiated
@@ -2434,8 +2443,13 @@ impl Engine {
                         && entry.entry_generation.is_none_or(|at| at == generation)
                 })
                 .map(|entry| (entry.role, entry.source_ability));
+            let current_live = conflict.status == crate::model::ConflictStateStatus::Initiated
+                || (conflict.status == crate::model::ConflictStateStatus::Resolved
+                    && current.as_deref() == Some(conflict.id.as_str()));
             if recovery_type
-                && (entry.is_some() || attack_conflict.as_deref() == Some(conflict.id.as_str()))
+                && (entry.is_some()
+                    || rewarding.as_deref() == Some(conflict.id.as_str())
+                    || attack_conflict.as_deref() == Some(conflict.id.as_str()))
                 && live
                 && !conflict
                     .recovery_neutralizations
@@ -2459,7 +2473,7 @@ impl Engine {
             if !from_aftermath
                 && card_type == CardType::Character
                 && let Some((role, source_ability)) = entry
-                && live
+                && current_live
                 && !conflict
                     .casualty_neutralizations
                     .iter()
@@ -2486,7 +2500,7 @@ impl Engine {
                     )?);
             }
         }
-        if recovery_type && in_play {
+        if combatant && in_play {
             let entry = record(
                 "a neutralization",
                 json!({ "id": id, "generation": generation, "seatId": controller, "turn": turn }),
@@ -2505,7 +2519,7 @@ impl Engine {
             for conflict in &mut self.state.conflicts {
                 let live = conflict.status == crate::model::ConflictStateStatus::Initiated
                     || (conflict.status == crate::model::ConflictStateStatus::Resolved
-                        && resolving.as_deref() == Some(conflict.id.as_str()));
+                        && current.as_deref() == Some(conflict.id.as_str()));
                 if live
                     && conflict.commitments.iter().any(|entry| {
                         entry.instance_id == id

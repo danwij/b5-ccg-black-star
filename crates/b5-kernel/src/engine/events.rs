@@ -1156,16 +1156,6 @@ impl Engine {
         Ok(false)
     }
 
-    /// Whether `combatEventAttacks` could name any attack: each kind keeps only completed attacks
-    /// on a fleet of the actor.
-    pub(crate) fn fleet_attack_recorded(&self, actor: &str) -> bool {
-        self.state.attack_history.iter().flatten().any(|attack| {
-            attack.completed
-                && attack.target_seat == actor
-                && attack.target_type.as_deref() == Some("fleet")
-        })
-    }
-
     // ts: Engine.ordinaryEventTargets
     pub(crate) fn ordinary_event_targets(
         &self,
@@ -1671,11 +1661,10 @@ impl Engine {
             }
             return unsupported("eyesConflictLegal");
         }
-        if behavior.combat_history.is_some() {
-            if !self.fleet_attack_recorded(actor) {
-                return Ok(false);
-            }
-            return unsupported("combatEventAttacks");
+        if let Some(kind) = behavior.combat_history
+            && self.combat_event_attacks(actor, kind, None)?.is_empty()
+        {
+            return Ok(false);
         }
         if behavior.ambassador_attack_rebuke.unwrap_or(false) {
             return unsupported("rebukeAttacks");
@@ -1806,11 +1795,10 @@ impl Engine {
                 return Ok(false);
             }
         }
-        if behavior.purge_mark_cost.is_some() {
-            if behavior.purge_source_type.is_some() {
-                return unsupported("eventMarkCostSources");
-            }
-            return unsupported("purgeMarkBlocked");
+        if behavior.purge_mark_cost.is_some()
+            && self.event_mark_cost_sources(actor, behavior)?.is_empty()
+        {
+            return Ok(false);
         }
         if matches!(
             behavior.target,
