@@ -1,0 +1,1445 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-presidency-retrieval.test.ts",
+ "tests": [
+  {
+   "name": "Contest keeps its Conflict-Round holder and recovers the discarded President",
+   "steps": [
+    {
+     "op": "base",
+     "base": "service/owner-275"
+    },
+    {
+     "op": "bind",
+     "as": "narnSeat",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${narnSeat}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.crusadeOrder.seat-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-third",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn",
+       "seat-third"
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "narnAmbassador",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "humanAmbassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:671",
+     "zone": "support",
+     "as": "president",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${president}.attachedTo",
+     "value": "${narnAmbassador}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.retrieval-pause",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "retrieval-pause",
+      "primaryType": "aftermath",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.retrieval-pause",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.services.pause-aftermath"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.retrieval-pause",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-third].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.retrieval-support",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "retrieval-support",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 100
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.retrieval-support",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.retrieval-support",
+     "zone": "support",
+     "as": "support",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${support}:${c}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "actSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${actSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "support:${support}:${c}",
+        "label": "support:${support}:${c}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${support}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].reactionPresidentSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human",
+      "seat-third"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileContinuityCards"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${c}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${humanAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].reactionReadySkips",
+     "contains": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.attachedTo",
+     "equals": "${humanAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.lastEntryMethod",
+     "equals": "putIntoPlay"
+    }
+   ]
+  },
+  {
+   "name": "Contest keeps its Conflict-Round holder and applies the skip without a surviving legal transfer target",
+   "steps": [
+    {
+     "op": "base",
+     "base": "service/owner-275"
+    },
+    {
+     "op": "bind",
+     "as": "narnSeat",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${narnSeat}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.crusadeOrder.seat-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-third",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn",
+       "seat-third"
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "narnAmbassador",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "humanAmbassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:671",
+     "zone": "support",
+     "as": "president",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${president}.attachedTo",
+     "value": "${narnAmbassador}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.retrieval-pause",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "retrieval-pause",
+      "primaryType": "aftermath",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.retrieval-pause",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.services.pause-aftermath"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.retrieval-pause",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-third].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.retrieval-support",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "retrieval-support",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 100
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.retrieval-support",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.retrieval-support",
+     "zone": "support",
+     "as": "support",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${support}:${c}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "actSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${actSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "support:${support}:${c}",
+        "label": "support:${support}:${c}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${support}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].reactionPresidentSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileContinuityCards"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${c}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].reactionReadySkips",
+     "contains": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Contest keeps its Conflict-Round holder and recovers the discarded President after restart",
+   "steps": [
+    {
+     "op": "base",
+     "base": "service/owner-275"
+    },
+    {
+     "op": "bind",
+     "as": "narnSeat",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${narnSeat}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.crusadeOrder.seat-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-third",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn",
+       "seat-third"
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "narnAmbassador",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "humanAmbassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:671",
+     "zone": "support",
+     "as": "president",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${president}.attachedTo",
+     "value": "${narnAmbassador}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.retrieval-pause",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "retrieval-pause",
+      "primaryType": "aftermath",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.retrieval-pause",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.services.pause-aftermath"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.retrieval-pause",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-third].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.retrieval-support",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "retrieval-support",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 100
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.retrieval-support",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.retrieval-support",
+     "zone": "support",
+     "as": "support",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${support}:${c}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "actSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${actSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "support:${support}:${c}",
+        "label": "support:${support}:${c}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${support}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].reactionPresidentSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": [
+      "seat-human",
+      "seat-third"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileContinuityCards"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${c}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${humanAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].reactionReadySkips",
+     "contains": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.attachedTo",
+     "equals": "${humanAmbassador}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.lastEntryMethod",
+     "equals": "putIntoPlay"
+    }
+   ]
+  },
+  {
+   "name": "Contest keeps its Conflict-Round holder and applies the skip without a surviving legal transfer target after restart",
+   "steps": [
+    {
+     "op": "base",
+     "base": "service/owner-275"
+    },
+    {
+     "op": "bind",
+     "as": "narnSeat",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${narnSeat}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].seatId",
+     "value": "seat-third"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[-1].ambassadorInstanceId",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-third",
+     "value": {
+      "autoDeclineOptional": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.crusadeOrder.seat-third",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.actionOrdinal.seat-third",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human",
+       "seat-narn",
+       "seat-third"
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "narnAmbassador",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "humanAmbassador",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:671",
+     "zone": "support",
+     "as": "president",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${president}.attachedTo",
+     "value": "${narnAmbassador}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.retrieval-pause",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "retrieval-pause",
+      "primaryType": "aftermath",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.retrieval-pause",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "fixture.services.pause-aftermath"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.retrieval-pause",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-third].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "c",
+     "path": "state.conflicts[-1].id"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.retrieval-support",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "retrieval-support",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 100
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.retrieval-support",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.retrieval-support",
+     "zone": "support",
+     "as": "support",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${support}:${c}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "actSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${actSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "support:${support}:${c}",
+        "label": "support:${support}:${c}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${support}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].reactionPresidentSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.isa.members",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.isa.exists",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileContinuityCards"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${c}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].reactionReadySkips",
+     "contains": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${president}.zone",
+     "equals": "discard"
+    }
+   ]
+  }
+ ]
+}

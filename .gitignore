@@ -36,3 +36,4 @@ data/computer-players/
 # Generated method packets for the Rust port (tools/kernel-parity/method-packets.mjs).
 tools/kernel-parity/out/
 .b5-cases-verify/
+packages/rules-fixtures/cases/generated/

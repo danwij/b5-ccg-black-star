@@ -1,0 +1,1059 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-tactics-feint.test.ts",
+ "tests": [
+  {
+   "name": "Feint reinitiates the returned physical copy and grants first-support bonus (restart=false)",
+   "steps": [
+    {
+     "op": "base",
+     "base": "service/feint"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.feint-original",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "feint-original",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.feint-original",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.diplomacy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.feint-original",
+     "zone": "hand",
+     "as": "original",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${original}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:735",
+     "zone": "innerCircle",
+     "as": "sheridan",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "invoke",
+     "method": "actionChanceOrdinal",
+     "args": [
+      "seat-human"
+     ],
+     "as": "ordinal"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "act1"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act1}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${subjectId}",
+        "label": "play:${subjectId}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflict}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${original}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${original}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.feintDuties[-1].cardId",
+     "equals": "${original}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${original}.secretKey",
+     "as": "key"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${original}.revealedHandKey",
+     "equals": "${key}"
+    },
+    {
+     "op": "invoke",
+     "method": "feintSheridans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "forced"
+    },
+    {
+     "op": "serial",
+     "as": "act2"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act2}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "pass",
+        "label": "pass"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${sheridan}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "act3"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act3}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "activate:${sheridan}",
+        "label": "activate:${sheridan}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "activate:${sheridan}"
+    },
+    {
+     "op": "bind",
+     "path": "state.feintDuties[-1].conflictId",
+     "as": "dutyConflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${dutyConflict}].cardInstanceId",
+     "equals": "${original}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sheridan}.rotated",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.feint-supporter",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "feint-supporter",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.feint-supporter",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.feint-supporter",
+     "zone": "support",
+     "as": "participant",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards[viewRef=${participant}].abilities.diplomacy",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${participant}:${dutyConflict}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "act4"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act4}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "support:${participant}:${dutyConflict}",
+        "label": "support:${participant}:${dutyConflict}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${participant}:${dutyConflict}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${participant}].abilities.diplomacy",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${participant}].abilities.psi",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${participant}].abilities.military",
+     "equals": 0
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.feint-later-supporter",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "feint-later-supporter",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.feint-later-supporter",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.feint-later-supporter",
+     "zone": "support",
+     "as": "other",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards[viewRef=${other}].abilities.diplomacy",
+     "as": "laterBefore"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${other}:${dutyConflict}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "act5"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act5}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "support:${other}:${dutyConflict}",
+        "label": "support:${other}:${dutyConflict}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${other}:${dutyConflict}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${other}].abilities.diplomacy",
+     "equals": "${laterBefore}"
+    }
+   ]
+  },
+  {
+   "name": "Feint reinitiates the returned physical copy and grants first-support bonus (restart=true)",
+   "steps": [
+    {
+     "op": "base",
+     "base": "service/feint"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.feint-original",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "feint-original",
+      "primaryType": "conflict",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {},
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.feint-original",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.diplomacy"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.feint-original",
+     "zone": "hand",
+     "as": "original",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "delete",
+     "path": "state.reactionPresidentConflictSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "declare"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${original}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].faceDown",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:735",
+     "zone": "innerCircle",
+     "as": "sheridan",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "invoke",
+     "method": "actionChanceOrdinal",
+     "args": [
+      "seat-human"
+     ],
+     "as": "ordinal"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subjectId}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "act6"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act6}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${subjectId}",
+        "label": "play:${subjectId}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play:${subjectId}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${conflict}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${original}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${original}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.feintDuties[-1].cardId",
+     "equals": "${original}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${original}.secretKey",
+     "as": "key"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${original}.revealedHandKey",
+     "equals": "${key}"
+    },
+    {
+     "op": "invoke",
+     "method": "feintSheridans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "forced"
+    },
+    {
+     "op": "serial",
+     "as": "act7"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act7}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "pass",
+        "label": "pass"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${sheridan}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "act8"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act8}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "activate:${sheridan}",
+        "label": "activate:${sheridan}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "activate:${sheridan}"
+    },
+    {
+     "op": "bind",
+     "path": "state.feintDuties[-1].conflictId",
+     "as": "dutyConflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${dutyConflict}].cardInstanceId",
+     "equals": "${original}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sheridan}.rotated",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.feint-supporter",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "feint-supporter",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.feint-supporter",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.feint-supporter",
+     "zone": "support",
+     "as": "participant",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards[viewRef=${participant}].abilities.diplomacy",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${participant}:${dutyConflict}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "act9"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act9}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "support:${participant}:${dutyConflict}",
+        "label": "support:${participant}:${dutyConflict}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${participant}:${dutyConflict}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${participant}].abilities.diplomacy",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${participant}].abilities.psi",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${participant}].abilities.military",
+     "equals": 0
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.feint-later-supporter",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "feint-later-supporter",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.feint-later-supporter",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.feint-later-supporter",
+     "zone": "support",
+     "as": "other",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human.cards[viewRef=${other}].abilities.diplomacy",
+     "as": "laterBefore"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "support:${other}:${dutyConflict}"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "act10"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "service-action-${act10}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "support:${other}:${dutyConflict}",
+        "label": "support:${other}:${dutyConflict}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "support:${other}:${dutyConflict}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${other}].abilities.diplomacy",
+     "equals": "${laterBefore}"
+    }
+   ]
+  }
+ ]
+}

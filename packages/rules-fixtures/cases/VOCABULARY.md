@@ -1,4 +1,4 @@
-# Engine case vocabulary (v0)
+# Engine case vocabulary (v0.1)
 
 Every engine test becomes a JSON case file at `packages/rules-fixtures/cases/<test file name without .test.ts>.json`. A TypeScript harness (`tools/cases/harness.ts`) and a Rust harness (`crates/b5-kernel/tests/cases.rs`) run the same files. Only the ops below exist. **Do not invent ops or fields.** If a test needs something this list cannot express, see "When something is missing".
 
@@ -102,6 +102,7 @@ Arguments of `invoke` and `call`:
 | `{"$path": "<path>"}` | a copy of any path's value (`{"$path": "view.seat-human"}`) |
 | `{"$set": [...]}` | a `Set` |
 | `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`) |
+| `{"$engine": true}` / `{"$catalog": true}` | the engine itself / its catalog Map, for helpers that take them (`capturePublicState(engine, seat, catalog, view)`) |
 
 ### Expectations
 
@@ -118,6 +119,9 @@ Arguments of `invoke` and `call`:
 | `closeTo` (+ `digits`, default 2) | numerically close | `toBeCloseTo` |
 | `matches` (+ `flags`) | the string matches the regex | `toMatch` |
 | `greaterThan` / `lessThan` | numeric comparison | `toBeGreaterThan` |
+| `noKey` | no object at any depth has this key | `expect(JSON.stringify(x).includes('"key":')).toBe(false)` |
+
+Inside the expected value of `partial`, `some` and `none`, a field may be a matcher instead of a value: `{"$includes": "passes"}` (a string containing it) or `{"$matches": "<regex>"}`. For example `events.some(e => e.summary.includes("passes"))` is `{"op": "expect", "path": "state.events", "some": {"summary": {"$includes": "passes"}}}`.
 
 An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `command` with `allowError` followed by an expectation on `result`.
 
@@ -128,6 +132,13 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 3. Write the steps in the original's order: board edits, commands and expectations interleaved as they happen. Expand fixture helpers into the ops they perform (read the helper's code). Use concrete values from `cases:show` where the original searched for them.
 4. One expectation per original assertion, run as many times as the original runs it (loops included). A computed expected value becomes the literal value, or a `${name}` reference to the value it was computed from.
 5. Run `npm run cases:verify -- <test file>` and fix until it passes.
+
+## Common patterns
+
+- **Fabricated Action prompt.** Fixtures such as `chooseAction` create a pending Action decision and then answer it. Write `serial` (the decision ID uses `nextSerial`), `set` `state.pending` to the same object the helper builds, then `choose`.
+- **Computed values.** The vocabulary has no arithmetic or search. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
+- **Assertions inside helpers.** `expect` calls inside fixture helpers count in the original's assertion total. Translate them as expectations at the point the helper runs them, not as notes.
+- **Command results.** Only the last `command` / `choose` result is readable (`result`). Check it right after the step.
 
 ## Gates (`npm run cases:verify`)
 

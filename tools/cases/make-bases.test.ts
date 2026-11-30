@@ -12,6 +12,9 @@ import { CASES_DIR } from "./harness";
 
 it.runIf(process.env.CASES_MAKE_BASES === "1")("writes the base boards", () => {
   const reference = catalogMap();
+  // The Rust harness reads the reference catalog from a file; it is derived data, not committed.
+  mkdirSync(join(CASES_DIR, "generated"), { recursive: true });
+  writeFileSync(join(CASES_DIR, "generated", "catalog.json"), JSON.stringify(Object.fromEntries(reference)));
   for (const [name, build] of Object.entries(BASES)) {
     startCapture();
     const built = build();
