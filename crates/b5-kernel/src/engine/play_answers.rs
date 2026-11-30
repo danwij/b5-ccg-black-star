@@ -9,7 +9,7 @@ use super::{
     play_command::{PlayChoices, StrengthChoice},
 };
 use crate::model::{
-    CardInstance, CardType, ConflictState, ConflictStateStatus, JsRecord, PendingChoice,
+    ActWarOrRamming, CardInstance, CardType, ConflictState, ConflictStateStatus, JsRecord, PendingChoice,
     SupportOrOppose,
 };
 use serde_json::{Map, Value, json};
@@ -32,6 +32,66 @@ impl Engine {
                 .get(id)
                 .is_some_and(|card| Some(card.entry_generation) == recorded.as_i64())
         })
+    }
+
+    // ts: Engine.resolveOptionNative, the `combat-history-choice` flow
+    pub(crate) fn finish_combat_history_choice(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let source = text(&pending.resume, "sourceId");
+        let target = text(&pending.resume, "targetId");
+        let current = |id: &str, recorded: Option<&Value>| {
+            self.state
+                .instances
+                .get(id)
+                .is_some_and(|card| Some(card.entry_generation) == recorded.and_then(Value::as_i64))
+        };
+        if !current(source, pending.resume.get("generation"))
+            || !current(target, pending.resume.get("targetGeneration"))
+            || !self
+                .combat_event_attacks(actor, ActWarOrRamming::Ramming, Some(target))?
+                .iter()
+                .any(|attack| attack.id == option)
+        {
+            return rejected("That historical fleet attack changed.");
+        }
+        self.instance_mut(source)?.selected_attack_id = Some(option.to_owned());
+        self.finish_play(actor, source, Some(target))
+    }
+
+    // ts: Engine.finishSearchOutcome, the `event-mark-cost` flow
+    pub(crate) fn finish_event_mark_cost(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let instance = text(resume, "instanceId");
+        let target = text(resume, "targetId");
+        let changed = |id: &str, recorded: Option<&Value>| {
+            recorded.is_some_and(|recorded| {
+                self.state.instances.get(id).map(|card| card.entry_generation) != recorded.as_i64()
+            })
+        };
+        if changed(instance, resume.get("sourceGeneration"))
+            || changed(target, resume.get("targetGeneration"))
+            || resume.get("entries").is_some_and(|entries| {
+                self.state.instances.get(option).map(|card| card.entry_generation)
+                    != entries.get(option).and_then(Value::as_i64)
+            })
+        {
+            return rejected("That event payment or target entry changed.");
+        }
+        let choices = PlayChoices {
+            mark_source_id: Some(option.to_owned()),
+            ..PlayChoices::default()
+        };
+        let target = (!target.is_empty()).then_some(target);
+        self.finish_play_with(actor, instance, target, &choices)
     }
 
     /// The `playAnswer` probe: a play on a readied copy, then answers to its prompts at option
@@ -60,6 +120,8 @@ impl Engine {
                         | "event-rotation-cost"
                         | "player-intervention-prevent"
                         | "player-intervention-discard"
+                        | "combat-history-choice"
+                        | "event-mark-cost"
                 )
             }) else {
                 break;
@@ -148,6 +210,7 @@ impl Engine {
             rotation_cost_id: rotation.map(str::to_owned),
             variable_amount: Some(amount),
             strength: None,
+            mark_source_id: None,
         };
         let target = (!target.is_empty()).then_some(target);
         self.finish_play_with(actor, instance, target, &choices)
@@ -196,6 +259,7 @@ impl Engine {
             rotation_cost_id: Some(rotation.to_owned()),
             variable_amount: resume.get("variableAmount").and_then(Value::as_f64),
             strength,
+            mark_source_id: None,
         };
         let target = (!target.is_empty()).then_some(target);
         self.finish_play_with(actor, instance, target, &choices)

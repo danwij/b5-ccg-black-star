@@ -446,7 +446,7 @@ const answerPlay = (copy: Engine, actor: string, card: CardInstance, pick: numbe
   readyBoard(copy);
   e.beginPlay!(actor, card.id);
   const answered: string[] = [];
-  const flows = ["target", "event-chosen-influence", "event-strength-choice", "event-rotation-cost", "player-intervention-prevent", "player-intervention-discard"];
+  const flows = ["target", "event-chosen-influence", "event-strength-choice", "event-rotation-cost", "player-intervention-prevent", "player-intervention-discard", "combat-history-choice", "event-mark-cost"];
   for (let step = 0; step < steps; step++) {
     const pending = copy.state.pending as PendingChoice | null;
     const flow = String(pending?.resume.flow);

@@ -66,44 +66,6 @@ impl Engine {
             .is_some_and(|conflict| conflict.late_conflict_kind.is_some()))
     }
 
-    // ts: Engine.checkNeutralization
-    /// Only positive normal damage can neutralize; a card without it is left alone.
-    pub(crate) fn check_neutralization(&mut self, id: &str) -> EngineResult<()> {
-        let card = self
-            .state
-            .instances
-            .get(id)
-            .ok_or_else(|| EngineError::Rejected(format!("Missing instance {id}.")))?;
-        if card.medical_treatment.is_some() {
-            return unsupported("settleMedicalTreatment");
-        }
-        if card.normal_damage < 1 {
-            return Ok(());
-        }
-        if card.ignore_normal_damage_until_eot == Some(true)
-            || self.reader().action_grant_amount(
-                card,
-                crate::model::ActionGrantKind::IgnoreDamage,
-                None,
-            )? > 0
-        {
-            return Ok(());
-        }
-        if card.neutralized
-            || matches!(
-                card.zone,
-                ZoneName::Deck | ZoneName::Hand | ZoneName::Discard
-            )
-        {
-            return Ok(());
-        }
-        let threshold = self.neutralization_threshold(card)?;
-        if (card.normal_damage as f64) < threshold {
-            return Ok(());
-        }
-        unsupported("markNeutralized")
-    }
-
     // ts: Engine.neutralizationThreshold, with calculateNeutralizationThreshold
     pub(crate) fn neutralization_threshold(&self, card: &CardInstance) -> EngineResult<f64> {
         let base = self.def(card)?;

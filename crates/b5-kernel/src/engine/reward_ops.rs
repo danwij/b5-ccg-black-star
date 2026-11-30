@@ -113,10 +113,51 @@ impl Engine {
                 self.printed_abilities_per_marks(source_id, op, targets)?;
             }
             "combatAftermath" => self.apply_combat_aftermath(actor, source_id, op, targets)?,
+            "combatHistoryEvent" => {
+                self.apply_combat_history_event(actor, source_id, op, targets)?;
+            }
+            "declareWarState" => self.declare_war_state(actor, source_id, targets)?,
+            "neutralizeTarget" => self.neutralize_target(targets)?,
+            "neutralizeReversibly" => {
+                for id in targets {
+                    if self.state.instances.get(id).is_some_and(|card| self.in_play(card)) {
+                        self.set_direct_neutralization(actor, source_id, id, true)?;
+                    }
+                }
+            }
+            "agendaRoundNeutralize" => {
+                self.agenda_round_neutralize(actor, source_id, targets)?;
+            }
+            "rescueNeutralizedFleetLeader" => {
+                self.rescue_fleet_leader(actor, source_id, targets)?;
+            }
+            "removeFromGame" => self.remove_from_game(targets)?,
             "discardTopOfDeck" => self.discard_top_of_deck(actor, op)?,
             _ => return Ok(false),
         }
         Ok(true)
+    }
+
+    // ts: the removeFromGame op of Engine.applyApplicableOps, with markConflictIrreversible
+    fn remove_from_game(&mut self, targets: &[String]) -> EngineResult<()> {
+        let Some(card) = targets.first().and_then(|id| self.state.instances.get(id)) else {
+            return rejected("Choose a card to remove from the game.");
+        };
+        let id = card.id.clone();
+        if self.context.aftermath_play_context_id.is_none()
+            && let Some(context) = self.context.conflict_reward_context_id.as_deref()
+            && let Some(conflict) = self
+                .state
+                .conflicts
+                .iter_mut()
+                .find(|conflict| conflict.id == context)
+        {
+            conflict.irreversible_effect_reason =
+                Some("A printed conflict effect removed a card from the game.".to_owned());
+        }
+        self.remove_instance(&id, ZoneName::Removed)?;
+        let name = self.def(self.instance(&id)?)?.name.clone();
+        self.log("public", &format!("{name} is removed from the game."), None)
     }
 
     // ts: Engine.targetSeat
@@ -672,7 +713,6 @@ impl Engine {
     }
 
     // ts: the combatAftermath op
-    /// Interference raises tension, which is not translated.
     fn apply_combat_aftermath(
         &mut self,
         actor: &str,
@@ -696,9 +736,7 @@ impl Engine {
         let initiator = conflict.initiator_seat.clone();
         let seat = self.first_target_seat(targets, actor);
         match kind {
-            "interference" => Err(EngineError::Unsupported(
-                "combatAftermath: interference tension",
-            )),
+            "interference" => self.raise_tension_toward(actor, &seat, 2.0, source_id),
             "guilt" => {
                 let mut neutralized: Vec<(&str, i64)> = Vec::new();
                 for entry in conflict.recovery_neutralizations.iter().flatten() {

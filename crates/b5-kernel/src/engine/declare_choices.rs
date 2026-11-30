@@ -10,7 +10,7 @@ use super::{
 };
 use crate::model::{
     CardInstance, CardType, ConflictBehavior, ConflictBehaviorPairTarget, ContinuityCardPolicy,
-    MarkName, PendingChoice, PublicCardMarks, Relations, ResponseCardPolicy, ZoneName,
+    EventBehavior, MarkName, PendingChoice, PublicCardMarks, Relations, ResponseCardPolicy, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -213,7 +213,7 @@ impl Engine {
     }
 
     // ts: Engine.relationMatchesPair
-    fn relation_matches_pair(
+    pub(crate) fn relation_matches_pair(
         &self,
         relation: &Relations,
         pair: [&str; 2],
@@ -459,6 +459,49 @@ impl Engine {
             return Err(EngineError::Unsupported("purgeableMarkTotal: a marked card"));
         }
         Ok(self.reader().character_mark_count(card, mark)?.max(0.0))
+    }
+
+    // ts: Engine.eventMarkCostSources, with purgePaymentHolders and purgePaymentAvailable
+    /// The cards the actor may purge an event's mark cost from.
+    pub(crate) fn event_mark_cost_sources(
+        &self,
+        actor: &str,
+        event: &EventBehavior,
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let Some(mark) = event.purge_mark_cost else {
+            return Ok(Vec::new());
+        };
+        if self.purge_mark_blocked(mark)? {
+            return Ok(Vec::new());
+        }
+        self.fate_awaits_guard()?;
+        let mut holders = Vec::new();
+        let mut total = 0.0;
+        for card in controlled(&self.state.instances, actor) {
+            if !self.in_play(card) {
+                continue;
+            }
+            let kind = self.def(card)?.primary_type;
+            if !matches!(
+                kind,
+                CardType::Character | CardType::Fleet | CardType::Location
+            ) {
+                continue;
+            }
+            let marks = self.simple_purgeable_total(card, mark)?;
+            let wanted = match event.purge_source_type {
+                Some(only) => kind == only,
+                None => true,
+            };
+            if marks > 0.0 && wanted {
+                total += marks;
+                holders.push(card);
+            }
+        }
+        if total < 1.0 {
+            holders.clear();
+        }
+        Ok(holders)
     }
 
     // ts: Engine.motivePayments

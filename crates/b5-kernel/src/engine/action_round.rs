@@ -19,7 +19,7 @@ fn unsupported<T>(path: &'static str) -> EngineResult<T> {
 
 impl Engine {
     /// Whether any in-play card's behavior satisfies `test`.
-    fn any_in_play_behavior(
+    pub(crate) fn any_in_play_behavior(
         &self,
         test: impl Fn(&crate::model::Behavior) -> bool,
     ) -> EngineResult<bool> {

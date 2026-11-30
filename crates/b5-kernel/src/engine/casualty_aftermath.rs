@@ -823,8 +823,7 @@ impl Engine {
     }
 
     // ts: Engine.setDirectNeutralization
-    /// Neutralizing a card needs `markNeutralized` outside an attack, which is not translated.
-    fn set_direct_neutralization(
+    pub(crate) fn set_direct_neutralization(
         &mut self,
         actor: &str,
         source_id: &str,
@@ -840,13 +839,15 @@ impl Engine {
             return Ok(());
         }
         if neutralized {
-            return Err(EngineError::Unsupported("markNeutralized"));
-        }
-        let target = self.instance_mut(target_id)?;
-        target.neutralized = false;
-        target.face_down = false;
-        if target.medical_treatment.is_some() {
-            self.check_neutralization(target_id)?;
+            let op: EffectOp = literal(json!({ "op": "neutralizeTarget" }))?;
+            self.apply_ops(actor, source_id, &[op], &[target_id.to_owned()])?;
+        } else {
+            let target = self.instance_mut(target_id)?;
+            target.neutralized = false;
+            target.face_down = false;
+            if target.medical_treatment.is_some() {
+                self.check_neutralization(target_id)?;
+            }
         }
         let target = self.instance(target_id)?;
         let mut record = json!({

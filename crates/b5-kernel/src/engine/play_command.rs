@@ -12,7 +12,7 @@ use super::{
     stat_reads::leaders_for_fleet,
 };
 use crate::model::{
-    OperationKind, ShadowOrVorlon,
+    ActWarOrRamming, OperationKind, ShadowOrVorlon,
     AbilityName, ApplicationPaymentRefund, CardInstance, CardType, ConflictStateStatus,
     ContinuityCardPolicy, EffectOp, EventApplicationContext, EventBehavior,
     EventBehaviorChooseInfluence, EventBehaviorDamageEvent, EventBehaviorTarget, EventPlayRecord,
@@ -28,10 +28,6 @@ fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
     } else {
         Ok(())
     }
-}
-
-fn unsupported<T>(path: &'static str) -> EngineResult<T> {
-    Err(EngineError::Unsupported(path))
 }
 
 fn rejected<T>(message: impl Into<String>) -> EngineResult<T> {
@@ -50,6 +46,7 @@ pub(crate) struct PlayChoices {
     pub(crate) rotation_cost_id: Option<String>,
     pub(crate) variable_amount: Option<f64>,
     pub(crate) strength: Option<StrengthChoice>,
+    pub(crate) mark_source_id: Option<String>,
 }
 
 /// What `finishPlay` settled before the payment.
@@ -788,12 +785,13 @@ impl Engine {
         guard(set(event.require_war_or_shadow_military), "eyesConflictLegal")?;
         guard(event.select_own_fleets_up_to.is_some(), "finishPlay: fleet selection")?;
         guard(set(event.after_attack_participation), "afterAttackChoices")?;
-        if event.combat_history.is_some() {
-            if !self.fleet_attack_recorded(actor) {
-                return rejected("No matching fleet attack remains.");
-            }
-            return unsupported("combatEventAttacks");
+        if let Some(kind) = event.combat_history
+            && self.prompt_combat_history(actor, card_id, kind, target_id)?
+        {
+            return Ok(None);
         }
+        let card = self.instance(card_id)?;
+        let target = target_id.and_then(|id| self.state.instances.get(id));
         guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
         let influence = self.event_influence_cost(actor, card, target_id)?;
         let reversal = is_reversal(event);
@@ -863,7 +861,17 @@ impl Engine {
         )?;
         guard(set(event.choose_participant_role), "finishPlay: a participant role")?;
         guard(event.participation_event.is_some(), "finishPlay: a participation event")?;
-        guard(event.purge_mark_cost.is_some(), "eventMarkCostSources")?;
+        if let Some(mark) = event.purge_mark_cost {
+            // The answer to another cost prompt does not carry the mark source.
+            guard(
+                event.conflict_strength.is_some() || event_rotates(event),
+                "finishPlay: a mark cost beside another choice",
+            )?;
+            if self.prompt_event_mark_cost(actor, card_id, event, mark, target_id, choices)? {
+                return Ok(None);
+            }
+        }
+        let target = target_id.and_then(|id| self.state.instances.get(id));
         let listed = |engine: &Self, kind: &str| -> EngineResult<bool> {
             Ok(engine
                 .targets_for(actor, kind)?
@@ -1500,11 +1508,12 @@ impl Engine {
             set(event.target_own_participant_fleet) || set(event.target_leaderless_opposing_fleet),
             "eventAdditionalTargetLegal: a participant fleet",
         )?;
-        if event.combat_history.is_some() {
-            if !self.fleet_attack_recorded(actor) {
-                return Ok(false);
-            }
-            return unsupported("combatEventAttacks");
+        if let Some(kind) = event.combat_history
+            && self
+                .combat_event_attacks(actor, kind, Some(&target.id))?
+                .is_empty()
+        {
+            return Ok(false);
         }
         guard(set(event.ambassador_attack_rebuke), "rebukeAttacks")?;
         guard(set(event.move_attached_enhancement), "enhancementMoveHosts")?;
@@ -1725,6 +1734,134 @@ impl Engine {
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    /// The combat history clause of `finishPlay`: a ramming with several attacks to answer asks
+    /// which, and returns true.
+    fn prompt_combat_history(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        kind: ActWarOrRamming,
+        target_id: Option<&str>,
+    ) -> EngineResult<bool> {
+        let records = self.combat_event_attacks(actor, kind, target_id)?;
+        if records.is_empty() {
+            return rejected("No matching fleet attack remains.");
+        }
+        if kind != ActWarOrRamming::Ramming {
+            return Ok(false);
+        }
+        let card = self.instance(card_id)?;
+        let selected = card.selected_attack_id.as_deref().filter(|id| !id.is_empty());
+        if let Some(selected) = selected {
+            if !records.iter().any(|attack| attack.id == selected) {
+                return rejected("That fleet attack is no longer eligible.");
+            }
+            return Ok(false);
+        }
+        if let [only] = records.as_slice() {
+            let only = only.id.clone();
+            self.instance_mut(card_id)?.selected_attack_id = Some(only);
+            return Ok(false);
+        }
+        let mut options = Vec::new();
+        for attack in &records {
+            let name = &self.def(self.instance(&attack.attacker_id)?)?.name;
+            let damage = js::number_to_string(self.repair_base_military(&attack.target_id)?);
+            options.push(json!({ "id": attack.id, "label": format!("{name}: {damage} damage") }));
+        }
+        let public = format!("{} is choosing an attacker to ram.", self.name(actor));
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose the fleet attack to ram in response to.",
+            "publicPrompt": public,
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("combat-history-choice"));
+        resume.insert("sourceId".to_owned(), Value::from(card_id));
+        resume.insert(
+            "generation".to_owned(),
+            Value::from(self.instance(card_id)?.entry_generation),
+        );
+        resume.insert(
+            "targetId".to_owned(),
+            target_id.map_or(Value::Null, Value::from),
+        );
+        if let Some(target) = target_id.and_then(|id| self.state.instances.get(id)) {
+            resume.insert(
+                "targetGeneration".to_owned(),
+                Value::from(target.entry_generation),
+            );
+        }
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
+    }
+
+    /// The mark cost of `finishPlay`: without a source it asks for one and returns true.
+    fn prompt_event_mark_cost(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        event: &EventBehavior,
+        mark: MarkName,
+        target_id: Option<&str>,
+        choices: &PlayChoices,
+    ) -> EngineResult<bool> {
+        let sources = self.event_mark_cost_sources(actor, event)?;
+        if let Some(chosen) = choices.mark_source_id.as_deref().filter(|id| !id.is_empty()) {
+            if !sources.iter().any(|card| card.id == chosen) {
+                return rejected("Choose a legal mark source.");
+            }
+            return Ok(false);
+        }
+        let mut options = Vec::new();
+        let mut entries = Map::new();
+        for card in &sources {
+            options.push(json!({ "id": card.id, "label": self.def(card)?.name }));
+            entries.insert(card.id.clone(), Value::from(card.entry_generation));
+        }
+        let mark = wire(mark)?;
+        let public = format!("{} is choosing a mark to purge.", self.name(actor));
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "event-mark-cost",
+            "optional": false,
+            "visibility": "public",
+            "prompt": format!("Choose a card to purge a {mark} mark from."),
+            "publicPrompt": public,
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("event-mark-cost"));
+        resume.insert("instanceId".to_owned(), Value::from(card_id));
+        resume.insert(
+            "targetId".to_owned(),
+            Value::from(target_id.unwrap_or_default()),
+        );
+        resume.insert(
+            "sourceGeneration".to_owned(),
+            Value::from(self.instance(card_id)?.entry_generation),
+        );
+        if let Some(target) = target_id.and_then(|id| self.state.instances.get(id)) {
+            resume.insert(
+                "targetGeneration".to_owned(),
+                Value::from(target.entry_generation),
+            );
+        }
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(true)
     }
 
     // ts: Engine.finishPlay
@@ -2100,6 +2237,19 @@ impl Engine {
                 "effectTurn": self.state.turn,
             }))?;
         }
+        // ts: Engine.payPurgeCost, of one mark from the chosen source
+        if let (Some(mark), Some(source)) = (event.purge_mark_cost, choices.mark_source_id.as_ref())
+        {
+            if !self
+                .event_mark_cost_sources(actor, event)?
+                .iter()
+                .any(|card| card.id == *source)
+            {
+                return rejected("Choose a current legal mark payment.");
+            }
+            let op = json!({ "op": "purgeMark", "mark": mark, "amount": 1, "exactQuantity": true });
+            self.purge_mark(card_id, &op, std::slice::from_ref(source))?;
+        }
         let variable = choices.variable_amount;
         if let (Some(spec), Some(strength)) = (event.conflict_strength.as_ref(), strength) {
             let card = self.instance(card_id)?;
@@ -2139,7 +2289,7 @@ impl Engine {
     }
 
     // ts: Engine.applyDamageEvent
-    /// Junk Food on a Human, Chosen Ones and the tactical nuke are not translated.
+    /// Junk Food on a Pak'ma'ra is not translated.
     fn apply_damage_event(
         &mut self,
         actor: &str,
@@ -2183,7 +2333,15 @@ impl Engine {
                 1.0
             }
             EventBehaviorDamageEvent::ChosenOnes => {
-                return unsupported("setDirectNeutralization");
+                let payer = payer.ok_or(EngineError::Unsupported("applyDamageEvent: no payer"))?;
+                self.set_direct_neutralization(actor, card_id, payer, true)?;
+                let removal = if self.loyal_to(self.instance(target)?, Some("Neutral"))? {
+                    "removeFromGame"
+                } else {
+                    "discardEnhancementReversibly"
+                };
+                let op = literal(json!({ "op": removal }))?;
+                return self.apply_ops(actor, card_id, &[op], std::slice::from_ref(target));
             }
             EventBehaviorDamageEvent::TacticalNuke => {
                 let seat = faction(&self.state, actor)?;
