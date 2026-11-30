@@ -51,7 +51,11 @@
     "benchmark:computer:profiles": "tsx tools/import/src/compare-computer-profiles.ts",
     "tune:computer": "tsx tools/import/src/tune-computer-weights.ts",
     "test:batch": "node tools/testing/run-validation.mjs batch",
-    "test:validate": "node tools/testing/run-validation.mjs full"
+    "test:validate": "node tools/testing/run-validation.mjs full",
+    "cases": "vitest run --config tools/cases/vitest.config.ts tools/cases/cases.test.ts",
+    "cases:verify": "node tools/cases/verify.mjs",
+    "cases:bases": "node tools/cases/verify.mjs --bases",
+    "cases:show": "node tools/cases/verify.mjs --show"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",

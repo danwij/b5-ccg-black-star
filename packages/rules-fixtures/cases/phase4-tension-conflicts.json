@@ -1,0 +1,1637 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-tension-conflicts.test.ts",
+ "tests": [
+  {
+   "name": "tension conflicts > raises both tensions and discards the outpost, but reaching 5 does not start a war",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:107",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.attack-outpost"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:260",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.condemn-deportations"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1170",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.punitive-sanctions"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 4
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Border Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "kind": "war"
+     }
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "tension conflicts > enters war only when a tension was already 5, and an empty discard reverses that",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:107",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.attack-outpost"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:260",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.condemn-deportations"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1170",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.punitive-sanctions"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 2
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Forward Outpost",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "loc-target:${location}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${declared}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.event.discard-empty-conflict",
+     "from": "fixture.event.gain-one",
+     "set": {
+      "printingIds": [
+       "fixture.event.discard-empty-conflict"
+      ],
+      "name": "Discard Empty Conflict",
+      "identityKey": "fixture.event.discard-empty-conflict",
+      "printedCost": 2,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.this-was-a-mistake"
+      },
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.discard-empty-conflict",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "serial",
+     "as": "wave"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "wave-action-${wave}",
+      "chooserSeat": "seat-human",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "play:${event}",
+        "label": "play:${event}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "kind": "war"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "canceled"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "bind",
+     "as": "play",
+     "path": "state.eventPlays[sourceInstanceId=${event}].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${play}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "kind": "war",
+      "parties": [
+       "seat-human",
+       "seat-narn"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].status",
+     "equals": "initiated"
+    }
+   ]
+  },
+  {
+   "name": "tension conflicts > rejects a homeworld and a faction below tension 3",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:107",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.attack-outpost"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:260",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.condemn-deportations"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1170",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.punitive-sanctions"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-27.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-29.zone",
+     "value": "discard"
+    },
+    {
+     "op": "serial",
+     "as": "homeworldSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${homeworldSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${homeworldSerial}"
+      ],
+      "name": "Narn Homeworld",
+      "identityKey": "tension-location-${homeworldSerial}",
+      "boldTraits": [
+       "Homeworld."
+      ],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${homeworldSerial}",
+     "zone": "support",
+     "as": "homeworld"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${homeworld}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${homeworld}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${homeworld}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${homeworld}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:107",
+     "zone": "hand",
+     "as": "first"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${first}"
+     ],
+     "throws": "no legal location"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1170",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${second}"
+     ],
+     "throws": "no legal faction"
+    }
+   ]
+  },
+  {
+   "name": "tension conflicts > losses one influence only when a race was already at tension 5",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "capped"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:107",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.attack-outpost"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:260",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.condemn-deportations"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1170",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.punitive-sanctions"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:260",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 11
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "rising"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:107",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.attack-outpost"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:260",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.condemn-deportations"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1170",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.punitive-sanctions"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:260",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${second}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${second}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${second}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${second}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${second}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${second}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "tension conflicts > damages fleets and locations once per Free Trade state and needs a margin of 5 to cost influence",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:107",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.attack-outpost"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:260",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.condemn-deportations"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1170",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.punitive-sanctions"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "grounded"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${grounded}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${grounded}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${grounded}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${grounded}.neutralized",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "locationSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "tension-location-${locationSerial}",
+     "from": "fixture.human.outpost",
+     "set": {
+      "printingIds": [
+       "tension-location-${locationSerial}"
+      ],
+      "name": "Trade Port",
+      "identityKey": "tension-location-${locationSerial}",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "tension-location-${locationSerial}",
+     "zone": "support",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${location}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.${location}.printedDelta",
+     "value": {
+      "military": 12
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.relations",
+     "value": [
+      {
+       "id": "trade-a",
+       "kind": "free-trade",
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "duringCivilWar": false,
+       "civilWarRacesAtCreation": [],
+       "treaty": {
+        "id": "treaty-one",
+        "races": [
+         "Human",
+         "Narn"
+        ],
+        "partners": [
+         "seat-human",
+         "seat-narn"
+        ],
+        "sourceId": "trade"
+       }
+      },
+      {
+       "id": "trade-b",
+       "kind": "free-trade",
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "duringCivilWar": false,
+       "civilWarRacesAtCreation": [],
+       "treaty": {
+        "id": "treaty-one",
+        "races": [
+         "Human",
+         "Narn"
+        ],
+        "partners": [
+         "seat-human",
+         "seat-narn"
+        ],
+        "sourceId": "trade"
+       }
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1170",
+     "zone": "hand",
+     "as": "declared"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${declared}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${declared}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].initiationAutomaticSupport",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${declared}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${declared}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${grounded}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 12
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "wide"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:107",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.attack-outpost"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:260",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.condemn-deportations"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1170",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "conflict.punitive-sanctions"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 12
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.cruiser",
+     "zone": "support",
+     "as": "secondFleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${secondFleet}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${secondFleet}.neutralized",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${secondFleet}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1170",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "resolveDeclare",
+     "args": [
+      "seat-human",
+      "declare:${second}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${second}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${second}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${second}].initiationAutomaticSupport",
+     "value": 6
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${second}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${second}]"
+      }
+     ],
+     "flags": {
+      "bypassDamageProtection": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${secondFleet}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 11
+    }
+   ]
+  }
+ ]
+}

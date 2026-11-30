@@ -1,0 +1,104 @@
+// Runs engine case files on the TypeScript engine. Default: every file in
+// packages/rules-fixtures/cases, one vitest test per case test, one assertion per expectation.
+// With CASES_GATES=<case file>, CASES_ORIGINAL=<capture of the original test> and CASES_REPORT,
+// it runs the four gates for that file instead (tools/cases/verify.mjs drives this).
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { Comparison } from "../kernel-parity/shadow-compare";
+import { registerEngine, renameIds, startCapture, stopCapture, type Capture } from "./capture";
+import { CASES_DIR, expectationCount, mutated, readCase, runTest, type CaseTest } from "./harness";
+
+const gates = process.env.CASES_GATES;
+
+if (!gates) {
+  for (const file of readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort()) {
+    const cases = readCase(join(CASES_DIR, file));
+    describe(file, () => {
+      for (const test of cases.tests) it(test.name, () => {
+        const run = runTest(test);
+        for (const outcome of run.expectations) expect(outcome.detail, `step ${outcome.step}`).toBeUndefined();
+        expect(run.error, "a step failed").toBeUndefined();
+      });
+    });
+  }
+} else {
+  it(`gates for ${gates}`, () => {
+    const cases = readCase(gates);
+    const originals = new Map(readFileSync(process.env.CASES_ORIGINAL ?? "", "utf8").split("\n").filter(Boolean)
+      .map(line => JSON.parse(line) as Capture & { name: string; assertions: number }).map(entry => [entry.name, entry]));
+    const comparison = new Comparison();
+    const report: Record<string, unknown>[] = [];
+    const named = new Set(cases.tests.map(test => test.name));
+    for (const name of originals.keys()) {
+      if (!named.has(name) && !cases.outOfScope?.some(entry => entry.name === name)) report.push({ name, gate: "coverage", ok: false, detail: "original test has no case and is not listed out of scope" });
+    }
+    for (const test of cases.tests) report.push(...gatesFor(test, originals.get(test.name), comparison));
+    writeFileSync(process.env.CASES_REPORT ?? "cases-report.json", JSON.stringify(report, null, 1));
+  }, 600_000);
+}
+
+function gatesFor(test: CaseTest, original: (Capture & { assertions: number }) | undefined, comparison: Comparison) {
+  const out: Record<string, unknown>[] = [];
+  const add = (gate: string, ok: boolean, detail?: string) => out.push({ name: test.name, gate, ok, ...(detail ? { detail } : {}) });
+  // Gate 1: it runs.
+  startCapture();
+  const run = runTest(test, registerEngine);
+  const capture = stopCapture();
+  const failed = run.expectations.filter(outcome => !outcome.ok);
+  add("1-runs", !run.error && !failed.length, run.error ? `step ${run.error.step} (${run.error.op}): ${run.error.message}` : failed.map(outcome => `step ${outcome.step}: ${outcome.detail}`).join("; ") || undefined);
+  // Gate 2: the same commands and states as the original test.
+  if (!original) add("2-same", false, "no capture of the original test with this name");
+  else add("2-same", ...sameRun(original, capture, comparison));
+  // Gate 3: every expectation fails when its expected value changes.
+  const total = expectationCount(test);
+  const survivors: number[] = [];
+  for (let n = 0; n < total; n += 1) {
+    const result = runTest(mutated(test, n));
+    if (!result.error && result.expectations.every(outcome => outcome.ok)) survivors.push(n);
+  }
+  add("3-can-fail", survivors.length === 0, survivors.length ? `expectations ${survivors.join(", ")} still pass when changed` : undefined);
+  // Gate 4: no assertion dropped. Notes may account for assertions that need no translation.
+  const noted = (test.notes ?? []).length;
+  if (original) add("4-complete", total + noted >= original.assertions, `case ${total} expectations + ${noted} notes, original ${original.assertions} assertions`);
+  return out;
+}
+
+function sameRun(full: Capture, raw: Capture, comparison: Comparison): [boolean, string?] {
+  // Commands a base stands for (its fixture setup) are left out of the original, per engine, and
+  // named `#base-<n>` as in the base file. The rest are named by their order in each run.
+  const seen = new Map<number, number>();
+  const names = new Map<string, string>();
+  const kept = full.commands.filter(entry => {
+    const count = (seen.get(entry.engine) ?? 0) + 1;
+    seen.set(entry.engine, count);
+    if (count > (raw.skips[entry.engine] ?? 0)) return true;
+    names.set(entry.id, `#base-${count - 1}`);
+    return false;
+  });
+  kept.forEach((entry, index) => names.set(entry.id, `#cmd-${index}`));
+  const rename = (capture: Capture, commands: Capture["commands"], map: Map<string, string>): Capture => ({
+    ...capture,
+    commands: commands.map(entry => ({ ...entry, result: renameIds(entry.result, map), state: renameIds(entry.state, map) })),
+    finals: capture.finals.map(text => renameIds(text, map)),
+  });
+  const original = rename(full, kept, names);
+  const actual = rename(raw, raw.commands, new Map(raw.commands.map((entry, index) => [entry.id, `#cmd-${index}`])));
+  const length = Math.max(original.commands.length, actual.commands.length);
+  for (let index = 0; index < length; index += 1) {
+    const left = original.commands[index], right = actual.commands[index];
+    if (!left || !right) return [false, `command ${index}: original has ${original.commands.length} commands, case ${actual.commands.length}`];
+    const head = (entry: typeof left) => JSON.stringify([entry.engine, entry.actor, entry.kind, entry.args, entry.ok, entry.error ?? null]);
+    if (head(left) !== head(right)) return [false, `command ${index}: original ${head(left).slice(0, 300)}, case ${head(right).slice(0, 300)}`];
+    const result = comparison.first("result", JSON.parse(left.result), JSON.parse(right.result));
+    if (result) return [false, `command ${index} (${left.kind}) result differs at ${result.path}: ${result.detail}`];
+    const state = comparison.first("state", JSON.parse(left.state), JSON.parse(right.state));
+    if (state) return [false, `command ${index} (${left.kind}) after-state differs at ${state.path}: ${state.detail}`];
+  }
+  if (original.finals.length !== actual.finals.length) return [false, `original ended with ${original.finals.length} engines, case ${actual.finals.length}`];
+  for (const [index, final] of original.finals.entries()) {
+    const state = comparison.first("state", JSON.parse(final), JSON.parse(actual.finals[index]));
+    if (state) return [false, `engine ${index} final state differs at ${state.path}: ${state.detail}`];
+  }
+  return [true];
+}

@@ -1,0 +1,149 @@
+# Engine case vocabulary (v0)
+
+Every engine test becomes a JSON case file at `packages/rules-fixtures/cases/<test file name without .test.ts>.json`. A TypeScript harness (`tools/cases/harness.ts`) and a Rust harness (`crates/b5-kernel/tests/cases.rs`) run the same files. Only the ops below exist. **Do not invent ops or fields.** If a test needs something this list cannot express, see "When something is missing".
+
+## File
+
+```json
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/<file>.test.ts",
+  "tests": [ { "name": "<describe> > <it>", "steps": [ ... ], "notes": [ "..." ] } ],
+  "outOfScope": [ { "name": "<describe> > <it>", "reason": "..." } ]
+}
+```
+
+- `name` is vitest's full test name: describe blocks and the `it` title joined by ` > `, exactly as `npm run cases:show` prints it. Tests generated in a loop (`for (const restart of [false, true]) it(...)`) are separate entries, one per generated name.
+- `outOfScope` lists original tests that are not engine tests (for example a test of package selection or card coverage that never builds an engine), with the reason. Use it only for that.
+- `notes` explains an original assertion that has no expectation of its own, one note per assertion. Gate 4 counts notes as assertions, so each note must say which assertion and why.
+
+## References
+
+- `"as": "x"` on a step binds a name. `${x}` inside any string is replaced by the bound value. A string that is exactly `"${x}"` takes the value itself (number, object, array). `${x.a[0].b}` reads into the value.
+- Base boards also bind names (see `base`).
+
+## Paths
+
+Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` arguments.
+
+| Form | Meaning |
+|---|---|
+| `state.a.b` | the match state (`engine.state`) |
+| `result.ok` | the last `command` / `choose` result |
+| `view.<seat>.hand` | `engine.project(<seat>)`; `view.spectator` for a non-seat |
+| `catalog.<card id>.printedCost` | a card definition |
+| `$x.a` | a bound value |
+| `x[3]`, `x[-1]` | array index, `-1` is the last |
+| `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
+
+`${x}` may appear inside a path segment (`state.instances.${card}.zone`, `state.conflicts[cardInstanceId=${card}]`). Maps and Sets read as objects and arrays.
+
+## Ops
+
+### Boards and engines
+
+| Op | Fields | Does |
+|---|---|---|
+| `base` | `base`, `as?` | Starts an engine from `cases/bases/<base>.json` and makes it current. Binds the base's names. `as` names the engine (default `main`). |
+| `use` | `engine` | Makes a named engine current. |
+| `restart` | `as?` | A new engine from a JSON copy of the current one's snapshot, sharing its catalog (as `restart()` / `serviceRestart()` in the fixtures). It becomes current. |
+| `save` / `restore` | `name` | `engine.snapshot()` / `engine.restore()`. |
+
+Bases (only the vocabulary owner adds one, in `tools/cases/bases.ts`):
+
+| Base | Fixture | Binds |
+|---|---|---|
+| `new/human-narn` | `newEngine()` | — |
+| `action/human-narn` | `startAction()` | — |
+| `action/human-narn-spend-three` | `startAction({ humanThird: "fixture.event.spend-three" })` | — |
+| `phase3/human-home-narn-league` | `newPhase3Engine` with Human as Home Faction, Narn, League | — |
+| `psi-deck-opening/forward`, `/reverse` | the Psi Corps / Human Diplomacy saved decks, engine constructed only | `deck0`, `deck1` (resolved DeckLists) |
+| `service/feint` | `feintSetup()` | the fixture's fields: `seat`, `other`, `subject`, `subjectId`, `host`, … (strings as is; instances by `id`; factions by `seatId`) |
+| `service/owner-275` | `serviceSetup("owner:275")` | as above |
+| `monitored/owner-240`, `/owner-1128` | `monitoredSetup(id, paymentsCopySetup(id))` | as above |
+
+Open a base file to see its exact bindings and state.
+
+### Commands
+
+| Op | Fields | Does |
+|---|---|---|
+| `command` | `actor`, `kind`, `args?`, `allowError?` | `engine.apply` with a fresh command ID and the current version. Fails the test if rejected, unless `allowError: true` (then check `result`). |
+| `choose` | `option` or `options`, `actor?`, `allowError?` | `submitChoice` on the pending decision. With `actor`, fails if someone else is choosing (as `play()`). |
+
+### Board edits
+
+| Op | Fields | Does |
+|---|---|---|
+| `set` | `path`, `value` | Assigns. |
+| `merge` | `path`, `value` | `Object.assign` into the object at `path`. |
+| `push` | `path`, `value` | Appends; an array `value` appends each element. |
+| `delete` | `path` | Removes a key or array element. |
+| `serial` | `as` | Binds `state.nextSerial` and increments it (fixtures that name things `x-${engine.state.nextSerial++}`). |
+| `inject` | `seat`, `definition`, `zone?`, `set?`, `as?` | `injectCard(engine, seat, catalog.get(definition), zone ?? "support")`, then `Object.assign(card, set)`. Binds the instance ID. |
+| `find` | `definition`, `seat?`, `zone?`, `index?`, `as` | Binds the ID of the `index`-th (default 0) instance like `cards(state, seat, definition, zone)`. |
+| `bind` | `path`, `as` | Binds a copy of the value at `path`. |
+| `defineCard` | `id`, `from?`, `set` | `catalog.set(id, { ...catalog.get(from), ...set, id })`. |
+| `patchCard` | `id`, `set?`, `merge?` | Replaces fields of a definition; `merge` merges one level into object fields (`coverageByRuleset`, `behaviorRefsByRuleset`). |
+
+### Engine internals and helper functions
+
+| Op | Fields | Does |
+|---|---|---|
+| `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, and counts as an expectation. |
+| `call` | `function`, `args?`, `as` | Calls a function exported by `@b5/engine-kernel` and binds its result. |
+
+Arguments of `invoke` and `call`:
+
+| Form | Passes |
+|---|---|
+| plain JSON (with `${x}`) | as written |
+| `{"$ref": "<path>"}` | the live object at a state path, for methods that change their argument (`scoreConflict(conflict)`) |
+| `{"$path": "<path>"}` | a copy of any path's value (`{"$path": "view.seat-human"}`) |
+| `{"$set": [...]}` | a `Set` |
+| `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`) |
+
+### Expectations
+
+`{"op": "expect", "path": "...", <one kind>}`; optional `default` is the value checked when the path holds nothing (the original's `?? value`).
+
+| Kind | Passes when | Typical original |
+|---|---|---|
+| `equals` | deep-equal (undefined fields ignored) | `toBe`, `toEqual`, `toStrictEqual` |
+| `partial` | every given key matches, recursively | `toMatchObject` |
+| `contains` | a string contains it, or an array has an equal element | `toContain`, `toContainEqual` |
+| `length` | `.length` equals | `toHaveLength` |
+| `some` / `none` | an / no array element matches (partially) | `.some(...)).toBe(true/false)` |
+| `absent` / `defined` | `undefined` / not `undefined` or `null` | `toBeUndefined`, `toBeDefined` |
+| `closeTo` (+ `digits`, default 2) | numerically close | `toBeCloseTo` |
+| `matches` (+ `flags`) | the string matches the regex | `toMatch` |
+| `greaterThan` / `lessThan` | numeric comparison | `toBeGreaterThan` |
+
+An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `command` with `allowError` followed by an expectation on `result`.
+
+## Translating
+
+1. Run `npm run cases:show -- <test file>`. It lists each test's full name, assertion count, engines and the exact commands it applied, in order. Fixture loops (`settle`, `answerUntil`, "choose until …") become those concrete commands.
+2. Pick the base that matches the test's setup fixture. Commands of the base's own fixture are already applied, so the test's steps start after them.
+3. Write the steps in the original's order: board edits, commands and expectations interleaved as they happen. Expand fixture helpers into the ops they perform (read the helper's code). Use concrete values from `cases:show` where the original searched for them.
+4. One expectation per original assertion, run as many times as the original runs it (loops included). A computed expected value becomes the literal value, or a `${name}` reference to the value it was computed from.
+5. Run `npm run cases:verify -- <test file>` and fix until it passes.
+
+## Gates (`npm run cases:verify`)
+
+1. **runs**: every step succeeds and every expectation holds.
+2. **same**: the case applies the same commands, with the same results and after-states, and leaves every engine in the same final state as the original test. A failure names the first command or engine and the first differing path.
+3. **can-fail**: each expectation fails when its expected value is changed.
+4. **complete**: expectations plus notes are at least the original's runtime assertion count.
+
+Never weaken an expectation, drop one, or add a note to get past a gate.
+
+## When something is missing
+
+If a test needs an op, a base, a path form or an argument form that is not listed, do not work around it. Append to `packages/rules-fixtures/cases/requests.md`:
+
+```
+- <test file> :: <test name>: needs <what>, because <the helper or assertion>. Proposed: <shape>.
+```
+
+Then translate the rest of the file, leave that test out of `tests`, and report the file as `needs-primitive`.

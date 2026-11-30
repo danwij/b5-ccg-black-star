@@ -1,0 +1,360 @@
+// TypeScript harness for engine case files (docs/conformance-cases-plan.md). Runs one case test's
+// steps against the TypeScript engine and reports each expectation. The vocabulary is defined in
+// packages/rules-fixtures/cases/VOCABULARY.md; every op here must be listed there.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { catalogMap } from "@b5/card-catalog";
+import * as kernel from "@b5/engine-kernel";
+import { Engine, type CardInstance } from "@b5/engine-kernel";
+import type { CardDefinition, CommandResult, ZoneName } from "@b5/rules-api";
+import { injectCard } from "../../packages/rules-fixtures/src/card-matrix/inject";
+
+export const CASES_DIR = fileURLToPath(new URL("../../packages/rules-fixtures/cases/", import.meta.url));
+
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+export type Step = { op: string; [key: string]: Json };
+export type CaseTest = { name: string; steps: Step[]; notes?: string[] };
+export type CaseFile = { schema: string; source: string; tests: CaseTest[]; outOfScope?: Array<{ name: string; reason: string }> };
+export type Base = {
+  name: string; skipCommands: number; bindings: Record<string, unknown>;
+  catalogPatches: Record<string, CardDefinition | null>; state: kernel.MatchState;
+};
+
+export type Outcome = { step: number; op: string; ok: boolean; detail?: string };
+export type RunResult = { expectations: Outcome[]; error?: { step: number; op: string; message: string } };
+
+export const readCase = (file: string): CaseFile => JSON.parse(readFileSync(file, "utf8")) as CaseFile;
+const bases = new Map<string, Base>();
+export const readBase = (name: string): Base => {
+  let base = bases.get(name);
+  if (!base) bases.set(name, (base = JSON.parse(readFileSync(join(CASES_DIR, "bases", `${name}.json`), "utf8")) as Base));
+  return base;
+};
+
+/** Paths: `state.a.b`, `x[3]`, `x[-1]`, `x[key=value]` (first element whose key equals value), roots
+ * `state`, `result` (last command result), `view.<seat>` (engine.project(seat)), `catalog.<id>`, `$name`. */
+const segments = (path: string): string[] => {
+  const out: string[] = [];
+  for (const match of path.matchAll(/([^.[\]]+)|\[([^\]]*)\]/g)) out.push(match[1] !== undefined ? match[1] : `[${match[2]}]`);
+  return out;
+};
+const plain = (value: unknown): unknown => {
+  if (value instanceof Map) return Object.fromEntries([...value].map(([key, entry]) => [key, plain(entry)]));
+  if (value instanceof Set) return [...value].map(plain);
+  return value;
+};
+const descend = (value: unknown, segment: string): unknown => {
+  value = plain(value);
+  if (value === null || value === undefined) return undefined;
+  if (segment.startsWith("[")) {
+    const inner = segment.slice(1, -1);
+    if (!Array.isArray(value)) return undefined;
+    if (/^-?\d+$/.test(inner)) return value.at(Number(inner));
+    const [key, ...rest] = inner.split("=");
+    const wanted = rest.join("=");
+    return value.find(item => item && typeof item === "object" && String((item as Record<string, unknown>)[key]) === wanted);
+  }
+  return (value as Record<string, unknown>)[segment];
+};
+
+class Run {
+  engine!: Engine;
+  engines = new Map<string, Engine>();
+  bindings = new Map<string, unknown>();
+  saved = new Map<string, kernel.MatchState>();
+  result: CommandResult | undefined;
+  commandSerial = 0;
+
+  /** Split first, then fill `${name}` references in each segment, so values with dots stay one key. */
+  segments(path: string): string[] {
+    return segments(path).map(segment => segment.replace(/\$\{([^}]+)\}/g, (_, name: string) => String(this.value(`$${name}`))));
+  }
+
+  value(path: string): unknown {
+    const [root, ...rest] = /^\$[^.[]+$/.test(path) ? [path] : this.segments(path);
+    let value: unknown;
+    if (root === "state") value = this.engine.state;
+    else if (root === "result") value = this.result;
+    else if (root === "view") { value = this.engine.project(rest.shift() ?? ""); }
+    else if (root === "catalog") { value = this.catalog().get(rest.shift() ?? ""); }
+    else if (root.startsWith("$")) {
+      if (!this.bindings.has(root.slice(1))) throw new Error(`unbound name ${root}`);
+      value = this.bindings.get(root.slice(1));
+    } else throw new Error(`unknown path root ${root}`);
+    for (const segment of rest) value = descend(value, segment);
+    return plain(value);
+  }
+
+  /** `${name}` and `${name.path}` inside strings; a string that is only a reference keeps the value's type. */
+  substitute(value: Json): unknown {
+    if (typeof value === "string") {
+      const whole = /^\$\{([^}]+)\}$/.exec(value);
+      if (whole) return this.value(`$${whole[1]}`);
+      return value.replace(/\$\{([^}]+)\}/g, (_, name: string) => String(this.value(`$${name}`)));
+    }
+    if (Array.isArray(value)) return value.map(item => this.substitute(item));
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, this.substitute(item)]));
+    return value;
+  }
+
+  /**
+   * An argument for `invoke` or `call`: `{"$ref": path}` the live object at a state path (for methods
+   * that change their argument), `{"$path": path}` a copy of any path's value, `{"$set": [...]}` a Set,
+   * `{"$invoke": {"method", "args"}}` the live result of an engine method; anything else as written.
+   */
+  argument(arg: Json): unknown {
+    if (arg && typeof arg === "object" && !Array.isArray(arg)) {
+      if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
+      if (typeof arg.$path === "string") return structuredClone(this.value(arg.$path));
+      if (Array.isArray(arg.$set)) return new Set(this.substitute(arg.$set) as unknown[]);
+      if (arg.$invoke && typeof arg.$invoke === "object" && !Array.isArray(arg.$invoke)) {
+        const { method, args } = arg.$invoke as { method: string; args?: Json[] };
+        const engine = this.engine as unknown as Record<string, (...a: unknown[]) => unknown>;
+        if (typeof engine[method] !== "function") throw new Error(`no engine method ${method}`);
+        return engine[method].apply(this.engine, (args ?? []).map(item => this.argument(item)));
+      }
+    }
+    return this.substitute(arg);
+  }
+
+  catalog(): Map<string, CardDefinition> {
+    return (this.engine as unknown as { deps: { catalog: Map<string, CardDefinition> } }).deps.catalog;
+  }
+
+  parentOf(path: string): { parent: Record<string, unknown> | unknown[]; key: string | number } {
+    const all = this.segments(path);
+    const last = all.pop() ?? "";
+    const parent = this.rawValue(all) as Record<string, unknown> | unknown[];
+    if (!parent || typeof parent !== "object") throw new Error(`no object at ${all.join(".")}`);
+    if (last.startsWith("[")) {
+      const inner = last.slice(1, -1);
+      if (!Array.isArray(parent) || !/^-?\d+$/.test(inner)) throw new Error(`cannot assign ${last}`);
+      const index = Number(inner);
+      return { parent, key: index < 0 ? parent.length + index : index };
+    }
+    return { parent, key: last };
+  }
+
+  /** Like value() but without converting Maps, for writes. Only `state`, `catalog` and `$` roots. */
+  rawValue(all: string[]): unknown {
+    const [root, ...rest] = all;
+    let value: unknown = root === "state" ? this.engine.state : root === "catalog" ? undefined : root?.startsWith("$") ? this.bindings.get(root.slice(1)) : undefined;
+    if (root === "catalog") value = this.catalog().get(rest.shift() ?? "");
+    if (value === undefined) throw new Error(`cannot write under ${root}`);
+    for (const segment of rest) value = descend(value, segment);
+    return value;
+  }
+
+  command(actor: string, kind: string, args: Record<string, unknown>): CommandResult {
+    this.commandSerial += 1;
+    return this.engine.apply(actor, {
+      matchId: this.engine.state.matchId, commandId: `case-${this.commandSerial}`,
+      expectedVersion: this.engine.state.version, kind, args,
+    });
+  }
+}
+
+const fail = (message: string): never => { throw new Error(message); };
+const str = (value: unknown, name: string): string => typeof value === "string" ? value : fail(`${name} must be a string`);
+
+function newEngineFromBase(run: Run, name: string): Engine {
+  const base = readBase(name);
+  const catalog = catalogMap();
+  for (const [id, definition] of Object.entries(base.catalogPatches)) {
+    if (definition === null) catalog.delete(id); else catalog.set(id, structuredClone(definition));
+  }
+  const state = structuredClone(base.state);
+  const engine = new Engine(state.matchId, state.manifest, [], 1, { catalog }, state);
+  if (JSON.stringify(engine.state) !== JSON.stringify(base.state)) fail(`base ${name}: loading changed the state; regenerate the base`);
+  for (const [key, value] of Object.entries(base.bindings)) run.bindings.set(key, structuredClone(value));
+  return engine;
+}
+
+const deepEqual = (left: unknown, right: unknown): boolean => JSON.stringify(sorted(left)) === JSON.stringify(sorted(right));
+const sorted = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined).sort(([a], [b]) => a.localeCompare(b)).map(([key, item]) => [key, sorted(item)]));
+  return value;
+};
+/** toMatchObject: every key of `expected` matches, recursively; arrays element by element. */
+const partial = (actual: unknown, expected: unknown): boolean => {
+  if (Array.isArray(expected)) return Array.isArray(actual) && actual.length === expected.length && expected.every((item, index) => partial(actual[index], item));
+  if (expected && typeof expected === "object") return !!actual && typeof actual === "object" && Object.entries(expected).every(([key, item]) => partial((actual as Record<string, unknown>)[key], item));
+  return deepEqual(actual, expected);
+};
+const show = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 200);
+
+/** The expectation kinds of an `expect` step, in the order checked. Exactly one per step. */
+export const EXPECTATION_KINDS = ["equals", "partial", "contains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan"] as const;
+
+function check(run: Run, step: Step): string | undefined {
+  // `default`: the value to check when the path holds nothing (the original's `?? value`).
+  const found = run.value(str(step.path, "path"));
+  const actual = found === undefined && "default" in step ? step.default : found;
+  const kinds = EXPECTATION_KINDS.filter(kind => kind in step);
+  if (kinds.length !== 1) return `expect needs exactly one of ${EXPECTATION_KINDS.join(", ")}`;
+  const kind = kinds[0];
+  const expected = run.substitute(step[kind]);
+  const got = `got ${show(actual)}`;
+  switch (kind) {
+    case "equals": return deepEqual(actual, expected) ? undefined : `expected ${show(expected)}, ${got}`;
+    case "partial": return partial(actual, expected) ? undefined : `expected to match ${show(expected)}, ${got}`;
+    case "contains":
+      if (typeof actual === "string") return actual.includes(String(expected)) ? undefined : `expected to contain ${show(expected)}, ${got}`;
+      return Array.isArray(actual) && actual.some(item => deepEqual(item, expected)) ? undefined : `expected to contain ${show(expected)}, ${got}`;
+    case "length": return (actual as { length?: unknown })?.length === expected ? undefined : `expected length ${show(expected)}, ${got}`;
+    case "some": return Array.isArray(actual) && actual.some(item => partial(item, expected)) ? undefined : `expected an element matching ${show(expected)}, ${got}`;
+    case "none": return Array.isArray(actual) && !actual.some(item => partial(item, expected)) ? undefined : `expected no element matching ${show(expected)}, ${got}`;
+    case "absent": return actual === undefined || (expected === "null-or-missing" && actual === null) ? undefined : `expected absent, ${got}`;
+    case "defined": return actual !== undefined && actual !== null ? undefined : `expected a value, ${got}`;
+    case "closeTo": {
+      const digits = typeof step.digits === "number" ? step.digits : 2;
+      return typeof actual === "number" && Math.abs(actual - Number(expected)) < 10 ** -digits / 2 ? undefined : `expected ${show(expected)} to ${digits} digits, ${got}`;
+    }
+    case "matches": return typeof actual === "string" && new RegExp(String(expected), String(step.flags ?? "")).test(actual) ? undefined : `expected to match /${String(expected)}/, ${got}`;
+    case "greaterThan": return typeof actual === "number" && actual > Number(expected) ? undefined : `expected > ${show(expected)}, ${got}`;
+    case "lessThan": return typeof actual === "number" && actual < Number(expected) ? undefined : `expected < ${show(expected)}, ${got}`;
+  }
+}
+
+/** Run one test. A failed expectation is reported and the run continues; a failed step stops it. */
+export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number) => void): RunResult {
+  const run = new Run();
+  const expectations: Outcome[] = [];
+  const setEngine = (engine: Engine, name = "main", skip = 0) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip); };
+  for (const [index, step] of test.steps.entries()) {
+    try {
+      const at = (key: string) => run.substitute(step[key] ?? null);
+      switch (step.op) {
+        case "base": setEngine(newEngineFromBase(run, str(step.base, "base")), typeof step.as === "string" ? step.as : "main", readBase(str(step.base, "base")).skipCommands); break;
+        case "use": { const engine = run.engines.get(str(step.engine, "engine")); if (!engine) fail(`no engine ${String(step.engine)}`); run.engine = engine!; break; }
+        case "restart": {
+          const snapshot = JSON.parse(JSON.stringify(run.engine.snapshot())) as kernel.MatchState;
+          const deps = (run.engine as unknown as { deps: ConstructorParameters<typeof Engine>[4] }).deps;
+          setEngine(new Engine(snapshot.matchId, snapshot.manifest, [], 1, deps, snapshot), typeof step.as === "string" ? step.as : "main");
+          break;
+        }
+        case "command": {
+          run.result = run.command(str(at("actor"), "actor"), str(step.kind, "kind"), (at("args") ?? {}) as Record<string, unknown>);
+          if (!run.result.ok && !step.allowError) fail(`command ${String(step.kind)} failed: ${run.result.error?.message}`);
+          break;
+        }
+        case "choose": {
+          const pending = run.engine.state.pending;
+          if (!pending) fail("choose: nothing pending");
+          const actor = step.actor === undefined ? pending!.chooserSeat : str(at("actor"), "actor");
+          if (pending!.chooserSeat !== actor) fail(`choose: expected ${actor} to choose, pending ${pending!.chooserSeat}`);
+          const options = step.options !== undefined ? at("options") as string[] : [str(at("option"), "option")];
+          run.result = run.command(actor, "submitChoice", { decisionId: pending!.decisionId, optionIds: options });
+          if (!run.result.ok && !step.allowError) fail(`choose ${options.join(",")} failed: ${run.result.error?.message}`);
+          break;
+        }
+        case "set": { const { parent, key } = run.parentOf(str(step.path, "path")); (parent as Record<string | number, unknown>)[key] = at("value"); break; }
+        case "merge": Object.assign(run.rawValue(run.segments(str(step.path, "path"))) as object, at("value")); break;
+        case "push": { const target = run.rawValue(run.segments(str(step.path, "path"))); if (!Array.isArray(target)) fail("push: not an array"); target.push(...(Array.isArray(step.value) ? at("value") as unknown[] : [at("value")])); break; }
+        case "delete": { const { parent, key } = run.parentOf(str(step.path, "path")); if (Array.isArray(parent)) parent.splice(Number(key), 1); else delete (parent as Record<string, unknown>)[key]; break; }
+        case "defineCard": {
+          const from = step.from === undefined ? undefined : run.catalog().get(str(at("from"), "from"));
+          if (step.from !== undefined && !from) fail(`defineCard: no card ${String(step.from)}`);
+          const id = str(at("id"), "id");
+          run.catalog().set(id, { ...(from ?? {}), ...(at("set") as object ?? {}), id } as CardDefinition);
+          break;
+        }
+        case "patchCard": {
+          const id = str(at("id"), "id");
+          const card = run.catalog().get(id);
+          if (!card) fail(`patchCard: no card ${id}`);
+          const merged: Record<string, unknown> = { ...card!, ...((at("set") ?? {}) as object) };
+          for (const [key, value] of Object.entries((at("merge") ?? {}) as Record<string, unknown>)) merged[key] = { ...(merged[key] as object), ...(value as object) };
+          run.catalog().set(id, merged as unknown as CardDefinition);
+          break;
+        }
+        case "inject": {
+          const definition = run.catalog().get(str(at("definition"), "definition"));
+          if (!definition) fail(`inject: no card ${String(step.definition)}`);
+          const card: CardInstance = injectCard(run.engine, str(at("seat"), "seat"), definition!, (at("zone") ?? "support") as ZoneName);
+          if (step.set !== undefined) Object.assign(card, at("set"));
+          if (typeof step.as === "string") run.bindings.set(step.as, card.id);
+          break;
+        }
+        case "serial": run.bindings.set(str(step.as, "as"), run.engine.state.nextSerial++); break;
+        case "find": {
+          const seat = step.seat === undefined ? undefined : str(at("seat"), "seat");
+          const zone = step.zone === undefined ? undefined : str(at("zone"), "zone");
+          const definition = str(at("definition"), "definition");
+          const found = Object.values(run.engine.state.instances).filter(card => (!seat || card.ownerSeat === seat) && card.definitionId === definition && (!zone || card.zone === zone));
+          const card = found[typeof step.index === "number" ? step.index : 0];
+          if (!card) fail(`find: no ${definition} for ${seat ?? "any seat"} in ${zone ?? "any zone"}`);
+          run.bindings.set(str(step.as, "as"), card!.id);
+          break;
+        }
+        case "bind": run.bindings.set(str(step.as, "as"), structuredClone(run.value(str(step.path, "path")))); break;
+        case "invoke": {
+          const engine = run.engine as unknown as Record<string, unknown>;
+          const method = str(step.method, "method");
+          if (typeof engine[method] !== "function") fail(`invoke: no engine method ${method}`);
+          const flags = (at("flags") ?? {}) as Record<string, unknown>;
+          const previous = Object.fromEntries(Object.keys(flags).map(key => [key, engine[key]]));
+          Object.assign(engine, flags);
+          try {
+            const args = ((step.args ?? []) as Json[]).map(arg => run.argument(arg));
+            const value = (engine[method] as (...args: unknown[]) => unknown).apply(run.engine, args);
+            if (step.throws !== undefined) {
+              expectations.push({ step: index, op: "invoke", ok: false, detail: `expected ${method} to throw /${String(step.throws)}/, it returned` });
+            } else if (typeof step.as === "string") run.bindings.set(step.as, structuredClone(plain(value)));
+          } catch (error) {
+            if (step.throws === undefined) throw error;
+            const message = error instanceof Error ? error.message : String(error);
+            const ok = new RegExp(String(at("throws")), "i").test(message);
+            expectations.push({ step: index, op: "invoke", ok, detail: ok ? undefined : `expected /${String(step.throws)}/, threw ${message}` });
+          } finally { Object.assign(engine, previous); }
+          break;
+        }
+        case "call": {
+          const name = str(step.function, "function");
+          const fn = (kernel as unknown as Record<string, unknown>)[name];
+          if (typeof fn !== "function") fail(`call: @b5/engine-kernel exports no function ${name}`);
+          const args = ((step.args ?? []) as Json[]).map(arg => run.argument(arg));
+          run.bindings.set(str(step.as, "as"), structuredClone(plain((fn as (...a: unknown[]) => unknown)(...args))));
+          break;
+        }
+        case "save": run.saved.set(str(step.name, "name"), run.engine.snapshot()); break;
+        case "restore": { const saved = run.saved.get(str(step.name, "name")); if (!saved) fail(`restore: nothing saved as ${String(step.name)}`); run.engine.restore(saved!); break; }
+        case "expect": { const detail = check(run, step); expectations.push({ step: index, op: "expect", ok: !detail, detail }); break; }
+        default: fail(`unknown op ${step.op}`);
+      }
+    } catch (error) {
+      return { expectations, error: { step: index, op: step.op, message: error instanceof Error ? error.message : String(error) } };
+    }
+  }
+  return { expectations };
+}
+
+/** Gate 3: a copy of the test with expectation `n` (counting expect steps and invoke `throws`) changed so it must fail. */
+export function mutated(test: CaseTest, n: number): CaseTest {
+  const copy = structuredClone(test);
+  let seen = -1;
+  for (const step of copy.steps) {
+    if (step.op === "invoke" && step.throws !== undefined && ++seen === n) { step.throws = "^\u0000never$"; return copy; }
+    if (step.op !== "expect" || ++seen !== n) continue;
+    const kind = EXPECTATION_KINDS.find(entry => entry in step)!;
+    const value = step[kind];
+    if (kind === "none") { delete step.none; step.some = value; }
+    else if (kind === "some") { delete step.some; step.none = value; }
+    else if (kind === "absent") { delete step.absent; step.defined = true; }
+    else if (kind === "defined") { delete step.defined; step.absent = true; }
+    else if (kind === "matches") step.matches = "^\u0000never$";
+    else if (typeof value === "number") step[kind] = kind === "closeTo" ? value + 1 : kind === "greaterThan" ? 1e15 : kind === "lessThan" ? -1e15 : value + 1;
+    else if (typeof value === "boolean") step[kind] = !value;
+    else if (typeof value === "string") step[kind] = kind === "contains" ? "\u0000never" : `${value}\u0000`;
+    else if (value === null) step[kind] = "\u0000never";
+    else if (Array.isArray(value)) step[kind] = [...value, "\u0000never"];
+    else step[kind] = { ...(value as object), "\u0000never": true };
+    return copy;
+  }
+  throw new Error(`no expectation ${n}`);
+}
+
+export const expectationCount = (test: CaseTest): number =>
+  test.steps.filter(step => step.op === "expect" || (step.op === "invoke" && step.throws !== undefined)).length;
