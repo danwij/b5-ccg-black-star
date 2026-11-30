@@ -192,7 +192,7 @@ impl Engine {
         if !self.can_heal(card)? || unstuck_placeholder(Some(card)) || card.controller_seat != actor
         {
             guard(
-                !self.foreign_character_frames().is_empty(),
+                self.foreign_seat_frame(),
                 "heal: a foreign action",
             )?;
             return rejected("That healing is not legal.");

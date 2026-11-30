@@ -1,5 +1,5 @@
 //! Which cards a ready character or fleet may attack outside a conflict:
-//! `outsideAttackTargets` without a special attack (gameplay spine, milestone 15). Foreign actors,
+//! `outsideAttackTargets` without a special attack (gameplay spine, milestone 15). Foreign payers,
 //! retaliation grants, Mindwalker retaliations and the protections `attack.rs` leaves out are
 //! reported as untranslated. Special attacks are the caller's guard.
 
@@ -34,17 +34,12 @@ impl Engine {
         {
             return Ok(Vec::new());
         }
-        let frames = self.foreign_character_frames().iter().any(|frame| {
-            frame.target_id == attacker.id && frame.target_generation == attacker.entry_generation
-        });
-        if frames {
-            return unsupported("attackTargets: a foreign actor");
-        }
+        let acting = self.character_action_seat(attacker)?;
         let mut targets = Vec::new();
         for target in self.state.instances.values() {
             if !self.in_play(target)
                 || target.neutralized
-                || (target.controller_seat == attacker.controller_seat
+                || (target.controller_seat == acting
                     && target.uncontrolled_global != Some(true))
                 || self.cannot_be_attacked(target, attacker, None)?
                 || !self.passes_attack_restrictions(attacker, target, None)?

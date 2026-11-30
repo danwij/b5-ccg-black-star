@@ -20,7 +20,7 @@ use super::{
 use crate::model::{
     AbilityName, AttackDamageBatch, AttackDamageStage, CardInstance, CardType, CommitmentRole,
     EnhancementBehaviorFleetPolicy,
-    ContinuityCardPolicy, NativeCharacterActionKind, OngoingCardPolicy,
+    ContinuityCardPolicy, ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
     TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
 };
 use serde::de::DeserializeOwned;
@@ -759,7 +759,7 @@ impl Engine {
     }
 
     // ts: latestCardAction (action-lifetime.ts)
-    fn latest_card_action(&self, id: &str, generation: i64) -> Option<&crate::model::CardActionRecord> {
+    pub(crate) fn latest_card_action(&self, id: &str, generation: i64) -> Option<&crate::model::CardActionRecord> {
         self.state
             .source_actions
             .iter()
@@ -2568,10 +2568,15 @@ impl Engine {
                 "The Messiah Effect requires the target character's action type and conflict.",
             );
         }
-        guard(
-            !self.foreign_character_frames().is_empty(),
-            "withNativeCharacterActor: a foreign action",
-        )?;
+        let foreign = self
+            .foreign_character_frames()
+            .iter()
+            .find(|frame| {
+                frame.target_id == performer.id
+                    && frame.target_generation == performer.generation
+                    && frame.action_faction == performer.actor
+            })
+            .map(|frame| (frame.id.clone(), frame.kind));
         let key = match &performer.payment_key {
             Some(key) => key.clone(),
             None => {
@@ -2642,6 +2647,22 @@ impl Engine {
                 )
             });
         if let Some((action_id, key, rotation)) = performed {
+            if let Some((frame_id, kind)) = foreign {
+                // A frame the action already ended is gone, so its record no longer matters.
+                let mut frame = self.state.foreign_character_action.as_mut();
+                while let Some(held) = frame {
+                    if held.id == frame_id {
+                        guard(
+                            kind == ForeignCharacterActionKind::Puppeteer
+                                && held.committed_action_id.as_deref() != Some(action_id.as_str()),
+                            "withNativeCharacterActor: a Puppeteer receipt",
+                        )?;
+                        held.committed_action_id = Some(action_id.clone());
+                        break;
+                    }
+                    frame = held.parent.as_deref_mut();
+                }
+            }
             let turn = self.state.turn;
             let existing = self
                 .state

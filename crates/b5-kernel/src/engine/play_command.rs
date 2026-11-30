@@ -1971,10 +1971,13 @@ impl Engine {
             event.require_tension_toward_target.is_some() && target_id.is_some(),
             "eventTensionTargetLegal",
         )?;
-        guard(
-            set(event.require_influence_above_shadow_vorlon),
-            "playShadowInfluence",
-        )?;
+        if set(event.require_influence_above_shadow_vorlon) {
+            let card = self.instance(card_id)?;
+            let floor = self.play_shadow_influence(card)? + self.play_vorlon_influence(card)?;
+            if faction(&self.state, actor)?.influence_rating as f64 <= floor {
+                return rejected("Your influence must exceed combined Shadow and Vorlon influence.");
+            }
+        }
         if let Some(need) = event.require_faction_marks.as_ref()
             && !self.entry_mark_requirement_met(actor, need, None)?
         {

@@ -814,6 +814,7 @@ impl Engine {
                     | "location-draw-keep"
                     | "location-damage-restore"
                     | "activated-conflict-strength"
+                    | "foreign-character-action"
             )
         ) {
             return unsupported(match flow {
@@ -823,10 +824,19 @@ impl Engine {
                 _ => "resolveOptionNative: an untranslated flow",
             });
         }
-        // `if (pending.resume.foreignChoiceActor) actor = String(...)`: any truthy value.
-        if super::zones::js_truthy(pending.resume.get("foreignChoiceActor")) {
-            return unsupported("resolveOptionNative: a foreign choice actor");
+        if flow == Some("foreign-character-action") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_foreign_character_action(actor, pending, option);
         }
+        // `if (pending.resume.foreignChoiceActor) actor = String(...)`: only a string is written.
+        let foreign = pending.resume.get("foreignChoiceActor");
+        let actor = match foreign.and_then(Value::as_str).filter(|seat| !seat.is_empty()) {
+            Some(seat) => seat,
+            None if super::zones::js_truthy(foreign) => {
+                return unsupported("resolveOptionNative: a foreign choice actor");
+            }
+            None => actor,
+        };
         self.target_consent_guard(actor, pending, option_ids)?;
         if flow == Some("crusade-pile") {
             return self.finish_crusade_pile(actor, &pending.resume, option_ids);

@@ -66,16 +66,10 @@ impl Engine {
     ) -> EngineResult<Vec<&CardInstance>> {
         // ts: Engine.characterActionSeat
         let treaty = self.defense_treaty_authority(rotation_payer, attacker)?;
-        guard(
-            self.foreign_character_frames().iter().any(|frame| {
-                frame.target_id == attacker.id && frame.target_generation == attacker.entry_generation
-            }),
-            "attackTargets: a foreign actor",
-        )?;
         let acting = if treaty {
             rotation_payer
         } else {
-            attacker.controller_seat.as_str()
+            self.character_action_seat(attacker)?
         };
         if !on_table(attacker)
             || self.character_action_rotated(attacker)?

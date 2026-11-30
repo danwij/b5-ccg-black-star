@@ -137,6 +137,21 @@ impl Engine {
             }
             return self.begin_play(actor, id);
         }
+        if option.starts_with("foreign-character:") {
+            self.next_action_duties_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected(
+                    "That canceled action cannot be repeated this turn.".to_owned(),
+                ));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected(
+                    "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
+                ));
+            }
+            return self.start_foreign_character_action(actor, option);
+        }
         if let Some(id) = option.strip_prefix("activate:") {
             self.next_action_duties_guard(actor)?;
             self.participation_bans_guard(actor)?;
@@ -304,12 +319,23 @@ impl Engine {
         Ok(())
     }
 
+    /// The director, when `actor` is performing the current frame's selected action.
+    fn foreign_director(&self, actor: &str) -> Option<String> {
+        self.state
+            .foreign_character_action
+            .as_ref()
+            .filter(|frame| {
+                js::truthy_str(frame.selected_option.as_deref())
+                    && frame.action_faction == actor
+            })
+            .map(|frame| frame.director.clone())
+    }
+
     // ts: Engine.noteChance
     pub(crate) fn note_chance(&mut self, actor: &str, substantive: bool) -> EngineResult<()> {
-        guard(
-            self.state.foreign_character_action.is_some(),
-            "noteChance: a foreign character action",
-        )?;
+        // A directed action's chance belongs to its director.
+        let director = self.foreign_director(actor);
+        let actor = director.as_deref().unwrap_or(actor);
         guard(
             self.state.tactical_attack.is_some()
                 || self.state.coordinated_attack.is_some()
@@ -527,10 +553,15 @@ impl Engine {
                 .is_some_and(|forced| forced.actor == actor && forced.turn == turn),
             "afterAction: a forced round end",
         )?;
-        guard(
-            self.state.foreign_character_action.is_some(),
-            "afterAction: a foreign character action",
-        )?;
+        let director = self.foreign_director(actor);
+        if director.is_some() {
+            self.state.foreign_character_action = self
+                .state
+                .foreign_character_action
+                .take()
+                .and_then(|frame| frame.parent.map(|parent| *parent));
+        }
+        let actor = director.as_deref().unwrap_or(actor);
         self.copied_event_choice_guard(actor)?;
         if self.state.phase == PhaseName::Action && self.state.substep == "mercenary" {
             return self.after_mercenary();

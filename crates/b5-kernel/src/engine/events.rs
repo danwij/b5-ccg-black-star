@@ -1862,7 +1862,11 @@ impl Engine {
             .require_influence_above_shadow_vorlon
             .unwrap_or(false)
         {
-            return unsupported("substitutedInfluenceFloor");
+            let floor = self.substituted_influence_floor(actor, card, MarkName::Shadow)?
+                + self.substituted_influence_floor(actor, card, MarkName::Vorlon)?;
+            if faction(&self.state, actor)?.influence_rating as f64 <= floor {
+                return Ok(false);
+            }
         }
         if behavior.require_opposable_conflict.unwrap_or(false)
             && !self

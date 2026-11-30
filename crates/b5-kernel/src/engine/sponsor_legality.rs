@@ -1083,44 +1083,13 @@ impl Engine {
 
     // ts: Engine.playVorlonInfluence, as a preview
     fn preview_vorlon_influence(&self, actor: &str, card: &CardInstance) -> EngineResult<f64> {
-        let definition = self.def(card)?;
-        // ts: Engine.selectedLegacyInfluence
-        if definition.primary_type != CardType::Agenda
-            && let Some(selected) = card.vorlon_play.as_ref()
-            && selected.generation == card.entry_generation
-            && selected.turn == self.state.turn
+        if let Some(selected) =
+            self.selected_legacy_influence(actor, card, MarkName::Vorlon)?
         {
-            if let Some(grant_id) = present(selected.grant_id.as_deref()) {
-                let held = self
-                    .legacy_sources(actor, MarkName::Vorlon)?
-                    .iter()
-                    .any(|grant| {
-                        grant.id == grant_id
-                            && Some(grant.entry_generation) == selected.grant_generation
-                    });
-                if !held {
-                    return Err(EngineError::Rejected(
-                        "That influence substitution grant changed.".to_owned(),
-                    ));
-                }
-            }
-            return Ok(selected.value as f64);
+            return Ok(selected);
         }
-        // ts: Engine.legacySideAvailable
-        let typed = self.behavior(card)?.is_some_and(|b| {
-            b.enhancement
-                .as_ref()
-                .is_some_and(|e| e.sponsor_minimum_vorlon_influence.is_some())
-        });
-        let text = definition
-            .effective_text_by_ruleset
-            .get(&self.state.manifest.ruleset_id)
-            .unwrap_or(&definition.printed_text);
-        let available = definition.primary_type != CardType::Agenda
-            && (typed || mentions_influence(text, MarkName::Vorlon))
-            && !self.legacy_sources(actor, MarkName::Vorlon)?.is_empty();
         let influence = self.state.vorlon_influence as f64;
-        Ok(if available {
+        Ok(if self.legacy_side_available(actor, card, MarkName::Vorlon)? {
             js::max(
                 influence,
                 self.faction_mark_total(faction(&self.state, actor)?, MarkName::Vorlon)?,
@@ -1128,6 +1097,91 @@ impl Engine {
         } else {
             influence
         })
+    }
+
+    // ts: Engine.selectedLegacyInfluence
+    fn selected_legacy_influence(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        side: MarkName,
+    ) -> EngineResult<Option<f64>> {
+        let play = if side == MarkName::Shadow {
+            card.shadow_play.as_ref()
+        } else {
+            card.vorlon_play.as_ref()
+        };
+        if self.def(card)?.primary_type != CardType::Agenda
+            && let Some(selected) = play
+            && selected.generation == card.entry_generation
+            && selected.turn == self.state.turn
+        {
+            if let Some(grant_id) = present(selected.grant_id.as_deref()) {
+                let held = self.legacy_sources(actor, side)?.iter().any(|grant| {
+                    grant.id == grant_id
+                        && Some(grant.entry_generation) == selected.grant_generation
+                });
+                if !held {
+                    return Err(EngineError::Rejected(
+                        "That influence substitution grant changed.".to_owned(),
+                    ));
+                }
+            }
+            return Ok(Some(selected.value as f64));
+        }
+        Ok(None)
+    }
+
+    // ts: Engine.legacySideAvailable
+    fn legacy_side_available(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        side: MarkName,
+    ) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        if definition.primary_type == CardType::Agenda {
+            return Ok(false);
+        }
+        let typed = side == MarkName::Vorlon
+            && self.behavior(card)?.is_some_and(|b| {
+                b.enhancement
+                    .as_ref()
+                    .is_some_and(|e| e.sponsor_minimum_vorlon_influence.is_some())
+            });
+        let text = definition
+            .effective_text_by_ruleset
+            .get(&self.state.manifest.ruleset_id)
+            .unwrap_or(&definition.printed_text);
+        Ok((typed || mentions_influence(text, side))
+            && !self.legacy_sources(actor, side)?.is_empty())
+    }
+
+    // ts: Engine.substitutedInfluenceFloor
+    pub(crate) fn substituted_influence_floor(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+        side: MarkName,
+    ) -> EngineResult<f64> {
+        if let Some(selected) = self.selected_legacy_influence(actor, card, side)? {
+            return Ok(selected);
+        }
+        let global = if side == MarkName::Shadow {
+            self.state.shadow_influence
+        } else {
+            self.state.vorlon_influence
+        } as f64;
+        Ok(
+            if self.legacy_side_available(actor, card, side)? {
+                js::min(
+                    global,
+                    self.faction_mark_total(faction(&self.state, actor)?, side)?,
+                )
+            } else {
+                global
+            },
+        )
     }
 
     // ts: Engine.isHomeworld

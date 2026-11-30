@@ -1144,7 +1144,7 @@ impl Engine {
         )?;
         // `characterActionAuthority`: a foreign action's grant is not translated.
         guard(
-            !self.foreign_character_frames().is_empty(),
+            self.foreign_seat_frame(),
             "characterActionAuthority: a foreign action",
         )?;
         let unstuck = character

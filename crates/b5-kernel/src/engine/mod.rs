@@ -55,6 +55,7 @@ pub mod error;
 mod event_costs;
 mod events;
 mod fleet_options;
+mod foreign_actions;
 mod helpers;
 mod marked_plays;
 mod marks;

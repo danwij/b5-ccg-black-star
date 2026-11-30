@@ -4,7 +4,6 @@
 
 use super::{
     Engine,
-    blanking::unstuck_placeholder,
     error::{EngineError, EngineResult},
     helpers::{controlled, faction, safe_integer},
     sponsor_costs::Price,
@@ -71,17 +70,7 @@ impl Engine {
         {
             return Ok(false);
         }
-        // ts: Engine.characterActionAuthority
-        let authority = !unstuck_placeholder(Some(source))
-            && (source.controller_seat == seat.seat_id || {
-                if self.foreign_character_frames().iter().any(|frame| {
-                    frame.target_id == source.id
-                        && frame.target_generation == source.entry_generation
-                }) {
-                    return Err(EngineError::Unsupported("assistantFor: a foreign actor"));
-                }
-                false
-            });
+        let authority = self.character_action_authority(&seat.seat_id, source)?;
         if authority
             && !self.host_text_blanked(ambassador)?
             && self.behavior(ambassador)?.is_some_and(|b| {

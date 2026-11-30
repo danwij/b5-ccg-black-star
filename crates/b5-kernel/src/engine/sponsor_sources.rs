@@ -169,7 +169,7 @@ impl Engine {
     }
 
     // ts: Engine.draalTarget
-    fn draal_target(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(crate) fn draal_target(&self, card: &CardInstance) -> EngineResult<bool> {
         let definition = self.def(card)?;
         Ok(is_zathras_family_card(
             definition.primary_type,

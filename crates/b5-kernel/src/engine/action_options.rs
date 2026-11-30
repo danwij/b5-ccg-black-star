@@ -17,9 +17,10 @@ use super::{
 use crate::model::{
     ActivatedBehavior, Behavior, CardInstance, CardType, IdentityClass,
     ConflictBehaviorLateConflictKind,
-    ConflictEntryPoliciesKind, ConflictStateOrigin,
+    ConflictEntryPoliciesKind, ConflictState, ConflictStateOrigin,
     ConflictStateStatus, ContinuityCardPolicy, EnhancementBehaviorAttachmentPolicy, EventBehavior,
-    EventBehaviorSelection, EventBehaviorTarget, FactionState, JsNumber, NativeCharacterActionKind,
+    EventBehaviorSelection, EventBehaviorTarget, FactionState, ForeignCharacterActionKind,
+    JsNumber, NativeCharacterActionKind,
     PhaseName, ResponseCardPolicy, Status, TurnRuleKind, ZoneName,
     js::{self, number_to_string},
 };
@@ -298,11 +299,25 @@ impl Engine {
         kind: NativeCharacterActionKind,
         conflict_id: Option<&str>,
     ) -> EngineResult<()> {
-        let character = match card.converted_card_type {
-            Some(_) => false,
-            None => self.def(card)?.primary_type == CardType::Character,
+        let definition = self.def(card)?;
+        let is_type = |kind: CardType, name: &str| {
+            card.converted_card_type.map_or(definition.primary_type == kind, |converted| {
+                serde_json::to_value(converted).is_ok_and(|value| value == name)
+            })
         };
-        if character {
+        let draal_group = self
+            .context
+            .native_character_selection
+            .as_ref()
+            .is_some_and(|selection| selection.id == card.id)
+            && self
+                .state
+                .foreign_character_action
+                .as_ref()
+                .is_some_and(|frame| frame.kind == ForeignCharacterActionKind::Draal)
+            && is_type(CardType::Group, "group")
+            && self.draal_target(card)?;
+        if is_type(CardType::Character, "character") || draal_group {
             collected.performers.push(Performer {
                 option: option_id(&option).to_owned(),
                 id: card.id.clone(),
@@ -316,11 +331,14 @@ impl Engine {
 
     // ts: Engine.actionOptions
     pub(crate) fn action_options(&mut self, actor: &str) -> EngineResult<Vec<Value>> {
-        guard(
-            self.context.native_character_selection.is_some(),
-            "actionOptions: a native character selection",
-        )?;
-        let collected = self.action_options_uncached(actor)?;
+        // Collected first: these options test other characters' actions, which records their
+        // offers before this seat's own replace them.
+        let foreign = if self.war_crimes_conflict(actor).is_some() {
+            Vec::new()
+        } else {
+            self.foreign_character_actions(actor)?
+        };
+        let collected = self.action_options_uncached(actor, foreign)?;
         self.record_offers(actor, &collected)?;
         let mut options = Vec::new();
         for option in collected.options {
@@ -342,21 +360,58 @@ impl Engine {
         Ok(options)
     }
 
-    /// The end of `actionOptions`: replace this seat's performer records. The selection branch
-    /// needs a native character selection, which `actionOptions` refuses.
+    /// The end of `actionOptions`: replace this seat's performer records.
     fn record_offers(&mut self, actor: &str, collected: &Collected) -> EngineResult<()> {
         let prefix = format!("{actor}|");
         self.offers.offers.retain(|key, _| !key.starts_with(&prefix));
         self.offers
             .non_character_offers
             .retain(|key| !key.starts_with(&prefix));
+        // A selected character's sponsorships and promotions are its actions too.
+        let mut selected = Vec::new();
+        if let Some(selection) = self.context.native_character_selection.as_ref()
+            && let Some(card) = self.state.instances.get(&selection.id)
+            && card.entry_generation == selection.generation
+        {
+            let seat = faction(&self.state, actor)?;
+            for option in &collected.options {
+                let id = option_id(option);
+                let kind = if id.starts_with("sponsor:") {
+                    ("sponsor", NativeCharacterActionKind::Sponsor)
+                } else if id.starts_with("promote:") {
+                    ("promote", NativeCharacterActionKind::Promote)
+                } else {
+                    continue;
+                };
+                if self
+                    .legal_sponsors(seat, Some(kind.0))?
+                    .iter()
+                    .any(|source| source.id == card.id)
+                {
+                    selected.push(Performer {
+                        option: id.to_owned(),
+                        id: card.id.clone(),
+                        kind: kind.1,
+                        conflict_id: None,
+                    });
+                }
+            }
+        }
         let mut captured = std::collections::BTreeSet::new();
-        for performer in &collected.performers {
+        for performer in collected.performers.iter().chain(&selected) {
             let card = self
                 .state
                 .instances
                 .get(&performer.id)
                 .ok_or(EngineError::Invariant("actionOptions: a performer"))?;
+            let payment_key = self
+                .foreign_character_frames()
+                .iter()
+                .find(|frame| {
+                    frame.target_id == performer.id
+                        && frame.target_generation == card.entry_generation
+                })
+                .and_then(|frame| frame.payment_key.clone());
             captured.insert(performer.option.as_str());
             self.offers.offers.insert(
                 format!("{actor}|{}", performer.option),
@@ -366,7 +421,7 @@ impl Engine {
                     generation: card.entry_generation,
                     kind: performer.kind,
                     conflict_id: performer.conflict_id.clone(),
-                    payment_key: None,
+                    payment_key,
                 },
             );
         }
@@ -383,13 +438,17 @@ impl Engine {
     }
 
     // ts: Engine.actionOptionsUncached, with the action opportunities
-    fn action_options_uncached(&self, actor: &str) -> EngineResult<Collected> {
+    fn action_options_uncached(
+        &self,
+        actor: &str,
+        foreign: Vec<Value>,
+    ) -> EngineResult<Collected> {
         // One card-behavior memo for the whole read, as TypeScript's stat cache scope.
-        self.with_behavior_scope(|| self.scoped_action_options(actor))
+        self.with_behavior_scope(|| self.scoped_action_options(actor, foreign))
     }
 
-    fn scoped_action_options(&self, actor: &str) -> EngineResult<Collected> {
-        let mut collected = self.collect_action_options(actor)?;
+    fn scoped_action_options(&self, actor: &str, foreign: Vec<Value>) -> EngineResult<Collected> {
+        let mut collected = self.collect_action_options(actor, foreign)?;
         self.krantz_options_guard(actor)?;
         self.action_opportunity_options(actor, &mut collected.options)?;
         for (option, source) in &collected.event_sources {
@@ -426,12 +485,9 @@ impl Engine {
         )
     }
 
-    // ts: Engine.collectActionOptions, without the mercenary action
-    fn collect_action_options(&self, actor: &str) -> EngineResult<Collected> {
-        let seat = faction(&self.state, actor)?;
-        let mut collected = Collected::default();
-        // agendaVictoryWarCrimesDue
-        let war_crimes = if self.bogged_down(actor) || self.state.phase != PhaseName::Action {
+    // ts: Engine.agendaVictoryWarCrimesDue, as the action options ask it
+    fn war_crimes_conflict(&self, actor: &str) -> Option<&ConflictState> {
+        if self.bogged_down(actor) || self.state.phase != PhaseName::Action {
             None
         } else {
             self.state.conflicts.iter().find(|c| {
@@ -442,8 +498,14 @@ impl Engine {
                         .as_ref()
                         .is_some_and(|vote| vote.turn == self.state.turn && !vote.called)
             })
-        };
-        if let Some(conflict) = war_crimes {
+        }
+    }
+
+    // ts: Engine.collectActionOptions, without the mercenary action
+    fn collect_action_options(&self, actor: &str, foreign: Vec<Value>) -> EngineResult<Collected> {
+        let seat = faction(&self.state, actor)?;
+        let mut collected = Collected::default();
+        if let Some(conflict) = self.war_crimes_conflict(actor) {
             collected.push(
                 format!("war-crimes-vote:{}", conflict.id),
                 "Call the War Crimes Trial Babylon 5 vote (next action)".to_owned(),
@@ -453,6 +515,7 @@ impl Engine {
         self.pass_duties_guard(actor)?;
         collected.push("pass".to_owned(), "Pass".to_owned());
         self.batch_and_foreign_actions_guard(actor)?;
+        collected.options.extend(foreign);
         // messiahRemoval
         guard(
             !self.bogged_down(actor)
@@ -478,7 +541,9 @@ impl Engine {
         self.initiated_conflict_options(actor, &mut collected)?;
         self.mercenary_bid_options(seat, &mut collected)?;
         self.agenda_options(actor, seat, &mut collected)?;
-        self.activation_options(actor, &mut collected)?;
+        if self.selection_may_activate()? {
+            self.activation_options(actor, &mut collected)?;
+        }
         self.control_bid_guards(actor)?;
         let feint: Vec<String> = Vec::new();
         guard(
@@ -488,6 +553,18 @@ impl Engine {
             "feintSheridans",
         )?;
         self.filtered_options(collected, &feint)
+    }
+
+    /// Under a native character selection only the selected card's activations can be offered, so
+    /// a card without any skips the activation loop.
+    fn selection_may_activate(&self) -> EngineResult<bool> {
+        let Some(selection) = self.context.native_character_selection.as_ref() else {
+            return Ok(true);
+        };
+        let card = self.instance(&selection.id)?;
+        Ok(self.behavior(card)?.is_some_and(|behavior| {
+            activated_of(&behavior).is_some() || !activation_choices(&behavior).is_empty()
+        }))
     }
 
     /// `options.filter(option => !this.actionOptionBanned(option.id) && (!feint.length || …))`
@@ -540,8 +617,8 @@ impl Engine {
         character.as_deref() == Some(kind) || enhancement.as_deref() == Some(kind)
     }
 
-    /// `drakhBatchActions`, `foreignFleetActions`, `copyEntryNetActions`, `copyEntryShadowActions`
-    /// and `foreignCharacterActions`.
+    /// `drakhBatchActions`, `foreignFleetActions`, `copyEntryNetActions` and
+    /// `copyEntryShadowActions`.
     fn batch_and_foreign_actions_guard(&self, actor: &str) -> EngineResult<()> {
         // drakhBatchActions: its sources, its pawns, and the two first-action conflicts.
         guard(
@@ -577,18 +654,6 @@ impl Engine {
             "copyEntryNetActions",
         )?;
         // copyEntryShadowActions share the shadow copy-entry sources tested above.
-        // foreignCharacterActions
-        if self.state.foreign_character_action.is_none() && !self.bogged_down(actor) {
-            guard(
-                self.any_live_behavior(|card, behavior| {
-                    !card.face_down
-                        && (self.is_foreign_action(behavior, "draal")
-                            || self.is_foreign_action(behavior, "racial")
-                            || self.is_foreign_action(behavior, "sworn"))
-                })?,
-                "foreignCharacterActions",
-            )?;
-        }
         Ok(())
     }
 
@@ -1211,7 +1276,9 @@ impl Engine {
             {
                 return unsupported("unitedFleetReady");
             }
-            if let Some(option) = self.event_action_option(actor, card)? {
+            if self.context.native_character_selection.is_none()
+                && let Some(option) = self.event_action_option(actor, card)?
+            {
                 collected
                     .event_sources
                     .push((option_id(&option).to_owned(), card.id.clone()));
@@ -1710,12 +1777,7 @@ impl Engine {
         };
         let healing = self.healing_influence_cost(card, amount)?;
         let cost = self.host_rotate_influence_cost(card)? + healing;
-        // characterActionSeat: only a foreign character action hands the card to another seat.
-        guard(
-            self.state.foreign_character_action.is_some(),
-            "canHeal: a foreign character action",
-        )?;
-        let seat = faction(&self.state, &card.controller_seat)?;
+        let seat = faction(&self.state, self.character_action_seat(card)?)?;
         if cost > 0.0 && self.payment_spendable(seat)? < cost {
             return Ok(false);
         }

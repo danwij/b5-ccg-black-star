@@ -20,7 +20,7 @@ impl Engine {
         actor: &str,
         card: &CardInstance,
     ) -> EngineResult<bool> {
-        if !self.foreign_character_frames().is_empty() {
+        if self.foreign_seat_frame() {
             return Err(EngineError::Unsupported(
                 "characterActionAuthority: a foreign frame",
             ));

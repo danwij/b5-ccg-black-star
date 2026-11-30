@@ -161,7 +161,7 @@ impl Engine {
             "participation: abandoned sources",
         )?;
         guard(
-            !self.foreign_character_frames().is_empty(),
+            self.foreign_seat_frame(),
             "participation: foreign character frames",
         )?;
         guard(
