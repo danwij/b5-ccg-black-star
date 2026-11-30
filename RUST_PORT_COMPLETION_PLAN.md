@@ -992,6 +992,12 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. Reversal of the neutralization and casualty records (`reverseBenefit: another operation`).
   3. `conscriptFirstOwnRace` with its host prompt, and `purgeFactionMark`.
 
+**Merge of milestones 35 and 36 (2026-11-30):** merged in the fixed merge worktree onto `94cd8acd`. This file conflicted (both entries kept), and the code did too: both milestones translated `setTension`, `previewTension` and `recordTensionChange`. Milestone 36's are kept (they add the overflow check, the causer-specific tension discard and the air-tension and diplomatic reconcilers), with the causer optional as in TypeScript. Without one, TypeScript falls back to the damage source's controller, which is not tracked, so a raise with a tension-discard source in play is refused (`setTension: a tension discard`). `raiseTensionRace` passes the activated card's controller and the tension reversal passes none. No planted error covers this reconciliation. `cargo check --features node`, clippy (plain and `--all-targets`) and `cargo test` (158) pass.
+
+- **Result** (`.b5-experiments/spine-20261125/merge35-36-20261130/wide1`, the same 54 files and default flows, pinned to the performance cores, every tenth state probed, the first sample with the resident catalog release): setup 9,351 of 9,351; match starts 1,831 of 1,833; gameplay **7,053 of 7,376** (was 7,015); 0 command divergences, projections included; no probe diverged and no Rust error; 2,118 of 2,118 tests pass.
+  - `action:play` 300 of 376, `action:attack` 881 of 951, `action:activate` 284 of 326, `aftermath` 229 of 248.
+- **Probe build at `opt-level = 1`** (was 2), measured on this merge rather than by a rerun: a full kernel rebuild after the branch switch took 446 s (7 min 25 s, serde_json included because the profile changed) against 891 s for the merge of 33 and 34, and the sample took 605 s against 666 s. Kept, as the build halved and the run did not slow beyond noise. Timing gates still use the release profile.
+
 
 Step 1 implemented this design:
 
