@@ -1051,6 +1051,14 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. Add the activation and response prompt flows to the default flow list, then the `activate-choice` ops and fields it exposes.
   3. The faction target with signed amounts, tension destination and preview; `putIntoPlay` entry (`kulan`, `conscriptFirstOwnRace`); `takeControl`.
 
+**Merge of milestones 37 and 38 (2026-11-30):** merged in the fixed merge worktree onto `9a09f1ea`. This file, `engine/action_options.rs` and `engine/declarations.rs` conflicted; both sides were kept: activation options stay behind milestone 37's `selection_may_activate`, `control_bid_guards` takes milestone 38's collected options, and the flow list has `foreign-character-action`, `response-card` and `continuity-card`. `cargo check --features node`, clippy (plain and `--all-targets`, `-D warnings`) and `cargo test` (158) pass.
+
+- **Result** (`.b5-experiments/spine-20261125/merge37-38-20261130/wide1`, the same 54 files and default flows, pinned to the performance cores, every tenth state probed, 441 s full probe build, 686 s run): setup 9,351 of 9,351; match starts 1,831 of 1,833; gameplay **7,081 of 7,376** (was 7,053); 0 command divergences, projections included; no probe diverged and no Rust error; 2,118 of 2,118 tests pass.
+  - `action:activate` 297 of 326, `action:attack` 884 of 951, `action:replace` 10 of 12, `action:play` 300 of 376.
+- **Probing every 50th state in milestone runs: kept.** The 54-file sample took 292 to 312 s at 50 against 605 to 680 s at 10, and one file run at both settings took 32 s against 69 s. Every planted error was still reported at 50, one of them by a single probe call, so the merge gate stays at every 10th.
+- **Test file selection** (`tools/kernel-parity/select-shadow-files.mjs`): maps a kernel diff through the `// ts: Engine.<method>` locators (and the callers of helpers without one) to the test files whose footprints enter those methods. Every milestone edits dispatchers that almost every file enters (`collectActionOptions` 760 of 761 files, `resolveOptionNative` 759, `applyOps` 598), so it selects nearly everything unless `--max-files` leaves those methods to the merge gate. With `--max-files 100` on the 2026-11-25 footprints it picks 10 of the 54 sample files for milestone 37 and 18 for milestone 38 (124 and 170 across the suite). The run then costs about the same as a hand-picked targeted run, so it is for choosing targeted files, not for speed.
+
+
 Step 1 implemented this design:
 
 - **Hook point.** Add a Vitest setup file, for example `tools/kernel-parity/shadow.setup.ts`, active only when `B5_KERNEL_SHADOW` is set. It wraps `Engine.prototype.apply`, so it sees commands from tests that call `engine.apply` directly as well as from the `command()` and `play()` helpers. The test files need no edits. `vitest.config.ts` has no setup files yet, and tests run in the `forks` pool, so each worker loads its own copy of the addon.
