@@ -99,13 +99,22 @@ fn position(value: &Value, segment: &str) -> Option<Position> {
             let resolved = if index < 0 { length.checked_add(index)? } else { index };
             return usize::try_from(resolved).ok().map(Position::Index);
         }
-        let (key, wanted) = inner.split_once('=')?;
-        return items
-            .iter()
-            .position(|item| item.get(key).is_some_and(|found| as_text(found) == wanted))
-            .map(Position::Index);
+        // `[k=v&k2=v2]` with nested keys; `[*…]` (all matches) is handled in `Run::value`.
+        return items.iter().position(|item| filter_matches(item, inner)).map(Position::Index);
     }
     Some(Position::Key(segment.to_owned()))
+}
+
+/// Every `key.path=value` condition of a filter holds for `item`.
+fn filter_matches(item: &Value, conditions: &str) -> bool {
+    conditions.split('&').all(|condition| {
+        let Some((keys, wanted)) = condition.split_once('=') else { return false };
+        let mut found = Some(item);
+        for key in keys.split('.') {
+            found = found.and_then(|value| value.get(key));
+        }
+        found.is_some_and(|value| !value.is_null() && as_text(value) == wanted)
+    })
 }
 
 fn descend<'a>(value: &'a Value, segment: &str) -> Option<&'a Value> {
@@ -276,10 +285,14 @@ impl Run<'_> {
         let start = match root.as_str() {
             "state" => self.slot()?.state.clone(),
             "result" => self.result.clone(),
-            "catalog" => {
-                let id = rest.next().cloned().unwrap_or_default();
-                self.slot()?.catalog.get(&id).cloned().unwrap_or(Value::Null)
-            }
+            "catalog" => match rest.as_slice().first() {
+                // A filter searches the definitions.
+                Some(segment) if segment.starts_with('[') => Value::Array(self.slot()?.catalog.values().cloned().collect()),
+                _ => {
+                    let id = rest.next().cloned().unwrap_or_default();
+                    self.slot()?.catalog.get(&id).cloned().unwrap_or(Value::Null)
+                }
+            },
             "view" => return unsupported("seat views (`view.<seat>`): the structural engine has no `project` yet"),
             other => match other.strip_prefix('$') {
                 Some(name) => match self.bindings.get(name) {
@@ -291,6 +304,10 @@ impl Run<'_> {
         };
         let mut current = Some(start);
         for segment in rest {
+            if let (Some(Value::Array(items)), Some(conditions)) = (&current, segment.strip_prefix("[*").and_then(|rest| rest.strip_suffix(']'))) {
+                current = Some(Value::Array(items.iter().filter(|item| filter_matches(item, conditions)).cloned().collect()));
+                continue;
+            }
             current = match (current, segment.strip_prefix("$sum:")) {
                 // `$sum:<field>`: the sum of that numeric field over an array (missing fields count 0).
                 (Some(Value::Array(items)), Some(field)) => {
@@ -306,6 +323,16 @@ impl Run<'_> {
     }
 
     fn substitute(&self, value: &Value) -> Step<Value> {
+        for (op, unit) in [("$add", 0.0_f64), ("$mul", 1.0_f64)] {
+            if let Some(terms) = value.get(op).and_then(Value::as_array).filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
+                let mut total = unit;
+                for term in terms {
+                    let Some(number) = self.substitute(term)?.as_f64() else { return failed(format!("{op} needs numbers")) };
+                    total = if op == "$add" { total + number } else { total * number };
+                }
+                return serde_json::Number::from_f64(total).map(Value::Number).map_or_else(|| failed(format!("{op} gave a non-finite number")), Ok);
+            }
+        }
         if let Some(race) = value.get("$deck").filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
             let race = as_text(&self.substitute(race)?);
             return match self.shared.decks.get(&race) {
@@ -411,6 +438,9 @@ impl Run<'_> {
         }
         if let Some(items) = arg.get("$set") {
             return self.substitute(items);
+        }
+        if arg.get("$number").is_some() {
+            return unsupported("non-finite numbers (`$number`)");
         }
         if let Some(path) = arg.get("$jsonCopy").and_then(Value::as_str) {
             return self.value(path);
@@ -568,7 +598,18 @@ impl Run<'_> {
             "push" => {
                 let value = self.substitute(&field("value"))?;
                 let parts = self.segments(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
-                let Some(items) = self.target(&parts)?.as_array_mut() else { return failed("push: not an array") };
+                let target = self.target(&parts);
+                // A missing array is created first, as the original's `x ??= []` does.
+                let target = match target {
+                    Ok(found) => found,
+                    Err(_) => {
+                        let Some((last, parent)) = parts.split_last() else { return failed("empty path") };
+                        let holder = self.target(parent)?;
+                        let Some(object) = holder.as_object_mut() else { return failed("push: no object to hold the array") };
+                        object.entry(last.clone()).or_insert_with(|| json!([]))
+                    }
+                };
+                let Some(items) = target.as_array_mut() else { return failed("push: not an array") };
                 match value {
                     Value::Array(values) => items.extend(values),
                     other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_)) => items.push(other),
@@ -633,6 +674,7 @@ impl Run<'_> {
                 self.bindings.insert(text("as")?, value);
             }
             "invoke" => self.invoke(index, step)?,
+            "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
             "call" => return unsupported(format!("`call` of the TypeScript helper {}", as_text(&field("function")))),
             "expect" => {
                 let outcome = self.check(step)?;
@@ -738,7 +780,7 @@ impl Run<'_> {
             _ => found,
         };
         let absent = actual.get("$undefined").is_some();
-        let kinds = ["equals", "notEquals", "partial", "contains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"];
+        let kinds = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"];
         let present: Vec<&str> = kinds.into_iter().filter(|kind| step.get(*kind).is_some()).collect();
         let [kind] = present.as_slice() else { return failed("expect needs exactly one kind") };
         let expected = self.substitute(&step.get(*kind).cloned().unwrap_or(Value::Null))?;
@@ -753,6 +795,11 @@ impl Run<'_> {
             "contains" => match &actual {
                 Value::String(text) => text.contains(&as_text(&expected)),
                 Value::Array(items) => items.iter().any(|item| same(item, &expected)),
+                Value::Null | Value::Bool(_) | Value::Number(_) | Value::Object(_) => false,
+            },
+            "notContains" => match &actual {
+                Value::String(text) => !text.contains(&as_text(&expected)),
+                Value::Array(items) => !items.iter().any(|item| same(item, &expected)),
                 Value::Null | Value::Bool(_) | Value::Number(_) | Value::Object(_) => false,
             },
             "length" => {

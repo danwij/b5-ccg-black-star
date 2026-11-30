@@ -35,6 +35,10 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `$x.a` | a bound value |
 | `x[3]`, `x[-1]` | array index, `-1` is the last |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
+| `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
+| `x[*a=1]` | every matching element (an array): `{"path": "state.operations[*kind=gain]", "length": 2}` is a filtered count |
+| `catalog[behaviorRefsByRuleset.published-original-v1=event.feint]` | a card definition found by its fields |
+| `x.length` | an array's or string's length, for `greaterThan` / `lessThan` (`toBeGreaterThan(0)` on a length) |
 | `x.$sum:amount` | the sum of a numeric field over an array (`adjustments.reduce((n, a) => n + a.amount, 0)`) |
 
 `${x}` may appear inside a path segment (`state.instances.${card}.zone`, `state.conflicts[cardInstanceId=${card}]`). Maps and Sets read as objects and arrays.
@@ -81,8 +85,9 @@ Open a base file to see its exact bindings and state.
 |---|---|---|
 | `set` | `path`, `value` | Assigns. |
 | `merge` | `path`, `value` | `Object.assign` into the object at `path`. |
-| `push` | `path`, `value` | Appends; an array `value` appends each element. |
+| `push` | `path`, `value` | Appends; an array `value` appends each element. A missing array is created first (`x ??= []`). |
 | `delete` | `path` | Removes a key or array element. |
+| `engineFlag` | `name`, `value` | Sets an engine field that stays set for the following steps (`recordingEventEffects`); `invoke` `flags` last for one call only. |
 | `serial` | `as` | Binds `state.nextSerial` and increments it (fixtures that name things `x-${engine.state.nextSerial++}`). |
 | `inject` | `seat`, `definition`, `zone?`, `set?`, `as?` | `injectCard(engine, seat, catalog.get(definition), zone ?? "support")`, then `Object.assign(card, set)`. Binds the instance ID. |
 | `find` | `definition`, `seat?`, `zone?`, `index?`, `as` | Binds the ID of the `index`-th (default 0) instance like `cards(state, seat, definition, zone)`. |
@@ -97,7 +102,7 @@ Open a base file to see its exact bindings and state.
 | `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, or `true` for any error, and counts as an expectation. |
 | `call` | `function`, `args?`, `as` | Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`). |
 
-Arguments of `invoke` and `call`:
+Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"from": {"$ref": "state.factions[0]"}}` passes a live faction):
 
 | Form | Passes |
 |---|---|
@@ -108,6 +113,8 @@ Arguments of `invoke` and `call`:
 | `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`) |
 | `{"$card": "<card id>"}` | the card definition from the engine's catalog (`currentAbility(state, card, def, ability, catalog)` takes one) |
 | `{"$catalogValues": true}` | `catalog.values()` |
+| `{"$add": [a, b]}` / `{"$mul": [a, b]}` | the sum / product of numbers or `${name}` reads, anywhere a value goes: `{"equals": {"$add": ["${before}", 2]}}` for `toBe(before + 2)`. Prefer it to a hand-computed literal. |
+| `{"$number": "NaN"}` | a number JSON cannot hold (`NaN`, `Infinity`, `-Infinity`), anywhere a value goes |
 | `{"$jsonCopy": "<path>"}` | `JSON.parse(JSON.stringify(value))`: a JSON copy, without functions or undefined fields |
 | `{"$engine": true}` / `{"$catalog": true}` | the engine itself / its catalog Map, for helpers that take them (`capturePublicState(engine, seat, catalog, view)`) |
 
@@ -121,6 +128,7 @@ Arguments of `invoke` and `call`:
 | `notEquals` | defined and not deep-equal | `not.toEqual`, `not.toBe` |
 | `partial` | every given key matches, recursively | `toMatchObject` |
 | `contains` | a string contains it, or an array has an equal element | `toContain`, `toContainEqual` |
+| `notContains` | a string does not contain it, or no array element equals it | `not.toContain`, `.includes(x)).toBe(false)` |
 | `length` | `.length` equals | `toHaveLength` |
 | `some` / `none` | an / no array element matches (partially) | `.some(...)).toBe(true/false)` |
 | `absent` / `defined` | `undefined` / not `undefined` or `null` | `toBeUndefined`, `toBeDefined` |
@@ -146,7 +154,10 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 - **Fabricated Action prompt.** `chooseAction(engine, actor, option)` is the `action` op with the helper's prefix. Other helpers that build a different pending object: `serial`, `set` `state.pending` to the same object, then `choose`.
 - **Starter decks.** `starterDeck(race)` anywhere a value goes is `{"$deck": "<race>"}` (for example in `submitDeck` args).
 - **Derived reads.** `currentAbility(engine.state, card, def, "diplomacy", catalog)` is `call` `stats.currentAbility` with args `[{"$ref": "state"}, {"$ref": "state.instances.${card}"}, {"$card": "<definition id>"}, "diplomacy", {"$catalog": true}]`.
-- **Computed values.** The vocabulary has no arithmetic (except `$sum`) or search; `set` values are literals. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
+- **Computed values.** `$add` / `$mul` cover arithmetic on earlier reads (bind the read with `bind`, then refer to it); `$sum` sums an array field. Where the original computed a value some other way (`starterDeck`, `indexOf`), write the literal.
+- **Reading a method's result.** `invoke` or `call` with `as`, then a path into it: `$beh.aftermath` for `engine.behavior(card).aftermath`.
+- **Card IDs with dots.** `catalog.fixture.growth.learner` splits at the dots; use `catalog[id=fixture.growth.learner]`.
+- **Comparing states without some fields** (the fixtures' `stable()`): `bind` the state, `delete` the fields on the bound copy (`$copy.receipts`), compare the copies. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
 - **Assertions inside helpers.** `expect` calls inside fixture helpers count in the original's assertion total. Translate them as expectations at the point the helper runs them, not as notes.
 - **Command results.** Only the last `command` / `choose` result is readable (`result`). Check it right after the step.
 - **Fixture-object checks.** An assertion about the test's own objects rather than the engine (`expect(s.engine).toBe(engine)`: the helper kept the same engine object) has no expectation; give it a note saying so.

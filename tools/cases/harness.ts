@@ -85,6 +85,17 @@ const plain = (value: unknown): unknown => {
   if (value instanceof Set) return [...value].map(plain);
   return value;
 };
+const filterMatcher = (conditions: string) => {
+  const parsed = conditions.split("&").map(condition => {
+    const at = condition.indexOf("=");
+    return { keys: condition.slice(0, at).split("."), wanted: condition.slice(at + 1) };
+  });
+  return (item: unknown) => !!item && typeof item === "object" && parsed.every(({ keys, wanted }) => {
+    let found: unknown = item;
+    for (const key of keys) found = found && typeof found === "object" ? (found as Record<string, unknown>)[key] : undefined;
+    return found !== undefined && String(found) === wanted;
+  });
+};
 const descend = (value: unknown, segment: string): unknown => {
   value = plain(value);
   if (value === null || value === undefined) return undefined;
@@ -97,9 +108,11 @@ const descend = (value: unknown, segment: string): unknown => {
     const inner = segment.slice(1, -1);
     if (!Array.isArray(value)) return undefined;
     if (/^-?\d+$/.test(inner)) return value.at(Number(inner));
-    const [key, ...rest] = inner.split("=");
-    const wanted = rest.join("=");
-    return value.find(item => item && typeof item === "object" && String((item as Record<string, unknown>)[key]) === wanted);
+    // `[k=v&k2=v2]`: the first element matching every condition; `[*…]`: all of them (an array).
+    // A key may be nested (`behaviorRefsByRuleset.published-original-v1`).
+    const all = inner.startsWith("*");
+    const matches = filterMatcher(all ? inner.slice(1) : inner);
+    return all ? value.filter(matches) : value.find(matches);
   }
   return (value as Record<string, unknown>)[segment];
 };
@@ -123,7 +136,7 @@ class Run {
     if (root === "state") value = this.engine.state;
     else if (root === "result") value = this.result;
     else if (root === "view") { value = this.engine.project(rest.shift() ?? ""); }
-    else if (root === "catalog") { value = this.catalog().get(rest.shift() ?? ""); }
+    else if (root === "catalog") { value = rest[0]?.startsWith("[") ? [...this.catalog().values()] : this.catalog().get(rest.shift() ?? ""); }
     else if (root.startsWith("$")) {
       if (!this.bindings.has(root.slice(1))) throw new Error(`unbound name ${root}`);
       value = this.bindings.get(root.slice(1));
@@ -134,6 +147,15 @@ class Run {
 
   /** `${name}` and `${name.path}` inside strings; a string that is only a reference keeps the value's type. */
   substitute(value: Json): unknown {
+    // `{"$number": "NaN" | "Infinity" | "-Infinity"}`: numbers JSON cannot hold.
+    if (value && typeof value === "object" && !Array.isArray(value) && typeof value.$number === "string" && Object.keys(value).length === 1) return Number(value.$number);
+    // `{"$add": [a, b, …]}` / `{"$mul": [a, b, …]}`: arithmetic on bound reads (`before + 2`).
+    for (const op of ["$add", "$mul"] as const) {
+      if (value && typeof value === "object" && !Array.isArray(value) && Array.isArray(value[op]) && Object.keys(value).length === 1) {
+        const terms = (value[op] as Json[]).map(term => Number(this.substitute(term)));
+        return op === "$add" ? terms.reduce((a, b) => a + b, 0) : terms.reduce((a, b) => a * b, 1);
+      }
+    }
     if (value && typeof value === "object" && !Array.isArray(value) && typeof value.$deck === "string" && Object.keys(value).length === 1) {
       return starterDeck(String(this.substitute(value.$deck)));
     }
@@ -154,7 +176,11 @@ class Run {
    * `{"$invoke": {"method", "args"}}` the live result of an engine method; anything else as written.
    */
   argument(arg: Json): unknown {
+    if (Array.isArray(arg)) return arg.map(item => this.argument(item));
     if (arg && typeof arg === "object" && !Array.isArray(arg)) {
+      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number"];
+      // An ordinary object: its fields are arguments too, so a `$ref` inside it stays live.
+      if (!Object.keys(arg).some(key => special.includes(key))) return Object.fromEntries(Object.entries(arg).map(([key, item]) => [key, this.argument(item)]));
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
       if (typeof arg.$path === "string") return structuredClone(this.value(arg.$path));
       // `JSON.parse(JSON.stringify(x))` in the original: functions and undefined fields drop out.
@@ -256,7 +282,7 @@ const partial = (actual: unknown, expected: unknown): boolean => {
 const show = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 200);
 
 /** The expectation kinds of an `expect` step, in the order checked. Exactly one per step. */
-export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"] as const;
+export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"] as const;
 
 /** True when some object at any depth of `value` has `key`. */
 const hasKeyDeep = (value: unknown, key: string): boolean => {
@@ -281,6 +307,9 @@ function check(run: Run, step: Step): string | undefined {
     case "contains":
       if (typeof actual === "string") return actual.includes(String(expected)) ? undefined : `expected to contain ${show(expected)}, ${got}`;
       return Array.isArray(actual) && actual.some(item => deepEqual(item, expected)) ? undefined : `expected to contain ${show(expected)}, ${got}`;
+    case "notContains":
+      if (typeof actual === "string") return !actual.includes(String(expected)) ? undefined : `expected not to contain ${show(expected)}, ${got}`;
+      return Array.isArray(actual) && !actual.some(item => deepEqual(item, expected)) ? undefined : `expected not to contain ${show(expected)}, ${got}`;
     case "length": return (actual as { length?: unknown })?.length === expected ? undefined : `expected length ${show(expected)}, ${got}`;
     case "some": return Array.isArray(actual) && actual.some(item => partial(item, expected)) ? undefined : `expected an element matching ${show(expected)}, ${got}`;
     case "none": return Array.isArray(actual) && !actual.some(item => partial(item, expected)) ? undefined : `expected no element matching ${show(expected)}, ${got}`;
@@ -345,7 +374,16 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
         }
         case "set": { const { parent, key } = run.parentOf(str(step.path, "path")); (parent as Record<string | number, unknown>)[key] = at("value"); break; }
         case "merge": Object.assign(run.rawValue(run.segments(str(step.path, "path"))) as object, at("value")); break;
-        case "push": { const target = run.rawValue(run.segments(str(step.path, "path"))); if (!Array.isArray(target)) fail("push: not an array"); target.push(...(Array.isArray(step.value) ? at("value") as unknown[] : [at("value")])); break; }
+        case "push": {
+          // A missing array is created first, as the original's `x ??= []` does.
+          const { parent, key } = run.parentOf(str(step.path, "path"));
+          const holder = parent as Record<string | number, unknown>;
+          if (holder[key] === undefined) holder[key] = [];
+          const target = holder[key];
+          if (!Array.isArray(target)) fail("push: not an array");
+          (target as unknown[]).push(...(Array.isArray(step.value) ? at("value") as unknown[] : [at("value")]));
+          break;
+        }
         case "delete": { const { parent, key } = run.parentOf(str(step.path, "path")); if (Array.isArray(parent)) parent.splice(Number(key), 1); else delete (parent as Record<string, unknown>)[key]; break; }
         case "defineCard": {
           const from = step.from === undefined ? undefined : run.catalog().get(str(at("from"), "from"));
@@ -371,6 +409,8 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           if (typeof step.as === "string") run.bindings.set(step.as, card.id);
           break;
         }
+        // An engine field that stays set (`recordingEventEffects`), unlike `invoke` flags.
+        case "engineFlag": (run.engine as unknown as Record<string, unknown>)[str(step.name, "name")] = at("value"); break;
         case "serial": run.bindings.set(str(step.as, "as"), run.engine.state.nextSerial++); break;
         case "find": {
           const seat = step.seat === undefined ? undefined : str(at("seat"), "seat");
@@ -442,6 +482,7 @@ export function mutated(test: CaseTest, n: number): CaseTest {
     else if (kind === "matches") step.matches = "^\u0000never$";
     else if (kind === "noKey") { delete step.noKey; step.absent = true; }
     else if (kind === "notEquals") { delete step.notEquals; step.equals = value; }
+    else if (kind === "notContains") { delete step.notContains; step.contains = value; }
     else if (typeof value === "number") step[kind] = kind === "closeTo" ? value + 1 : kind === "greaterThan" ? 1e15 : kind === "lessThan" ? -1e15 : value + 1;
     else if (typeof value === "boolean") step[kind] = !value;
     else if (typeof value === "string") step[kind] = kind === "contains" ? "\u0000never" : `${value}\u0000`;
