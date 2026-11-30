@@ -291,7 +291,7 @@
       "faction": "Minbari",
       "race": "Minbari",
       "title": "Minbari Federation — Heralds of Order",
-      "description": "Open with the Delenn who searches for Delenn Transformed, Triluminary and Chrysalis, alongside Lennier, Servants of Order and Contact with Vorlons. Delenn can perform that search once per game. Sponsor Triluminary before playing Chrysalis. This Delenn waives the mark requirement and unrest increase, and Delenn Transformed still enters neutralized. Chrysalis transfers the Triluminary and other enhancements and aftermaths. Add fresh marks after transforming if you need two on Delenn Transformed for Vorlon Rescue. Build influence and recruit the Grey Council, using Approval of the Grey for eligible promotions and Lennier to protect Delenn. Establish Vorlon Marks with Contact with Vorlons, Who Are You?, Triluminary and Vorlons Ascendent. Servants of Order converts pairs of marks into power; its search spends a mark, so use it deliberately. Disciple of Light is an optional development bridge for buying marks; the second Servants of Order enables the return to the finishing agenda. Win diplomatic income with Test Their Mettle, Trade Pact and Taking Credit, with Minbar increasing qualifying gains. Triluminary supplies the Destiny Mark needed for the single Rally the People. Once three Vorlon Marks are available, You Are Not Ready can remove a dangerous conflict card. Homeworld Fleet, Planet Defense Fleet and one Picket Fleet provide defense. Vorlon Rescue can recover a neutralized participant in your Inner Circle who carries at least two Vorlon Marks. Katz adds another Grey Council diplomat and can protect an undamaged character from damage penalties. Seek standard victory through influence plus mark power. Vorlon influence itself is not this deck's power source; accelerating the Shadow War, mark removal, Intrigue pressure and a fleet rush are risks. Use one Triluminary and one Diplomatic Advantage; Silver Tongue and Personal Protection support the diplomatic board; Goods and Services replaces Popular Support to fund actual promotions or fleet repairs. Now He's Ready replaces one Approval of the Grey to promote a participating supporting character outside the Grey Council restriction. One Approval remains for Grey Council members. Goods and Services can fund promotions and repairs; it does not buy Vorlon marks or recruit characters.",
+      "description": "Open with the Delenn who searches for Delenn Transformed, Triluminary and Chrysalis, alongside Lennier, Servants of Order and Contact with Vorlons. Delenn can perform that search once per game. Sponsor Triluminary before playing Chrysalis. This Delenn waives the mark requirement and unrest increase, and Delenn Transformed still enters neutralized. Chrysalis transfers the Triluminary and other enhancements and aftermaths. Add fresh marks after transforming if you need two on Delenn Transformed for Vorlon Rescue. Build influence and recruit the Grey Council, using Approval of the Grey for eligible promotions and Lennier to protect Delenn. Establish Vorlon Marks with Contact with Vorlons, Who Are You?, Triluminary and Vorlons Ascendent. Win Shining Beacon in Space to give your ambassador a Vorlon Mark and raise both Vorlon and Babylon 5 influence by one. Servants of Order converts pairs of marks into power; its search spends a mark, so use it deliberately. Disciple of Light is an optional development bridge for buying marks; the second Servants of Order enables the return to the finishing agenda. Win diplomatic income with Test Their Mettle, Trade Pact and Taking Credit, with Minbar increasing qualifying gains. Triluminary supplies the Destiny Mark needed for the single Rally the People. Once three Vorlon Marks are available, You Are Not Ready can remove a dangerous conflict card. At 10 Vorlon influence and three faction Vorlon Marks, sponsor Ambassador Kosh. If you lead outright in Vorlon Marks, rotate him for Diplomacy support or opposition, or to cast the Vorlon vote. Homeworld Fleet, Planet Defense Fleet and one Picket Fleet provide defense. Vorlon Rescue can recover a neutralized participant in your Inner Circle who carries at least two Vorlon Marks. Katz adds another Grey Council diplomat and can protect an undamaged character from damage penalties. Seek a standard victory with Servants of Order. When Vorlon influence leads Shadow influence by enough to pursue a Major Victory, switch to Order Above All and count the difference as power. Accelerating the Shadow War, mark removal, Intrigue pressure and a fleet rush are risks. Use one Triluminary and one Diplomatic Advantage. Silver Tongue boosts Diplomacy for key conflicts. Now He's Ready replaces one Approval of the Grey to promote a participating supporting character outside the Grey Council restriction. One Approval remains for Grey Council members.",
       "ruleset": "published-original-v1",
       "format": "original-constructed",
       "designations": [],
@@ -314,6 +314,11 @@
           "printingId": 38,
           "count": 2,
           "name": "Affirmation of Peace"
+        },
+        {
+          "printingId": 69,
+          "count": 1,
+          "name": "Ambassador Kosh"
         },
         {
           "printingId": 83,
@@ -359,11 +364,6 @@
           "printingId": 421,
           "count": 1,
           "name": "Durlan"
-        },
-        {
-          "printingId": 594,
-          "count": 1,
-          "name": "Goods and Services"
         },
         {
           "printingId": 603,
@@ -421,9 +421,9 @@
           "name": "Now He's Ready"
         },
         {
-          "printingId": 1088,
+          "printingId": 1044,
           "count": 1,
-          "name": "Personal Protection"
+          "name": "Order Above All"
         },
         {
           "printingId": 1095,
@@ -464,6 +464,11 @@
           "printingId": 1346,
           "count": 1,
           "name": "Shal Mayan"
+        },
+        {
+          "printingId": 1354,
+          "count": 1,
+          "name": "Shining Beacon in Space"
         },
         {
           "printingId": 1363,
@@ -507,7 +512,7 @@
         },
         {
           "printingId": 1713,
-          "count": 3,
+          "count": 2,
           "name": "You Are Not Ready"
         }
       ],
