@@ -12,15 +12,24 @@ use super::{
     helpers::{controlled, faction},
 };
 use crate::model::{
-    AbilityName, ActivatedBehavior, ActivatedBehaviorTarget, Behavior, CardActionRecordBoost,
+    AbilityName, ActivatedBehavior, ActivatedBehaviorChosenConflictStrength,
+    ActivatedBehaviorChosenConflictStrengthObject0Amount, ActivatedBehaviorTarget, Behavior,
+    CardActionRecordBoost,
     CardInstance, CardType, ContinuousMod, ContinuousModUntil, IdGeneration,
     NativeCharacterActionKind, PaymentReceipts, PremonitionReplaysResumeStackType,
     SustainedBoostSpec, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Map, Value, json};
 
+/// The side and amount answered to `activated-conflict-strength`.
+pub(super) struct StrengthChoice {
+    pub(super) paid: f64,
+    pub(super) role: String,
+    pub(super) side_seat: Option<String>,
+}
+
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 29] = [
+const COMMAND_KEYS: [&str; 37] = [
     "choiceId",
     "label",
     "rotate",
@@ -50,10 +59,18 @@ const COMMAND_KEYS: [&str; 29] = [
     "casteConversions",
     "drawKeepOrder",
     "selfDamageRestoreFloor",
+    "raiseTensionRace",
+    "blankParticipantWeapons",
+    "chosenConflictStrength",
+    "conflictType",
+    "conflictTypes",
+    "requireConflictBabylonLoss",
+    "requireConflictIsBabylon4",
+    "targetAttachedHost",
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 8] = [
+const COMMAND_OPS: [&str; 16] = [
     "addConstructionToken",
     "addMark",
     "bankSponsorshipDiscount",
@@ -62,6 +79,14 @@ const COMMAND_OPS: [&str; 8] = [
     "grantCombatRestriction",
     "participationPolicy",
     "repairPerBaseMilitary",
+    "cancelConflict",
+    "discardEnhancementReversibly",
+    "gainBabylonInfluence",
+    "grantAbilityConversion",
+    "grantParticipantHalfDamage",
+    "removeDamage",
+    "reverseLastTensionChange",
+    "reverseLastUnrestChange",
 ];
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -467,9 +492,19 @@ impl Engine {
             .clone()
             .unwrap_or_else(|| "default".to_owned());
         let generation = card.entry_generation;
+        // `weaponSuppressionPreviews`
+        guard(
+            flag(activated.blank_participant_weapons) && self.public_development_quote_safe(),
+            "weaponSuppressionPreviews",
+        )?;
         let mut listed = Vec::with_capacity(options.len());
         for (id, label) in &options {
             let mut option = json!({ "id": id, "label": label });
+            if activated.target == ActivatedBehaviorTarget::Conflict
+                && let Some(fields) = option.as_object_mut()
+            {
+                fields.insert("conflictId".to_owned(), json!(id));
+            }
             if let Some(development) = self.ability_development_preview(actor, card, Some(id))?
                 && let Some(fields) = option.as_object_mut()
             {
@@ -588,9 +623,12 @@ impl Engine {
                 candidates = self.targets_for(actor, "group")?;
             }
             ActivatedBehaviorTarget::Conflict => {
-                // `conflictType` is not a command field.
                 for conflict in &self.state.conflicts {
                     if conflict.status == crate::model::ConflictStateStatus::Initiated
+                        && ability
+                            .conflict_type
+                            .as_deref()
+                            .is_none_or(|kind| kind.is_empty() || conflict.r#type == kind)
                         && (!validates
                             || self.activation_target_legal(
                                 actor,
@@ -600,9 +638,7 @@ impl Engine {
                                 Some(&conflict.id),
                             )?)
                     {
-                        return Err(EngineError::Unsupported(
-                            "activate: a conflict target",
-                        ));
+                        options.push((conflict.id.clone(), self.conflict_title(conflict, actor)?));
                     }
                 }
             }
@@ -663,6 +699,19 @@ impl Engine {
         activated: &ActivatedBehavior,
         variable_amount: Option<f64>,
     ) -> EngineResult<()> {
+        self.finish_activate_with(actor, instance_id, target_id, activated, variable_amount, None)
+    }
+
+    /// [`Engine::finish_activate`] with the answered conflict strength.
+    pub(super) fn finish_activate_with(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        target_id: Option<&str>,
+        activated: &ActivatedBehavior,
+        variable_amount: Option<f64>,
+        strength: Option<&StrengthChoice>,
+    ) -> EngineResult<()> {
         let supported = self.command_ability(activated)?;
         let Some(card) = self.state.instances.get(instance_id) else {
             return rejected("That ability is not available.");
@@ -701,6 +750,20 @@ impl Engine {
             if !self.activation_target_legal(actor, card, supported, target, target_id)? {
                 return rejected("Choose a legal target.");
             }
+        }
+        if let Some(spec) = activated.chosen_conflict_strength.as_ref()
+            && !self.conflict_strength_chosen(
+                actor, instance_id, target_id, activated, spec, strength,
+            )?
+        {
+            return Ok(());
+        }
+        // The civil-war destination prompt and its answer are not translated.
+        if let Some(race) = activated.raise_tension_race.as_deref() {
+            guard(
+                self.fixed_race_tension_destinations(race).len() > 1,
+                "activate: a civil-war tension destination",
+            )?;
         }
         if let Some(floor) = activated.self_damage_restore_floor
             && !self.self_damage_chosen(actor, instance_id, floor.0, variable_amount)?
@@ -754,8 +817,14 @@ impl Engine {
         }
         let action_id = self.begin_card_action(instance_id, &key)?;
         let previous = self.context.current_source_action_id.replace(action_id);
-        let applied =
-            self.activation_effects(actor, instance_id, target_id, activated, variable_amount);
+        let applied = self.activation_effects(
+            actor,
+            instance_id,
+            target_id,
+            activated,
+            variable_amount,
+            strength,
+        );
         self.context.current_source_action_id = previous;
         applied?;
         let card = self
@@ -785,7 +854,11 @@ impl Engine {
         target_id: Option<&str>,
         activated: &ActivatedBehavior,
         variable_amount: Option<f64>,
+        strength: Option<&StrengthChoice>,
     ) -> EngineResult<()> {
+        if let Some(race) = activated.raise_tension_race.as_deref() {
+            self.raise_race_tension(actor, race)?;
+        }
         if activated.self_damage_restore_floor.is_some() {
             let amount = variable_amount
                 .ok_or(EngineError::Invariant("self damage: a chosen amount"))?;
@@ -814,10 +887,26 @@ impl Engine {
         if let Some(order) = activated.draw_keep_order.as_ref() {
             self.draw_to_keep(actor, instance_id, order.draw.0, order.keep.0)?;
         }
+        if let Some(choice) = strength {
+            self.apply_chosen_strength(actor, instance_id, target_id, choice)?;
+        }
         if let Some(spec) = activated.sustained_boost.as_ref() {
             self.start_sustained_boost(actor, instance_id, spec, target_id)?;
         }
         let targets: Vec<String> = target_id.map(str::to_owned).into_iter().collect();
+        if flag(activated.blank_participant_weapons)
+            && let Some(conflict) = target_id
+        {
+            for weapon in self.participant_weapons(conflict)? {
+                let op = serde_json::from_value(
+                    json!({ "op": "suppressTextUntilEot", "anyCard": true }),
+                )
+                .map_err(|error| {
+                    EngineError::Unrepresentable(format!("a suppression op: {error}"))
+                })?;
+                self.apply_ops(actor, instance_id, &[op], &[weapon])?;
+            }
+        }
         let source = self
             .state
             .instances
@@ -831,6 +920,117 @@ impl Engine {
             self.remove_instance(instance_id, ZoneName::Discard)?;
         }
         Ok(())
+    }
+
+    // ts: the chosenConflictStrength prompt and check of Engine.finishActivate
+    /// `false` when the strength is still to be chosen and the prompt has been raised.
+    /// Only a fixed amount is translated.
+    fn conflict_strength_chosen(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        target_id: Option<&str>,
+        activated: &ActivatedBehavior,
+        spec: &ActivatedBehaviorChosenConflictStrength,
+        choice: Option<&StrengthChoice>,
+    ) -> EngineResult<bool> {
+        let Some(conflict) = self.state.conflicts.iter().find(|conflict| {
+            Some(conflict.id.as_str()) == target_id
+                && conflict.status == crate::model::ConflictStateStatus::Initiated
+        }) else {
+            return rejected("Choose an active conflict.");
+        };
+        let ActivatedBehaviorChosenConflictStrength::Object0(fixed) = spec else {
+            return Err(EngineError::Unsupported("activate: a token-paid conflict strength"));
+        };
+        let ActivatedBehaviorChosenConflictStrengthObject0Amount::Number(maximum) = &fixed.amount
+        else {
+            return Err(EngineError::Unsupported("activate: an influence-gap strength"));
+        };
+        let maximum = maximum.0;
+        let card = self
+            .state
+            .instances
+            .get(instance_id)
+            .ok_or(EngineError::Invariant("an activation: the source"))?;
+        // `oppositionOnly` is not a command field.
+        let roles: Vec<(&str, Option<String>)> = if conflict.multi_side {
+            super::helpers::active_factions(&self.state)
+                .map(|seat| ("support", Some(seat.seat_id.clone())))
+                .collect()
+        } else {
+            vec![
+                ("support", Some(conflict.initiator_seat.clone())),
+                ("oppose", None),
+            ]
+        };
+        if let Some(choice) = choice {
+            if choice.paid != maximum
+                || !roles
+                    .iter()
+                    .any(|(role, side)| *role == choice.role && *side == choice.side_seat)
+            {
+                return rejected("That amount or side is no longer legal.");
+            }
+            return Ok(true);
+        }
+        let amount = super::helpers::safe_integer(maximum, "a chosen strength")?;
+        let options: Vec<Value> = roles
+            .iter()
+            .map(|(role, side)| match side {
+                Some(seat) => json!({
+                    "id": format!("{role}:{seat}:{amount}"),
+                    "label": format!("+{amount} {role} for {}", self.name(seat)),
+                }),
+                None => json!({
+                    "id": format!("{role}:{amount}"),
+                    "label": format!("+{amount} {role}"),
+                }),
+            })
+            .collect();
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!("activated-conflict-strength"));
+        resume.insert("instanceId".to_owned(), json!(instance_id));
+        resume.insert("generation".to_owned(), json!(card.entry_generation));
+        resume.insert("conflictId".to_owned(), json!(conflict.id));
+        if let Some(choice_id) = activated.choice_id.as_deref() {
+            resume.insert("choiceId".to_owned(), json!(choice_id));
+        }
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose conflict strength and a side.",
+            "publicPrompt": format!("{} is choosing conflict strength.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(false)
+    }
+
+    // ts: the chosenConflictStrength effect of Engine.finishActivate
+    fn apply_chosen_strength(
+        &mut self,
+        actor: &str,
+        instance_id: &str,
+        target_id: Option<&str>,
+        choice: &StrengthChoice,
+    ) -> EngineResult<()> {
+        let mut op = json!({ "op": "conflictStrength", "role": choice.role, "amount": choice.paid });
+        if let Some(side) = &choice.side_seat
+            && let Some(fields) = op.as_object_mut()
+        {
+            fields.insert("sideSeat".to_owned(), json!(side));
+        }
+        let op = serde_json::from_value(op).map_err(|error| {
+            EngineError::Unrepresentable(format!("a conflict strength op: {error}"))
+        })?;
+        let targets: Vec<String> = target_id.map(str::to_owned).into_iter().collect();
+        self.apply_ops(actor, instance_id, &[op], &targets)
     }
 
     // ts: the selfDamageRestoreFloor prompt and check of Engine.finishActivate

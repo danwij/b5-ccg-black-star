@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 
 impl Engine {
     // ts: Engine.fleetDamageRemovalBlocked
-    fn fleet_damage_removal_blocked(&self, card: &CardInstance) -> EngineResult<bool> {
+    pub(super) fn fleet_damage_removal_blocked(&self, card: &CardInstance) -> EngineResult<bool> {
         Ok(self.in_play(card)
             && self.behavior(card)?.is_some_and(|b| {
                 b.fleet.as_ref().and_then(|f| f.damage_removal_blocked) == Some(true)

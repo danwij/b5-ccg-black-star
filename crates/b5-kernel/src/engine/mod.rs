@@ -14,6 +14,7 @@ mod action_round;
 mod activation_answers;
 mod activation_command;
 mod activation_options;
+mod activation_ops;
 mod aftermath;
 mod aftermath_play;
 mod aftermath_targets;

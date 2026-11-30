@@ -16,7 +16,7 @@ use super::{
     helpers::{action_active, active_factions, controlled, faction},
 };
 use crate::model::{
-    DirectedChangeRecordKind,
+    ContinuityCardPolicy, DirectedChangeRecordKind,
     AbilityName, ActivatedBehavior, ActivatedBehaviorOrderedDiscard, CardActionRecordBoost,
     ConflictState, ConflictStateStatus, EnhancementOrContingencyOrAftermath,
     SustainedBoostSpec, ActivatedBehaviorTarget, Behavior, CardInstance, CardType,
@@ -80,8 +80,9 @@ const SUPPORTED_KEYS: [&str; 51] = [
 ];
 
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
-/// `repairPerBaseMilitary` and `retrieveTopNamedDiscard`, whose clauses are translated.
-const SUPPORTED_OPS: [&str; 13] = [
+/// `repairPerBaseMilitary`, `retrieveTopNamedDiscard`, `responseCard` and a repairing
+/// `removeDamage`, whose clauses are translated.
+const SUPPORTED_OPS: [&str; 25] = [
     "addConstructionToken",
     "addMark",
     "bankSponsorshipDiscount",
@@ -95,6 +96,18 @@ const SUPPORTED_OPS: [&str; 13] = [
     "reduceInfluencePerAttachedHostDestiny",
     "repairPerBaseMilitary",
     "retrieveTopNamedDiscard",
+    "adjustTensionBetweenFactions",
+    "cancelConflict",
+    "continuityCard",
+    "discardEnhancementReversibly",
+    "gainBabylonInfluence",
+    "grantAbilityConversion",
+    "grantParticipantHalfDamage",
+    "removeDamage",
+    "responseCard",
+    "reverseLastTensionChange",
+    "reverseLastUnrestChange",
+    "takeControl",
 ];
 
 /// The `abilityDevelopmentPreview` fields: any other one means no development preview.
@@ -112,6 +125,10 @@ const DEVELOPMENT_KEYS: [&str; 6] = [
 pub(super) struct Supported<'a> {
     pub(super) ability: &'a ActivatedBehavior,
     repairs_per_military: bool,
+    /// A `removeDamage` with `repair`.
+    repairs_damage: bool,
+    /// A `responseCard` of kind `kulan`.
+    needs_kulan_fleet: bool,
 }
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
@@ -139,6 +156,8 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
         "activation options: an untranslated ability field",
     )?;
     let mut repairs_per_military = false;
+    let mut repairs_damage = false;
+    let mut needs_kulan_fleet = false;
     for op in fields
         .get("ops")
         .and_then(Value::as_array)
@@ -151,10 +170,22 @@ pub(super) fn supported(ability: &ActivatedBehavior) -> EngineResult<Supported<'
             "activation options: an untranslated effect op",
         )?;
         repairs_per_military |= name == "repairPerBaseMilitary";
+        repairs_damage |=
+            name == "removeDamage" && op.get("repair").and_then(Value::as_bool) == Some(true);
+        if name == "responseCard" {
+            let kind = op.get("kind").and_then(Value::as_str).unwrap_or("");
+            guard(
+                matches!(kind, "hope" | "power-supreme"),
+                "activatedTargetLegal: a hope or power-supreme response",
+            )?;
+            needs_kulan_fleet |= kind == "kulan";
+        }
     }
     Ok(Supported {
         ability,
         repairs_per_military,
+        repairs_damage,
+        needs_kulan_fleet,
     })
 }
 
@@ -210,7 +241,8 @@ impl Engine {
         ability: Supported<'_>,
     ) -> EngineResult<f64> {
         guard(
-            self.continuity_kind(source)?.is_some(),
+            self.continuity_kind(source)?
+                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend),
             "activatedInfluenceCost: a continuity card",
         )?;
         let base = ability.ability.influence_cost.map_or(0.0, |cost| cost.0);
@@ -380,10 +412,17 @@ impl Engine {
         target_id: Option<&str>,
     ) -> EngineResult<bool> {
         let ability = activated.ability;
+        let continuity = self.continuity_kind(source)?;
         guard(
-            self.continuity_kind(source)?.is_some(),
+            continuity.is_some_and(|kind| kind != ContinuityCardPolicy::Legend),
             "activatedTargetLegal: a continuity card",
         )?;
+        if continuity == Some(ContinuityCardPolicy::Legend) && !self.legend_has_sheridan()? {
+            return Ok(false);
+        }
+        if activated.needs_kulan_fleet && !self.kulan_fleet_listed(actor, source)? {
+            return Ok(false);
+        }
         let behavior = self.behavior(source)?;
         let behavior = behavior.as_deref().map(|behavior| &**behavior);
         if flag(ability.require_conflict_is_babylon4) {
@@ -629,12 +668,22 @@ impl Engine {
                 return Ok(false);
             }
         }
+        if activated.repairs_damage
+            && let Some(target) = target
+            && self.fleet_repair_blocked(target)?
+        {
+            return Ok(false);
+        }
         match ability.target {
             ActivatedBehaviorTarget::NoneValue => return Ok(target.is_none()),
             ActivatedBehaviorTarget::Faction => {
-                return Err(EngineError::Unsupported(
-                    "activatedTargetLegal: a faction target",
-                ));
+                let wanted = target
+                    .map(|card| card.controller_seat.as_str())
+                    .or_else(|| target_id.map(|id| id.strip_prefix("seat:").unwrap_or(id)));
+                return Ok(active_factions(&self.state).any(|seat| {
+                    Some(seat.seat_id.as_str()) == wanted
+                        && (flag(ability.allow_self_faction_target) || seat.seat_id != actor)
+                }));
             }
             ActivatedBehaviorTarget::Conflict => {
                 // The other conflict restrictions are not supported fields.
@@ -660,9 +709,9 @@ impl Engine {
             | ActivatedBehaviorTarget::Enhancement
             | ActivatedBehaviorTarget::ControlledCharacter
             | ActivatedBehaviorTarget::CharacterOrFleet
-            | ActivatedBehaviorTarget::FleetOrLocation => {}
-            ActivatedBehaviorTarget::AnyInPlay
-            | ActivatedBehaviorTarget::State
+            | ActivatedBehaviorTarget::FleetOrLocation
+            | ActivatedBehaviorTarget::AnyInPlay => {}
+            ActivatedBehaviorTarget::State
             | ActivatedBehaviorTarget::DiscardFleet
             | ActivatedBehaviorTarget::DiscardLocationOther
             | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
@@ -694,6 +743,9 @@ impl Engine {
             return Ok(false);
         }
         let primary = self.def(target)?.primary_type;
+        if ability.target == ActivatedBehaviorTarget::AnyInPlay {
+            return Ok(!(primary == CardType::Agenda && target.face_down));
+        }
         if let Some(boost) = ability.sustained_boost.as_ref() {
             let needed = if ability.target == ActivatedBehaviorTarget::Fleet {
                 CardType::Fleet
@@ -917,9 +969,15 @@ impl Engine {
             return Ok(false);
         }
         match choice.target {
-            ActivatedBehaviorTarget::Faction => Err(EngineError::Unsupported(
-                "activatedChoiceHasTarget: a faction target",
-            )),
+            ActivatedBehaviorTarget::Faction => {
+                for seat in active_factions(&self.state) {
+                    let id = format!("seat:{}", seat.seat_id);
+                    if self.activation_target_legal(actor, source, activated, None, Some(&id))? {
+                        return Ok(true);
+                    }
+                }
+                Ok(false)
+            }
             ActivatedBehaviorTarget::NoneValue => {
                 self.activation_target_legal(actor, source, activated, None, None)
             }

@@ -754,6 +754,7 @@ impl Engine {
                             || kind == "addMark"
                             || kind == "repairPerBaseMilitary"
                             || kind == "removeDamage"
+                            || kind == "suppressTextUntilEot"
                             || kind == "continuousAbility"
                             || kind == "printedAbility"
                             || kind == "discardTarget"
@@ -1318,7 +1319,17 @@ impl Engine {
                     .ok_or(EngineError::Unsupported("repairPerBaseMilitary: no step"))?;
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
-            "removeDamage" => self.remove_damage_by_repair(op, targets, amount()?),
+            "removeDamage" => self.remove_effect_damage(op, targets, amount()?),
+            "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
+            "reverseLastUnrestChange" => {
+                let race = op.get("race").and_then(Value::as_str);
+                self.reverse_last_unrest_change(actor, source_id, race)
+            }
+            "grantParticipantHalfDamage" => {
+                self.grant_participant_half_damage(actor, source_id, targets)
+            }
+            "cancelConflict" => self.cancel_effect_conflict(targets),
+            "suppressTextUntilEot" => self.suppress_text(source_id, op, targets),
             "reverseEventPlay" => {
                 self.reverse_event_play(actor, targets.first().map(String::as_str), source_id)
             }
@@ -1607,17 +1618,16 @@ impl Engine {
         self.apply_ops(actor, source_id, &[op], targets)
     }
 
-    // ts: the removeDamage op of Engine.applyApplicableOps, as a repair
-    /// Healing applies its influence cost, which is not translated.
-    fn remove_damage_by_repair(
+    // ts: the removeDamage op of Engine.applyApplicableOps
+    /// A healing that costs influence is refused.
+    fn remove_effect_damage(
         &mut self,
         op: &Value,
         targets: &[String],
         amount: f64,
     ) -> EngineResult<()> {
-        if op.get("repair").and_then(Value::as_bool) != Some(true) {
-            return Err(EngineError::Unsupported("applyOps: removeDamage by healing"));
-        }
+        let repair = op.get("repair").and_then(Value::as_bool) == Some(true);
+        let without_healing = op.get("withoutHealing").and_then(Value::as_bool) == Some(true);
         let Some(target) = targets
             .first()
             .and_then(|id| self.state.instances.get(id))
@@ -1626,13 +1636,18 @@ impl Engine {
                 "Choose a damage recipient.".to_owned(),
             ));
         };
-        // `fleetDamageRemovalBlocked` is the first clause of `fleetRepairBlocked`.
-        if self.fleet_repair_blocked(target)? {
+        if self.fleet_damage_removal_blocked(target)?
+            || (repair && self.fleet_repair_blocked(target)?)
+        {
             return Ok(());
         }
         let severe = op.get("kind").and_then(Value::as_str) == Some("severe");
-        let cap = self.host_repair_max_per_turn(target)?;
-        let floor = if op.get("withoutHealing").and_then(Value::as_bool) == Some(true) {
+        let cap = if repair {
+            self.host_repair_max_per_turn(target)?
+        } else {
+            0.0
+        };
+        let floor = if without_healing {
             0.0
         } else {
             self.normal_damage_floor(target)?
@@ -1649,6 +1664,9 @@ impl Engine {
             let before = target.normal_damage_removed_this_turn.unwrap_or(0) as f64;
             removed = js::min(removed, js::max(0.0, cap - before));
         }
+        if !without_healing && !repair && self.healing_influence_cost(target, removed)? != 0.0 {
+            return Err(EngineError::Unsupported("applyOps: removeDamage with a healing cost"));
+        }
         let removed = safe_integer(removed, "removeDamage")?;
         let (id, generation, seat) = (
             target.id.clone(),
@@ -1657,7 +1675,7 @@ impl Engine {
         );
         // `discardAftermathsOnHostFullyRepaired`
         let left = target.normal_damage + target.severe_damage - removed;
-        if left <= 0 {
+        if repair && left <= 0 {
             for attached in self.state.instances.values() {
                 guard(
                     attached.attached_to.as_deref() == Some(id.as_str())
@@ -1682,19 +1700,26 @@ impl Engine {
         } else {
             card.normal_damage -= removed;
         }
-        card.normal_damage_removed_this_turn =
-            Some(card.normal_damage_removed_this_turn.unwrap_or(0) + removed);
-        let turn = self.state.turn;
-        self.record_benefit(json!({
+        if repair {
+            card.normal_damage_removed_this_turn =
+                Some(card.normal_damage_removed_this_turn.unwrap_or(0) + removed);
+        }
+        let mut benefit = json!({
             "kind": "damageRemoval",
             "seatId": seat,
             "amount": removed,
             "targetInstanceId": id,
             "targetEntryGeneration": generation,
             "severeRemoval": severe,
-            "repairRemoval": true,
-            "effectTurn": turn,
-        }))
+            "effectTurn": self.state.turn,
+        });
+        // `repairRemoval: op.repair`
+        if let Some(value) = op.get("repair")
+            && let Some(fields) = benefit.as_object_mut()
+        {
+            fields.insert("repairRemoval".to_owned(), value.clone());
+        }
+        self.record_benefit(benefit)
     }
 
     // ts: the drawCards op of Engine.applyApplicableOps
@@ -2548,7 +2573,7 @@ impl Engine {
     }
 
     // ts: Engine.setUnrest
-    fn set_unrest(
+    pub(super) fn set_unrest(
         &mut self,
         seat: &str,
         proposed: f64,

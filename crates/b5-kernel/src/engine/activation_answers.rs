@@ -3,6 +3,7 @@
 //!
 //! The ability a prompt resumes is run by `activation_command`, with its field and op lists.
 
+use super::activation_command::StrengthChoice;
 use super::{
     Engine,
     action_options::{activated_of, character_activated_choices},
@@ -14,12 +15,13 @@ use serde_json::Value;
 use std::collections::BTreeSet;
 
 /// The prompts this module answers.
-const ANSWERED_FLOWS: [&str; 5] = [
+const ANSWERED_FLOWS: [&str; 6] = [
     "activate-choice",
     "activate-target",
     "aftermath-copies",
     "location-draw-keep",
     "location-damage-restore",
+    "activated-conflict-strength",
 ];
 
 fn rejected<T>(message: &str) -> EngineResult<T> {
@@ -191,6 +193,56 @@ impl Engine {
         };
         let activated = activated.clone();
         self.finish_activate(actor, &instance_id, Some(option), &activated, None)
+    }
+
+    // ts: the activated-conflict-strength branch of Engine.resolveOptionNative
+    pub(crate) fn finish_conflict_strength(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        const CHANGED: &str = "That activation source changed.";
+        let instance_id = js_string(pending.resume.get("instanceId"))?;
+        if !self.entry_is(&instance_id, pending.resume.get("generation")) {
+            return rejected(CHANGED);
+        }
+        let Some(source) = self.state.instances.get(&instance_id) else {
+            return rejected(CHANGED);
+        };
+        // `role:amount`, or `support:seat:amount`.
+        let (role, rest) = option
+            .split_once(':')
+            .ok_or(EngineError::Unsupported("activated-conflict-strength: a role"))?;
+        let (side, paid) = rest.rsplit_once(':').unwrap_or(("", rest));
+        let choice = StrengthChoice {
+            paid: paid
+                .parse::<f64>()
+                .map_err(|_| EngineError::Unsupported("activated-conflict-strength: an amount"))?,
+            role: role.to_owned(),
+            side_seat: (role == "support").then(|| side.to_owned()),
+        };
+        let behavior = self.behavior(source)?;
+        let behavior = behavior.as_deref().ok_or(EngineError::Unsupported(
+            "activated-conflict-strength: a source without behavior",
+        ))?;
+        let wanted = pending.resume.get("choiceId").and_then(Value::as_str);
+        let selected = character_activated_choices(behavior)
+            .into_iter()
+            .find(|choice| choice.choice_id.as_deref() == wanted);
+        let Some(activated) = selected.or_else(|| activated_of(behavior)) else {
+            return rejected("That ability is not available.");
+        };
+        let activated = activated.clone();
+        let conflict_id = js_string(pending.resume.get("conflictId"))?;
+        self.finish_activate_with(
+            actor,
+            &instance_id,
+            Some(&conflict_id),
+            &activated,
+            None,
+            Some(&choice),
+        )
     }
 
     // ts: the location-damage-restore branch of Engine.resolveOptionNative
