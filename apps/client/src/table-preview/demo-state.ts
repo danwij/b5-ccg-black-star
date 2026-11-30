@@ -23,6 +23,8 @@ export interface DemoFace {
 export type DemoSeat = "player" | "opponent";
 
 export interface DemoCard {
+  /** Number of cards represented by a stack mesh, including zero for an empty slot. */
+  pileCount?: number;
   rotated?: boolean;
   attachedTo?: string;
   placementArea?: string;
@@ -106,7 +108,7 @@ export function zoneCounts(state: DemoState, seat: DemoSeat = "player"): { deck:
   let table = 0;
   for (const card of state.cards) {
     if (card.seat !== seat) continue;
-    if (card.zone === "deck") deck += 1;
+    if (card.zone === "deck") deck += card.pileCount ?? 1;
     else if (card.zone === "hand") hand += 1;
     else if (card.zone !== "discard") table += 1;
   }

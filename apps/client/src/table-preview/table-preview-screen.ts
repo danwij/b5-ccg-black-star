@@ -104,6 +104,7 @@ import {
   inspectPose,
   tableDivider,
   motionDuration,
+  pileExtraHeight,
   projectNdc,
   sampleCardMotion,
   sampleHoverMotion,
@@ -311,6 +312,7 @@ export class TablePreviewScreen {
     }
     this.live = live;
     const token = ++this.liveUpdateToken;
+    const pilePointer = this.pileHover?.event;
     this.dismissHover();
     const nextCards = new Map(live.presentation.state.cards.map(card => [card.instanceId, card]));
     // Withdraw departed or newly concealed faces immediately; keep every other card visible while artwork loads.
@@ -347,6 +349,7 @@ export class TablePreviewScreen {
     // The hand tray already keys its content and layout; opponent switches
     // must not recreate unchanged GUI images or reset hand navigation.
     this.syncView();
+    if (pilePointer) this.onCanvasMove(pilePointer);
     const paintedFaces = new Map(changedFaces.map(face => [face.id, face]));
     const published = new Set<string>();
     const publishFace = (id: string, canvas: HTMLCanvasElement, face = paintedFaces.get(id)): void => {
@@ -652,6 +655,7 @@ export class TablePreviewScreen {
   refreshChrome(): void { this.syncLiveControls(); }
 
   private openDiscardPile(seatId: string | null): void {
+    this.releaseHover();
     this.closePowerDetails();
     this.discardBrowserSeat = seatId;
     if (seatId) this.live?.onPreview?.();
@@ -1010,6 +1014,8 @@ export class TablePreviewScreen {
   private readonly influenceCounters = new Map<InfluenceKey, InfluenceCounter>();
   private reasonText: TextBlock | null = null;
   private hoverId: string | null = null;
+  private pileHover: { id: string; event: PointerEvent } | null = null;
+  private pileLabel: TextBlock | null = null;
   private conflictHover: Rectangle | null = null;
   private conflictHoverText: TextBlock | null = null;
   private conflictHoverRect: PromptRect | null = null;
@@ -1185,7 +1191,7 @@ export class TablePreviewScreen {
       if (!this.pointerOverSidePreview(x, y, bounds.width, bounds.height)) this.clearHover();
       return;
     }
-    this.hoverFromPointer(pickCardMesh(this.scene, x, y));
+    this.hoverFromPointer(pickCardMesh(this.scene, x, y), event);
   };
   private readonly onCanvasLeave = () => {
     if (!this.powerDetailsPinned) this.closePowerDetails();
@@ -1304,6 +1310,9 @@ export class TablePreviewScreen {
 
   handleKey(event: KeyboardEvent): void {
     if (this.closing || !this.state) return;
+    if (event.key === "Escape" && this.pileLabel?.isVisible) {
+      event.preventDefault(); this.hidePileCount(); return;
+    }
     if (event.key === "Escape" && this.powerDetails) {
       event.preventDefault(); this.closePowerDetails(); this.handlers.onAccessibility(); return;
     }
@@ -1766,13 +1775,24 @@ export class TablePreviewScreen {
     return this.overControls(this.scene.pointerX, this.scene.pointerY) || this.scene.pointerX > this.canvas.clientWidth - 24;
   }
 
-  private hoverFromPointer(mesh: AbstractMesh | null): void {
+  private hoverFromPointer(mesh: AbstractMesh | null, event?: PointerEvent): void {
     if (!this.state || this.state.inspectingId || this.state.motion) {
       this.releaseHover();
       return;
     }
     const cardId = cardIdOf(mesh);
     const card = cardId ? this.state.cards.find((entry) => entry.instanceId === cardId) : undefined;
+    if (card && (card.zone === "deck" || card.zone === "discard") && event) {
+      if (this.pileHover?.id === card.instanceId) {
+        this.pileHover.event = event;
+        return;
+      }
+      if (card.zone === "deck" || card.pileCount !== undefined) {
+        this.releaseHover();
+        this.showPileCount(card, event);
+        return;
+      }
+    }
     if (!cardId || !card || !this.nodes.has(cardId) || this.hidesFace(card)) {
       this.releaseHover();
       return;
@@ -1814,6 +1834,7 @@ export class TablePreviewScreen {
     }
     this.requestInspectionFace(card);
     this.showConflictHover(cardId);
+    if (card.zone === "discard" && event) this.showPileCount(card, event);
     if (this.nameText) this.nameText.text = card.name;
   }
 
@@ -1879,7 +1900,44 @@ export class TablePreviewScreen {
     this.hiddenPreviewSource.clear();
   }
 
+  private showPileCount(card: DemoCard, event: PointerEvent): void {
+    if (!this.state || !this.ui) return;
+    let bottom = card;
+    let count = 0;
+    for (const entry of this.state.cards) {
+      if (entry.seat !== card.seat || entry.zone !== card.zone) continue;
+      count += entry.pileCount ?? 1;
+      if (entry.order > bottom.order) bottom = entry;
+    }
+    const root = this.nodes.get(bottom.instanceId)?.root;
+    const rect = root && this.screenRectOf(root, 1);
+    if (!rect) { this.hidePileCount(); return; }
+    this.pileHover = { id: card.instanceId, event };
+    if (!this.pileLabel) {
+      const text = new TextBlock("pile-count");
+      text.widthInPixels = 96; text.heightInPixels = 24;
+      text.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+      text.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+      text.fontSize = 16; text.fontWeight = "bold"; text.color = "#ffffff";
+      text.outlineWidth = 3; text.outlineColor = "#102018";
+      text.isHitTestVisible = false;
+      this.ui.addControl(text); this.pileLabel = text;
+    }
+    const label = this.pileLabel;
+    label.text = String(count);
+    label.leftInPixels = Math.max(0, Math.min(this.canvas.clientWidth - label.widthInPixels, rect.x + (rect.w - label.widthInPixels) / 2));
+    label.topInPixels = Math.min(this.canvas.clientHeight - label.heightInPixels, rect.y + rect.h + 2);
+    label.isVisible = true;
+    this.requestRender();
+  }
+
+  private hidePileCount(): void {
+    this.pileHover = null;
+    if (this.pileLabel?.isVisible) { this.pileLabel.isVisible = false; this.requestRender(); }
+  }
+
   private releaseHover(): void {
+    this.hidePileCount();
     const dialogue = this.dialogueHover !== null;
     this.dialogueHover = null;
     if (this.conflictHover) this.conflictHover.isVisible = false;
@@ -1903,6 +1961,7 @@ export class TablePreviewScreen {
   }
 
   private dismissHover(): void {
+    this.hidePileCount();
     this.dialogueHover = null;
     this.cancelInspectionFace();
     this.restorePreviewSource();
@@ -1982,14 +2041,34 @@ export class TablePreviewScreen {
       const existing = this.nodes.get(card.instanceId);
       if (existing) existing.front.material = front;
       else this.nodes.set(card.instanceId, this.makeCard(scene, card.instanceId, front, backMat, edgeMat, outlineMat, shadows));
+      if (card.pileCount !== undefined) {
+        const nodes = this.nodes.get(card.instanceId)!;
+        nodes.back.setEnabled(card.pileCount > 0);
+        nodes.front.setEnabled(card.pileCount > 0);
+        nodes.edge.material = card.pileCount ? this.pileEdge(scene) : edgeMat;
+      }
     }
+  }
+
+  private pileEdge(scene: Scene): StandardMaterial {
+    const existing = scene.getMaterialByName("pile-edge") as StandardMaterial | null;
+    if (existing) return existing;
+    const material = unlitColor("pile-edge", scene, Color3.White());
+    const texture = new DynamicTexture("pile-layers", { width: 4, height: 64 }, scene, true);
+    const ctx = texture.getContext();
+    ctx.fillStyle = "#a59e8e"; ctx.fillRect(0, 0, 4, 64);
+    ctx.fillStyle = "#504c43";
+    for (let y = 0; y < 64; y += 8) ctx.fillRect(0, y, 4, 2);
+    texture.update();
+    material.diffuseTexture = texture;
+    return freezeStaticTableMaterial(material);
   }
 
   /** Geometry is immutable; each card still owns its transforms, material and picking identity. */
   private cardTemplate(scene: Scene, kind: "edge" | "plane" | "outline"): Mesh {
     if (!this.cardTemplates) {
       this.cardTemplates = {
-        edge: MeshBuilder.CreateBox("card-template-edge", { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT }, scene),
+        edge: MeshBuilder.CreateBox("card-template-edge", { width: CARD_WIDTH, height: CARD_THICKNESS, depth: CARD_HEIGHT, wrap: true }, scene),
         plane: MeshBuilder.CreatePlane("card-template-plane", { width: CARD_WIDTH, height: CARD_HEIGHT }, scene),
         outline: MeshBuilder.CreatePlane("card-template-outline", { width: CARD_WIDTH + 0.07, height: CARD_HEIGHT + 0.07 }, scene),
       };
@@ -2016,8 +2095,11 @@ export class TablePreviewScreen {
   ): CardNodes {
     const root = new TransformNode(cardId, scene);
     this.cardSurfaceBatches ??= new CardSurfaceBatches(scene, kind => this.cardTemplate(scene, kind));
-    const group = this.state?.cards.find(card => card.instanceId === cardId)?.seat === "opponent" ? 0 : 1;
-    const edge = this.cardSurfaceBatches.make("edge", `${cardId}-edge`, edgeMat, group);
+    const card = this.state?.cards.find(card => card.instanceId === cardId);
+    const group = card?.seat === "opponent" ? 0 : 1;
+    const edge = card?.pileCount !== undefined ? this.cardMesh(scene, "edge", `${cardId}-edge`)
+      : this.cardSurfaceBatches.make("edge", `${cardId}-edge`, edgeMat, group);
+    edge.renderingGroupId = group;
     edge.parent = root;
 
     edge.metadata = { cardId };
@@ -2028,14 +2110,14 @@ export class TablePreviewScreen {
     const front = this.cardMesh(scene, "plane", `${cardId}-front`);
     front.parent = root;
     front.rotation.x = Math.PI / 2;
-    front.position.y = CARD_THICKNESS / 2 + 0.004;
+    front.position.y = CARD_THICKNESS / 2 + (card?.pileCount !== undefined ? 0.0001 : 0.004);
     front.material = frontMat;
     front.metadata = { cardId };
 
     const back = this.cardSurfaceBatches.make("back", `${cardId}-back`, backMat, group);
     back.parent = root;
     back.rotation.x = -Math.PI / 2;
-    back.position.y = -CARD_THICKNESS / 2 - 0.004;
+    back.position.y = -CARD_THICKNESS / 2 - (card?.pileCount !== undefined ? 0.0001 : 0.004);
 
     back.metadata = { cardId };
 
@@ -2668,20 +2750,23 @@ export class TablePreviewScreen {
     }
     const transforms = [nodes.root, ...nodes.pickable, nodes.outline];
     const size = pose.scale ?? 1;
+    const extraHeight = pileExtraHeight(card);
+    const heightScale = size * (1 + extraHeight / CARD_THICKNESS);
+    const centerY = pose.position.y + size * extraHeight / 2;
     // Live observations also revisit unchanged cards. Preserve their settled
     // matrices and shadow map while still refreshing all interaction styling.
     const settled = !moving && nodes.root.isWorldMatrixFrozen
       && nodes.pickable.every(mesh => mesh.isWorldMatrixFrozen)
-      && nodes.root.position.equalsToFloats(pose.position.x, pose.position.y, pose.position.z)
+      && nodes.root.position.equalsToFloats(pose.position.x, centerY, pose.position.z)
       && nodes.root.rotation.equalsToFloats(pose.rotation.x, pose.rotation.y, pose.rotation.z)
-      && nodes.root.scaling.equalsToFloats(size, size, size);
+      && nodes.root.scaling.equalsToFloats(size, heightScale, size);
     if (!settled) {
       thawWorldMatrices(transforms);
       this.damageLayoutRevision++;
       this.shadowMap?.resetRefreshCounter();
-      nodes.root.position.set(pose.position.x, pose.position.y, pose.position.z);
+      nodes.root.position.set(pose.position.x, centerY, pose.position.z);
       nodes.root.rotation.set(pose.rotation.x, pose.rotation.y, pose.rotation.z);
-      nodes.root.scaling.set(size, size, size);
+      nodes.root.scaling.set(size, heightScale, size);
     }
     // Opponent cards share scene depth with the elevated station and ships.
     // Inspection and hover copies render above those models; own cards keep

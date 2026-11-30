@@ -1,4 +1,5 @@
 import { CanvasTextMetrics, Container, Graphics, Text, TextStyle } from "pixi.js";
+import { pileDepth } from "./pile-depth";
 import { conflictTextPages } from "./conflict-text-pages";
 import { matchResult } from "./match-result";
 import { actionMenuAttentionStyle, decisionActionAppearance, DecisionDockPlacement, layoutTurnActionPrompt, SUSTAIN_CHECKBOX_INSET, turnPromptPage, turnActionPrompt } from "./turn-action-prompt";
@@ -252,25 +253,51 @@ export class TableScreen {
     }
     if (token !== this.renderToken) return;
 
-    const drawPile = (box: { x: number; y: number; w: number; h: number; label: string }) => {
+    type PileBox = TableLayoutModel["ownDeck"];
+    const discardTops: Array<{ card: PublicCard; x: number; y: number; width: number }> = [];
+    const drawPile = (box: PileBox, kind: "Deck" | "Discard", count: number) => {
       if (box.w <= 0 || box.h <= 0) return;
       const pile = new Graphics();
-      pile.roundRect(box.x, box.y, box.w, box.h, 4).fill(0x1b2a22).stroke({ width: 1, color: 0x3d5c49 });
+      const faceHeight = box.h * 0.8;
+      const baseY = box.y + box.h - faceHeight;
+      const depth = (box.h - faceHeight) * pileDepth(count);
+      const width = kind === "Discard" ? box.w * 0.8 : box.w;
+      const x = box.x + (box.w - width) / 2;
+      if (count > 0) {
+        for (let offset = 0; offset < depth; offset += 2) {
+          pile.roundRect(x, baseY - offset, width, faceHeight, 4).fill(0x9b9588).stroke({ width: 1, color: 0x504c43 });
+        }
+        pile.roundRect(x, baseY - depth, width, faceHeight, 4).fill(kind === "Deck" ? 0x3a1515 : 0x32463b)
+          .stroke({ width: 1, color: kind === "Deck" ? 0x8a3030 : 0x647c6e });
+      } else {
+        pile.roundRect(x, baseY, width, faceHeight, 4).fill(0x1b2a22).stroke({ width: 1, color: 0x3d5c49 });
+      }
       this.chrome.addChild(pile);
       const label = new Text({
         text: box.label,
         style: { fill: "#c8d2c4", fontFamily: "Georgia, serif", fontSize: 11, wordWrap: true, wordWrapWidth: Math.max(40, box.w - 6) },
       });
-      label.x = box.x + 4;
+      label.anchor.x = 0.5;
+      label.x = box.x + box.w / 2;
       label.y = box.y + box.h + 2;
+      if (window.matchMedia?.("(any-hover: hover)").matches) {
+        label.text = kind;
+        pile.eventMode = "dynamic";
+        pile.on("pointerenter", () => { label.text = String(count); this.handlers.onRender?.(); });
+        pile.on("pointerleave", () => { label.text = kind; this.handlers.onRender?.(); });
+      }
       this.chrome.addChild(label);
+      return { x, y: baseY - depth, width };
     };
-    drawPile(layout.ownDeck);
-    drawPile(layout.ownDiscard);
-    for (const lane of layout.opponents) {
-      drawPile(lane.deck);
-      drawPile(lane.discard);
-    }
+    const drawSeatPiles = (seatId: string, deck: PileBox, discard: PileBox) => {
+      drawPile(deck, "Deck", observation.deckCounts[seatId] ?? 0);
+      const pile = publicDiscardPile(observation, seatId);
+      const surface = drawPile(discard, "Discard", pile.count);
+      const top = pile.ordered || pile.knownTopCount ? pile.cards[0] : undefined;
+      if (surface && top && pile.count > 0) discardTops.push({ card: top, ...surface });
+    };
+    drawSeatPiles(observation.recipient, layout.ownDeck, layout.ownDiscard);
+    for (const lane of layout.opponents) drawSeatPiles(lane.seatId, lane.deck, lane.discard);
 
     for (const lane of layout.opponents) {
       for (const back of lane.handBacks) {
@@ -369,22 +396,17 @@ export class TableScreen {
       face.y = entry.y;
       this.faces.addChild(face);
     }
-    const paintDiscardTop = async (seatId: string, box: { x: number; y: number; w: number; h: number }) => {
-      const pile = publicDiscardPile(observation, seatId);
-      const top = pile.ordered || pile.knownTopCount ? pile.cards[0] : undefined;
-      if (!top || box.w <= 0) return;
+    for (const { card, x, y, width } of discardTops) {
       const face = await composeCard(
-        matchCardFace(top, catalog, raceBySeat.get(top.controllerSeat) ?? null),
-        box.w,
+        matchCardFace(card, catalog, raceBySeat.get(card.controllerSeat) ?? null),
+        width,
         () => this.handlers.onRender?.(),
       );
       if (token !== this.renderToken) return;
-      face.x = box.x;
-      face.y = box.y;
+      face.position.set(x, y);
+      face.eventMode = "none";
       this.faces.addChild(face);
-    };
-    await paintDiscardTop(observation.recipient, layout.ownDiscard);
-    for (const lane of layout.opponents) await paintDiscardTop(lane.seatId, lane.discard);
+    }
     if (token !== this.renderToken) return;
     this.drawTurnPrompt(width, height, observation, catalog);
     this.drawDiscardBrowser(width, height, observation);

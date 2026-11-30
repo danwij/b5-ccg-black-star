@@ -1,4 +1,5 @@
 /** Visual layout for the table preview. Pure math; no Babylon or Pixi types. */
+import { pileDepth } from "../pile-depth";
 
 export type CameraPreset = "low" | "medium" | "high";
 
@@ -199,6 +200,14 @@ function opponentHandPose(index: number, count: number, camera: CameraFrame): Ca
   };
 }
 
+/** Extra height of a stack mesh above a single card, allowing for any separate faces above it. */
+export function pileExtraHeight(card: { zone: DemoZone; order: number; pileCount?: number }): number {
+  if (card.pileCount === undefined) return 0;
+  if (card.pileCount === 0) return -CARD_THICKNESS * 0.9;
+  const facesAbove = card.zone === "discard" ? card.order : 0;
+  return CARD_WIDTH * (pileDepth(card.pileCount + facesAbove) - pileDepth(facesAbove + 1));
+}
+
 /** Face-up pile beside the draw deck. `order` 0 is the top card. */
 export function discardPosition(order: number, shown: number): Vec3 {
   const deck = deckPosition(0, 1);
@@ -206,7 +215,7 @@ export function discardPosition(order: number, shown: number): Vec3 {
   const stacked = Math.max(depth - 1 - Math.max(0, order), 0);
   return {
     x: deck.x - CARD_WIDTH * 1.2,
-    y: CARD_THICKNESS / 2 + stacked * (CARD_THICKNESS + 0.008),
+    y: CARD_THICKNESS / 2 + CARD_WIDTH * pileDepth(stacked + 1),
     z: deck.z,
   };
 }
