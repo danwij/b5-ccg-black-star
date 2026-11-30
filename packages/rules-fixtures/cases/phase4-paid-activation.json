@@ -1,0 +1,2492 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-paid-activation.test.ts",
+  "tests": [
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:298 legal command and full mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose:7"
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:332 legal command and full mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:332"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "miss"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:94",
+          "zone": "deck",
+          "as": "match"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${miss}",
+            "${match}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${match}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "notContains": "${match}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:545 legal command and full mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:545"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 13
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 23
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:765 legal command and full mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "otherBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${otherBefore}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:981 legal command and full mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:981"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "none": {
+            "instanceId": "${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Crystal Cities offers both sides and all legal payments before rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "support:seat-human:6"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "oppose:4"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-human:6"
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=support].$sum:amount",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Crystal Cities rejects a non-Diplomacy conflict without paying or rotating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Crystal Cities supports a selected side of a non-opposable conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].multiSide",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$matches": "^(?!support:)"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-narn:9"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].strengthAdjustments[0]",
+          "partial": {
+            "role": "support",
+            "sideSeat": "seat-narn",
+            "amount": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Crystal Cities rechecks source at a saved payment choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose:6",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Crystal Cities rechecks conflict at a saved payment choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose:6",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Crystal Cities rechecks affordability at a saved payment choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 49
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose:6",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Crystal Cities choice replays in a fresh Engine with identical state and views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose:8",
+          "commandId": "cities-replay"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "mainState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainView"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose:8",
+          "commandId": "cities-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${mainState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainView}"
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Crystal Cities and Nejokk strength cancels and restores with their accepted actions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose:9"
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$receipt"
+            }
+          ],
+          "as": "reversed"
+        },
+        {
+          "op": "expect",
+          "path": "$reversed",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "none": {
+            "instanceId": "${subject}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:981"
+          ],
+          "as": "nejokk"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$receipt"
+            }
+          ],
+          "as": "reversed"
+        },
+        {
+          "op": "expect",
+          "path": "$reversed",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "none": {
+            "instanceId": "${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Nejokk requires three current initiator marks and an opposable conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:981"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].multiSide",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Nejokk snapshots marks instead of changing applied strength when marks later change",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:981"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            }
+          ],
+          "as": "adj"
+        },
+        {
+          "op": "expect",
+          "path": "$adj[*role=oppose].$sum:amount",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Forell averages all Minbari factions, excludes other races and counts only whole groups of six",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:545"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Forell has a normal sponsorship price for Drakh, not every foreign faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:545"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:545"
+            }
+          ],
+          "as": "cost1"
+        },
+        {
+          "op": "expect",
+          "path": "$cost1",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:545"
+            }
+          ],
+          "as": "cost2"
+        },
+        {
+          "op": "expect",
+          "path": "$cost2",
+          "equals": 14
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Forell grants nothing when no Minbari faction exists",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:545"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Forell's Drakh permission pays the normal seven through sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "owner:545"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Drakh"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Deeron's search is first-match by deck order and still shuffles with no matches",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:332"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "outside"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "m1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "m2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "deck",
+          "as": "m3"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${m1}",
+            "${m2}",
+            "${m3}"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.randomLog.length",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "length": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.randomLog.length",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Deeron's three-point discount applies only to enhancements targeting the acting faction's Deeron",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:332"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:94",
+          "zone": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:94"
+            },
+            "${subject}"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "pserial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${pserial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${pserial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${pserial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:94"
+            },
+            "${peer}"
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:94"
+            },
+            "${subject}"
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Deeron's host discount commits four influence only after the host is selected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:332"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:94",
+          "zone": "hand",
+          "as": "enh"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${enh}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enh}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Kullenbrak rejects building and old-turn event gains",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Kullenbrak can act rotated and gains independently of the target's three-influence floor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Kullenbrak sees transferred event influence and ignores it after the event reverses",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.transfer-one",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "invoke",
+          "method": "gainedInfluenceFromEvent",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "$g1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=gainInfluence&sourceInstanceId=${event}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "gainedInfluenceFromEvent",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "$g2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Kullenbrak permits a new target use next turn only after a new event gain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "e1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${e1}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "e2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${e2}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.activationTargetUses",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Not Meant to Be reverses an event transfer's two receipts and removes Kullenbrak eligibility",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "otherBefore"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.transfer-one",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "invoke",
+          "method": "gainedInfluenceFromEvent",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "g1"
+        },
+        {
+          "op": "expect",
+          "path": "$g1",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${otherBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "gainedInfluenceFromEvent",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "g2"
+        },
+        {
+          "op": "expect",
+          "path": "$g2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > event transfers reuse existing conflict gain receipts rather than counting a gain twice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.transfer-one",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "engineFlag",
+          "name": "conflictRewardContextId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "bind",
+          "path": "state.operations.length",
+          "as": "start"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            [
+              {
+                "op": "transferInfluence",
+                "amount": 1
+              }
+            ],
+            [
+              "${narnAmb}"
+            ]
+          ]
+        },
+        {
+          "op": "engineFlag",
+          "name": "conflictRewardContextId",
+          "value": null
+        },
+        {
+          "op": "expect",
+          "path": "state.operations.$from:${start}[*kind=gainInfluence&seatId=seat-narn]",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "gainedInfluenceFromEvent",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "g"
+        },
+        {
+          "op": "expect",
+          "path": "$g",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations.$from:${start}[kind=gainInfluence&seatId=seat-narn]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:298 blanked source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:332 blanked source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:332"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:545 blanked source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:545"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:765 blanked source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:981 blanked source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:981"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:298 neutralized source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:298 departed source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:298"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:332 neutralized source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:332"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:332 departed source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:332"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:545 neutralized source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:545"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:545 departed source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:545"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:765 neutralized source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:765 departed source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:765"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:981 neutralized source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:981"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > owner:981 departed source is unavailable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:981"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Paid activation batch / R1 influence, search, R2:p44:e10-e11 > Nejokk rechecks initiator marks at a saved target choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "paid-activation-fixtures#paidSetup",
+          "args": [
+            "owner:981"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${conflict.id}]",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "$second.id",
+          "value": "second-nejokk"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${second}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activate-target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.conspiracy",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

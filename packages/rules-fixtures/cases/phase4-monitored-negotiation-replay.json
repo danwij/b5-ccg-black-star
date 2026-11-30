@@ -1,0 +1,621 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-monitored-negotiation-replay.test.ts",
+ "tests": [
+  {
+   "name": "Monitored private drafts across actual native command replay > counteroffer survives Premonition's private storage guard replay restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "base": "monitored/owner-1128"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:936",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subject}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "monitored:event-play-272",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "peace",
+         "kind": "no-war",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.monitored-replay-seer",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "monitored-replay-seer",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.monitored-replay-seer",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.monitored-replay-seer",
+     "zone": "innerCircle",
+     "as": "caster",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:274",
+     "zone": "hand",
+     "as": "stored",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.continuityRuleChoice.kind",
+     "equals": "premonition-store"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending",
+     "as": "pendingBefore"
+    },
+    {
+     "op": "bind",
+     "path": "state.sequence",
+     "as": "sequenceBefore"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serialBefore"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "counter",
+      "contextId": "monitored:event-play-272",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "private-revised-clause",
+         "kind": "no-war",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      },
+      "expectedRevision": 1
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": "${pendingBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.sequence",
+     "equals": "${sequenceBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.nextSerial",
+     "equals": "${serialBefore}"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[0]",
+     "as": "revised"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "allowError": true,
+     "args": {
+      "op": "accept",
+      "contextId": "${revised.contextId}",
+      "revision": "${revised.revision}",
+      "fingerprint": "${revised.fingerprint}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": "${pendingBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.drafts[0]",
+     "equals": "${revised}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.drafts[0]",
+     "equals": "${revised}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Monitored private drafts across actual native command replay > counteroffer survives Premonition's private storage guard replay restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "base": "monitored/owner-1128"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:846",
+     "zone": "support",
+     "as": "monitor",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:936",
+     "zone": "hand",
+     "as": "subject",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "play:${subject}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "monitored-deal-start"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${monitor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "propose",
+      "contextId": "monitored:event-play-272",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "peace",
+         "kind": "no-war",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.monitored-replay-seer",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "monitored-replay-seer",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [
+       "Seeress"
+      ],
+      "normalizedTraits": [
+       "Seeress"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.monitored-replay-seer",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.monitored-replay-seer",
+     "zone": "innerCircle",
+     "as": "caster",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:274",
+     "zone": "hand",
+     "as": "stored",
+     "set": {
+      "marks": {}
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human",
+      false
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "sponsor:${subjectId}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.continuityRuleChoice.kind",
+     "equals": "premonition-store"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending",
+     "as": "pendingBefore"
+    },
+    {
+     "op": "bind",
+     "path": "state.sequence",
+     "as": "sequenceBefore"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serialBefore"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "monitoredDeal",
+     "args": {
+      "op": "counter",
+      "contextId": "monitored:event-play-272",
+      "terms": {
+       "parties": [
+        "seat-human",
+        "seat-narn"
+       ],
+       "clauses": [
+        {
+         "id": "private-revised-clause",
+         "kind": "no-war",
+         "obligatedSeat": "seat-human",
+         "beneficiarySeat": "seat-narn",
+         "until": {
+          "kind": "match"
+         }
+        }
+       ]
+      },
+      "expectedRevision": 1
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": "${pendingBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.sequence",
+     "equals": "${sequenceBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.nextSerial",
+     "equals": "${serialBefore}"
+    },
+    {
+     "op": "bind",
+     "path": "state.monitoredDeals.drafts[0]",
+     "as": "revised"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "monitoredDeal",
+     "allowError": true,
+     "args": {
+      "op": "accept",
+      "contextId": "${revised.contextId}",
+      "revision": "${revised.revision}",
+      "fingerprint": "${revised.fingerprint}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.pending",
+     "equals": "${pendingBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.drafts[0]",
+     "equals": "${revised}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${stored}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subjectId}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.attachedTo",
+     "equals": "${subjectId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.drafts[0]",
+     "equals": "${revised}"
+    },
+    {
+     "op": "expect",
+     "path": "state.monitoredDeals.contracts",
+     "equals": []
+    }
+   ]
+  }
+ ]
+}

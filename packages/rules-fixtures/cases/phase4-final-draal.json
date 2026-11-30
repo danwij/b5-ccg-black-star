@@ -1,0 +1,2669 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-final-draal.test.ts",
+  "tests": [
+    {
+      "name": "Draal Caretaker replaces actual Draal and transfers attachments without replay restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:403",
+          "zone": "innerCircle",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-enhancement",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-enhancement",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-enhancement",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-aftermath",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementGeneration",
+          "path": "state.instances.${enhancement}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathGeneration",
+          "path": "state.instances.${aftermath}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.entryGeneration",
+          "equals": "${enhancementGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.entryGeneration",
+          "equals": "${aftermathGeneration}"
+        }
+      ]
+    },
+    {
+      "name": "Draal Caretaker requires replacement rather than ordinary sponsorship restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Draal applies exactly five to a native Babylon4 conflict and rejects an ordinary conflict restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:403",
+          "zone": "innerCircle",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-enhancement",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-enhancement",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-enhancement",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-aftermath",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementGeneration",
+          "path": "state.instances.${enhancement}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathGeneration",
+          "path": "state.instances.${aftermath}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.entryGeneration",
+          "equals": "${enhancementGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.entryGeneration",
+          "equals": "${aftermathGeneration}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:113",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.marks",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[-1].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "ordinaryCard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ordinaryCard}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${ordinaryCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.conflicts[cardInstanceId=${ordinaryCard}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${ordinary}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${ordinary}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "beforeStrength"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "activate:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${ordinary}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-conflict-strength"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-human:5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "afterStrength"
+        },
+        {
+          "op": "expect",
+          "path": "$afterStrength.support",
+          "equals": {
+            "$add": [
+              "${beforeStrength.support}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${ordinary}]"
+            }
+          ],
+          "as": "ordinaryStrength"
+        },
+        {
+          "op": "expect",
+          "path": "$ordinaryStrength.support",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Draal sponsors actual Zathras at three with native sponsor rotation restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:403",
+          "zone": "innerCircle",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-enhancement",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-enhancement",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-enhancement",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-aftermath",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementGeneration",
+          "path": "state.instances.${enhancement}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathGeneration",
+          "path": "state.instances.${aftermath}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.entryGeneration",
+          "equals": "${enhancementGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.entryGeneration",
+          "equals": "${aftermathGeneration}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1727",
+          "zone": "hand",
+          "as": "zathras"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${zathras}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${zathras}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${zathras}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subjectId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${zathras}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Draal becomes attackable only after his actual current-entry attack restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:403",
+          "zone": "innerCircle",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-enhancement",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-enhancement",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-enhancement",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-aftermath",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementGeneration",
+          "path": "state.instances.${enhancement}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathGeneration",
+          "path": "state.instances.${aftermath}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.entryGeneration",
+          "equals": "${enhancementGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.entryGeneration",
+          "equals": "${aftermathGeneration}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${conflictCard}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${conflictCard}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-weak-opponent",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-weak-opponent",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-weak-opponent",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.draal-weak-opponent",
+          "zone": "support",
+          "as": "weak"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weak}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-strong-opponent",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-strong-opponent",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-strong-opponent",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.draal-strong-opponent",
+          "zone": "support",
+          "as": "strong"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${strong}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:868",
+          "zone": "hand",
+          "as": "marked1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${marked1}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${marked1}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${marked1}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participant-tactic-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.plans",
+          "some": {
+            "targetId": "${subjectId}",
+            "conflictId": "${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:868",
+          "zone": "hand",
+          "as": "marked2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${marked2}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${marked2}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${marked2}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participant-tactic-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.plans",
+          "some": {
+            "targetId": "${strong}",
+            "conflictId": "${conflict}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "8"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "oppose:${weak}:${conflict}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${weak}:${conflict}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$narnOpts",
+          "none": {
+            "id": "attack:${strong}:${subjectId}:${conflict}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "attack:${subjectId}:${weak}:${conflict}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subjectId}:${weak}:${conflict}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "as": "subjectGeneration",
+          "path": "state.instances.${subjectId}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "some": {
+            "attackerId": "${subjectId}",
+            "attackerGeneration": "${subjectGeneration}",
+            "turn": "${turnNow}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnOptsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$narnOptsAfter",
+          "some": {
+            "id": "attack:${strong}:${subjectId}:${conflict}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Draal Caretaker replaces actual Draal and transfers attachments without replay restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:403",
+          "zone": "innerCircle",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-enhancement",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-enhancement",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-enhancement",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-aftermath",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementGeneration",
+          "path": "state.instances.${enhancement}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathGeneration",
+          "path": "state.instances.${aftermath}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.entryGeneration",
+          "equals": "${enhancementGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.entryGeneration",
+          "equals": "${aftermathGeneration}"
+        }
+      ]
+    },
+    {
+      "name": "Draal Caretaker requires replacement rather than ordinary sponsorship restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Draal applies exactly five to a native Babylon4 conflict and rejects an ordinary conflict restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:403",
+          "zone": "innerCircle",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-enhancement",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-enhancement",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-enhancement",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-aftermath",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementGeneration",
+          "path": "state.instances.${enhancement}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathGeneration",
+          "path": "state.instances.${aftermath}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.entryGeneration",
+          "equals": "${enhancementGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.entryGeneration",
+          "equals": "${aftermathGeneration}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:113",
+          "zone": "hand",
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.marks",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].faceDown",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[-1].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "ordinaryCard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ordinaryCard}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${ordinaryCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ordinary",
+          "path": "state.conflicts[cardInstanceId=${ordinaryCard}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${ordinary}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${ordinary}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "beforeStrength"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "activate:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${ordinary}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "activated-conflict-strength"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "support:seat-human:5"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "afterStrength"
+        },
+        {
+          "op": "expect",
+          "path": "$afterStrength.support",
+          "equals": {
+            "$add": [
+              "${beforeStrength.support}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${ordinary}]"
+            }
+          ],
+          "as": "ordinaryStrength"
+        },
+        {
+          "op": "expect",
+          "path": "$ordinaryStrength.support",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Draal sponsors actual Zathras at three with native sponsor rotation restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:403",
+          "zone": "innerCircle",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-enhancement",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-enhancement",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-enhancement",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-aftermath",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementGeneration",
+          "path": "state.instances.${enhancement}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathGeneration",
+          "path": "state.instances.${aftermath}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.entryGeneration",
+          "equals": "${enhancementGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.entryGeneration",
+          "equals": "${aftermathGeneration}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1727",
+          "zone": "hand",
+          "as": "zathras"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${zathras}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${zathras}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${zathras}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subjectId}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${zathras}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Draal becomes attackable only after his actual current-entry attack restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-foreign-actions-fixtures#foreignActionSetup",
+          "args": [
+            "owner:402"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:403",
+          "zone": "innerCircle",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-enhancement",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-enhancement",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-enhancement",
+          "zone": "support",
+          "as": "enhancement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-transfer-aftermath",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-transfer-aftermath",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-transfer-aftermath",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.draal-transfer-aftermath",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${old}"
+        },
+        {
+          "op": "bind",
+          "as": "enhancementGeneration",
+          "path": "state.instances.${enhancement}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "aftermathGeneration",
+          "path": "state.instances.${aftermath}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "replace:${old}:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${old}:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "equals": "${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enhancement}.entryGeneration",
+          "equals": "${enhancementGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${aftermath}.entryGeneration",
+          "equals": "${aftermathGeneration}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${conflictCard}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[cardInstanceId=${conflictCard}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-weak-opponent",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-weak-opponent",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-weak-opponent",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.draal-weak-opponent",
+          "zone": "support",
+          "as": "weak"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weak}.marks",
+          "value": {}
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.draal-strong-opponent",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "draal-strong-opponent",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.draal-strong-opponent",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.draal-strong-opponent",
+          "zone": "support",
+          "as": "strong"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${strong}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:868",
+          "zone": "hand",
+          "as": "marked1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${marked1}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${marked1}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${marked1}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participant-tactic-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.plans",
+          "some": {
+            "targetId": "${subjectId}",
+            "conflictId": "${conflict}"
+          }
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:868",
+          "zone": "hand",
+          "as": "marked2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${marked2}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${marked2}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${marked2}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "participant-tactic-target"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.plans",
+          "some": {
+            "targetId": "${strong}",
+            "conflictId": "${conflict}"
+          }
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "8"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "oppose:${weak}:${conflict}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${weak}:${conflict}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$narnOpts",
+          "none": {
+            "id": "attack:${strong}:${subjectId}:${conflict}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "attack:${subjectId}:${weak}:${conflict}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subjectId}:${weak}:${conflict}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "as": "subjectGeneration",
+          "path": "state.instances.${subjectId}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "some": {
+            "attackerId": "${subjectId}",
+            "attackerGeneration": "${subjectGeneration}",
+            "turn": "${turnNow}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "narnOptsAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$narnOptsAfter",
+          "some": {
+            "id": "attack:${strong}:${subjectId}:${conflict}"
+          }
+        }
+      ]
+    }
+  ]
+}

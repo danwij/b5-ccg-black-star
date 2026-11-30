@@ -1,0 +1,802 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-final-copy-boundaries.test.ts",
+  "tests": [
+    {
+      "name": "Coincidence preserves original application and pays a new Zathra's event tax exactly once restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+          "args": [
+            "owner:240"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "vorlonBefore",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:274",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${original}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:320",
+          "zone": "hand",
+          "as": "alternative",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${alternative}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${ambassador}"
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[sourceInstanceId=${original}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${original}].influencePaid",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${original}].effectiveDefinition.name",
+          "equals": "Contact with Vorlons"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "vorlon"
+          ],
+          "as": "originalMark"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            "vorlon"
+          ],
+          "as": "humanMark"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${play}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${play}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            "vorlon"
+          ],
+          "as": "humanMarkAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$humanMarkAfter",
+          "equals": {
+            "$add": [
+              "${humanMark}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "vorlon"
+          ],
+          "as": "originalMarkAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$originalMarkAfter",
+          "equals": "${originalMark}"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${vorlonBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subjectId}].influencePaid",
+          "equals": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:274",
+          "zone": "hand",
+          "as": "donor",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "donorOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$donorOptions",
+          "some": {
+            "id": "play:${donor}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${donor}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${donor}].influencePaid",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1724",
+          "zone": "support",
+          "as": "tax",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "taxOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$taxOptions",
+          "some": {
+            "id": "activate:${tax}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${tax}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tax}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:240",
+          "zone": "hand",
+          "as": "incoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.taxed-copy-new-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "taxed-copy-new-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.taxed-copy-new-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.taxed-copy-new-target",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "incomingOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$incomingOptions",
+          "some": {
+            "id": "play:${incoming}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${incoming}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "vorlon"
+          ],
+          "as": "targetMark"
+        },
+        {
+          "op": "expect",
+          "path": "$targetMark",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${incoming}].influencePaid",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${donor}].influencePaid",
+          "equals": 1
+        }
+      ],
+      "notes": []
+    },
+    {
+      "name": "Coincidence preserves original application and pays a new Zathra's event tax exactly once restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "final-payments-copy-fixtures#paymentsCopySetup",
+          "args": [
+            "owner:240"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "vorlonBefore",
+          "path": "state.vorlonInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:274",
+          "zone": "hand",
+          "as": "original",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${original}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:320",
+          "zone": "hand",
+          "as": "alternative",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${alternative}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${ambassador}"
+        },
+        {
+          "op": "bind",
+          "as": "play",
+          "path": "state.eventPlays[sourceInstanceId=${original}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${original}].influencePaid",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${original}].effectiveDefinition.name",
+          "equals": "Contact with Vorlons"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "vorlon"
+          ],
+          "as": "originalMark"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            "vorlon"
+          ],
+          "as": "humanMark"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${play}"
+          }
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${play}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            "vorlon"
+          ],
+          "as": "humanMarkAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$humanMarkAfter",
+          "equals": {
+            "$add": [
+              "${humanMark}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${ambassador}"
+            },
+            "vorlon"
+          ],
+          "as": "originalMarkAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$originalMarkAfter",
+          "equals": "${originalMark}"
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${vorlonBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subjectId}].influencePaid",
+          "equals": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:274",
+          "zone": "hand",
+          "as": "donor",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "donorOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$donorOptions",
+          "some": {
+            "id": "play:${donor}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${donor}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${donor}].influencePaid",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1724",
+          "zone": "support",
+          "as": "tax",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "taxOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$taxOptions",
+          "some": {
+            "id": "activate:${tax}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${tax}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tax}.rotated",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:240",
+          "zone": "hand",
+          "as": "incoming",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.taxed-copy-new-target",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "taxed-copy-new-target",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 12,
+              "intrigue": 12,
+              "psi": 8,
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.taxed-copy-new-target",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.taxed-copy-new-target",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "incomingOptions"
+        },
+        {
+          "op": "expect",
+          "path": "$incomingOptions",
+          "some": {
+            "id": "play:${incoming}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${incoming}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${incoming}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "vorlon"
+          ],
+          "as": "targetMark"
+        },
+        {
+          "op": "expect",
+          "path": "$targetMark",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${incoming}].influencePaid",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${donor}].influencePaid",
+          "equals": 1
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "outOfScope": []
+}
