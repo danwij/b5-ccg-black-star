@@ -308,6 +308,10 @@ impl Run<'_> {
                 current = Some(Value::Array(items.iter().filter(|item| filter_matches(item, conditions)).cloned().collect()));
                 continue;
             }
+            if segment == "$json" {
+                current = current.map(|value| Value::String(value.to_string()));
+                continue;
+            }
             current = match (current, segment.strip_prefix("$sum:")) {
                 // `$sum:<field>`: the sum of that numeric field over an array (missing fields count 0).
                 (Some(Value::Array(items)), Some(field)) => {
@@ -610,9 +614,17 @@ impl Run<'_> {
                     }
                 };
                 let Some(items) = target.as_array_mut() else { return failed("push: not an array") };
-                match value {
-                    Value::Array(values) => items.extend(values),
-                    other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_)) => items.push(other),
+                let values = match value {
+                    Value::Array(values) => values,
+                    other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_)) => vec![other],
+                };
+                // `at`: insert at that index instead of appending (0 is the front, as `unshift`).
+                match step.get("at").and_then(Value::as_u64).map(usize::try_from) {
+                    Some(Ok(at)) if at <= items.len() => {
+                        items.splice(at..at, values);
+                    }
+                    Some(_) => return failed("push: `at` is past the end"),
+                    None => items.extend(values),
                 }
             }
             "serial" => {

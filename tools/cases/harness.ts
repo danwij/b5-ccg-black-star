@@ -99,6 +99,8 @@ const filterMatcher = (conditions: string) => {
 const descend = (value: unknown, segment: string): unknown => {
   value = plain(value);
   if (value === null || value === undefined) return undefined;
+  // `$json`: the value's JSON text (`JSON.stringify(x)`), for `contains` / `notContains`.
+  if (segment === "$json") return JSON.stringify(value);
   // `$sum:<field>`: the sum of that numeric field over an array (missing fields count 0).
   if (segment.startsWith("$sum:")) {
     const field = segment.slice(5);
@@ -381,7 +383,10 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           if (holder[key] === undefined) holder[key] = [];
           const target = holder[key];
           if (!Array.isArray(target)) fail("push: not an array");
-          (target as unknown[]).push(...(Array.isArray(step.value) ? at("value") as unknown[] : [at("value")]));
+          const items = Array.isArray(step.value) ? at("value") as unknown[] : [at("value")];
+          // `at`: insert at that index instead of appending (0 is the front, as `unshift`).
+          if (typeof step.at === "number") (target as unknown[]).splice(step.at, 0, ...items);
+          else (target as unknown[]).push(...items);
           break;
         }
         case "delete": { const { parent, key } = run.parentOf(str(step.path, "path")); if (Array.isArray(parent)) parent.splice(Number(key), 1); else delete (parent as Record<string, unknown>)[key]; break; }

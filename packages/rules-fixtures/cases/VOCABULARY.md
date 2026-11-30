@@ -38,6 +38,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
 | `x[*a=1]` | every matching element (an array): `{"path": "state.operations[*kind=gain]", "length": 2}` is a filtered count |
 | `catalog[behaviorRefsByRuleset.published-original-v1=event.feint]` | a card definition found by its fields |
+| `x.$json` | the value's JSON text, for `contains` / `notContains` (`expect(JSON.stringify(x)).not.toContain("…")`) |
 | `x.length` | an array's or string's length, for `greaterThan` / `lessThan` (`toBeGreaterThan(0)` on a length) |
 | `x.$sum:amount` | the sum of a numeric field over an array (`adjustments.reduce((n, a) => n + a.amount, 0)`) |
 
@@ -85,7 +86,7 @@ Open a base file to see its exact bindings and state.
 |---|---|---|
 | `set` | `path`, `value` | Assigns. |
 | `merge` | `path`, `value` | `Object.assign` into the object at `path`. |
-| `push` | `path`, `value` | Appends; an array `value` appends each element. A missing array is created first (`x ??= []`). |
+| `push` | `path`, `value` | Appends; an array `value` appends each element. A missing array is created first (`x ??= []`). `at` inserts at that index (`0` = the front, as `unshift`). |
 | `delete` | `path` | Removes a key or array element. |
 | `engineFlag` | `name`, `value` | Sets an engine field that stays set for the following steps (`recordingEventEffects`); `invoke` `flags` last for one call only. |
 | `serial` | `as` | Binds `state.nextSerial` and increments it (fixtures that name things `x-${engine.state.nextSerial++}`). |
@@ -156,6 +157,8 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 - **Derived reads.** `currentAbility(engine.state, card, def, "diplomacy", catalog)` is `call` `stats.currentAbility` with args `[{"$ref": "state"}, {"$ref": "state.instances.${card}"}, {"$card": "<definition id>"}, "diplomacy", {"$catalog": true}]`.
 - **Computed values.** `$add` / `$mul` cover arithmetic on earlier reads (bind the read with `bind`, then refer to it); `$sum` sums an array field. Where the original computed a value some other way (`starterDeck`, `indexOf`), write the literal.
 - **Reading a method's result.** `invoke` or `call` with `as`, then a path into it: `$beh.aftermath` for `engine.behavior(card).aftermath`.
+- **`undefined`.** JSON has none: an argument the original leaves `undefined` is `null`; "is undefined" is `{"absent": true}`.
+- **Pushing a bound list.** `push` with `"${list}"` appends the list as one element; to append its elements, `set` the array or push each.
 - **Card IDs with dots.** `catalog.fixture.growth.learner` splits at the dots; use `catalog[id=fixture.growth.learner]`.
 - **Comparing states without some fields** (the fixtures' `stable()`): `bind` the state, `delete` the fields on the bound copy (`$copy.receipts`), compare the copies. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
 - **Assertions inside helpers.** `expect` calls inside fixture helpers count in the original's assertion total. Translate them as expectations at the point the helper runs them, not as notes.
