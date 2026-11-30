@@ -88,15 +88,20 @@ const plain = (value: unknown): unknown => {
   if (value instanceof Set) return [...value].map(plain);
   return value;
 };
+// Conditions `key=value` (equal as strings) or `key~=text` (contains), joined by `&`. A key may be
+// nested (`a.b`); `@` is the element itself (arrays of strings).
 const filterMatcher = (conditions: string) => {
   const parsed = conditions.split("&").map(condition => {
     const at = condition.indexOf("=");
-    return { keys: condition.slice(0, at).split("."), wanted: condition.slice(at + 1) };
+    const contains = condition[at - 1] === "~";
+    const key = condition.slice(0, contains ? at - 1 : at);
+    return { keys: key === "@" ? [] : key.split("."), wanted: condition.slice(at + 1), contains };
   });
-  return (item: unknown) => !!item && typeof item === "object" && parsed.every(({ keys, wanted }) => {
+  return (item: unknown) => item !== null && item !== undefined && parsed.every(({ keys, wanted, contains }) => {
     let found: unknown = item;
     for (const key of keys) found = found && typeof found === "object" ? (found as Record<string, unknown>)[key] : undefined;
-    return found !== undefined && String(found) === wanted;
+    if (found === undefined || found === null) return false;
+    return contains ? String(found).includes(wanted) : String(found) === wanted;
   });
 };
 const descend = (value: unknown, segment: string): unknown => {

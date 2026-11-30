@@ -36,6 +36,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x[3]`, `x[-1]` | array index, `-1` is the last |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
+| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring; `@` is the element itself (arrays of strings). With `[*…]` and `length`, a filtered count |
 | `x[*a=1][-1]` | the last matching element (`filter(…).at(-1)`) |
 | `x[*a=1]` | every matching element (an array): `{"path": "state.operations[*kind=gain]", "length": 2}` is a filtered count |
 | `catalog[behaviorRefsByRuleset.published-original-v1=event.feint]` | a card definition found by its fields |

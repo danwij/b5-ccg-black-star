@@ -106,14 +106,25 @@ fn position(value: &Value, segment: &str) -> Option<Position> {
 }
 
 /// Every `key.path=value` condition of a filter holds for `item`.
+/// Conditions `key=value` (equal as text) or `key~=text` (contains), joined by `&`; keys may be
+/// nested, and `@` is the element itself.
 fn filter_matches(item: &Value, conditions: &str) -> bool {
     conditions.split('&').all(|condition| {
-        let Some((keys, wanted)) = condition.split_once('=') else { return false };
+        let Some((key, wanted)) = condition.split_once('=') else { return false };
+        let (key, contains) = match key.strip_suffix('~') {
+            Some(key) => (key, true),
+            None => (key, false),
+        };
         let mut found = Some(item);
-        for key in keys.split('.') {
-            found = found.and_then(|value| value.get(key));
+        if key != "@" {
+            for part in key.split('.') {
+                found = found.and_then(|value| value.get(part));
+            }
         }
-        found.is_some_and(|value| !value.is_null() && as_text(value) == wanted)
+        found.is_some_and(|value| {
+            let text = as_text(value);
+            !value.is_null() && if contains { text.contains(wanted) } else { text == wanted }
+        })
     })
 }
 
