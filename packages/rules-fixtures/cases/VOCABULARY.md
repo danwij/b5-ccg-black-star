@@ -36,6 +36,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x[3]`, `x[-1]` | array index, `-1` is the last |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
+| `x[*a=1][-1]` | the last matching element (`filter(…).at(-1)`) |
 | `x[*a=1]` | every matching element (an array): `{"path": "state.operations[*kind=gain]", "length": 2}` is a filtered count |
 | `catalog[behaviorRefsByRuleset.published-original-v1=event.feint]` | a card definition found by its fields |
 | `x.$map:id` | that field of every element, in order: `{"path": "state.pending.options.$map:id", "equals": ["pass", "decline"]}` for `options.map(o => o.id)` |
@@ -104,7 +105,7 @@ Open a base file to see its exact bindings and state.
 | Op | Fields | Does |
 |---|---|---|
 | `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, or `true` for any error, and counts as an expectation. |
-| `call` | `function`, `args?`, `as` | Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`). |
+| `call` | `function`, `args?`, `as` | Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`), or `card-behaviors.<function>` from the rule-content package (`card-behaviors.getBehavior`). |
 
 Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"from": {"$ref": "state.factions[0]"}}` passes a live faction):
 

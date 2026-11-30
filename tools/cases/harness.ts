@@ -62,7 +62,10 @@ export async function prepare(cases: CaseFile): Promise<void> {
     const module = step.function.slice(0, step.function.lastIndexOf("."));
     if (modules.has(module)) continue;
     if (!/^[a-z0-9-]+$/.test(module)) throw new Error(`bad module name ${module}`);
-    modules.set(module, await import(`../../packages/engine-kernel/src/${module}.ts`) as Record<string, unknown>);
+    // `card-behaviors.<function>`: the rule-content package (`getBehavior`); otherwise an engine-kernel source file.
+    modules.set(module, (module === "card-behaviors"
+      ? await import("@b5/card-behaviors")
+      : await import(`../../packages/engine-kernel/src/${module}.ts`)) as Record<string, unknown>);
   }
 }
 const callable = (name: string): unknown => {
