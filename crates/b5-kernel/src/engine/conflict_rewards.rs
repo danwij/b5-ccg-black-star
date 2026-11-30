@@ -90,7 +90,6 @@ pub(crate) const DISCARDED_ENTRY_FIELDS: [&str; 46] = [
 /// The named guard for a reward op that is not translated.
 fn reward_op_path(op: &str) -> &'static str {
     match op {
-        "continuityCard" => "applyOps: continuityCard",
         "protectionExchange" => "applyOps: protectionExchange",
         "conditionAftermath" => "applyOps: conditionAftermath",
         "offerDiscardedConflict" => "applyOps: offerDiscardedConflict",
@@ -1223,7 +1222,7 @@ impl Engine {
     }
 
     // ts: Engine.applyApplicableOps, a group source's targets
-    fn note_group_service_targets(
+    pub(super) fn note_group_service_targets(
         &mut self,
         source_id: &str,
         targets: &[String],
@@ -1268,7 +1267,7 @@ impl Engine {
 
     /// `applyOps` drops the card targets an effect does not apply to; a refusal is not
     /// translated.
-    fn card_targets_accept(
+    pub(super) fn card_targets_accept(
         &self,
         actor: &str,
         source_id: &str,
@@ -1326,6 +1325,9 @@ impl Engine {
                 self.repair_per_base_military(actor, source_id, amount()?, per, targets)
             }
             "removeDamage" => self.remove_effect_damage(op, targets, amount()?),
+            "retrieveTopNamedDiscard" => self.retrieve_top_named(actor, source_id, op),
+            "responseCard" => self.apply_response_card(actor, source_id, op),
+            "continuityCard" => self.apply_continuity_card(actor, source_id, op),
             "reverseLastTensionChange" => self.reverse_last_tension_change(actor),
             "reverseLastUnrestChange" => {
                 let race = op.get("race").and_then(Value::as_str);

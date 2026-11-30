@@ -420,7 +420,7 @@ impl Engine {
         if continuity == Some(ContinuityCardPolicy::Legend) && !self.legend_has_sheridan()? {
             return Ok(false);
         }
-        if activated.needs_kulan_fleet && !self.kulan_fleet_listed(actor, source)? {
+        if activated.needs_kulan_fleet && self.kulan_fleets(actor, source)?.is_empty() {
             return Ok(false);
         }
         let behavior = self.behavior(source)?;
@@ -1255,7 +1255,7 @@ impl Engine {
     }
 
     // ts: Engine.sustainedActions
-    fn sustained_actions<'a>(&'a self, source: &'a CardInstance) -> Vec<&'a CardActionRecordBoost> {
+    pub(super) fn sustained_actions<'a>(&'a self, source: &'a CardInstance) -> Vec<&'a CardActionRecordBoost> {
         let actions = || self.state.source_actions.iter().flatten();
         let mut saved: Vec<&CardActionRecordBoost> = actions()
             .filter(|action| {

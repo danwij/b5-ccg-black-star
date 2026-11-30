@@ -544,7 +544,7 @@ impl Engine {
         if self.selection_may_activate()? {
             self.activation_options(actor, &mut collected)?;
         }
-        self.control_bid_guards(actor)?;
+        self.control_bid_guards(actor, &mut collected)?;
         let feint: Vec<String> = Vec::new();
         guard(
             self.feint_duty_exists(actor)
@@ -2223,8 +2223,8 @@ impl Engine {
         Ok(())
     }
 
-    /// Control bids, Consultants, the Crusade draw and council calls.
-    fn control_bid_guards(&self, actor: &str) -> EngineResult<()> {
+    /// Control bids and Consultants, the Crusade draw and council calls.
+    fn control_bid_guards(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
         guard(
             self.any_live_behavior(|card, behavior| {
                 !card.neutralized
@@ -2252,17 +2252,26 @@ impl Engine {
                 "consultants",
             )?;
         }
-        let crusade = self
+        if let Some(host) = self
             .state
             .crusade_host_id
             .get(actor)
-            .is_some_and(Option::is_some)
+            .and_then(|id| id.as_deref())
+            .and_then(|id| self.state.instances.get(id))
+            && self.crusade_protected(host)?
+            && !host.rotated
+            && !host.neutralized
             && self
                 .state
                 .crusade_order
                 .get(actor)
-                .is_some_and(|order| !order.is_empty());
-        guard(crusade, "crusade draw")?;
+                .is_some_and(|order| !order.is_empty())
+        {
+            collected.push(
+                format!("crusade-draw:{}:{}", host.id, host.entry_generation),
+                "Rotate A Crusade to draw from the Crusade pile.".to_owned(),
+            );
+        }
         guard(
             self.any_live_behavior(|_, behavior| {
                 behavior

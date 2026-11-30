@@ -815,6 +815,8 @@ impl Engine {
                     | "location-damage-restore"
                     | "activated-conflict-strength"
                     | "foreign-character-action"
+                    | "response-card"
+                    | "continuity-card"
             )
         ) {
             return unsupported(match flow {
@@ -862,6 +864,9 @@ impl Engine {
             return self.finish_activation_choice(actor, &option, pending);
         }
         match flow {
+            Some("response-card" | "continuity-card") => {
+                return self.finish_card_effect_choice(actor, &option, pending);
+            }
             Some("target") => return self.finish_play_target(actor, &option, pending),
             Some("event-chosen-influence") => {
                 return self.finish_event_chosen_influence(actor, &option, pending);

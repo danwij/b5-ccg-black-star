@@ -2332,14 +2332,22 @@ impl Engine {
         )?;
         guard(card.retained_deck_entry.is_some(), "releaseRetainedDeckEntry")?;
         guard(
+            self.state
+                .source_actions
+                .iter()
+                .flatten()
+                .any(|action| action.weakness_aid.is_some()),
+            "markNeutralized: a weakness action",
+        )?;
+        guard(
             self.state.source_actions.iter().flatten().any(|action| {
-                action.boost.is_some() || action.weakness_aid.is_some()
-            }) || self
-                .state
-                .instances
-                .values()
-                .any(|source| source.sustained_ability.is_some()),
-            "markNeutralized: a sustained or weakness action",
+                action.source_id == id
+                    && action.generation == card.entry_generation
+                    && action.boost.as_ref().is_some_and(|boost| {
+                        boost.spec.ready_lock == Some(true) || boost.spec.pacification.is_some()
+                    })
+            }),
+            "markNeutralized: a ready lock or pacification",
         )?;
         guard(
             card_type == CardType::Fleet
@@ -2539,6 +2547,30 @@ impl Engine {
                             }),
                         )?);
                 }
+            }
+        }
+        // A source whose sustained boost holds this card is neutralized with it.
+        let sources: Vec<String> = self.state.instances.keys().cloned().collect();
+        for source_id in sources {
+            let source = self
+                .state
+                .instances
+                .get(&source_id)
+                .ok_or(EngineError::Invariant("a boost source"))?;
+            let held = self
+                .sustained_actions(source)
+                .into_iter()
+                .find(|boost| {
+                    boost.spec.neutralize_source_with_target == Some(true)
+                        && boost
+                            .targets
+                            .iter()
+                            .any(|target| target.id == id && target.generation == generation)
+                })
+                .is_some_and(|boost| boost.generation == source.entry_generation);
+            if held && !source.neutralized && self.in_play(source) {
+                self.mark_neutralized(&source_id)?;
+                self.neutralize_fleet_leaders(&source_id)?;
             }
         }
         Ok(())
