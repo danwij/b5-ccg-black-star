@@ -1,7 +1,7 @@
 import type { OwnerCardFace } from "@b5/card-catalog/face";
 import type { DeckDraft, DeckIssue, DeckRecipe } from "@b5/protocol";
 import { cardMatchesFilters, emptyFilterState } from "./catalog-filters";
-import { deckButton as button, deckField as field, deckGroup as group, deckImage, deckText as text, openDeckDialog } from "./deck-dialog";
+import { deckButton as button, deckFace, deckField as field, deckGroup as group, deckText as text, openDeckDialog, withDeckFace } from "./deck-dialog";
 
 type Section = "Details" | "Cards" | "Opening" | "Review";
 type Options = {
@@ -236,7 +236,7 @@ export function manageDecks(background: HTMLElement, catalog: readonly OwnerCard
               `Published v${entry.revision}${entry.publishedVersion === entry.version ? "" : " · Draft changes"}`;
             const open = button(`open:${id}`, `${recipe.title || "Untitled deck"}\n${recipe.ambassador ? `${name(recipe.ambassador)} · ` : ""}${recipe.race || "Choose a faction"}${recipe.designations.length ? ` · ${recipe.designations.join(", ")}` : ""} · ${count(recipe)} cards · ${state}`, () => edit(entry));
             open.classList.add("grow");
-            return row(open, button(`copy:${id}`, "Make a copy", () => edit(entry, true)),
+            return row(withDeckFace(open, faces.get(recipe.ambassador ?? 0)), button(`copy:${id}`, "Make a copy", () => edit(entry, true)),
               ...(!entry.bundled && !entry.archived ? [button(`archive:${id}`, "Archive", () => {
                 archiveTarget = entry; draw(); dialog.focus("cancel-archive");
               })] : []));
@@ -285,7 +285,7 @@ export function manageDecks(background: HTMLElement, catalog: readonly OwnerCard
         deckChildren.push(text(`${type} · ${values.reduce((total, entry) => total + entry.count, 0)}`, "h2"));
         for (const { printingId: id, count } of values) {
           const label = `${faceLabel(id)}${reserved.includes(id) ? " · Opening" : ""}${!cardOptions.has(id) ? " · Unsupported" : ""}`;
-          deckChildren.push(group("deck-list-row", button(`card:${id}`, label, () => inspect(id, `card:${id}`)),
+          deckChildren.push(group("deck-list-row", withDeckFace(button(`card:${id}`, label, () => inspect(id, `card:${id}`)), faces.get(id)),
             row(...(!readOnly() ? [button(`decrease:${id}`, "−", () => changeQuantity(id, -1),
               { accessible: `Decrease ${faceLabel(id)}, currently ${count}` })] : []), text(String(count), "span"),
             ...(!readOnly() ? [button(`increase:${id}`, "+", () => changeQuantity(id, 1),
@@ -319,7 +319,7 @@ export function manageDecks(background: HTMLElement, catalog: readonly OwnerCard
         ...(!results.length ? [text("No cards match. Change your search or filters.")] : []),
         ...results.slice(page * pageSize, (page + 1) * pageSize).map(card => {
           const id = card.printingId;
-          return group("deck-list-row", button(`result:${id}`, `${faceLabel(id)}\n${card.primaryType} · ${amounts.get(id) ?? 0} in deck${cardOptions.has(id) ? "" : " · Unsupported"}`, () => inspect(id, `result:${id}`)),
+          return group("deck-list-row", withDeckFace(button(`result:${id}`, `${faceLabel(id)}\n${card.primaryType} · ${amounts.get(id) ?? 0} in deck${cardOptions.has(id) ? "" : " · Unsupported"}`, () => inspect(id, `result:${id}`)), card),
             button(`add:${id}`, "Add", () => changeQuantity(id, 1), { accessible: `Add ${faceLabel(id)}` }));
         }),
         row(button("page-previous", "Previous", () => { page--; draw(); dialog.focus("card-search"); }, { disabled: page === 0 }),
@@ -339,10 +339,10 @@ export function manageDecks(background: HTMLElement, catalog: readonly OwnerCard
         const needed = [d.ambassador, d.secondaryAmbassador, ...d.opening].filter(current => current === id).length;
         const missing = id && (d.cards.find(card => card.printingId === id)?.count ?? 0) < needed;
         return stack(text(`${label}${extra ? " · Clear this assignment for the selected faction" : ""}`), row(
-          button(`slot:${target}`, id ? `${faceLabel(id)}${missing ? " · Missing from the deck. Choose replacement." : ""}` : "Choose card", () => {
+          withDeckFace(button(`slot:${target}`, id ? `${faceLabel(id)}${missing ? " · Missing from the deck. Choose replacement." : ""}` : "Choose card", () => {
             if (readOnly() && id) inspect(id, `slot:${target}`);
             else { slot = target; draw(); dialog.focus("slot-back"); }
-          }, { disabled: readOnly() && !id }),
+          }, { disabled: readOnly() && !id }), faces.get(id ?? 0)),
           ...(id && !readOnly() ? [button(`clear:${target}`, "Clear", () => assign(target))] : []),
           ...(typeof target === "number" && id && !readOnly() ? [-1, 1].filter(step => target + step >= 0 && target + step < d.opening.length).map(step =>
             button(`move:${target}:${step}`, step < 0 ? "Move earlier" : "Move later", () => {
@@ -384,8 +384,8 @@ export function manageDecks(background: HTMLElement, catalog: readonly OwnerCard
           race = typeof target === "number" ? "" : d.race; page = 0; draw(); dialog.focus("card-search");
         })),
         group("deck-work", scroll("choose-opening",
-          ...candidates.map(({ id, reason, available }) => button(`choose:${id}`,
-            `${faceLabel(id)} · ${faces.get(id)?.primaryType ?? ""} · ${reason || `${available} available`}`, () => assign(target, id), { disabled: Boolean(reason) })),
+          ...candidates.map(({ id, reason, available }) => withDeckFace(button(`choose:${id}`,
+            `${faceLabel(id)} · ${faces.get(id)?.primaryType ?? ""} · ${reason || `${available} available`}`, () => assign(target, id), { disabled: Boolean(reason) }), faces.get(id))),
           ...(!candidates.length ? [text("Add cards to the deck before filling this slot.")] : []))), status];
     }
     function review() {
@@ -434,7 +434,7 @@ export function manageDecks(background: HTMLElement, catalog: readonly OwnerCard
         const id = inspection, card = faces.get(id);
         dialog.render(row(button("inspect-back", "Back", back), text(name(id), "h1")),
           group("deck-work", scroll("inspect",
-            ...(card?.imageFile ? [deckImage(`/assets/cards/${encodeURIComponent(card.imageFile)}`, card.name)] : []),
+            ...(card ? [deckFace(card, true)] : []),
             text(faceLabel(id)), text(card?.primaryType ?? "Missing printing"),
             text(cardOptions.has(id) ? "Enabled for original constructed" : "Unsupported for original constructed"),
             ...(card?.boldText ? [text(card.boldText)] : []), ...(card?.rulesText ? [text(card.rulesText)] : []),

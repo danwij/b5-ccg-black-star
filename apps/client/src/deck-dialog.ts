@@ -1,3 +1,6 @@
+import { CARD_FRAME_HEIGHT, CARD_FRAME_WIDTH, type OwnerCardFace } from "@b5/card-catalog/face";
+import { renderFaceCanvases } from "./table-preview/card-textures";
+
 const styles = `
 .deck-dialog { position:fixed; inset:0; z-index:40; padding:12px; box-sizing:border-box; }
 .deck-dialog, .deck-dialog button, .deck-dialog input, .deck-dialog textarea { font:16px/1.4 Arial,sans-serif; }
@@ -15,7 +18,6 @@ const styles = `
 .deck-dialog input, .deck-dialog textarea, .deck-dialog select { color:#f7f3ea; caret-color:#f4e7c5; min-width:0; }
 .deck-dialog select option { color:#f7f3ea; background:#17262b; }
 .deck-dialog textarea { min-height:90px; resize:vertical; }
-.deck-dialog img { opacity:0; object-fit:contain; max-width:100%; }
 .deck-dialog .deck-row { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
 .deck-dialog .deck-row > .grow { flex:1 1 120px; min-width:0; }
 .deck-dialog .deck-scroll { overflow:auto; min-height:0; padding:4px; scrollbar-color:#527079 transparent; }
@@ -27,7 +29,13 @@ const styles = `
 .deck-dialog .deck-status:empty { display:none; }
 .deck-dialog .deck-field { display:flex; flex-direction:column; gap:3px; }
 .deck-dialog .deck-tab { flex:1; text-align:center; padding-inline:4px; }
-.deck-dialog .deck-card-image { width:190px; max-height:270px; align-self:start; }
+.deck-dialog .deck-face { display:block; flex:none; width:68px; max-width:100%; align-self:start; aspect-ratio:${CARD_FRAME_WIDTH}/${CARD_FRAME_HEIGHT}; }
+.deck-dialog .deck-face-large { width:min(100%, 310px); }
+.deck-dialog .deck-face-row { display:flex; align-items:center; gap:12px; }
+.deck-dialog button.deck-face-button { position:relative; min-height:calc(68px * ${CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH} + 12px); padding-left:86px; }
+.deck-dialog .deck-face-button > .deck-face { position:absolute; inset:6px auto auto 6px; }
+.deck-dialog button.deck-face-button[data-control^="result:"] { min-height:calc(92px * ${CARD_FRAME_HEIGHT / CARD_FRAME_WIDTH} + 12px); padding-left:110px; }
+.deck-dialog button[data-control^="result:"] > .deck-face { width:92px; }
 .deck-dialog .deck-option { width:100%; }
 @media(max-height:540px) { .deck-dialog h1 {font-size:18px;} .deck-dialog {padding:6px;} .deck-dialog-body {gap:4px;} }
 `;
@@ -79,14 +87,23 @@ export function deckField(id: string, label: string, value: string, change: (val
   return group;
 }
 
-export function deckImage(source: string, description: string) {
-  const image = document.createElement("img");
-  image.className = "deck-card-image";
-  image.alt = description;
-  image.loading = "lazy";
-  image.src = source;
-  image.dataset.paint = "image";
-  return image;
+const cardFaces = new WeakMap<HTMLElement, OwnerCardFace>();
+
+export function deckFace(face: OwnerCardFace, large = false) {
+  const slot = document.createElement("span");
+  slot.className = large ? "deck-face deck-face-large" : "deck-face";
+  slot.dataset.paint = "face";
+  slot.setAttribute("aria-hidden", "true");
+  cardFaces.set(slot, face);
+  return slot;
+}
+
+export function withDeckFace(button: HTMLButtonElement, face?: OwnerCardFace) {
+  if (face) {
+    button.classList.add("deck-face-button");
+    button.append(deckFace(face));
+  }
+  return button;
 }
 
 /** Native controls provide layout, focus, text editing and scrolling. Canvas paints the interface. */
@@ -106,9 +123,12 @@ export function openDeckDialog(background: HTMLElement, title: string, escape: (
   document.body.append(root);
   const context = canvas.getContext("2d")!;
   let frame = 0;
+  let closed = false, composing = false;
+  const renderedFaces = new Map<string, HTMLCanvasElement>();
   const scrollPositions = new Map<string | undefined, number>();
   function paint() {
     frame = 0;
+    const visibleFaces = new Map<string, { face: OwnerCardFace; outputWidth: number }>();
     const bounds = root.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     const width = Math.ceil(bounds.width * dpr), height = Math.ceil(bounds.height * dpr);
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
@@ -125,11 +145,19 @@ export function openDeckDialog(background: HTMLElement, title: string, escape: (
       context.rect(clip.x, clip.y, clip.width, clip.height);
       context.clip();
       const kind = element.dataset.paint;
-      if (kind === "image") {
-        const image = element as HTMLImageElement;
-        if (image.complete && image.naturalWidth) {
-          const scale = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
-          context.drawImage(image, box.x, box.y, image.naturalWidth * scale, image.naturalHeight * scale);
+      if (kind === "face") {
+        const face = cardFaces.get(element)!;
+        const outputWidth = element.classList.contains("deck-face-large") ? 768 : 192;
+        const key = `${outputWidth}:${face.id}`;
+        const image = renderedFaces.get(key);
+        if (image) {
+          renderedFaces.delete(key);
+          renderedFaces.set(key, image);
+          context.drawImage(image, box.x, box.y, box.width, box.height);
+        } else {
+          visibleFaces.set(key, { face, outputWidth });
+          context.fillStyle = "#21353b";
+          context.fillRect(box.x, box.y, box.width, box.height);
         }
         context.restore();
         continue;
@@ -171,8 +199,22 @@ export function openDeckDialog(background: HTMLElement, title: string, escape: (
       }
       context.restore();
     }
+    if (!composing && visibleFaces.size) {
+      composing = true;
+      // Render a few visible printings at a time. A fresh paint supplies the next
+      // batch after scrolling, filtering, or switching to the inspector.
+      const outputWidth = Math.max(...[...visibleFaces.values()].map(entry => entry.outputWidth));
+      const batch = [...visibleFaces.values()].filter(entry => entry.outputWidth === outputWidth).slice(0, 8);
+      void renderFaceCanvases(batch.map(entry => entry.face), "off", "Original", true, outputWidth, () => !closed, {
+        onFace(face, image) {
+          renderedFaces.set(`${outputWidth}:${face.id}`, image);
+          if (renderedFaces.size > 64) renderedFaces.delete(renderedFaces.keys().next().value!);
+          redraw();
+        },
+      }).then(() => { composing = false; redraw(); }, () => { composing = false; });
+    }
   }
-  const redraw = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  const redraw = () => { if (!closed && !frame) frame = requestAnimationFrame(paint); };
   function size() {
     const viewport = window.visualViewport;
     root.style.height = `${viewport?.height ?? window.innerHeight}px`;
@@ -229,7 +271,9 @@ export function openDeckDialog(background: HTMLElement, title: string, escape: (
       redraw();
     },
     close() {
+      closed = true;
       cancelAnimationFrame(frame);
+      renderedFaces.clear();
       window.removeEventListener("resize", size);
       window.visualViewport?.removeEventListener("resize", size);
       window.visualViewport?.removeEventListener("scroll", size);
