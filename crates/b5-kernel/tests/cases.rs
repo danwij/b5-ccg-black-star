@@ -313,6 +313,19 @@ impl Run<'_> {
                 current = Some(Value::Array(items.iter().filter(|item| filter_matches(item, conditions)).cloned().collect()));
                 continue;
             }
+            if let Some(field) = segment.strip_prefix("$map:") {
+                current = match current {
+                    Some(Value::Array(items)) => Some(Value::Array(items.iter().map(|item| {
+                        let mut found = Some(item);
+                        for key in field.split('.') {
+                            found = found.and_then(|value| value.get(key));
+                        }
+                        found.cloned().unwrap_or(Value::Null)
+                    }).collect())),
+                    Some(_) | None => None,
+                };
+                continue;
+            }
             if segment == "$size" {
                 current = current.and_then(|value| match value {
                     Value::Array(items) => Some(json!(items.len())),

@@ -38,6 +38,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
 | `x[*a=1]` | every matching element (an array): `{"path": "state.operations[*kind=gain]", "length": 2}` is a filtered count |
 | `catalog[behaviorRefsByRuleset.published-original-v1=event.feint]` | a card definition found by its fields |
+| `x.$map:id` | that field of every element, in order: `{"path": "state.pending.options.$map:id", "equals": ["pass", "decline"]}` for `options.map(o => o.id)` |
 | `x.$size` | an array's length or an object's key count (`Object.keys(state.instances).length`) |
 | `x.$from:3` | an array from index 3 (`events.slice(start)`; `$from:${start}` with a bound index) |
 | `x.$json` | the value's JSON text, for `contains` / `notContains` (`expect(JSON.stringify(x)).not.toContain("…")`) |
