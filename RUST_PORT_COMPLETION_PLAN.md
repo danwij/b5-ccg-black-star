@@ -998,6 +998,41 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   - `action:play` 300 of 376, `action:attack` 881 of 951, `action:activate` 284 of 326, `aftermath` 229 of 248.
 - **Probe build at `opt-level = 1`** (was 2), measured on this merge rather than by a rerun: a full kernel rebuild after the branch switch took 446 s (7 min 25 s, serde_json included because the profile changed) against 891 s for the merge of 33 and 34, and the sample took 605 s against 666 s. Kept, as the build halved and the run did not slow beyond noise. Timing gates still use the release profile.
 
+**Phase 2 gameplay spine, milestone 37 (foreign character actions and the substituted influence floor), done (2026-11-30):** built on `9a09f1ea`, in parallel with milestone 38 (remaining activation effect ops). Code commit `76d73bc4`.
+
+- **Translated, foreign actions** (new `engine/foreign_actions.rs`): `foreignCharacterActions` (Draal, Racial Ties, Sworn to Shadows) with `foreignNativeOptions` under the frame and native selection; `startForeignCharacterAction` (the Draal payment, the Racial Ties payment and effect rotation), `promptForeignCharacterAction`, `finishForeignCharacterAction` and the `foreignChoiceActor` answer; `characterActionSeat` and `characterActionAuthority`; the director in `noteChance` and `afterAction`; the committed action in `withNativeCharacterActor`; the selection's sponsorship and promotion performers, no event plays under a selection, a Draal group performer and the frame's payment key.
+- **Translated, influence floor:** `substitutedInfluenceFloor`, `selectedLegacyInfluence` and `legacySideAvailable` (shared with the Vorlon preview), the legality check and the check when the event resolves.
+- **Narrowed guards:** a frame that gives a card to its own controller (Draal) now passes the guards of participation, heal, leadership and the search-cost character; a frame that hands a card to another seat (`foreign_seat_frame`) is still refused there. Attack targets and healability use the acting seat.
+- **Under a selection** the activation loop is skipped when the selected card has no activation, because its other offers would be filtered out. The seat's performer records then lack the other cards' activations that TypeScript keeps; no sample command reached a difference.
+- **Guarded, by name:** `characterActionAuthority: a foreign frame` (the activation loop, in milestone 38's `activation_options.rs`); `participation: foreign character frames`, `heal: a foreign action` and `characterActionAuthority: a foreign action` for a card acting for another seat; `rotateForSponsorship: a foreign action`; `rotateCard: a prepaid rotation`; `canRotateCard: a foreign rotation`; `withCharacterActionQuote: a final payment card`; `withNativeCharacterActor: a Puppeteer receipt`, `promptForeignCharacterAction` and `eventAdditionalTargetLegal: a puppeteer`; `messiahRemoval`. `cancelForeignPaymentAttempt` was not translated, and no Rust payment-cancel path was found that would call it.
+- **Result** (`.b5-experiments/spine-20261125/spine37-20261130/wide1` in the main checkout's experiments folder, the same 54 files and default flows, pinned to the performance cores, **every 50th state probed**):
+  - setup 9,351 of 9,351; match starts 1,831 of 1,833; gameplay **7,068 of 7,376** (was 7,053); 0 command divergences, projections included; no probe diverged and no Rust error; 2,118 of 2,118 tests passed;
+  - against `merge35-36-20261130/wide1`, command by command (7,376 paired): 15 `foreignCharacterActions` stops now match; the 11 `substitutedInfluenceFloor` stops moved to `applyOps: an op field type`, the next guard of Who Do You Serve? (`discardTopOfDeck` with the amount `shadowPlusVorlon`, followed by `endShadowWar`). No other verdict changed.
+- **Run times** (probe build, vitest wall time pinned to threads 0-15; each `*.time.txt` is beside its run):
+
+  | Run | Files | Probe every | Build | Tests |
+  | --- | --- | --- | --- | --- |
+  | targeted1 | 5 | 50 | 531 s (first build of the worktree) | 123 s |
+  | targeted2 | 5 | 50 | 84 s | 117 s |
+  | targeted3 | 5 | 50 | 319 s | 129 s |
+  | targeted4 | 5 | 50 | 89 s | 127 s |
+  | diag1 | 1 | 50 | none | 31 s |
+  | mutation1 | 5 | 50 | 370 s | 133 s |
+  | mutation2 | 1 | 50 | 372 s | 32 s |
+  | mutation2-probe10 | 1 | 10 | none | 69 s |
+  | wide1 | 54 | 50 | 102 s | **312 s** |
+  | targeted5-flows | 5 | 50 | none | 134 s |
+
+  The sample took 312 s, against 605 s for the merge of 35 and 36, 680 s for milestone 35 and 658 s of tests for milestone 36, all at every 10th state. The runs were on different days and loads, so the difference is not all from the probe setting. On the one file run at both settings, 50 took 32 s and 10 took 69 s.
+- **Targeted:** the 5 files (Draal, foreign actions, the blanked-card combat audit, discard integration, primitives), 596 tests. `targeted1` and `targeted2` showed which guards the foreign-action tests stopped at next. `targeted3` found one translation error (an event play offered under a selection, in the performer records); `diag1` located it with a temporary harness edit that printed the full records, which was not committed. `targeted4` is clean.
+- **Validation.** Four planted errors, all reported. `mutation1`: the floor 100 too high (commands: "error only in Rust") and the director offered every option instead of the selected character's (commands). `mutation2`: a start that does not advance `nextSerial` (2 commands, `decisionId`) and a wrong Sworn option label. **The label error was reported by no command, and at every 50th state by a single `healAnswer` probe call**; at every 10th, the same build gave diverging probes in ten methods. Setting 50 did not miss it, but came close. The sources were restored with `git checkout`, touched, and rebuilt for `wide1`. `cargo check --features node`, clippy (plain and `--all-targets`, `-D warnings`) and `cargo test` (154; the 4 `node`-feature tests are not compiled by it) pass on the committed code.
+- **Unverified:** the only foreign-action start that matched is Sworn to Shadows (2 commands). The Draal and Racial Ties starts, with their payments and rotation, stop at guards before they can be compared. `foreign-character-action` is not in the harness's default flows; with it added (`targeted5-flows`, 0 divergences) the only matching director's answers were two rejections, so a successful directed action, `foreignChoiceActor`, the director in `noteChance` and `afterAction`, and the committed action were never compared. No planted error covers the check when the event resolves. Rejection messages were not separately compared. No full gate ran, and `--all-features -D warnings` was not run.
+- **Merge with milestone 38:** its commit `6958e871` and this one both change `action_options.rs` (this wraps the `activation_options` call in `selection_may_activate`; 38 changes the `control_bid_guards` call on the next line, so keep both), `action_resolve.rs`, `declarations.rs` (both add flows to the same list), `attack_command.rs` and this file. 38 had uncommitted work when this was written.
+- **Proposed next parts:**
+  1. After the merge, replace the `characterActionAuthority: a foreign frame` guard of the activation loop with a `character_action_authority` filter; it is the largest stop of the foreign-action tests (10 commands).
+  2. A card acting for another seat in participation and heal, the final payment card quote and the `build` action, which is what the directed answers need next.
+  3. `discardTopOfDeck` by `shadowPlusVorlon` and `endShadowWar` for the 11 Who Do You Serve? commands.
+
 
 Step 1 implemented this design:
 
