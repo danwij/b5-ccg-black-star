@@ -1,0 +1,5825 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-conditional-locks-five.test.ts",
+  "tests": [
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:601 whole printing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "traits"
+        },
+        {
+          "op": "expect",
+          "path": "$traits",
+          "contains": "Mercenary"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "cda"
+        },
+        {
+          "op": "expect",
+          "path": "$cda",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "bid:${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:601 saved native sponsorship repeats identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${first}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:1001 whole printing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "agendaChangeLocked",
+          "args": [
+            "seat-human"
+          ],
+          "as": "locked"
+        },
+        {
+          "op": "expect",
+          "path": "$locked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:1001 saved native sponsorship repeats identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${first}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:1058 whole printing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:1058 saved native sponsorship repeats identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${first}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:1536 whole printing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:1536 saved native sponsorship repeats identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${first}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:1603 whole printing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > owner:1603 saved native sponsorship repeats identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "save",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "first"
+        },
+        {
+          "op": "restore",
+          "name": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${first}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Greed rejects Destiny or a non-Neutral target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "mark"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal1"
+        },
+        {
+          "op": "expect",
+          "path": "$legal1",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "race"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal2"
+        },
+        {
+          "op": "expect",
+          "path": "$legal2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Greed's Mercenary text and attack ban disappear with blanking and discard on promotion",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "traits"
+        },
+        {
+          "op": "expect",
+          "path": "$traits",
+          "contains": "Mercenary"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "cda"
+        },
+        {
+          "op": "expect",
+          "path": "$cda",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "bid:${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "notContains": "Mercenary"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "innerCircle"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "notContains": "Mercenary"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > No Alternatives requires unrest 4/5 only on admission and tears down at 2",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "loop0"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].unrest",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "legalFactionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "lf0"
+        },
+        {
+          "op": "expect",
+          "path": "$lf0",
+          "notContains": "seat-human"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "loop2"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].unrest",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "legalFactionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "lf2"
+        },
+        {
+          "op": "expect",
+          "path": "$lf2",
+          "notContains": "seat-human"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "loop3"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "legalFactionEnhancementTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "lf3"
+        },
+        {
+          "op": "expect",
+          "path": "$lf3",
+          "notContains": "seat-human"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "agendaChangeLocked",
+          "args": [
+            "seat-human"
+          ],
+          "as": "locked"
+        },
+        {
+          "op": "expect",
+          "path": "$locked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].unrest",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > No Alternatives protects its own faction's discard but not an opponent's direct discard effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "agendaChangeLocked",
+          "args": [
+            "seat-human"
+          ],
+          "as": "locked"
+        },
+        {
+          "op": "expect",
+          "path": "$locked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:861",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "discardTargetAgenda"
+              }
+            ],
+            [
+              "seat:seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agenda}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "discardTargetAgenda"
+              }
+            ],
+            [
+              "seat:seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${agenda}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Overworked has a real optional Ready payment and stays rotated when unaffordable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ready-round-fee"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Overworked rejects and discards for a matching assistant in play, including a home-faction assistant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].homeFaction",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "assistant"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Human Home Faction Ambassador's Assistant"
+              }
+            ],
+            [
+              "${assistant}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${assistant}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.human.diplomat",
+          "set": {
+            "boldTraits": [
+              "Human Home Faction Ambassador's Assistant"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${assistant}"
+            },
+            "support",
+            "seat-human"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Ties ignores only promotion restrictions, not rotation, cost or neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Ties actually promotes a cannot-Inner-Circle character and preserves other attached cards",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure accepts zero, forbids a ready/ambassador host, and never spends actual rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].influenceRating",
+          "equals": 50
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id~=anytime-discard:].label",
+          "contains": "1 influence"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure prevents native Ready and independent ready actions until any player pays X+1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "rl"
+        },
+        {
+          "op": "expect",
+          "path": "$rl",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "hr"
+        },
+        {
+          "op": "expect",
+          "path": "$hr",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure's public amount choice snapshots before payment and resumes with one applied investment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:7"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainAfter"
+        },
+        {
+          "op": "use",
+          "engine": "snap1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:7"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainAfter}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure rejects a stale host at the unpaid amount choice without rotating or paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "tgen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${tgen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure's non-action payment works in conflict without taking its pending choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "pending"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${pending}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure's non-action payment works in action without taking its pending choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "pending"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${pending}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure's non-action payment works in resolution without taking its pending choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "pending"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${pending}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure's non-action payment works in ready without taking its pending choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "pending"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${pending}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure's non-action payment works in draw without taking its pending choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "pending"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${pending}"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Pressure's removal rejects an unaffordable or stale source without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": "${gen}"
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${other}].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": {
+              "$add": [
+                "${gen}",
+                -1
+              ]
+            }
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > R2:p130:e8 transfers the paid lock to a ready replacement without retroactive rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:628",
+          "zone": "support",
+          "as": "hedronn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.loyaltyRace",
+          "value": "Minbari"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hedronn}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:6"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:281",
+          "zone": "hand",
+          "as": "replacement"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${hedronn}:${replacement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${replacement}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${replacement}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${replacement}"
+            }
+          ],
+          "as": "hr"
+        },
+        {
+          "op": "expect",
+          "path": "$hr",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Reversing a native enhancement discard restores Pressure's original investment and block",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:436",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "hr"
+        },
+        {
+          "op": "expect",
+          "path": "$hr",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > No Alternatives admits a Major replacement while refusing an ordinary replacement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1001"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "agendaChangeLocked",
+          "args": [
+            "seat-human"
+          ],
+          "as": "locked"
+        },
+        {
+          "op": "expect",
+          "path": "$locked",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:861",
+          "zone": "agenda",
+          "as": "old"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:176",
+          "zone": "hand",
+          "as": "minor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1643",
+          "zone": "hand",
+          "as": "major"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${minor}"
+            },
+            true
+          ],
+          "as": "cs1"
+        },
+        {
+          "op": "expect",
+          "path": "$cs1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${major}"
+            },
+            true
+          ],
+          "as": "cs2"
+        },
+        {
+          "op": "expect",
+          "path": "$cs2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${major}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${major}.zone",
+          "equals": "agenda"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > R2:p125:e7 Ties permits a printed-zero Asylum ambassador but rejects undefined cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "main"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:731",
+          "zone": "support",
+          "as": "ambassador"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$card": "owner:1536"
+            },
+            "${ambassador}"
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": 0
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:731",
+          "set": {
+            "printedCost": null,
+            "undefinedInfluenceCost": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${ambassador}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Greed creates an actual bid opportunity and loses it when its text is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "traits"
+        },
+        {
+          "op": "expect",
+          "path": "$traits",
+          "contains": "Mercenary"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotDeclareAttack",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "cda"
+        },
+        {
+          "op": "expect",
+          "path": "$cda",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "bid:${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "bid:${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].mercenaryBids.${target}",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "ao"
+        },
+        {
+          "op": "expect",
+          "path": "$ao",
+          "none": {
+            "id": "bid:${target}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Overworked permits a solvent player to decline, and its Ready choice survives a saved continuation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ready-round-fee"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN2"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS2"
+        },
+        {
+          "op": "restart",
+          "as": "snap2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN2}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS2}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "use",
+          "engine": "snap2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vProbe"
+        },
+        {
+          "op": "use",
+          "engine": "snap2"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vProbe}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Ties applies equally to effect-driven promotion and does not impose a permanent ability change",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1536"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=${seat}]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "promoteReversibly"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > R2:p130:e9 preserves an early Ready removal payment across the native Ready reset and optional host fee",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1603"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "amount:3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sponsorshipInvestment",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyingBlocked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "blk"
+        },
+        {
+          "op": "expect",
+          "path": "$blk",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.legalActions[id=anytime-discard:${subject}:${gen}].label",
+          "contains": "4 influence"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1058",
+          "zone": "support",
+          "as": "overworked"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1058",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.overworked"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${overworked}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "ready-round-fee"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "discardPowerRestriction",
+          "args": {
+            "sourceId": "${subject}",
+            "generation": "${gen}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${other}].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=${seat}].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > Overworked does not replay an assistant-entry trigger that occurred while its text was blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "setup"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:1058"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "hostReadyInfluenceCost",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vH1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vN1"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vS1"
+        },
+        {
+          "op": "restart",
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS1}"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].homeFaction",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.lock-assistant",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "boldTraits": [
+              "Human Home Faction Ambassador's Assistant"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.lock-assistant",
+          "zone": "hand",
+          "as": "assistant"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${assistant}"
+            },
+            "support",
+            "seat-human"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${assistant}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${assistant}"
+            },
+            "support",
+            "seat-human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Conditional locks five / R1; R2 Greed, Overworked, Ties and Pressure > R2:p48:e1 Greed's Soul Hunter may borrow a character but receives no second mercenary action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "fbase"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601",
+            {
+              "$card": "owner:1379"
+            }
+          ],
+          "as": "fs"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:154",
+          "zone": "discard",
+          "as": "fblue"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0]",
+          "as": "fc0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${fc0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].id",
+          "value": "second-mercenary-conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "mercenary"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            true
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "activate:${target}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fblue}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fblue}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "notEquals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.substep",
+          "notEquals": "mercenary"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "activate:${fblue}"
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601"
+          ],
+          "as": "tbase"
+        },
+        {
+          "op": "base",
+          "fixture": "conditional-locks-five-fixtures#lockSetup",
+          "args": [
+            "owner:601",
+            {
+              "$card": "owner:1379"
+            }
+          ],
+          "as": "ts"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:154",
+          "zone": "discard",
+          "as": "tblue"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0]",
+          "as": "tc0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${tc0}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[-1].id",
+          "value": "second-mercenary-conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${seat}].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.chaos",
+          "value": 1
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.lock-drakh-a",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.lock-drakh-a",
+            "printedRace": "Drakh",
+            "subtypes": [
+              "Drakh"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.lock-drakh-a",
+          "zone": "support",
+          "as": "tdaa"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.lock-drakh-b",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.lock-drakh-b",
+            "printedRace": "Drakh",
+            "subtypes": [
+              "Drakh"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.lock-drakh-b",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "mercenary"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.resumeStack",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            true
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "activate:${target}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "chaos"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vHt"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "vNt"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "vSt"
+        },
+        {
+          "op": "restart",
+          "as": "snapt"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vHt}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vNt}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vSt}"
+        },
+        {
+          "op": "use",
+          "engine": "ts"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}:${destination}"
+        },
+        {
+          "op": "use",
+          "engine": "snapt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}:${destination}"
+        },
+        {
+          "op": "use",
+          "engine": "ts"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "vTs"
+        },
+        {
+          "op": "use",
+          "engine": "snapt"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vTs}"
+        },
+        {
+          "op": "use",
+          "engine": "ts"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${destination}.chaos",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tblue}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tblue}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "notEquals": "action"
+        },
+        {
+          "op": "expect",
+          "path": "state.substep",
+          "notEquals": "mercenary"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "activate:${tblue}"
+          }
+        }
+      ]
+    }
+  ]
+}

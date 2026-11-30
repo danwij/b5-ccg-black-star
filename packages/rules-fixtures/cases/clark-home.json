@@ -4,6 +4,14 @@
   "tests": [],
   "outOfScope": [
     {
+      "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > sets initial unrest and applies the complete Inner Circle gate to the enabled Coup",
+      "reason": "Setup is a computer-player smoke match: createComputerSmokeMatch(23, { opponentDeckId: \"human-home-politics\" }) from tools/import/src/computer-player-smoke, which loads saved curated decks and runs the smoke opening. The probe then reads that match's Narn Home Faction and Clark's marks. Smoke-match setups are not engine cases, so the test is listed here rather than translated."
+    },
+    {
+      "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > sets up Clark's saved 60-card deck and Sarah opening in both seat orders",
+      "reason": "Setup is a computer-player smoke match in both seat orders (createComputerSmokeMatch(23, { opponentDeckId: \"human-home-politics\", reverseSeats })). The assertions read the smoke match's seat list, saved 60-card deck and opening hands, which come from the curated deck library rather than an engine fixture setup."
+    },
+    {
       "name": "Clark home ambassador — R1 Home Factions; R2:p139:e8 > refuses an explicit missing-card curated-deck fixture before starting play",
       "reason": "Builds no engine: it mocks the card catalog (vi.doMock) and asserts that createComputerSmokeMatch throws for a missing smoke-deck printing. It tests the computer-player smoke deck loader, not engine behavior."
     }

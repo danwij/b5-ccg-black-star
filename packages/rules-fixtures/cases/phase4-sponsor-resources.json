@@ -3975,14 +3975,9 @@
     },
     {
      "op": "expect",
-     "path": "view.seat-narn.cards",
-     "none": {
-      "constructionTokens": 1
-     }
+     "path": "view.seat-narn.$json",
+     "notContains": "\"constructionTokens\":1"
     }
-   ],
-   "notes": [
-    "owner:582: tokens are public in play and hidden in hand: the original checks JSON.stringify of the whole projection has no \"constructionTokens\":1; the translation checks the projection's cards list, which carries every card view in this scenario."
    ]
   },
   {
@@ -4550,14 +4545,9 @@
     },
     {
      "op": "expect",
-     "path": "view.seat-narn.cards",
-     "none": {
-      "constructionTokens": 1
-     }
+     "path": "view.seat-narn.$json",
+     "notContains": "\"constructionTokens\":1"
     }
-   ],
-   "notes": [
-    "owner:1177: tokens are public in play and hidden in hand: the original checks JSON.stringify of the whole projection has no \"constructionTokens\":1; the translation checks the projection's cards list, which carries every card view in this scenario."
    ]
   },
   {
@@ -5125,14 +5115,9 @@
     },
     {
      "op": "expect",
-     "path": "view.seat-narn.cards",
-     "none": {
-      "constructionTokens": 1
-     }
+     "path": "view.seat-narn.$json",
+     "notContains": "\"constructionTokens\":1"
     }
-   ],
-   "notes": [
-    "owner:1190: tokens are public in play and hidden in hand: the original checks JSON.stringify of the whole projection has no \"constructionTokens\":1; the translation checks the projection's cards list, which carries every card view in this scenario."
    ]
   },
   {

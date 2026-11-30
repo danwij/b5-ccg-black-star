@@ -150,6 +150,73 @@
       ]
     },
     {
+      "name": "Conflict control five: source, targets and printed effects > a prohibited conflict transfer gain does not cancel the donor's loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "as": "from"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "to"
+        },
+        {
+          "op": "call",
+          "function": "stats.transferInfluence",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            2,
+            {
+              "state": {
+                "$ref": "state"
+              },
+              "conflictId": "${conflict.id}"
+            }
+          ],
+          "as": "transferred"
+        },
+        {
+          "op": "expect",
+          "path": "$transferred",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${from}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${to}"
+        }
+      ]
+    },
+    {
       "name": "Conflict control five: source, targets and printed effects > Hollow Victory excludes card-origin conflicts",
       "steps": [
         {
@@ -355,6 +422,36 @@
           "op": "set",
           "path": "state.conflicts[id=${conflict.id}].initiationInfluenceCost",
           "value": -1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Conflict control five: source, targets and printed effects > a missing or invalid legacy initiation cost NaN is not silently treated as zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-control-five-fixtures#controlSetup",
+          "args": [
+            "owner:646"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].initiationInfluenceCost",
+          "value": {
+            "$number": "NaN"
+          }
         },
         {
           "op": "action",

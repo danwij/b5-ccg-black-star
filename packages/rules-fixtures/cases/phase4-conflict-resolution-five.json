@@ -1,0 +1,6222 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-conflict-resolution-five.test.ts",
+ "tests": [
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:89 native command path and exact outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:89"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:89"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "resolution-fleet"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "base"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}].commitments[instanceId=${fleet}]"
+      },
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": {
+      "$mul": [
+       "${base}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "${victim}",
+     "commandId": "resolution-280-dec-12-279"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${victim}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.zone",
+     "equals": "innerCircle"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:89 same-engine replay and both recipient projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:89"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:89"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "${victim}",
+     "commandId": "resolution-280-dec-12-279"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "${victim}",
+     "commandId": "resolution-280-dec-12-279"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn2"
+    },
+    {
+     "op": "expect",
+     "path": "$snap2",
+     "equals": "${snap1}"
+    },
+    {
+     "op": "expect",
+     "path": "$human2",
+     "equals": "${human1}"
+    },
+    {
+     "op": "expect",
+     "path": "$narn2",
+     "equals": "${narn1}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:257 native command path and exact outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:257"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:257"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${member}"
+      },
+      {
+       "$card": "resolution-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "memberRating"
+    },
+    {
+     "op": "expect",
+     "path": "$memberRating",
+     "equals": 25
+    },
+    {
+     "op": "choose",
+     "option": "5",
+     "commandId": "resolution-281-dec-14-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 5
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${member}"
+      },
+      {
+       "$card": "resolution-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "memberRating2"
+    },
+    {
+     "op": "expect",
+     "path": "$memberRating2",
+     "equals": 24
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:257 same-engine replay and both recipient projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:257"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:257"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${member}"
+      },
+      {
+       "$card": "resolution-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "memberRating"
+    },
+    {
+     "op": "expect",
+     "path": "$memberRating",
+     "equals": 25
+    },
+    {
+     "op": "choose",
+     "option": "5",
+     "commandId": "resolution-281-dec-14-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${member}"
+      },
+      {
+       "$card": "resolution-member"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "memberRating"
+    },
+    {
+     "op": "expect",
+     "path": "$memberRating",
+     "equals": 25
+    },
+    {
+     "op": "choose",
+     "option": "5",
+     "commandId": "resolution-281-dec-14-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn2"
+    },
+    {
+     "op": "expect",
+     "path": "$snap2",
+     "equals": "${snap1}"
+    },
+    {
+     "op": "expect",
+     "path": "$human2",
+     "equals": "${human1}"
+    },
+    {
+     "op": "expect",
+     "path": "$narn2",
+     "equals": "${narn1}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:617 native command path and exact outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:617"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:617"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy:diplomacy:full",
+     "commandId": "resolution-278-dec-12-277"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-279-dec-12-278"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}",
+      "role": "support"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "some": {
+      "ratingAtEndTurn": "${turnNow}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 17
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 83
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence[turn=2].amount",
+     "equals": 83
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 83
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:617 same-engine replay and both recipient projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:617"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:617"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy:diplomacy:full",
+     "commandId": "resolution-278-dec-12-277"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-279-dec-12-278"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}",
+      "role": "support"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy:diplomacy:full",
+     "commandId": "resolution-278-dec-12-277"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-279-dec-12-278"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}",
+      "role": "support"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn2"
+    },
+    {
+     "op": "expect",
+     "path": "$snap2",
+     "equals": "${snap1}"
+    },
+    {
+     "op": "expect",
+     "path": "$human2",
+     "equals": "${human1}"
+    },
+    {
+     "op": "expect",
+     "path": "$narn2",
+     "equals": "${narn1}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:858 native command path and exact outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:858"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:858"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "choose",
+     "option": "Narn",
+     "commandId": "resolution-273-dec-10-272"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "unrest:seat-narn",
+      "tension:Narn->Human"
+     ],
+     "commandId": "resolution-281-dec-13-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:858 same-engine replay and both recipient projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:858"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:858"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "choose",
+     "option": "Narn",
+     "commandId": "resolution-273-dec-10-272"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "unrest:seat-narn",
+      "tension:Narn->Human"
+     ],
+     "commandId": "resolution-281-dec-13-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "choose",
+     "option": "Narn",
+     "commandId": "resolution-273-dec-10-272"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "unrest:seat-narn",
+      "tension:Narn->Human"
+     ],
+     "commandId": "resolution-281-dec-13-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn2"
+    },
+    {
+     "op": "expect",
+     "path": "$snap2",
+     "equals": "${snap1}"
+    },
+    {
+     "op": "expect",
+     "path": "$human2",
+     "equals": "${human1}"
+    },
+    {
+     "op": "expect",
+     "path": "$narn2",
+     "equals": "${narn1}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:1405 native command path and exact outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:1405"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:1405"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-282-dec-14-281"
+    },
+    {
+     "op": "choose",
+     "option": "yes",
+     "commandId": "resolution-283-dec-15-282"
+    },
+    {
+     "op": "choose",
+     "option": "yes",
+     "commandId": "resolution-284-dec-15-283"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteEffect",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "id": "${war.id}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:1405 same-engine replay and both recipient projections",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:1405"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:1405"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-282-dec-14-281"
+    },
+    {
+     "op": "choose",
+     "option": "yes",
+     "commandId": "resolution-283-dec-15-282"
+    },
+    {
+     "op": "choose",
+     "option": "yes",
+     "commandId": "resolution-284-dec-15-283"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human1"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-282-dec-14-281"
+    },
+    {
+     "op": "choose",
+     "option": "yes",
+     "commandId": "resolution-283-dec-15-282"
+    },
+    {
+     "op": "choose",
+     "option": "yes",
+     "commandId": "resolution-284-dec-15-283"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "greaterThan": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "greaterThan": -1
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "snap2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "human2"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "narn2"
+    },
+    {
+     "op": "expect",
+     "path": "$snap2",
+     "equals": "${snap1}"
+    },
+    {
+     "op": "expect",
+     "path": "$human2",
+     "equals": "${human1}"
+    },
+    {
+     "op": "expect",
+     "path": "$narn2",
+     "equals": "${narn1}"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Arrest Dissidents discards a support-row nonparticipant, not an Inner Circle participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:89"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "none": {
+      "instanceId": "${victim}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${victim}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${host}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${victim}",
+     "commandId": "resolution-280-dec-12-279"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${victim}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Arrest Dissidents includes foreign controlled characters of the initiator's race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:89"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${victim}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "${victim}",
+     "commandId": "resolution-280-dec-12-279"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${victim}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${victim}.ownerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Arrest Dissidents rejects a changed target entry after a serialized reward choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:89"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$copy"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${victim}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${victim}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "${victim}",
+     "allowError": true,
+     "commandId": "resolution-280-dec-12-279"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${victim}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Complete Support uses current unrest and requires a five-times-unrest margin",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:257"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${member}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].support",
+     "equals": 24
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-package"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Complete Support permits setting a tension to one and rechecks after restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:257"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$copy"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "1",
+     "commandId": "resolution-281-dec-14-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Micro Helper does not reward tied support",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:617"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy:diplomacy:full",
+     "commandId": "resolution-278-dec-12-277"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-279-dec-12-278"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "other-support",
+       "sourceInstanceId": "${host}",
+       "amount": 24,
+       "role": "support",
+       "sideSeat": "seat-narn"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].sides.seat-narn",
+     "as": "narnSide"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].sides.seat-human",
+     "equals": "${narnSide}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Micro Helper rewards the non-initiating leading side",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:617"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy:diplomacy:full",
+     "commandId": "resolution-278-dec-12-277"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-279-dec-12-278"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].strengthAdjustments",
+     "value": [
+      {
+       "id": "other-support",
+       "sourceInstanceId": "${host}",
+       "amount": 40,
+       "role": "support",
+       "sideSeat": "seat-narn"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence",
+     "some": {
+      "ratingAtEndTurn": "${turnNow}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 14
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 8
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].scheduledInfluence[0].amount",
+     "equals": 14
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Make Them Angry permits no unrest or tension increases",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:858"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "choose",
+     "option": "Narn",
+     "commandId": "resolution-273-dec-10-272"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "copy"
+    },
+    {
+     "op": "invoke",
+     "method": "restore",
+     "args": [
+      {
+       "$jsonCopy": "$copy"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "options": [],
+     "commandId": "resolution-281-dec-13-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Make Them Angry applies only selected changes and respects the cap",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:858"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "choose",
+     "option": "Narn",
+     "commandId": "resolution-273-dec-10-272"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "unrest:seat-narn"
+     ],
+     "commandId": "resolution-281-dec-13-280"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Human",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Stop Hostilities still reduces tensions on a failed vote after a margin of ten",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:1405"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-282-dec-14-281"
+    },
+    {
+     "op": "choose",
+     "option": "no",
+     "commandId": "resolution-283-dec-15-282"
+    },
+    {
+     "op": "choose",
+     "option": "no",
+     "commandId": "resolution-284-dec-15-283"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "id": "${war.id}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Human->Narn",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > Stop Hostilities requires both ratings strictly below Babylon 5",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:1405"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-282-dec-14-281"
+    },
+    {
+     "op": "choose",
+     "option": "yes",
+     "commandId": "resolution-283-dec-15-282"
+    },
+    {
+     "op": "choose",
+     "option": "yes",
+     "commandId": "resolution-284-dec-15-283"
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "some": {
+      "id": "${war.id}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:89 blank declaration supplies no package reward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:89"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].declarationBlankedAtReveal",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-package"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:257 blank declaration supplies no package reward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:257"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-276-resolution-action-275"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].declarationBlankedAtReveal",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-package"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:617 blank declaration supplies no package reward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:617"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "choose",
+     "option": "diplomacy:diplomacy:full",
+     "commandId": "resolution-278-dec-12-277"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "commandId": "resolution-279-dec-12-278"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].declarationBlankedAtReveal",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-package"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].scheduledInfluence",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:858 blank declaration supplies no package reward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:858"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "choose",
+     "option": "Narn",
+     "commandId": "resolution-273-dec-10-272"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].declarationBlankedAtReveal",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-package"
+    }
+   ]
+  },
+  {
+   "name": "Conflict resolution five / R1 pp13,15; R2:p10:e4,p49:e1 > owner:1405 blank declaration supplies no package reward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-resolution-five-fixtures#resolutionSetup",
+     "args": [
+      "owner:1405"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict"
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "commandId": "resolution-272-dec-10-271"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turnNow"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+     "value": "${turnNow}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "determineDeclarationConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyInitiationSupport",
+     "args": [
+      {
+       "$ref": "state.conflicts[cardInstanceId=${subject}]"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[cardInstanceId=${subject}].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflictId}",
+     "prefix": "resolution-action",
+     "commandId": "resolution-277-resolution-action-276"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[cardInstanceId=${subject}].declarationBlankedAtReveal",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflictId}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict"
+    },
+    {
+     "op": "invoke",
+     "method": "pump"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "resolution-package"
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteEffect",
+     "absent": true
+    }
+   ]
+  }
+ ]
+}

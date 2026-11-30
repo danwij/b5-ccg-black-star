@@ -3672,6 +3672,149 @@
       ]
     },
     {
+      "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Prey on the Weak gives then removes influence from every zero-support side",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-boundaries-five-fixtures#boundarySetup",
+          "args": [
+            "owner:1131"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "pTurn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].initiatedTurn",
+          "value": "${pTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${subject}].faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "as": "a",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "b",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].sides",
+          "equals": {
+            "seat-human": 0,
+            "seat-narn": 0
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${a}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": "${b}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*kind=gainInfluence&conflictId=${cid}]",
+          "length": 2
+        }
+      ],
+      "notes": []
+    },
+    {
       "name": "Conflict boundaries five / R1 conflicts / R2 p76,p85,p91,p92,p109 > Prey on the Weak ties for most support gain influence before both lose it",
       "steps": [
         {
@@ -6074,8 +6217,8 @@
         },
         {
           "op": "expect",
-          "path": "$r1",
-          "notEquals": []
+          "path": "$r1.length",
+          "greaterThan": 0
         },
         {
           "op": "invoke",

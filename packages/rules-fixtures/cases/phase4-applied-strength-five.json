@@ -10292,6 +10292,289 @@
      "default": []
     }
    ]
+  },
+  {
+   "name": "Number One as-if strength > retains the next-ready skip after a save and never applies it to a new entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "applied-strength-five-fixtures#setup",
+     "args": [
+      "owner:1028"
+     ],
+     "as": "unused"
+    },
+    {
+     "op": "base",
+     "fixture": "applied-strength-five-fixtures#setup",
+     "args": [
+      "owner:1028"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${source}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "serial",
+     "as": "p_pt"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.strength-peer-${p_pt}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.strength-peer-${p_pt}",
+      "personalityKey": "fixture.strength-peer-${p_pt}",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 4
+      },
+      "printedMarks": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.strength-peer-${p_pt}",
+     "zone": "support",
+     "as": "pt"
+    },
+    {
+     "op": "serial",
+     "as": "pc"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${pc}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": "${pt}",
+       "targetCardGeneration": 1,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "1"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].commitments",
+     "none": {
+      "instanceId": "${source}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "state.conflicts[0].suppliedStrength[0]"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "x"
+    },
+    {
+     "op": "expect",
+     "path": "$x",
+     "equals": 5
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn0"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.readySkips[0].turn",
+     "equals": {
+      "$add": [
+       "${turn0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[0].contested",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "invariants.invariantProblems",
+     "args": [
+      {
+       "$ref": "state"
+      }
+     ],
+     "as": "problems"
+    },
+    {
+     "op": "expect",
+     "path": "$problems",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "copy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.readySkips",
+     "as": "skips"
+    },
+    {
+     "op": "restart",
+     "as": "copy2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${source}.readySkips",
+     "equals": "${skips}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$path": "state.conflicts[0].suppliedStrength[0]"
+      },
+      {
+       "$ref": "state.conflicts[0]"
+      }
+     ],
+     "as": "x2"
+    },
+    {
+     "op": "expect",
+     "path": "$x2",
+     "equals": 0
+    }
+   ]
   }
  ]
 }

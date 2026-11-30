@@ -2577,6 +2577,352 @@
       ]
     },
     {
+      "name": "Fate Awaits: complete forced quantity, payer scope, expiry and source generation (true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "remaining-tactics-fixtures#remainingTacticsSetup",
+          "args": [
+            "owner:499"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.fate-fixed-purge-victim",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "fate-fixed-purge-victim",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.fate-fixed-purge-victim",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.fate-fixed-purge-victim",
+          "zone": "support",
+          "as": "victim",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.purge-strife",
+          "zone": "hand",
+          "as": "purge",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "ao"
+        },
+        {
+          "op": "expect",
+          "path": "$ao",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${purge}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${victim}"
+            },
+            "strife"
+          ],
+          "as": "m0"
+        },
+        {
+          "op": "expect",
+          "path": "$m0",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${victim}.marks.strife",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "ao"
+        },
+        {
+          "op": "expect",
+          "path": "$ao",
+          "some": {
+            "id": "play:${purge}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${purge}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${victim}"
+            },
+            "strife"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "ao"
+        },
+        {
+          "op": "expect",
+          "path": "$ao",
+          "some": {
+            "id": "activate:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "requiredPurgeAmount",
+          "args": [
+            "seat-human",
+            "strife",
+            1
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "requiredPurgeAmount",
+          "args": [
+            "seat-narn",
+            "strife",
+            1
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 2
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "invoke",
+          "method": "requiredPurgeAmount",
+          "args": [
+            "seat-human",
+            "strife",
+            1
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "requiredPurgeAmount",
+          "args": [
+            "seat-human",
+            "strife",
+            1
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "requiredPurgeAmount",
+          "args": [
+            "seat-narn",
+            "strife",
+            1
+          ],
+          "as": "r5"
+        },
+        {
+          "op": "expect",
+          "path": "$r5",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "requiredPurgeAmount",
+          "args": [
+            "seat-narn",
+            "strife",
+            1
+          ],
+          "as": "r6"
+        },
+        {
+          "op": "expect",
+          "path": "$r6",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "as": "oldGen",
+          "path": "state.instances.${subjectId}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.fateIgnores",
+          "value": [
+            {
+              "sourceId": "${subjectId}",
+              "generation": "${oldGen}",
+              "actor": "seat-human",
+              "turn": 2
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.entryGeneration",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "requiredPurgeAmount",
+          "args": [
+            "seat-human",
+            "strife",
+            1
+          ],
+          "as": "r7"
+        },
+        {
+          "op": "expect",
+          "path": "$r7",
+          "equals": 2
+        }
+      ]
+    },
+    {
       "name": "A World Gone Mad: native initiated win satisfies the next-turn duty (true)",
       "steps": [
         {

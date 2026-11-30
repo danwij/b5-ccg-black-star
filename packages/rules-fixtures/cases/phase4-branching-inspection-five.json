@@ -1,0 +1,8792 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-branching-inspection-five.test.ts",
+ "tests": [
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > owner:223 completes native whole-card choices and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "agenda"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${agenda}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${agenda}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${agenda}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > owner:955 completes native whole-card choices and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "first"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${first}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "deck",
+     "as": "character"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${character}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "suffix"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${suffix}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "0",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${character}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[0]",
+     "equals": "${suffix}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "contains": "Cannot be reversed"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > owner:1399 completes native whole-card choices and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1399"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1399"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "faction-target:seat-narn",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${legacy}:${conflict}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.secretKey",
+     "as": "tk"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.revealedHandKey",
+     "equals": "${tk}"
+    },
+    {
+     "op": "expect",
+     "path": "state.events",
+     "some": {
+      "summary": {
+       "$includes": "agenda cards from deck"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > owner:1435 completes native whole-card choices and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-93"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-99"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-105"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.printedDelta.military",
+     "value": 15
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.lastEntryMethod",
+     "equals": "putIntoPlay"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > owner:1679 completes native whole-card choices and snapshot projection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${legacy}:${conflict}"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "actor": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "well-hand"
+    },
+    {
+     "op": "choose",
+     "option": "seat-narn",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${card}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 41
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Stealing Secrets uses printed Psi and Survey uses printed Military",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1399"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "faction-target:seat-narn",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].type",
+     "equals": "psi"
+    },
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ],
+     "as": "survey"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[-1].type",
+     "equals": "military"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction requires four Shadow Marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction requires target unrest at least three",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction rechecks target unrest before paying or inspecting",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmb"
+    },
+    {
+     "op": "choose",
+     "option": "${otherAmb}",
+     "allowError": true,
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction requires the printed five influence before disclosure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction permits declining agenda changes after private review",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "agenda"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.cards",
+     "none": {
+      "viewRef": "${agenda}"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "decline",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${agenda}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction removes the old agenda rather than discarding it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "agenda",
+     "as": "old"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${next}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${next}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${next}.ownerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction cannot replace a Major agenda with an ordinary one",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.agenda.hidden-major",
+     "zone": "agenda",
+     "as": "major"
+    },
+    {
+     "op": "invoke",
+     "method": "behavior",
+     "args": [
+      {
+       "$ref": "state.instances.${major}"
+      }
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "expect",
+     "path": "$beh.agenda.major",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:452",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${next}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${next}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction rechecks current agenda requirements and the exact hand entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${next}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${next}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "option": "${next}",
+     "allowError": true,
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction rechecks an existing agenda's generation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "agenda",
+     "as": "old"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${old}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "option": "${next}",
+     "allowError": true,
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend permits partial influence restoration bounded by printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "before"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${before}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.branch-prefix-character",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.branch-prefix-character",
+      "printedCost": 4
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.branch-prefix-character",
+     "zone": "deck",
+     "as": "character"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${character}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "tail"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${tail}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "revealed-prefix-restore"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "partial": [
+      {
+       "id": "0"
+      },
+      {
+       "id": "1"
+      },
+      {
+       "id": "2"
+      },
+      {
+       "id": "3"
+      },
+      {
+       "id": "4"
+      }
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "2",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${character}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${before}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "${tail}"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend cannot restore more than actual spent influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "before"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${before}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.branch-prefix-character",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.branch-prefix-character",
+      "printedCost": 12
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.branch-prefix-character",
+     "zone": "deck",
+     "as": "character"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${character}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "tail"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${tail}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "partial": [
+      {
+       "id": "0"
+      },
+      {
+       "id": "1"
+      },
+      {
+       "id": "2"
+      },
+      {
+       "id": "3"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "option": "4",
+     "allowError": true,
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend preserves an undefined printed cost and completes the other effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "before"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${before}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.branch-prefix-character",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.branch-prefix-character",
+      "printedCost": null
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.branch-prefix-character",
+     "zone": "deck",
+     "as": "character"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${character}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "tail"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${tail}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[id=fixture.branch-prefix-character].printedCost",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${character}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend stops at the first character and never draws or shuffles",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "before"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${before}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.branch-prefix-character",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.branch-prefix-character",
+      "printedCost": 4
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.branch-prefix-character",
+     "zone": "deck",
+     "as": "character"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${character}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "tail"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${tail}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 7
+    },
+    {
+     "op": "bind",
+     "path": "state.randomState",
+     "as": "rs"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "0",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.randomState",
+     "equals": "${rs}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": [
+      "${tail}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${tail}.zone",
+     "equals": "deck"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend with no character discards the revealed deck without a draw forfeit",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "one"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${one}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "two"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${two}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "${one}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${one}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${two}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions",
+     "none": {
+      "eliminated": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend can be played against an empty deck without drawing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions",
+     "none": {
+      "eliminated": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "contains": "Cannot be reversed"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend's non-reversal is separate from irrevocability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "before"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${before}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.branch-prefix-character",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.branch-prefix-character",
+      "printedCost": 4
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.branch-prefix-character",
+     "zone": "deck",
+     "as": "character"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${character}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "tail"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${tail}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "0",
+     "actor": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "eventIrreversibleReason",
+     "args": [
+      {
+       "$ref": "state.eventPlays[sourceInstanceId=${subject}]"
+      }
+     ],
+     "as": "reason"
+    },
+    {
+     "op": "expect",
+     "path": "$reason",
+     "contains": "Cannot be reversed"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "event.my-good-friend"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "expect",
+     "path": "$beh.event.irrevocable",
+     "notEquals": true
+    },
+    {
+     "op": "invoke",
+     "method": "eligibleReversiblePlays",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "plays"
+    },
+    {
+     "op": "expect",
+     "path": "$plays",
+     "none": {
+      "sourceInstanceId": "${subject}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.sponsoredIrrevocable",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend rechecks the revealed prefix before restoration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "before"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${before}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.branch-prefix-character",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.branch-prefix-character",
+      "printedCost": 4
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.branch-prefix-character",
+     "zone": "deck",
+     "as": "character"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${character}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "tail"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${tail}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${character}.secretKey",
+     "as": "sk"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${character}.secretKey",
+     "value": "${sk}changed"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "option": "1",
+     "allowError": true,
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Survey in Force puts a currently playable location into the target's control free",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ],
+     "as": "outer"
+    },
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-93"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-99"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-105"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.printedDelta.military",
+     "value": 15
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.controllerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.lastEntryMethod",
+     "equals": "putIntoPlay"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "vH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "vN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "vS"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vS}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Survey in Force does not require the target to afford the location",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "location"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.printedDelta.military",
+     "value": 15
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${location}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Well of Forever requires two Destiny Marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "declare:${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Well of Forever forbids ordinary characters and all fleets even when they can ignore racial restrictions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "support"
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "support"
+     ],
+     "as": "p2"
+    },
+    {
+     "op": "expect",
+     "path": "$p2",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${legacy}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "support"
+     ],
+     "as": "p3"
+    },
+    {
+     "op": "expect",
+     "path": "$p3",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Well of Forever requires a single highest ability rather than allowing tied highest choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${legacy}.printedDelta.psi",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${legacy}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "support"
+     ],
+     "as": "p1"
+    },
+    {
+     "op": "expect",
+     "path": "$p1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${legacy}.printedDelta.psi",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${legacy}"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflict}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "equals": [
+      {
+       "source": "diplomacy",
+       "as": "diplomacy"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Well of Forever allows supporting another player and rewards that player, not the initiator",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${legacy}:${conflict}"
+    },
+    {
+     "op": "choose",
+     "option": "seat-narn",
+     "actor": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].won",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "well-hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "option": "decline",
+     "actor": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Well of Forever gives no leading reward on a tie",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-legacy",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${legacy}:${conflict}"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "actor": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "support:${peer}:${conflict}"
+    },
+    {
+     "op": "choose",
+     "option": "seat-narn",
+     "actor": "seat-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].leadingInspectionSeat",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 40
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Well of Forever lets its winner decline a discard after inspecting",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${legacy}:${conflict}"
+    },
+    {
+     "op": "choose",
+     "option": "seat-human",
+     "actor": "seat-human"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "seat-narn",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "choose",
+     "option": "decline",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Survey rechecks a selected location's generation before free entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "one"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "two"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.printedDelta.military",
+     "value": 15
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspected-hand-entry"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${one}.entryGeneration",
+     "as": "g"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${one}.entryGeneration",
+     "value": {
+      "$add": [
+       "${g}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "option": "${one}",
+     "allowError": true,
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${two}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Survey rechecks a selected location's key before free entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "one"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "two"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.printedDelta.military",
+     "value": 15
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspected-hand-entry"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${one}.secretKey",
+     "as": "k"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${one}.secretKey",
+     "value": "${k}changed"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "option": "${one}",
+     "allowError": true,
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${two}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Survey rechecks a selected location's zone before free entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "one"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.branch-narn-outpost",
+     "zone": "hand",
+     "as": "two"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.printedDelta.military",
+     "value": 15
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspected-hand-entry"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${one}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "option": "${one}",
+     "allowError": true,
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${two}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Survey inspects but does not put an illegal race-restricted location into play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1435"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-93"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-99"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-105"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.outpost",
+     "zone": "hand",
+     "as": "wrong"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.printedDelta.military",
+     "value": 15
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${wrong}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction can replace a Major with another legal Major",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.agenda.hidden-major",
+     "zone": "agenda",
+     "as": "old"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${next}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${next}.zone",
+     "equals": "agenda"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${next}.faceDown",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > an accepted agenda inspection does not depend on the Event staying in discard",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "${next}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${next}.zone",
+     "equals": "agenda"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > a stranger cannot submit the beneficiary's inspected-entry choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "${next}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > My Good Friend snapshots at its optional restoration amount and replays identical discard order",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:955"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-61"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-23"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-19"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-59"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-13"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-5"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-53"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-15"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-57"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-77"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-29"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-63"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-51"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-43"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-73"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-17"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-35"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-65"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-75"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-89"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-21"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-45"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-85"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-27"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-47"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-49"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-41"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-67"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-33"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-39"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-83"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-71"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-11"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-87"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-31"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-69"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-9"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-79"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-55"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-81"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.inst-25"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "before"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${before}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.branch-prefix-character",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "identityKey": "fixture.branch-prefix-character",
+      "printedCost": 4
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.branch-prefix-character",
+     "zone": "deck",
+     "as": "character"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${character}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.spend-three",
+     "zone": "deck",
+     "as": "tail"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${tail}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 7
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "3",
+     "actor": "seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "option": "3",
+     "actor": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "$rs.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$rs.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "ms"
+    },
+    {
+     "op": "set",
+     "path": "$ms.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$ms.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$rs",
+     "equals": "${ms}"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pvH"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "pvN"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "pvS"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pvH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pvN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pvS}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > Change of Direction snapshots its inspected agenda choice without exposing the hand to spectators",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:223"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:91",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "option": "page:1",
+     "actor": "seat-human"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "${next}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "option": "${next}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "$rs.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$rs.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "ms"
+    },
+    {
+     "op": "set",
+     "path": "$ms.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$ms.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$rs",
+     "equals": "${ms}"
+    }
+   ]
+  },
+  {
+   "name": "Branching inspection five (R1; REV03; R2:p138:e6) > the supported-side choice snapshots before paying rotation costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "branching-inspection-five-fixtures#branchSetup",
+     "args": [
+      "owner:1679"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "option": "declare:${subject}",
+     "actor": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "conflict"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${legacy}:${conflict}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${legacy}.rotated",
+     "equals": false
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "option": "seat-narn",
+     "actor": "seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "option": "seat-narn",
+     "actor": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "$rs.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$rs.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "ms"
+    },
+    {
+     "op": "set",
+     "path": "$ms.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$ms.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$rs",
+     "equals": "${ms}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

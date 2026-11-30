@@ -1020,6 +1020,62 @@
    ]
   },
   {
+   "name": "Bluff targets opaque contingencies without revealing their names",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conference-five-fixtures#conferenceSetup",
+     "args": [
+      "owner:189"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:158",
+     "zone": "support",
+     "set": {
+      "faceDown": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.$json",
+     "notContains": "Bolstered Defenses"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "bluff-target"
+    }
+   ]
+  },
+  {
    "name": "Bluff stops reveal this turn even when the conflict later loses",
    "steps": [
     {

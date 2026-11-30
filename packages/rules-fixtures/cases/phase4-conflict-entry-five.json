@@ -1,0 +1,6980 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-conflict-entry-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:486 native full printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:486"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:486"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "victimS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${victimS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${victimS}",
+            "name": "entry-body-${victimS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${victimS}",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "victimG",
+          "path": "state.instances.${victim}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "attackerS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${attackerS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${attackerS}",
+            "name": "entry-body-${attackerS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${attackerS}",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "attackerG",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "as": "additional",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${additional}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": "${victimG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${victim}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "entry-retaliation"
+        },
+        {
+          "op": "bind",
+          "as": "tgt",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "tBefore",
+          "path": "state.instances.${tgt}.normalDamage"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${tgt}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tgt}.normalDamage",
+          "equals": {
+            "$add": [
+              "${tBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog[\"owner:486\"].printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:600 native full printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog[\"owner:600\"].printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:918 native full printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog[\"owner:918\"].printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1378 native full printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 14
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "none": {
+            "instanceId": "${loc}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${c1}].strengthAdjustments[*role=oppose].$sum:amount",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1601 native full printing and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1601"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1601"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-league",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "u0",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "invoke",
+          "method": "beginResolution",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog[\"owner:1601\"].printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well respects non-military scope",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${c1}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well respects wrong-conflict scope",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c2"
+        },
+        {
+          "op": "bind",
+          "as": "c2T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c2}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c2T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well respects expired scope",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "t0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well respects reversed scope",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "as": "revCounter",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCounter}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well resolves prior fleet damage before an incoming attack and prevents combat with a destroyed target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${fresh}:${old}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well is a completed event effect, independent of source movement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well ignores a nonrotating entry and a different entry behind a stale commitment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyParticipationEntry",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${c1}]"
+            },
+            {
+              "$ref": "state.instances.${fresh}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.entryGeneration",
+          "value": {
+            "$add": [
+              "${oldG}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well's actual direct damage is reversed without undoing the entrant's rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-league",
+          "definition": "published.not-meant-to-be",
+          "as": "revCounter",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-league",
+          "option": "play:${revCounter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Mines excludes same-race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Mines excludes nonwar",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${c1}].war",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Mines excludes other-target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-league",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Mines excludes blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Mines excludes departed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Mines uses loyalty rather than controller and kills the incoming fleet before it commits",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "none": {
+            "instanceId": "${fresh}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mines acts before attack damage and is not attack damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:918"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "defenderS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${defenderS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${defenderS}",
+            "name": "entry-body-${defenderS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${defenderS}",
+          "as": "defender"
+        },
+        {
+          "op": "bind",
+          "as": "defenderG",
+          "path": "state.instances.${defender}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "attackerS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${attackerS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${attackerS}",
+            "name": "entry-body-${attackerS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${attackerS}",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "attackerG",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${defender}",
+            "entryGeneration": "${defenderG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${defender}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${defender}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "length": 0,
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Sortie rejects wrong-controller without rotating the location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 14
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sortie:${pol}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sortie rejects stale-entry without rotating the location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 14
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.entryGeneration",
+          "value": {
+            "$add": [
+              "${locG}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sortie rejects departed without rotating the location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 14
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sortie rejects reversed without rotating the location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 14
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "as": "revCounter",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCounter}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sortie rejects expired without rotating the location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 14
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "bind",
+          "as": "t0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sortie snapshots a genuine conflict choice and supplies current fifth Military without participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 14
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "a"
+        },
+        {
+          "op": "bind",
+          "as": "aT",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${a}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${aT}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "b"
+        },
+        {
+          "op": "bind",
+          "as": "bT",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${b}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${bT}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sortie-conflict"
+        },
+        {
+          "op": "bind",
+          "as": "snapBH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapBN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapBL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapBS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "resumed"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapBH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapBN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapBL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapBS}"
+        },
+        {
+          "op": "use",
+          "engine": "resumed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "wave-conflict-${b}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "wave-conflict-${b}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.printedDelta.military",
+          "value": 6
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${b}].strengthAdjustments[0].amount",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${a}].strengthAdjustments",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${b}].historicalParticipantSeats",
+          "notContains": "seat-human",
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Sortie may benefit a foreign location but its controller chooses whether to rotate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 14
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-narn",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "invoke",
+          "method": "sortieLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflictEntryPolicies[kind=sortie]"
+            }
+          ],
+          "as": "legH"
+        },
+        {
+          "op": "expect",
+          "path": "$legH",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "sortieLegal",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.conflictEntryPolicies[kind=sortie]"
+            }
+          ],
+          "as": "legN"
+        },
+        {
+          "op": "expect",
+          "path": "$legN",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sortie:${pol}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Unpopular Intervention applies once per third-party player, including withdrawn past participants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1601"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "a"
+        },
+        {
+          "op": "bind",
+          "as": "aT",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${a}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-league",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${aT}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "b"
+        },
+        {
+          "op": "bind",
+          "as": "bT",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${b}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-league",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${bT}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fresh}:wave-conflict-${a}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${b}].historicalParticipantSeats",
+          "value": [
+            "seat-human",
+            "seat-narn",
+            "seat-league"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${a}].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions.$map:unrest"
+        },
+        {
+          "op": "invoke",
+          "method": "beginResolution",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyInterventionPolicies",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions.$map:unrest",
+          "equals": [
+            2,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unpopular Intervention ignores a location which only supplies opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1601"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-league",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "conflictStrength",
+                "role": "oppose",
+                "amount": 5
+              }
+            ],
+            [
+              "wave-conflict-${c1}"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "invoke",
+          "method": "beginResolution",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Unpopular Intervention can be canceled before Resolution without a future penalty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1601"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-league",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${c1}].historicalParticipantSeats",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "as": "revCounter",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCounter}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "invoke",
+          "method": "beginResolution",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Eye for an Eye offers a serialized public race-qualified target and does not trigger twice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:486"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "victimS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${victimS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${victimS}",
+            "name": "entry-body-${victimS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${victimS}",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "victimG",
+          "path": "state.instances.${victim}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "attackerS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${attackerS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${attackerS}",
+            "name": "entry-body-${attackerS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${attackerS}",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "attackerG",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "as": "spare",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${spare}.printedDelta",
+          "value": {
+            "diplomacy": 8
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": "${victimG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${victim}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "entry-retaliation"
+        },
+        {
+          "op": "bind",
+          "as": "spareBefore",
+          "path": "state.instances.${spare}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "snapH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snapN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "snapL",
+          "path": "view.seat-league"
+        },
+        {
+          "op": "bind",
+          "as": "snapS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${snapH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${snapN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-league",
+          "equals": "${snapL}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${snapS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spare}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spare}"
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.normalDamage",
+          "equals": {
+            "$add": [
+              "${spareBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "mainH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainH}"
+        }
+      ]
+    },
+    {
+      "name": "Eye for an Eye rejects a target's new entry without inflicting damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:486"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "victimS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${victimS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${victimS}",
+            "name": "entry-body-${victimS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${victimS}",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "victimG",
+          "path": "state.instances.${victim}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "attackerS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${attackerS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${attackerS}",
+            "name": "entry-body-${attackerS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${attackerS}",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "attackerG",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "as": "spare",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${spare}.printedDelta",
+          "value": {
+            "diplomacy": 8
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": "${victimG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${victim}:wave-conflict-${c1}"
+        },
+        {
+          "op": "bind",
+          "as": "spareG",
+          "path": "state.instances.${spare}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.entryGeneration",
+          "value": {
+            "$add": [
+              "${spareG}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spare}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Eye for an Eye does not watch attacks completed before the event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:486"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "victimS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${victimS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${victimS}",
+            "name": "entry-body-${victimS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${victimS}",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "victimG",
+          "path": "state.instances.${victim}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "attackerS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${attackerS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${attackerS}",
+            "name": "entry-body-${attackerS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${attackerS}",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "attackerG",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "as": "spare",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${spare}.printedDelta",
+          "value": {
+            "diplomacy": 8
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": "${victimG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${victim}:wave-conflict-${c1}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.entryRetaliations",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Eye for an Eye is canceled by native event reversal before an attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:486"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "victimS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${victimS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${victimS}",
+            "name": "entry-body-${victimS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${victimS}",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "victimG",
+          "path": "state.instances.${victim}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "attackerS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${attackerS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${attackerS}",
+            "name": "entry-body-${attackerS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${attackerS}",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "attackerG",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "as": "spare",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${spare}.printedDelta",
+          "value": {
+            "diplomacy": 8
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": "${victimG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "as": "revCounter",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${revCounter}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${victim}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "entry-retaliation"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Eye for an Eye retains its printed payment and completed effect after source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:486"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "victimS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${victimS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${victimS}",
+            "name": "entry-body-${victimS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${victimS}",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "victimG",
+          "path": "state.instances.${victim}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "attackerS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${attackerS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${attackerS}",
+            "name": "entry-body-${attackerS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${attackerS}",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "attackerG",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "as": "spare",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${spare}.printedDelta",
+          "value": {
+            "diplomacy": 8
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": "${victimG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${victim}:wave-conflict-${c1}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spare}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Unpopular Intervention's completed unrest penalty has event reversal provenance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1601"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-league",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${c1}].historicalParticipantSeats",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "invoke",
+          "method": "beginResolution",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds.length",
+          "greaterThan": 1
+        },
+        {
+          "op": "bind",
+          "as": "opLast",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds[-1]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${opLast}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "opFirst",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].operationIds[0]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${opFirst}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Eye for an Eye respects Egyptian God's existing protection from other players' events",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:486"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "victimS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${victimS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${victimS}",
+            "name": "entry-body-${victimS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${victimS}",
+          "as": "victim"
+        },
+        {
+          "op": "bind",
+          "as": "victimG",
+          "path": "state.instances.${victim}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "attackerS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${attackerS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${attackerS}",
+            "name": "entry-body-${attackerS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${attackerS}",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "as": "attackerG",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "as": "spare",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${spare}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${spare}.printedDelta",
+          "value": {
+            "diplomacy": 8
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${victim}",
+            "entryGeneration": "${victimG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:434",
+          "as": "god",
+          "zone": "support"
+        },
+        {
+          "op": "bind",
+          "as": "actualId",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.egyptian-god].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${god}.definitionId",
+          "value": "${actualId}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${god}.attachedTo",
+          "value": "${spare}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${victim}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "entry-retaliation"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${narnAmb}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well and Mines both resolve before an incoming fleet can attack or become a participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:918",
+          "as": "mines",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mines}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${fresh}.printedDelta",
+          "value": {
+            "military": -5
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${fresh}:${old}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "none": {
+            "instanceId": "${fresh}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory",
+          "length": 0,
+          "default": []
+        }
+      ]
+    },
+    {
+      "name": "Sortie's supplied opposition does not trigger Gravity Well's fleet-entry damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 15
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "fleetS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${fleetS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${fleetS}",
+            "name": "entry-body-${fleetS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${fleetS}",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetG",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:600",
+          "as": "gravity",
+          "zone": "hand"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${fleet}",
+            "entryGeneration": "${fleetG}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${gravity}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "none": {
+            "instanceId": "${loc}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Two plays of the same Gravity Well instance keep separate delayed damage and reversal receipts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "firstId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "secondId",
+          "path": "state.eventPlays[*sourceInstanceId=${subject}][-1].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "support:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${firstId}].operationIds",
+          "contains": "op-418"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[id=op-418].kind",
+          "equals": "damage"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${secondId}].operationIds",
+          "contains": "op-419"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[id=op-419].kind",
+          "equals": "damage"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-league",
+          "definition": "published.not-meant-to-be",
+          "as": "counter",
+          "zone": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-league",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-league",
+          "option": "${firstId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${firstId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${secondId}].reversed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sortie's accepted supplied opposition follows native action cancellation and preservation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:1378"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "locS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${locS}",
+          "from": "fixture.human.outpost",
+          "set": {
+            "identityKey": "entry-body-${locS}",
+            "name": "entry-body-${locS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 15
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${locS}",
+          "as": "loc"
+        },
+        {
+          "op": "bind",
+          "as": "locG",
+          "path": "state.instances.${loc}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "pol",
+          "path": "state.conflictEntryPolicies[kind=sortie].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}"
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${c1}]"
+            }
+          ],
+          "as": "adj1"
+        },
+        {
+          "op": "expect",
+          "path": "$adj1.$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "tn",
+          "path": "state.turn"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${c1}]"
+            }
+          ],
+          "as": "adj2"
+        },
+        {
+          "op": "expect",
+          "path": "$adj2",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$path": "$receipt"
+            }
+          ],
+          "as": "reversed"
+        },
+        {
+          "op": "expect",
+          "path": "$reversed",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeStrengthAdjustments",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${c1}]"
+            }
+          ],
+          "as": "adj3"
+        },
+        {
+          "op": "expect",
+          "path": "$adj3.$sum:amount",
+          "equals": 3
+        },
+        {
+          "op": "push",
+          "path": "state.actionBans",
+          "value": {
+            "id": "sortie-ban",
+            "sourceId": "${loc}",
+            "generation": "${locG}",
+            "turn": "${tn}",
+            "key": "sortie"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sortie:${pol}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Gravity Well also hits the rotating fleet when it was already a participant before attacking again",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "conflict-entry-five-fixtures#setup",
+          "args": [
+            "owner:600"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "as": "c1T",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "wave-conflict-${c1}",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "military",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.military",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": true,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": "seat-human",
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "initiatedTurn": "${c1T}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "oldS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${oldS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${oldS}",
+            "name": "entry-body-${oldS}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "entry-body-${oldS}",
+          "as": "old"
+        },
+        {
+          "op": "bind",
+          "as": "oldG",
+          "path": "state.instances.${old}.entryGeneration"
+        },
+        {
+          "op": "serial",
+          "as": "freshS"
+        },
+        {
+          "op": "defineCard",
+          "id": "entry-body-${freshS}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "entry-body-${freshS}",
+            "name": "entry-body-${freshS}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.generic"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "entry-body-${freshS}",
+          "as": "fresh"
+        },
+        {
+          "op": "bind",
+          "as": "freshG",
+          "path": "state.instances.${fresh}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${old}",
+            "entryGeneration": "${oldG}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "oppose",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=wave-conflict-${c1}].commitments",
+          "value": {
+            "instanceId": "${fresh}",
+            "entryGeneration": "${freshG}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${old}:${fresh}:wave-conflict-${c1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${old}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fresh}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.attackHistory[-1].damage",
+          "equals": 5
+        }
+      ]
+    }
+  ]
+}

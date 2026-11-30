@@ -1,0 +1,1349 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-conflict-modifiers-five.test.ts",
+ "tests": [
+  {
+   "name": "owner:28 applies its printed conflict modifier through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:28"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${ownId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].resolvedSupportBySeat",
+     "value": {
+      "seat-human": 5,
+      "seat-narn": 2
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": {
+      "id": "fixture-income",
+      "kind": "gainInfluence",
+      "seatId": "seat-narn",
+      "amount": 2,
+      "conflictId": "${conflictId}",
+      "reversible": true,
+      "reversed": false
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+     "as": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "openAftermath"
+    },
+    {
+     "op": "choose",
+     "option": "draw"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+     "equals": {
+      "$add": [
+       "${hand}",
+       6
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "invoke",
+     "method": "drawsForbidden",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "fNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$fNarn",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "drawsForbidden",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fHuman"
+    },
+    {
+     "op": "expect",
+     "path": "$fHuman",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "owner:28 survives serialized continuations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:28"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${ownId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].resolvedSupportBySeat",
+     "value": {
+      "seat-human": 5,
+      "seat-narn": 2
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflictId}"
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": {
+      "id": "fixture-income",
+      "kind": "gainInfluence",
+      "seatId": "seat-narn",
+      "amount": 2,
+      "conflictId": "${conflictId}",
+      "reversible": true,
+      "reversed": false
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+     "as": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "openAftermath"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "draw"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=hand].$size",
+     "equals": {
+      "$add": [
+       "${hand}",
+       6
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "invoke",
+     "method": "drawsForbidden",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "fNarn"
+    },
+    {
+     "op": "expect",
+     "path": "$fNarn",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "drawsForbidden",
+     "args": [
+      "seat-human"
+     ],
+     "as": "fHuman"
+    },
+    {
+     "op": "expect",
+     "path": "$fHuman",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "owner:123 applies its printed conflict modifier through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:123"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${fleetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${fleetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "commitmentContests",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${fleetId}]"
+      }
+     ],
+     "as": "cc"
+    },
+    {
+     "op": "expect",
+     "path": "$cc",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "owner:123 survives serialized continuations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:123"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${fleetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${fleetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "commitmentContests",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${fleetId}]"
+      }
+     ],
+     "as": "cc"
+    },
+    {
+     "op": "expect",
+     "path": "$cc",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "owner:647 applies its printed conflict modifier through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:647"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "commitmentContests",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      }
+     ],
+     "as": "cc"
+    },
+    {
+     "op": "expect",
+     "path": "$cc",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mageId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "owner:647 survives serialized continuations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:647"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "decline"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "commitmentContests",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      }
+     ],
+     "as": "cc"
+    },
+    {
+     "op": "expect",
+     "path": "$cc",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mageId}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "owner:1251 applies its printed conflict modifier through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:1251"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "support:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "invoke",
+     "method": "conflictAttackEventBonus",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      },
+      {
+       "$ref": "state.instances.${targetId}"
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "conflictAttackEventBonus",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      },
+      {
+       "$ref": "state.instances.${targetId}"
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "owner:1251 survives serialized continuations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:1251"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "support:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "invoke",
+     "method": "conflictAttackEventBonus",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      },
+      {
+       "$ref": "state.instances.${targetId}"
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks.vorlon",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "conflictAttackEventBonus",
+     "args": [
+      {
+       "$ref": "state.instances.${ownId}"
+      },
+      {
+       "$ref": "state.instances.${targetId}"
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "owner:1409 applies its printed conflict modifier through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:1409"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].type",
+     "equals": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 49
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.printedDelta.intrigue",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "support:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "value"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "again"
+    },
+    {
+     "op": "expect",
+     "path": "$again",
+     "equals": {
+      "$mul": [
+       "${value}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "owner:1409 survives serialized continuations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:1409"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].type",
+     "equals": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 49
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.printedDelta.intrigue",
+     "value": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "support:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "value"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "again"
+    },
+    {
+     "op": "expect",
+     "path": "$again",
+     "equals": {
+      "$mul": [
+       "${value}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Accommodations requires the first action and another player's opposable conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:28"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances",
+     "value": {
+      "seat-human": {
+       "turn": "${turn}",
+       "count": 1
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.actionChances.seat-human.count",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].multiSide",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Battle Momentum respects a target faction's earlier initiation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:123"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${conflictId}]",
+     "as": "conf"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${conf}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].id",
+     "value": "earlier"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "resolved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Holo-Demons has an optional payment and does not remove participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:647"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "option": "pay"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${conflictId}].commitments[instanceId=${targetId}]"
+      },
+      {
+       "$ref": "state.conflicts[id=${conflictId}]"
+      }
+     ],
+     "as": "contrib"
+    },
+    {
+     "op": "expect",
+     "path": "$contrib",
+     "greaterThan": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Holo-Demons revalidates the entry before charging",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:647"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${targetId}.entryGeneration",
+     "as": "entry"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${targetId}.entryGeneration",
+     "value": {
+      "$add": [
+       "${entry}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "option": "pay",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Right Makes Might needs three combined marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:1251"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hostId}.marks",
+     "value": {
+      "destiny": 1,
+      "vorlon": 1
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true,
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Strange Happenings keeps existing commitments and cycles Military to Diplomacy",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:1409"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].type",
+     "value": "military"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "value": {
+      "instanceId": "${targetId}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "support",
+      "sourceAbility": "military",
+      "asAbility": "military"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].type",
+     "equals": "diplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].commitments[0].sourceAbility",
+     "equals": "military"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${sourceId}].irreversibleReason",
+     "matches": "cannot be reversed"
+    }
+   ]
+  },
+  {
+   "name": "Right Makes Might reaches the native attack packet and history",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "conflict-modifiers-five-fixtures#modifierSetup",
+     "args": [
+      "owner:1251"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${sourceId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sourceId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].modifiers",
+     "length": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "support:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${ownId}:${targetId}:${conflictId}",
+     "prefix": "modifier",
+     "phase": "action",
+     "opportunitySeat": true
+    },
+    {
+     "op": "expect",
+     "path": "state.attackHistory[-1].damage",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${targetId}.neutralized",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

@@ -4305,6 +4305,109 @@
       ]
     },
     {
+      "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > rotation-payment damage belongs to Cloud of Doom rather than the paid aftermath",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "aftermath-settlement-five-fixtures#settlementSetup",
+          "args": [
+            "owner:556"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:154",
+          "zone": "support",
+          "as": "media"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${media}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:238",
+          "zone": "hand",
+          "as": "cloud"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${cloud}"
+        },
+        {
+          "op": "serial",
+          "as": "settle"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "settlement-${settle}",
+            "chooserSeat": "seat-human",
+            "kind": "aftermath",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Aftermath",
+            "publicPrompt": "Aftermath",
+            "options": [
+              {
+                "id": "aftermath:${subject}",
+                "label": "${definition.name}"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "aftermath"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${media}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "op0",
+          "path": "state.aftermathPlays[definitionId=owner:556].operationIds[0]"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[id=${op0}].causalRuleId",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${op0}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${media}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
       "name": "Aftermath settlement five / R1 Legal Targets and R2:p101:e6,p136:e11 > owner:556 rejects a stale rotation payer without applying effects",
       "steps": [
         {
