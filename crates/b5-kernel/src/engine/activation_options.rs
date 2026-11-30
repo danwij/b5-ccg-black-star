@@ -11,19 +11,21 @@ use super::{
     CharacterPaymentContext, Engine,
     action_options::{Collected, activation_choices, activated_of, character_activated_choices},
     blanking::unstuck_placeholder,
+    stat_reads::{conflict_can_change_babylon, conflict_targets_seat},
     error::{EngineError, EngineResult},
     helpers::{action_active, active_factions, controlled, faction},
 };
 use crate::model::{
     DirectedChangeRecordKind,
-    AbilityName, ActivatedBehavior, CardActionRecordBoost, ConflictStateStatus,
+    AbilityName, ActivatedBehavior, ActivatedBehaviorOrderedDiscard, CardActionRecordBoost,
+    ConflictState, ConflictStateStatus, EnhancementOrContingencyOrAftermath,
     SustainedBoostSpec, ActivatedBehaviorTarget, Behavior, CardInstance, CardType,
     NativeCharacterActionKind, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Value, json};
 
 /// The `ActivatedBehavior` fields whose effect on legality is translated (or that have none).
-const SUPPORTED_KEYS: [&str; 32] = [
+const SUPPORTED_KEYS: [&str; 51] = [
     "choiceId",
     "label",
     "rotate",
@@ -56,6 +58,25 @@ const SUPPORTED_KEYS: [&str; 32] = [
     "casteConversions",
     "drawKeepOrder",
     "selfDamageRestoreFloor",
+    "requireConflictTrait",
+    "babylonSupport",
+    "orderedDiscard",
+    "oncePerTurnGroup",
+    "requireForeignConflictTargetingActor",
+    "blankParticipantWeapons",
+    "opsTargetSelf",
+    "currentAbilityCost",
+    "requireConflictIsBabylon4",
+    "targetOtherPlayerConflict",
+    "targetAttachedHost",
+    "allowSelfFactionTarget",
+    "targetNonIrrevocableEnhancement",
+    "conflictTypes",
+    "requireConflictBabylonLoss",
+    "requireOtherControllerRaceRestrictedGroup",
+    "pickTensionDestinationFaction",
+    "conflictType",
+    "signedDelta",
 ];
 
 /// The effect ops that add no clause of their own to `activatedTargetLegal`, except
@@ -365,6 +386,14 @@ impl Engine {
         )?;
         let behavior = self.behavior(source)?;
         let behavior = behavior.as_deref().map(|behavior| &**behavior);
+        if flag(ability.require_conflict_is_babylon4) {
+            let Some(conflict) = self.conflict_by_id(target_id) else {
+                return Ok(false);
+            };
+            if !self.conflict_is_babylon4(conflict)? {
+                return Ok(false);
+            }
+        }
         if !self.source_restriction_allows(actor, source, behavior, ability, target)? {
             return Ok(false);
         }
@@ -379,6 +408,31 @@ impl Engine {
                 self.healing_influence_cost(target, 1.0)? != 0.0,
                 "activatedTargetLegal: a paid healing target",
             )?;
+        }
+        if flag(ability.target_non_irrevocable_enhancement) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            let enhancement = match target.converted_card_type {
+                Some(converted) => converted == EnhancementOrContingencyOrAftermath::Enhancement,
+                None => self.def(target)?.primary_type == CardType::Enhancement,
+            };
+            if !self.in_play(target)
+                || !enhancement
+                || !self.is_effective_enhancement(target)?
+                || self.reader().card_irrevocable(target)?
+            {
+                return Ok(false);
+            }
+        }
+        if flag(ability.require_foreign_conflict_targeting_actor)
+            && !self.conflict_by_id(target_id).is_some_and(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict.initiator_seat != actor
+                    && conflict_targets_seat(&self.state, conflict, actor)
+            })
+        {
+            return Ok(false);
         }
         if !self.activation_actor_allowed(actor, source, ability)? {
             return Ok(false);
@@ -408,6 +462,22 @@ impl Engine {
                 return Ok(false);
             }
         }
+        if let Some(wanted) = ability.require_conflict_trait.as_deref().filter(|name| !name.is_empty())
+            && !self.initiated_conflict_has_trait(target_id, wanted)?
+        {
+            return Ok(false);
+        }
+        if flag(ability.target_other_player_conflict)
+            && !self.conflict_by_id(target_id).is_some_and(|conflict| {
+                conflict.status == ConflictStateStatus::Initiated
+                    && conflict
+                        .target_faction_seat
+                        .as_deref()
+                        .is_some_and(|seat| !seat.is_empty() && seat != conflict.initiator_seat)
+            })
+        {
+            return Ok(false);
+        }
         if let Some(cost) = ability.lose_influence_cost
             && cost.0 != 0.0
             && faction(&self.state, actor)?.influence_rating as f64 - cost.0 < 3.0
@@ -434,19 +504,37 @@ impl Engine {
             }
         }
         if flag(ability.once_per_turn) {
-            // `oncePerTurnGroup` is not a supported field.
+            let group = ability
+                .once_per_turn_group
+                .as_deref()
+                .filter(|group| !group.is_empty());
             let key = format!(
                 "activate:{}",
-                ability.choice_id.as_deref().unwrap_or("default")
+                group.unwrap_or_else(|| ability.choice_id.as_deref().unwrap_or("default"))
             );
             if self.state.source_actions.iter().flatten().any(|action| {
                 action.source_id == source.id
                     && action.generation == source.entry_generation
                     && action.turn == self.state.turn
-                    && action.key == key
+                    && if group.is_some() {
+                        action.key.starts_with(&key)
+                    } else {
+                        action.key == key
+                    }
             }) {
                 return Ok(false);
             }
+        }
+        if let Some(cost) = ability.current_ability_cost.as_ref() {
+            let definition = self.def(source)?;
+            let value = self.reader().current_ability(source, &definition, cost.ability)?;
+            if self.payment_spendable(faction(&self.state, actor)?)? < (value / cost.divisor.0).ceil() {
+                return Ok(false);
+            }
+        }
+        if let Some(kind) = ability.ordered_discard {
+            return Ok(self.ordered_discard_source_legal(actor, source, ability)?
+                && self.ordered_discard_has_candidate(actor, kind)?);
         }
         if flag(ability.require_crusade_pile) && !self.has_crusade_host(actor) {
             return Ok(false);
@@ -483,6 +571,14 @@ impl Engine {
                 {
                     return Ok(false);
                 }
+            }
+        }
+        if flag(ability.target_attached_host) {
+            let Some(target) = target else {
+                return Ok(false);
+            };
+            if !self.shared_enhancement_host_listed(source, target)? {
+                return Ok(false);
             }
         }
         if let Some(count) = ability.discard_matching_aftermaths
@@ -542,10 +638,20 @@ impl Engine {
             }
             ActivatedBehaviorTarget::Conflict => {
                 // The other conflict restrictions are not supported fields.
-                return Ok(self.state.conflicts.iter().any(|conflict| {
-                    Some(conflict.id.as_str()) == target_id
-                        && conflict.status == ConflictStateStatus::Initiated
-                }));
+                let Some(conflict) = self.conflict_by_id(target_id) else {
+                    return Ok(false);
+                };
+                return Ok(conflict.status == ConflictStateStatus::Initiated
+                    && ability
+                        .conflict_type
+                        .as_deref()
+                        .is_none_or(|kind| kind.is_empty() || conflict.r#type == kind)
+                    && ability
+                        .conflict_types
+                        .as_ref()
+                        .is_none_or(|kinds| kinds.contains(&conflict.r#type))
+                    && (!flag(ability.require_conflict_babylon_loss)
+                        || conflict_can_change_babylon(conflict, false)?));
             }
             ActivatedBehaviorTarget::Character
             | ActivatedBehaviorTarget::Group
@@ -643,6 +749,150 @@ impl Engine {
             | ActivatedBehaviorTarget::DiscardLocationOther
             | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => false,
         })
+    }
+
+    fn conflict_by_id(&self, id: Option<&str>) -> Option<&ConflictState> {
+        self.state
+            .conflicts
+            .iter()
+            .find(|conflict| Some(conflict.id.as_str()) == id)
+    }
+
+    /// The `requireConflictTrait` clause of `activatedTargetLegal`.
+    fn initiated_conflict_has_trait(&self, id: Option<&str>, wanted: &str) -> EngineResult<bool> {
+        let Some(conflict) = self.conflict_by_id(id) else {
+            return Ok(false);
+        };
+        let traits = match conflict.initiating_card_traits.as_ref() {
+            Some(traits) => traits.clone(),
+            None => match conflict
+                .card_instance_id
+                .as_ref()
+                .and_then(|id| self.state.instances.get(id))
+            {
+                Some(card) => self.effective_bold_traits(card)?,
+                None => Vec::new(),
+            },
+        };
+        let wanted = wanted.to_lowercase();
+        Ok(conflict.status == ConflictStateStatus::Initiated
+            && traits.iter().any(|name| name.to_lowercase().contains(&wanted)))
+    }
+
+    // ts: Engine.sharedEnhancementHosts, as a membership test
+    fn shared_enhancement_host_listed(
+        &self,
+        source: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<bool> {
+        let grant = source
+            .valarius_faction
+            .as_ref()
+            .filter(|grant| grant.generation == source.entry_generation);
+        let Some(grant) = grant else {
+            return Ok(source.attached_to.as_deref() == Some(target.id.as_str())
+                && self.in_play(target));
+        };
+        Ok(target.controller_seat == grant.seat_id
+            && self.in_play(target)
+            && self.def(target)?.primary_type == CardType::Fleet
+            && self.loyal_to(target, Some("Centauri"))?
+            && self.effect_source_applies(source, target, None, &[])?)
+    }
+
+    // ts: Engine.orderedDiscardSourceLegal
+    fn ordered_discard_source_legal(
+        &self,
+        actor: &str,
+        source: &CardInstance,
+        ability: &ActivatedBehavior,
+    ) -> EngineResult<bool> {
+        Ok(source.controller_seat == actor
+            && self.in_play(source)
+            && !self.host_text_blanked(source)?
+            && (!source.rotated || flag(ability.allow_rotated))
+            && (!source.neutralized || flag(ability.allow_neutralized))
+            && (source.neutralized_at_turn != Some(self.state.turn)
+                || flag(ability.allow_neutralized))
+            && !self.action_banned(source, "activate:default")?)
+    }
+
+    // ts: Engine.orderedDiscardCandidates, whether there is one
+    /// A discard event to play needs `discardEventPreviewLegal`, which is not translated.
+    fn ordered_discard_has_candidate(
+        &self,
+        actor: &str,
+        kind: ActivatedBehaviorOrderedDiscard,
+    ) -> EngineResult<bool> {
+        let own_pile = kind == ActivatedBehaviorOrderedDiscard::BottomToDeck;
+        let mut found = false;
+        for seat in active_factions(&self.state) {
+            if own_pile != (seat.seat_id == actor)
+                || self
+                    .state
+                    .discard_unknown
+                    .as_ref()
+                    .and_then(|unknown| unknown.get(&seat.seat_id))
+                    .is_some_and(|unknown| !unknown.is_empty())
+            {
+                continue;
+            }
+            let mut pile = Vec::new();
+            for id in self.checked_discard_pile(&seat.seat_id, &[])? {
+                pile.push(
+                    self.state
+                        .instances
+                        .get(&id)
+                        .ok_or(EngineError::Invariant("orderedDiscard: a card"))?,
+                );
+            }
+            let card = match kind {
+                ActivatedBehaviorOrderedDiscard::BottomToDeck => pile.last().copied(),
+                ActivatedBehaviorOrderedDiscard::BorrowCharacter => {
+                    let mut character = None;
+                    for card in &pile {
+                        if self.def(card)?.primary_type == CardType::Character {
+                            character = Some(*card);
+                            break;
+                        }
+                    }
+                    character
+                }
+                ActivatedBehaviorOrderedDiscard::TopToDeck
+                | ActivatedBehaviorOrderedDiscard::PlayEvent => pile.first().copied(),
+            };
+            let Some(card) = card else {
+                continue;
+            };
+            let definition = self.def(card)?;
+            match kind {
+                // R2 2000-03-19: special sponsorship conditions are bypassed; must-replace is not.
+                ActivatedBehaviorOrderedDiscard::BorrowCharacter => {
+                    if !self.identity_allows(&definition, None)?
+                        || self.behavior(card)?.is_some_and(|b| {
+                            b.character
+                                .as_ref()
+                                .is_some_and(|c| c.must_replace_named.is_some())
+                        })
+                        || definition.printed_race.as_deref() == Some("Drakh")
+                        || definition.subtypes.iter().any(|subtype| subtype == "Drakh")
+                    {
+                        continue;
+                    }
+                }
+                ActivatedBehaviorOrderedDiscard::PlayEvent => {
+                    guard(
+                        definition.primary_type == CardType::Event,
+                        "discardEventPreviewLegal",
+                    )?;
+                    continue;
+                }
+                ActivatedBehaviorOrderedDiscard::TopToDeck
+                | ActivatedBehaviorOrderedDiscard::BottomToDeck => {}
+            }
+            found = true;
+        }
+        Ok(found)
     }
 
     pub(super) fn has_crusade_host(&self, actor: &str) -> bool {
@@ -1521,9 +1771,12 @@ impl Engine {
                 if flag(choice.require_crusade_pile) && !self.has_crusade_host(actor) {
                     continue;
                 }
-                // `currentAbilityCost`, `opsTargetSelf` and `targetRaceDiscount` are not
-                // supported fields.
-                if grouped && !self.activation_has_target(actor, card, choice)? {
+                // `targetRaceDiscount` is not a supported field.
+                if (grouped
+                    || choice.current_ability_cost.is_some()
+                    || flag(choice.ops_target_self))
+                    && !self.activation_has_target(actor, card, choice)?
+                {
                     continue;
                 }
                 open = true;

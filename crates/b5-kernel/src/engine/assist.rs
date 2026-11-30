@@ -258,7 +258,7 @@ impl Engine {
     }
 
     // ts: Engine.collectActionOptions, the two assist options of one ambassador
-    /// `options` holds the sponsorship options collected so far, whose quotes name the sponsors.
+    /// `options` holds the options collected so far, whose sponsorship quotes name the sponsors.
     pub(crate) fn assist_options(
         &self,
         actor: &str,
@@ -301,11 +301,54 @@ impl Engine {
                 "cost": safe_integer(cost, "an assisted price")?,
             }));
         }
-        let preview = json!({
+        // `unlockedFleetRefs`: hand fleets with no option yet that the discount would let the
+        // ambassador sponsor.
+        let mut unlocked = Vec::new();
+        for card in self.hand(actor)? {
+            if card.alternate_price.is_some()
+                || self.def(card)?.primary_type != CardType::Fleet
+                || assistant.id == ambassador.id
+            {
+                continue;
+            }
+            let listed = [format!("sponsor:{}", card.id), format!("united-fleet:{}", card.id)];
+            if options.iter().any(|option| {
+                listed.iter().any(|id| option["id"].as_str() == Some(id.as_str()))
+            }) {
+                continue;
+            }
+            if !self.can_sponsor(seat, card, false, true)?
+                || !self
+                    .sponsorship_sponsors(seat, card)?
+                    .iter()
+                    .any(|source| source.id == ambassador.id)
+            {
+                continue;
+            }
+            let price = self.sponsor_instance_cost(
+                seat,
+                card,
+                card.sponsorship_host_id.as_deref(),
+                Some(&ambassador.id),
+                improvement,
+            )?;
+            if let Price::Cost(cost) = price {
+                let total = cost + self.host_rotate_influence_cost(assistant)?;
+                if self.sponsor_affordable(seat, card, ambassador, Some(Price::Cost(total)))? {
+                    unlocked.push(card.id.clone());
+                }
+            }
+        }
+        let mut preview = json!({
             "ambassadorRef": ambassador.id,
             "abilityBonuses": self.assistant_boost_amounts(assistant)?.1,
             "discountedRecruitment": recruitment,
         });
+        if !unlocked.is_empty()
+            && let Some(fields) = preview.as_object_mut()
+        {
+            fields.insert("unlockedFleetRefs".to_owned(), json!(unlocked));
+        }
         // Preserve existing faction-ambassador choices; other recipients carry an entry generation.
         let suffix = if seat.ambassador_instance_id.as_deref() == Some(ambassador.id.as_str()) {
             String::new()
