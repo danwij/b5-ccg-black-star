@@ -4,8 +4,8 @@
 //! These TypeScript helpers read three pieces of module-level context keyed by the state: the
 //! effect recipient (`withEffectRecipient`), and two recursion guards (`resolvingCopies`,
 //! `virtualHostReads`). A [`Reader`] carries them explicitly: the recipient by value, the guards
-//! shared by every reader of one query. The read-scope caches (`projectionBlanking`) are
-//! memoization: [`StatIndexes`] and [`StatValues`] keep them for the readers of one query.
+//! shared by every reader of one query. The read-scope caches are memoization and are not
+//! translated (see the crate README).
 
 use super::content::BehaviorCow;
 use super::{
@@ -20,44 +20,13 @@ use crate::model::{
     EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, MarkName, MatchState,
     NextCardCostOrRestoreTextOrInterceptInfluence, ZoneName, js,
 };
-use std::{
-    borrow::Cow,
-    cell::{OnceCell, RefCell},
-    collections::HashMap,
-    rc::Rc,
-};
+use std::{borrow::Cow, cell::RefCell, rc::Rc};
 
 /// The recursion guards TypeScript keeps per state for the duration of a read.
 #[derive(Debug, Default)]
 struct Guards {
     resolving_copies: RefCell<Vec<String>>,
     virtual_host_reads: RefCell<Vec<String>>,
-}
-
-/// Structural indexes of one query (`projectionBlanking` in stats.ts). They depend only on the
-/// state and content, which a reader borrows immutably, so every reader of the query shares them.
-#[derive(Debug, Default)]
-pub(crate) struct StatIndexes<'a> {
-    active_sources: OnceCell<Vec<&'a CardInstance>>,
-    /// Cards by the ID they are attached to, in instance order; unattached cards are not listed.
-    attachments: OnceCell<HashMap<&'a str, Vec<&'a CardInstance>>>,
-}
-
-/// Completed per-card values of one query. They can depend on the effect recipient, so a reader
-/// with another recipient gets its own; values read under a recursion guard are never kept.
-/// Cards are keyed by identity, as TypeScript's `Map<CardInstance, …>`: a modified copy of a card
-/// is another key. A reader borrows its cards for `'a`, so an address is not reused meanwhile.
-#[derive(Debug, Default)]
-pub(crate) struct StatValues<'a> {
-    text_blanked: RefCell<HashMap<usize, bool>>,
-    pub(crate) pre_damage: RefCell<HashMap<(usize, AbilityName), f64>>,
-    /// Effective definitions read text blanking, so these providers follow the recipient too.
-    pub(crate) ability_sources: RefCell<HashMap<(AbilityName, u8), Vec<&'a CardInstance>>>,
-}
-
-/// A card's identity for the read-scope caches.
-pub(crate) fn identity(card: &CardInstance) -> usize {
-    std::ptr::from_ref(card) as usize
 }
 
 /// A strict-equality key for `attachedTo === hostId`, where the host may be undefined, null or an ID.
@@ -86,8 +55,6 @@ pub(crate) struct Reader<'a> {
     pub content: &'a Content,
     pub(crate) recipient: Option<&'a CardInstance>,
     guards: Rc<Guards>,
-    pub(crate) indexes: Rc<StatIndexes<'a>>,
-    pub(crate) values: Rc<StatValues<'a>>,
 }
 
 pub(crate) type TextActive<'r, 'a> = &'r dyn Fn(&'a CardInstance) -> EngineResult<bool>;
@@ -188,8 +155,6 @@ impl Engine {
             content: &self.content,
             recipient: None,
             guards: Rc::default(),
-            indexes: Rc::default(),
-            values: Rc::default(),
         }
     }
 
@@ -199,8 +164,6 @@ impl Engine {
             content: &self.content,
             recipient: None,
             guards: Rc::default(),
-            indexes: Rc::default(),
-            values: Rc::default(),
         }
     }
 
@@ -216,38 +179,10 @@ impl Engine {
 impl<'a> Reader<'a> {
     /// The same read with another effect recipient (`withEffectRecipient`), sharing the guards.
     pub(crate) fn with_recipient(&self, recipient: Option<&'a CardInstance>) -> Reader<'a> {
-        let same = match (recipient, self.recipient) {
-            (Some(next), Some(current)) => std::ptr::eq(next, current),
-            (None, None) => true,
-            _ => false,
-        };
         Reader {
             recipient,
-            values: if same { self.values.clone() } else { Rc::default() },
             ..self.clone()
         }
-    }
-
-    /// The same read with a shorter lifetime, so detached card copies can be read like state cards.
-    /// The read-scope caches start empty: they hold references of the longer lifetime.
-    pub(crate) fn shorten<'b>(&self) -> Reader<'b>
-    where
-        'a: 'b,
-    {
-        Reader {
-            state: self.state,
-            content: self.content,
-            recipient: self.recipient,
-            guards: self.guards.clone(),
-            indexes: Rc::default(),
-            values: Rc::default(),
-        }
-    }
-
-    /// No recursion guard is active, so a completed value is the same as a fresh read.
-    pub(crate) fn unguarded(&self) -> bool {
-        self.guards.resolving_copies.borrow().is_empty()
-            && self.guards.virtual_host_reads.borrow().is_empty()
     }
 
     pub(crate) fn is_recipient(&self, card: &CardInstance) -> bool {
@@ -379,16 +314,7 @@ impl<'a> Reader<'a> {
                 return Ok(true);
             }
         }
-        if !self.unguarded() {
-            return self.uncached_card_text_blanked(card);
-        }
-        let key = identity(card);
-        if let Some(value) = self.values.text_blanked.borrow().get(&key) {
-            return Ok(*value);
-        }
-        let value = self.uncached_card_text_blanked(card)?;
-        self.values.text_blanked.borrow_mut().insert(key, value);
-        Ok(value)
+        self.uncached_card_text_blanked(card)
     }
 
     // ts: uncachedCardTextBlanked (stats.ts)
@@ -721,25 +647,11 @@ impl<'a> Reader<'a> {
     // ts: scanAttachments / blankingAttachments (stats.ts)
     /// The cards whose `attachedTo` strictly equals `host`, in instance order.
     fn blanking_attachments(&self, host: HostKey<'_>) -> Vec<&'a CardInstance> {
-        let HostKey::Id(id) = host else {
-            // Absent hosts are uncommon: scan for them as TypeScript does.
-            return self
-                .state
-                .instances
-                .values()
-                .filter(|source| host.matches(source.attached_to.as_deref()))
-                .collect();
-        };
-        let index = self.indexes.attachments.get_or_init(|| {
-            let mut index: HashMap<&'a str, Vec<&'a CardInstance>> = HashMap::new();
-            for source in self.state.instances.values() {
-                if let Some(attached_to) = source.attached_to.as_deref() {
-                    index.entry(attached_to).or_default().push(source);
-                }
-            }
-            index
-        });
-        index.get(id).cloned().unwrap_or_default()
+        self.state
+            .instances
+            .values()
+            .filter(|source| host.matches(source.attached_to.as_deref()))
+            .collect()
     }
 
     // ts: attachedCards (stats.ts)
@@ -755,8 +667,6 @@ impl<'a> Reader<'a> {
             content,
             recipient: None,
             guards: Rc::default(),
-            indexes: Rc::default(),
-            values: Rc::default(),
         }
     }
 
@@ -1020,19 +930,9 @@ impl<'a> Reader<'a> {
     // ts: activeStatSources (stats.ts), outside a read scope
     /// Structural candidates: every instance that is not an inactive body or dormant attachment.
     pub(crate) fn active_stat_sources(&self) -> impl Iterator<Item = &'a CardInstance> + '_ {
-        self.indexes
-            .active_sources
-            .get_or_init(|| {
-                self.state
-                    .instances
-                    .values()
-                    .filter(|card| {
-                        !inactive_character_body(card) && !hive_dormant_attachment(self.state, card)
-                    })
-                    .collect()
-            })
-            .iter()
-            .copied()
+        self.state.instances.values().filter(|card| {
+            !inactive_character_body(card) && !hive_dormant_attachment(self.state, card)
+        })
     }
 
     // ts: declarationBlanks (stats.ts)

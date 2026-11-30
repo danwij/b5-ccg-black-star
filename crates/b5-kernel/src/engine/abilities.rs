@@ -11,7 +11,7 @@
 
 use super::{
     Engine,
-    blanking::{Identity, Reader, identity, inactive_character_body, unstuck_placeholder},
+    blanking::{Identity, Reader, inactive_character_body, unstuck_placeholder},
     content::get_behavior,
     error::{EngineError, EngineResult},
     helpers::{action_active, card_in_play, controlled, faction},
@@ -485,22 +485,8 @@ impl<'a> Reader<'a> {
         if unstuck_placeholder(Some(card)) {
             return Ok(0.0);
         }
-        // Cache only reads of the card's own printing: another definition has no stable key.
-        let printing = self
-            .content
-            .definition(&card.definition_id)
-            .is_some_and(|printing| std::ptr::eq(printing, definition));
         let definition = self.effective_instance_definition(card, definition)?;
-        if !printing || !checking.is_empty() || !self.unguarded() {
-            return self.uncached_pre_damage_ability(card, &definition, ability, checking);
-        }
-        let key = (identity(card), ability);
-        if let Some(value) = self.values.pre_damage.borrow().get(&key) {
-            return Ok(*value);
-        }
-        let value = self.uncached_pre_damage_ability(card, &definition, ability, checking)?;
-        self.values.pre_damage.borrow_mut().insert(key, value);
-        Ok(value)
+        self.uncached_pre_damage_ability(card, &definition, ability, checking)
     }
 
     /// `preDamageAbility({ ...state, instances }, instances[card.id], definition, ability, catalog)`
@@ -577,26 +563,6 @@ impl<'a> Reader<'a> {
     // ts: abilityModifierSources (stats.ts)
     /// Possible providers only; resolution still checks every live restriction.
     fn ability_modifier_sources(
-        &self,
-        ability: AbilityName,
-        kind: SourceKind,
-    ) -> EngineResult<Vec<&'a CardInstance>> {
-        if !self.unguarded() {
-            return self.uncached_ability_modifier_sources(ability, kind);
-        }
-        let key = (ability, kind as u8);
-        if let Some(sources) = self.values.ability_sources.borrow().get(&key) {
-            return Ok(sources.clone());
-        }
-        let sources = self.uncached_ability_modifier_sources(ability, kind)?;
-        self.values
-            .ability_sources
-            .borrow_mut()
-            .insert(key, sources.clone());
-        Ok(sources)
-    }
-
-    fn uncached_ability_modifier_sources(
         &self,
         ability: AbilityName,
         kind: SourceKind,
@@ -1525,7 +1491,7 @@ impl<'a> Reader<'a> {
                     let mut other_copy = other.clone();
                     other_copy.neutralized = false;
                     other_copy.normal_damage = 0;
-                    if self.shorten().uncached_pre_damage_ability(
+                    if reader.uncached_pre_damage_ability(
                         &other_copy,
                         &other_definition,
                         AbilityName::Psi,
