@@ -3,14 +3,17 @@
 
 use super::{
     Engine,
+    draw::DrawKind,
     error::{EngineError, EngineResult},
     helpers::{active_factions, faction, literal},
+    random::random_shuffle,
     sponsor_costs::tension_key,
 };
 use crate::model::{
-    CardInstance, CardType, ConflictStateStatus, DirectedChangeRecordKind,
+    CardInstance, CardType, ConflictStateStatus, DirectedChangeRecordKind, DrawRecordKind,
+    ZoneName,
 };
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -21,14 +24,15 @@ fn rejected<T>(message: &str) -> EngineResult<T> {
 }
 
 impl Engine {
-    // ts: Engine.responseKulanFleets, as `.length > 0`
-    pub(super) fn kulan_fleet_listed(
+    // ts: Engine.responseKulanFleets
+    pub(super) fn kulan_fleets(
         &self,
         actor: &str,
         source: &CardInstance,
-    ) -> EngineResult<bool> {
+    ) -> EngineResult<Vec<&CardInstance>> {
+        let mut fleets = Vec::new();
         for card in self.state.instances.values() {
-            if card.zone != crate::model::ZoneName::Discard {
+            if card.zone != ZoneName::Discard {
                 continue;
             }
             let definition = self.def(card)?;
@@ -39,10 +43,10 @@ impl Engine {
                 && self.play_definition_allowed(&definition, Some(actor))?
                 && self.fleet_leader_admission_allowed(source, card)?
             {
-                return Ok(true);
+                fleets.push(card);
             }
         }
-        Ok(false)
+        Ok(fleets)
     }
 
     // ts: Engine.continuitySheridan with Engine.otherCharacterVersion
@@ -378,6 +382,359 @@ impl Engine {
             self.check_neutralization(&host)?;
         }
         Ok(())
+    }
+
+    // ts: Engine.crusadeDraw
+    /// `answer` is the host and the generation it was offered with.
+    pub(crate) fn crusade_draw(&mut self, actor: &str, answer: &str) -> EngineResult<()> {
+        let mut parts = answer.split(':');
+        let host_id = parts.next().unwrap_or_default();
+        let generation = parts.next();
+        let Some(host) = self.state.instances.get(host_id) else {
+            return rejected("That Crusade enhancement is not available.");
+        };
+        if host.controller_seat != actor
+            || self.state.crusade_host_id.get(actor).and_then(|id| id.as_deref()) != Some(host_id)
+            || !self.in_play(host)
+            || self.host_text_blanked(host)?
+            || generation.is_some_and(|text| text.parse() != Ok(host.entry_generation))
+        {
+            return rejected("That Crusade enhancement is not available.");
+        }
+        if host.rotated || host.neutralized {
+            return rejected("A Crusade must be ready to draw.");
+        }
+        let generation = host.entry_generation;
+        let mut order = self
+            .state
+            .crusade_order
+            .get(actor)
+            .cloned()
+            .unwrap_or_default();
+        if order.is_empty() {
+            let summary = format!("{} finds the Crusade pile empty.", self.name(actor));
+            self.log("public", &summary, None)?;
+            self.mark_rotated_for_cost(host_id)?;
+        } else {
+            let top = order.remove(0);
+            if self
+                .state
+                .instances
+                .get(&top)
+                .is_none_or(|card| card.zone != ZoneName::Crusade)
+            {
+                return Err(EngineError::Invariant("Crusade pile is corrupt."));
+            }
+            self.state.crusade_order.insert(actor.to_owned(), order)?;
+            self.move_zone(&top, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self
+                .state
+                .instances
+                .get_mut(&top)
+                .ok_or(EngineError::Invariant("a Crusade card"))?;
+            card.face_down = true;
+            card.secret_key = format!("hand-{}-{serial}", card.id);
+            let kind = DrawKind {
+                kind: DrawRecordKind::CardEffect,
+                influence_paid: None,
+            };
+            self.record_draw(actor, &top, kind, Some((host_id.to_owned(), generation)))?;
+            self.mark_rotated_for_cost(host_id)?;
+            let summary = format!("{} draws from the Crusade pile.", self.name(actor));
+            self.log("public", &summary, None)?;
+        }
+        self.note_chance(actor, true)?;
+        self.after_action(actor, true)
+    }
+
+    // ts: the retrieveTopNamedDiscard and retrieveDiscardToHand ops of Engine.applyApplicableOps
+    pub(super) fn retrieve_top_named(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        let name = op.get("name").and_then(Value::as_str).unwrap_or_default();
+        // `orderedDiscard` accepts no unordered tail.
+        let pile = self.checked_discard_pile(actor, &[])?;
+        let unknown = self.state.discard_unknown.as_ref().and_then(|u| u.get(actor));
+        if unknown.is_some_and(|tail| !tail.is_empty()) {
+            return rejected("Discard history is unavailable; do not infer order from instance enumeration.");
+        }
+        let mut found = None;
+        for id in &pile {
+            let card = self.instance(id)?;
+            if card.zone == ZoneName::Discard && self.def(card)?.name == name {
+                found = Some((id.clone(), self.def(card)?.name.clone()));
+                break;
+            }
+        }
+        let Some((id, card_name)) = found else {
+            return rejected("No matching card is in your ordered discard pile.");
+        };
+        if self.instance(&id)?.owner_seat != actor {
+            return rejected("Choose a card in your discard pile.");
+        }
+        // The nested `applyOps` on the picked card.
+        let targets = [id.clone()];
+        if self.def(self.instance(source_id)?)?.primary_type == CardType::Group {
+            self.card_targets_accept(actor, source_id, &[id.as_str()], &targets)?;
+            self.note_group_service_targets(source_id, &targets)?;
+        }
+        let summary = format!("{} reveals {card_name} from discard.", self.name(actor));
+        self.log("public", &summary, None)?;
+        self.state.pending_discard_retrieval =
+            Some(literal(json!({ "cardId": id, "seatId": actor }))?);
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let operation = literal(json!({
+            "id": format!("op-{serial}"),
+            "kind": "discardRetrieval",
+            "seatId": actor,
+            "amount": 1,
+            "reversible": true,
+            "reversed": false,
+            "targetInstanceId": id,
+            "sourceInstanceId": source_id,
+        }))?;
+        self.state.operations.push(operation);
+        Ok(())
+    }
+
+    /// The prompt of `responsePrompt` or `continuityPrompt`, over these cards.
+    fn card_effect_prompt(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        flow: &str,
+        kind: &str,
+        cards: &[(String, String)],
+        private: bool,
+    ) -> EngineResult<()> {
+        let source = self.instance(source_id)?;
+        let name = self.def(source)?.name.clone();
+        let generation = source.entry_generation;
+        let mut entries = Map::new();
+        let mut options = Vec::with_capacity(cards.len());
+        for (id, label) in cards {
+            entries.insert(id.clone(), json!(self.instance(id)?.entry_generation));
+            options.push(json!({ "id": id, "label": label }));
+        }
+        let partial = json!({
+            "questionSourceId": source_id,
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": if private { "chooser" } else { "public" },
+            "prompt": format!("Choose an effect of {name}."),
+            "publicPrompt": format!("{} is resolving {name}.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), json!(flow));
+        resume.insert("kind".to_owned(), json!(kind));
+        resume.insert("sourceId".to_owned(), json!(source_id));
+        resume.insert("generation".to_owned(), json!(generation));
+        resume.insert("turn".to_owned(), json!(self.state.turn));
+        if flow == "continuity-card"
+            && let Some(play) = self.context.aftermath_play_context_id.as_ref()
+        {
+            resume.insert("aftermathPlayId".to_owned(), json!(play));
+        }
+        resume.insert("entries".to_owned(), Value::Object(entries));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    /// The deck cards "Why Are You Here?" may take.
+    fn why_here_card(&self, card: &CardInstance) -> EngineResult<bool> {
+        let definition = self.def(card)?;
+        let name = definition.name.as_str();
+        // `/First One/i`
+        Ok(matches!(name, "Beyond the Rim" | "Force Them Back")
+            || name.to_ascii_lowercase().contains("first one"))
+    }
+
+    // ts: Engine.applyResponseCard, for `kulan` and `why-here`
+    pub(super) fn apply_response_card(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        match op.get("kind").and_then(Value::as_str) {
+            Some("kulan") => {
+                let mut fleets = Vec::new();
+                for card in self.kulan_fleets(actor, self.instance(source_id)?)? {
+                    fleets.push((card.id.clone(), self.def(card)?.name.clone()));
+                }
+                if fleets.is_empty() {
+                    return rejected("No legal small fleet is in a discard pile.");
+                }
+                self.card_effect_prompt(actor, source_id, "response-card", "kulan-fleet", &fleets, false)
+            }
+            Some("why-here") => {
+                let mut cards = Vec::new();
+                for id in self.deck(actor) {
+                    let card = self.instance(&id)?;
+                    if self.why_here_card(card)? {
+                        cards.push((id.clone(), self.def(card)?.name.clone()));
+                    }
+                }
+                if cards.is_empty() {
+                    return unsupported("shuffleOwnedDeck: why-are-you-here");
+                }
+                self.card_effect_prompt(actor, source_id, "response-card", "why-search", &cards, true)
+            }
+            _ => unsupported("applyResponseCard: another kind"),
+        }
+    }
+
+    // ts: Engine.applyContinuityCard, for `legend`
+    pub(super) fn apply_continuity_card(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        if op.get("kind").and_then(Value::as_str) != Some("legend") {
+            return unsupported("applyContinuityCard: another kind");
+        }
+        let mut cards = Vec::new();
+        for card in self.state.instances.values() {
+            if self.in_play(card)
+                && let Some(host) = card
+                    .attached_to
+                    .as_deref()
+                    .and_then(|id| self.state.instances.get(id))
+                && self.continuity_sheridan(host)?
+            {
+                cards.push((card.id.clone(), format!("Remove {}", self.def(card)?.name)));
+            }
+        }
+        if cards.is_empty() {
+            return rejected("No card is attached to John Sheridan.");
+        }
+        self.card_effect_prompt(actor, source_id, "continuity-card", "legend-remove", &cards, false)
+    }
+
+    // ts: Engine.finishContinuityCard and Engine.finishResponseCard
+    /// The `legend-remove` and `why-search` answers.
+    pub(crate) fn finish_card_effect_choice(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &crate::model::PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let text = |key: &str| resume.get(key).and_then(Value::as_str).unwrap_or_default();
+        let kind = text("kind");
+        if !matches!(kind, "legend-remove" | "why-search") {
+            return unsupported("resolveOptionNative: a card effect answer");
+        }
+        let legend = kind == "legend-remove";
+        let expired = if legend {
+            "That effect entry expired."
+        } else {
+            "That character effect changed."
+        };
+        let number = |value: Option<&Value>| value.and_then(Value::as_i64);
+        let source_id = text("sourceId").to_owned();
+        let Some(source) = self.state.instances.get(&source_id) else {
+            return rejected(expired);
+        };
+        if number(resume.get("generation")) != Some(source.entry_generation)
+            || number(resume.get("turn")) != Some(self.state.turn)
+        {
+            return rejected(expired);
+        }
+        let entry = number(resume.get("entries").and_then(|entries| entries.get(option)));
+        let card = self
+            .state
+            .instances
+            .get(option)
+            .filter(|card| entry == Some(card.entry_generation));
+        if legend {
+            let Some(card) = card else {
+                return rejected("That selected entry changed.");
+            };
+            let host = card
+                .attached_to
+                .as_deref()
+                .and_then(|id| self.state.instances.get(id));
+            let legal = match host {
+                Some(host) => {
+                    self.in_play(card)
+                        && self.in_play(host)
+                        && self.continuity_sheridan(host)?
+                        && source.controller_seat == actor
+                        && self.in_play(source)
+                }
+                None => false,
+            };
+            if !legal {
+                return rejected("That Sheridan attachment changed.");
+            }
+            let remove = literal(json!({ "op": "removeFromGame" }))?;
+            return self.apply_ops(actor, &source_id, &[remove], &[option.to_owned()]);
+        }
+        if source.controller_seat != actor
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+        {
+            return rejected(expired);
+        }
+        let legal = match card {
+            Some(card) => {
+                card.zone == ZoneName::Deck
+                    && self.zone_seat(card) == actor
+                    && self.why_here_card(card)?
+            }
+            None => false,
+        };
+        if !legal {
+            return rejected("Choose a matching deck entry.");
+        }
+        self.finish_search_for_one(actor, option)
+    }
+
+    // ts: Engine.finishFilteredSearch, for one unrevealed and untraced card
+    fn finish_search_for_one(&mut self, actor: &str, id: &str) -> EngineResult<()> {
+        self.move_zone(id, ZoneName::Hand)?;
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let card = self
+            .state
+            .instances
+            .get_mut(id)
+            .ok_or(EngineError::Invariant("a searched card"))?;
+        card.face_down = true;
+        card.secret_key = format!("hand-{actor}-{serial}");
+        let rest: Vec<String> = self.deck(actor).into_iter().filter(|other| other != id).collect();
+        let shuffled = random_shuffle(&mut self.state, rest, &format!("filtered-search:{actor}"))?;
+        let shuffled = self.set_deck_order(actor, shuffled)?;
+        for (index, next) in shuffled.iter().enumerate() {
+            self.move_zone(next, ZoneName::Deck)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self
+                .state
+                .instances
+                .get_mut(next)
+                .ok_or(EngineError::Invariant("a deck card"))?;
+            card.face_down = true;
+            card.secret_key = format!("deck-{actor}-{serial}-{index}");
+        }
+        let summary = format!(
+            "{} takes 1 card(s) into hand and shuffles their deck.",
+            self.name(actor)
+        );
+        self.log("public", &summary, None)
     }
 
     // ts: Engine.participantWeapons

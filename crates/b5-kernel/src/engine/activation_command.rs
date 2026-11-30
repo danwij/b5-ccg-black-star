@@ -15,7 +15,7 @@ use crate::model::{
     AbilityName, ActivatedBehavior, ActivatedBehaviorChosenConflictStrength,
     ActivatedBehaviorChosenConflictStrengthObject0Amount, ActivatedBehaviorTarget, Behavior,
     CardActionRecordBoost,
-    CardInstance, CardType, ContinuousMod, ContinuousModUntil, IdGeneration,
+    CardInstance, CardType, ContinuityCardPolicy, ContinuousMod, ContinuousModUntil, IdGeneration,
     NativeCharacterActionKind, PaymentReceipts, PremonitionReplaysResumeStackType,
     SustainedBoostSpec, SustainedBoostSpecKind, TurnRuleKind, ZoneName, js,
 };
@@ -29,7 +29,8 @@ pub(super) struct StrengthChoice {
 }
 
 /// The `ActivatedBehavior` fields whose part in running the ability is translated.
-const COMMAND_KEYS: [&str; 37] = [
+const COMMAND_KEYS: [&str; 38] = [
+    "targetNonIrrevocableEnhancement",
     "choiceId",
     "label",
     "rotate",
@@ -70,9 +71,12 @@ const COMMAND_KEYS: [&str; 37] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 16] = [
+const COMMAND_OPS: [&str; 19] = [
     "addConstructionToken",
     "addMark",
+    "continuityCard",
+    "responseCard",
+    "retrieveTopNamedDiscard",
     "bankSponsorshipDiscount",
     "drawCards",
     "gainInfluence",
@@ -559,7 +563,8 @@ impl Engine {
         match ability.target {
             ActivatedBehaviorTarget::Enhancement
             | ActivatedBehaviorTarget::FleetOrLocation
-            | ActivatedBehaviorTarget::Location => {
+            | ActivatedBehaviorTarget::Location
+            | ActivatedBehaviorTarget::AnyInPlay => {
                 for target in self.state.instances.values() {
                     if self.activation_target_legal(
                         actor,
@@ -645,7 +650,6 @@ impl Engine {
             ActivatedBehaviorTarget::NoneValue
             | ActivatedBehaviorTarget::Faction
             | ActivatedBehaviorTarget::State
-            | ActivatedBehaviorTarget::AnyInPlay
             | ActivatedBehaviorTarget::DiscardFleet
             | ActivatedBehaviorTarget::DiscardLocationOther
             | ActivatedBehaviorTarget::CapturedNonHomeworldLocation => {
@@ -720,7 +724,8 @@ impl Engine {
             return rejected("That ability is not available.");
         }
         guard(
-            self.continuity_kind(card)?.is_some(),
+            self.continuity_kind(card)?
+                .is_some_and(|kind| kind != ContinuityCardPolicy::Legend),
             "finishActivate: a continuity card",
         )?;
         if activated.rotate && !self.can_rotate_for_activation(card, actor)? {
@@ -839,6 +844,12 @@ impl Engine {
         );
         self.log("public", &summary, None)?;
         self.note_chance(actor, true)?;
+        if self.state.pending_discard_retrieval.is_some()
+            && super::activation_options::has_op(activated, "retrieveTopNamedDiscard")?
+        {
+            self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
+            return self.open_discard_retrieve_responses();
+        }
         if self.state.pending.is_some() {
             self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)
         } else {
@@ -1341,16 +1352,18 @@ impl Engine {
                     .push(modifier);
             }
         }
-        guard(
-            spec.neutralize_source_with_target == Some(true)
-                && recipients.iter().any(|recipient| {
-                    self.state
-                        .instances
-                        .get(&recipient.id)
-                        .is_some_and(|target| target.neutralized)
-                }),
-            "startSustainedBoost: neutralizing the source",
-        )
+        if spec.neutralize_source_with_target == Some(true)
+            && recipients.iter().any(|recipient| {
+                self.state
+                    .instances
+                    .get(&recipient.id)
+                    .is_some_and(|target| target.neutralized)
+            })
+        {
+            self.mark_neutralized(source_id)?;
+            self.neutralize_fleet_leaders(source_id)?;
+        }
+        Ok(())
     }
 
     /// The cards a sustained boost applies to, in TypeScript's order.

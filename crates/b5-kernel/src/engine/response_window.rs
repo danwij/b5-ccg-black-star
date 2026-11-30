@@ -12,7 +12,7 @@ use super::{
 };
 use crate::model::{
     AbilityName, CardInstance, CardType, CommitmentRole, ConflictStateStatus,
-    ContingencyBehaviorAttackFollowup, ContingencyTrigger, ContinuityCardPolicy, ZoneName,
+    ContingencyBehaviorAttackFollowup, ContingencyTrigger, ContinuityCardPolicy, MarkName, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -358,8 +358,12 @@ impl Engine {
         Ok(())
     }
 
-    // ts: Engine.contingencyMatchesTrigger, for `characterSponsored`
-    fn matches_character_sponsored(&self, card: &CardInstance) -> EngineResult<bool> {
+    // ts: Engine.contingencyMatchesTrigger, for `characterSponsored` and `discardRetrieve`
+    fn matches_board_trigger(
+        &self,
+        card: &CardInstance,
+        trigger: ContingencyTrigger,
+    ) -> EngineResult<bool> {
         if !self.reveal_affordable(card)? {
             return Ok(false);
         }
@@ -384,8 +388,17 @@ impl Engine {
         if contingency.response_policy.is_some() {
             return unsupported("responseContingencyEligible");
         }
-        Ok(contingency.damage_response.is_none()
-            && contingency.trigger == ContingencyTrigger::CharacterSponsored)
+        if contingency.damage_response.is_some() || contingency.trigger != trigger {
+            return Ok(false);
+        }
+        if trigger == ContingencyTrigger::DiscardRetrieve
+            && contingency.require_retriever_has_doom_mark == Some(true)
+            && let Some(retrieval) = self.state.pending_discard_retrieval.as_ref()
+        {
+            let seat = faction(&self.state, &retrieval.seat_id)?;
+            return Ok(self.faction_mark_total(seat, MarkName::Doom)? > 0.0);
+        }
+        Ok(true)
     }
 
     // ts: Engine.openResponses with Engine.promptResponse, for `characterSponsored`
@@ -394,35 +407,96 @@ impl Engine {
         self.state.revealed_this_trigger = Vec::new();
         self.state.response_queue = self.turn_order();
         self.state.response_index = 0;
-        self.prompt_character_sponsored()
+        self.prompt_board_response(ContingencyTrigger::CharacterSponsored)
     }
 
-    // ts: Engine.resolveResponse, declining in the `characterSponsored` window
+    // ts: Engine.openResponses with Engine.promptResponse, for `discardRetrieve`
+    pub(crate) fn open_discard_retrieve_responses(&mut self) -> EngineResult<()> {
+        self.state.trigger_serial += 1;
+        self.state.revealed_this_trigger = Vec::new();
+        self.state.response_queue = self.turn_order();
+        self.state.response_index = 0;
+        self.prompt_board_response(ContingencyTrigger::DiscardRetrieve)
+    }
+
+    // ts: Engine.resolveResponse, declining in the translated board windows
     /// A reveal, and every other window's answer, is not translated.
     pub(crate) fn resolve_response(
         &mut self,
         option: &str,
         trigger: Option<&str>,
     ) -> EngineResult<()> {
-        if trigger != Some("characterSponsored") {
-            return unsupported("resolveOptionNative: response");
-        }
+        let trigger = match trigger {
+            Some("characterSponsored") => ContingencyTrigger::CharacterSponsored,
+            Some("discardRetrieve") => ContingencyTrigger::DiscardRetrieve,
+            _ => return unsupported("resolveOptionNative: response"),
+        };
         if option != "decline" {
             return unsupported("resolveResponse: a reveal");
         }
         self.state.response_index += 1;
-        self.prompt_character_sponsored()
+        self.prompt_board_response(trigger)
     }
 
-    // ts: Engine.promptResponse with Engine.finishResponseWindow, for `characterSponsored`
-    fn prompt_character_sponsored(&mut self) -> EngineResult<()> {
+    // ts: Engine.finishResponseWindow, for `discardRetrieve`
+    /// A plain retrieval to hand. The follow-ups other effects attach are refused.
+    fn finish_discard_retrieval(&mut self) -> EngineResult<()> {
+        let Some(retrieval) = self.state.pending_discard_retrieval.clone() else {
+            return Ok(());
+        };
+        if retrieval.reaction_action.is_some()
+            || retrieval.event_operation_id.is_some()
+            || retrieval.after_duel.is_some()
+            || retrieval.soul_return.is_some()
+            || retrieval.assembly_return.is_some()
+            || retrieval.after_targeted_conflict.is_some()
+            || retrieval.after_roam_conflict_id.is_some()
+            || self.state.aftermath_recovery_queue.is_some()
+        {
+            return unsupported("finishResponseWindow: a retrieval follow-up");
+        }
+        let id = retrieval.card_id;
+        let picked = self.state.instances.get(&id).is_some_and(|card| {
+            card.zone == ZoneName::Discard
+                && retrieval
+                    .generation
+                    .is_none_or(|generation| card.entry_generation == generation)
+                && retrieval
+                    .owner_seat
+                    .as_ref()
+                    .is_none_or(|owner| &card.owner_seat == owner)
+        });
+        if picked {
+            self.move_zone(&id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self
+                .state
+                .instances
+                .get_mut(&id)
+                .ok_or(EngineError::Invariant("a retrieved card"))?;
+            card.face_down = true;
+            card.controller_seat = card.owner_seat.clone();
+            card.attached_to = None;
+            card.secret_key = format!("hand-{id}-{serial}");
+        }
+        self.state.pending_discard_retrieval = None;
+        Ok(())
+    }
+
+    // ts: Engine.promptResponse with Engine.finishResponseWindow, for the board windows
+    fn prompt_board_response(&mut self, trigger: ContingencyTrigger) -> EngineResult<()> {
+        let sponsored = trigger == ContingencyTrigger::CharacterSponsored;
         let index = usize::try_from(self.state.response_index)
             .map_err(|_| EngineError::Invariant("promptResponse: a negative index"))?;
         let Some(seat_id) = self.state.response_queue.get(index).cloned() else {
-            // `finishResponseWindow`: no trigger-specific step, and the attack context ends.
             self.state.response_queue = Vec::new();
-            self.state.attack_context = None;
-            return Ok(());
+            if sponsored {
+                // `finishResponseWindow`: no trigger-specific step, and the attack context ends.
+                self.state.attack_context = None;
+                return Ok(());
+            }
+            return self.finish_discard_retrieval();
         };
         let mut options = vec![json!({ "id": "decline", "label": "Decline to reveal" })];
         let mut entries = Map::new();
@@ -432,7 +506,7 @@ impl Engine {
             if card.controller_seat != seat_id
                 || !card.face_down
                 || card.attached_to.as_deref().is_none_or(str::is_empty)
-                || !self.matches_character_sponsored(card)?
+                || !self.matches_board_trigger(card, trigger)?
                 || revealed.contains(&card.definition_id)
             {
                 continue;
@@ -467,7 +541,12 @@ impl Engine {
         }
         let mut resume = Map::new();
         resume.insert("flow".to_owned(), Value::from("response"));
-        resume.insert("trigger".to_owned(), Value::from("characterSponsored"));
+        let name = if sponsored {
+            "characterSponsored"
+        } else {
+            "discardRetrieve"
+        };
+        resume.insert("trigger".to_owned(), Value::from(name));
         resume.insert("entries".to_owned(), Value::Object(entries));
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);

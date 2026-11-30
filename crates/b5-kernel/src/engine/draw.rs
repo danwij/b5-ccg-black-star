@@ -507,7 +507,7 @@ impl Engine {
         for (observer, positions) in observations {
             self.remember_deck_positions(&observer, actor, &positions)?;
         }
-        self.record_draw(actor, &next, context)?;
+        self.record_draw(actor, &next, context, None)?;
         if context.kind == DrawRecordKind::Free
             && self.state.phase == PhaseName::Draw
             && self.forfeits_free_draw(actor)?
@@ -584,7 +584,14 @@ impl Engine {
     }
 
     // ts: Engine.recordDraw
-    fn record_draw(&mut self, actor: &str, id: &str, context: DrawKind) -> EngineResult<()> {
+    /// `crusade` is the source of a draw from the Crusade pile.
+    pub(crate) fn record_draw(
+        &mut self,
+        actor: &str,
+        id: &str,
+        context: DrawKind,
+        crusade: Option<(String, i64)>,
+    ) -> EngineResult<()> {
         let generation = self
             .state
             .instances
@@ -594,15 +601,19 @@ impl Engine {
         let record = DrawRecord {
             kind: context.kind,
             influence_paid: context.influence_paid,
-            source_id: None,
-            source_generation: None,
+            source_id: crusade.as_ref().map(|(id, _)| id.clone()),
+            source_generation: crusade.as_ref().map(|(_, generation)| *generation),
             seat_id: actor.to_owned(),
             instance_id: id.to_owned(),
             generation,
             turn: self.state.turn,
             phase: self.state.phase,
             sequence: self.state.sequence,
-            pile: DrawRecordPile::Deck,
+            pile: if crusade.is_some() {
+                DrawRecordPile::Crusade
+            } else {
+                DrawRecordPile::Deck
+            },
         };
         self.state
             .draw_history
