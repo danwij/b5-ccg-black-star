@@ -115,6 +115,34 @@ The Rust harness's result is reported alongside, but does not gate a translation
 
 **Done when:** the 8 files land, and the measurements decide whether to go on, and with which model.
 
+### Step 0 result (2026-11-30): go, with Haiku
+
+Branch `engine-cases` (worktree `.claude/worktrees/engine-cases`, from `rust-port` 3f210118), commits 65b3de71, 6e238037, 3028f3b6. `heuristic-caste-trade` was swapped for `phase4-monitored-event-copy`, because it tests the computer player, not the engine.
+
+| Measure | Result |
+|---|---|
+| Files landed | **8 of 8**, 31 tests, all four gates passing (124 gate checks, rechecked independently after the agents finished) |
+| Haiku landing rate | **6 of 6 files.** 4 landed on the first pass. 2 stopped as `needs-primitive` exactly as briefed (filed a request, faked nothing), and landed once v0.1 added the two forms |
+| Agent cost | 1.5–6 minutes and 90k–190k tokens per file; one resume each for the 2 blocked files |
+| Vocabulary growth | v0 had 21 ops. The hand translations added `serial`, `$ref`/`$path`/`$set`/`$invoke` arguments, `patchCard` merge and `default`. The agents' requests added matchers (`$includes`, `$matches`), `noKey` and `$engine`/`$catalog`. Agent requests: 2 forms for 6 files |
+| Gate checks | Gate 2 fails a translation with one changed setup value (unrest 1 → 2) at the exact path; both harnesses fail a changed expected value |
+| `set` use | **275 of about 1,100 steps**, as many as `expect` (279). Fixture helpers write raw state constantly: `score()` is 7 writes and a private `scoreConflict` call, and `presidency-retrieval` needs 100 writes |
+| Rust harness | All 31 tests in 2.2 s: **4 pass, 27 unsupported, 0 fail.** Unsupported: untranslated engine paths (9), methods the probe registry lacks (`beginDeckOrderInspection`, `resolveNextConflict`, `validateDeck`; 9), TypeScript-only helper `call`s and seat views (7), `invoke` flags (2) |
+| Size | Case files 4–35 KB each (150 KB for 8 files); 10 snapshot bases, 612 KB |
+
+Changes from the plan above, made during step 0:
+
+- **Bases are snapshots.** Fixture setups (`serviceSetup`, `monitoredSetup(paymentsCopySetup(…))`) mix commands with state surgery, so each base is the setup's state, its catalog changes and its bindings (`tools/cases/bases.ts`, `npm run cases:bases`). Gate 2 skips the setup's own commands. The setup path itself stays covered by the original tests, not by case files.
+- **Agents translate from the capture.** `npm run cases:show` prints each original test's commands, so helper loops (`settle`, `answerUntil`) become the concrete commands they produced.
+- **Gate 4 counts runtime assertions** (vitest's `assertionCalls`), so loops and assertions inside helpers count correctly.
+
+What step 0 shows for the next steps:
+
+1. **The case files are coupled to the state format.** With `set` as common as `expect`, a state format change means migrating case files. A migration tool, or ops for the most common writes, belongs in step 1.
+2. **Candidate ops for v1**, each seen in 3 or more of the 8 files: a fabricated Action prompt (`serial` + `set pending` + `choose`, in 4 files), an ability read (now read through the seat view's `abilities`), a cloned faction (`presidency-retrieval`), `starterDeck(race)` as a named deck.
+3. **Rust needs more than a translated engine to run these tests.** About a third of its unsupported tests are missing probe-registry entries, seat views (`project`), or the TypeScript helpers that `call` reaches. These are harness and API work, not engine translation.
+4. **The estimate drops.** Step 0 took one session, not a week. At 1.5–6 minutes per small file with 10–15 agents in parallel, translation is bounded by review of primitive requests, not by agent time.
+
 ### Step 1: vocabulary v1 (about 1 week)
 
 Survey the imports and `expect` patterns of all 568 files, and group the helpers by what they do to the board. Define the primitives that cover the most files, and implement them in both harnesses with tests. Define the base boards the most common setup helpers reach (`startAction`, `tensionTable` and similar).
@@ -133,10 +161,10 @@ Agents in batches. Primitive requests are reviewed and decided at least daily, a
 
 | Step | Effort |
 |---|---|
-| 0. Proof of concept | about 1 week |
-| 1. Vocabulary v1 and base boards | about 1 week |
-| 2. Translation waves | 3–4 weeks wall-clock |
-| **Total** | **about 5–6 weeks**, to be revised after step 0 |
+| 0. Proof of concept | done (one session) |
+| 1. Vocabulary v1 and base boards | 3–5 days |
+| 2. Translation waves | 1.5–2.5 weeks wall-clock |
+| **Total** | **about 2.5–3.5 weeks** after step 0. The pilot files average 53 lines, against 43 across the 568 files (24,531 lines), so file length is not the risk. How deep the fixture helpers go is: the 8 pilot files reach about 10 fixture modules, and the suite has well over 100 |
 
 ## Risks
 
