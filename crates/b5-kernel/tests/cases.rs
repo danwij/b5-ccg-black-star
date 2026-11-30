@@ -564,6 +564,22 @@ impl Run<'_> {
     }
 
     fn step(&mut self, index: usize, step: &Value) -> Step<()> {
+        // `each`: the step once per element of that list, with the element bound as `item`.
+        if let Some(each) = step.get("each") {
+            let items = match self.value(&as_text(each))? {
+                Value::Array(items) => items,
+                other @ (Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Object(_)) => return failed(format!("each: no list, got {other}")),
+            };
+            let mut single = step.clone();
+            if let Some(fields) = single.as_object_mut() {
+                fields.remove("each");
+            }
+            for item in items {
+                self.bindings.insert("item".to_owned(), item);
+                self.step(index, &single)?;
+            }
+            return Ok(());
+        }
         let field = |key: &str| step.get(key).cloned().unwrap_or(Value::Null);
         let text = |key: &str| -> Step<String> {
             match step.get(key) {
@@ -752,8 +768,8 @@ impl Run<'_> {
                 let id = text("id")?;
                 let set = self.substitute(&step.get("set").cloned().unwrap_or_else(|| json!({})))?;
                 let merge = self.substitute(&step.get("merge").cloned().unwrap_or_else(|| json!({})))?;
+                let source = if op == "defineCard" { step.get("from").map(|_| text("from")).transpose()? } else { Some(id.clone()) };
                 let slot = self.slot_mut()?;
-                let source = if op == "defineCard" { step.get("from").map(as_text) } else { Some(id.clone()) };
                 let mut definition = match source {
                     Some(from) => match slot.catalog.get(&from) {
                         Some(found) => found.clone(),

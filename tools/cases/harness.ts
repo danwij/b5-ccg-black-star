@@ -400,6 +400,12 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
   for (const [index, step] of test.steps.entries()) {
     try {
       const at = (key: string) => run.substitute(step[key] ?? null);
+      // `each`: run the step once per element of that list (usually IDs), with the element bound as `item`.
+      if (step.each !== undefined && (step.op === "expect" || step.throws !== undefined)) fail("`each` is for steps that change or read the board, not for expectations");
+      const items = step.each === undefined ? [undefined] : run.value(str(step.each, "each"));
+      if (!Array.isArray(items)) fail(`each: no list at ${String(step.each)}`);
+      for (const item of items as unknown[]) {
+      if (step.each !== undefined) run.bindings.set("item", structuredClone(item));
       switch (step.op) {
         case "base": { const ref = baseRef(step), base = readBase(ref); setEngine(newEngineFromBase(run, ref), typeof step.as === "string" ? step.as : "main", base.skipCommands, undefined, base.discardedEngines ?? 0); break; }
         case "use": { const engine = run.engines.get(str(step.engine, "engine")); if (!engine) fail(`no engine ${String(step.engine)}`); run.engine = engine!; break; }
@@ -536,6 +542,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
         case "restore": { const saved = run.saved.get(str(step.name, "name")); if (!saved) fail(`restore: nothing saved as ${String(step.name)}`); run.engine.restore(saved!); break; }
         case "expect": { const detail = check(run, step); expectations.push({ step: index, op: "expect", ok: !detail, detail }); break; }
         default: fail(`unknown op ${step.op}`);
+      }
       }
     } catch (error) {
       return { expectations, error: { step: index, op: step.op, message: error instanceof Error ? error.message : String(error) } };

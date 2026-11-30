@@ -1,0 +1,1337 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-rumor-effective-type.test.ts",
+ "tests": [
+  {
+   "name": "Rumor converted enhancement has no character body, marks or character count restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+     "args": [
+      "owner:1264"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:928",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "observer"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${observer}"
+      },
+      {
+       "$card": "owner:928"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.rumor-nonbody",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "rumor-nonbody",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "leadership": 8,
+       "psi": 6
+      },
+      "printedMarks": {
+       "shadow": 1
+      },
+      "boldTraits": [
+       "Imperial Telepath"
+      ],
+      "normalizedTraits": [
+       "Imperial Telepath"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.rumor-nonbody",
+      "identityClass": "limited",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.number-one"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.rumor-nonbody",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "call",
+     "function": "stats.factionMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "shadow",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "marks"
+    },
+    {
+     "op": "bind",
+     "as": "subjectGen",
+     "path": "state.instances.${subjectId}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "storedGen",
+     "path": "state.instances.${stored}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "entry-promotion:rumor:${subjectId}:${subjectGen}:${stored}:${storedGen}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.convertedCardType",
+     "equals": "enhancement"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abDiplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "$abDiplomacy",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abIntrigue"
+    },
+    {
+     "op": "expect",
+     "path": "$abIntrigue",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abLeadership"
+    },
+    {
+     "op": "expect",
+     "path": "$abLeadership",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abPsi"
+    },
+    {
+     "op": "expect",
+     "path": "$abPsi",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.factionMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "shadow",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "marksNow"
+    },
+    {
+     "op": "expect",
+     "path": "$marksNow",
+     "equals": "${marks}"
+    },
+    {
+     "op": "call",
+     "function": "stats.hasCharacterTrait",
+     "args": [
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "Imperial Telepath",
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "telepath"
+    },
+    {
+     "op": "expect",
+     "path": "$telepath",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${observer}"
+      },
+      {
+       "$card": "owner:928"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "intrigueNow"
+    },
+    {
+     "op": "expect",
+     "path": "$intrigueNow",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "conflictResult",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "fixture.conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${conflictCard}].id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.rumor-opponent",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "rumor-opponent",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.rumor-opponent",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.rumor-opponent",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "enemy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${enemy}:${conflict}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${stored}:${conflict}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${stored}:${enemy}:${conflict}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${stored}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${stored}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Rumor converted character does not provide original passive text restart=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+     "args": [
+      "owner:1264"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${hostId}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.rumor-passive-provider",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "rumor-passive-provider",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.rumor-passive-provider",
+      "identityClass": "limited",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.kevin-sprach"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.rumor-passive-provider",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "bind",
+     "as": "subjectGen",
+     "path": "state.instances.${subjectId}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "storedGen",
+     "path": "state.instances.${stored}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "entry-promotion:rumor:${subjectId}:${subjectGen}:${stored}:${storedGen}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Rumor converted enhancement has no character body, marks or character count restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+     "args": [
+      "owner:1264"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "restart",
+     "as": "restart-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "restart",
+     "as": "restart-2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:928",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "observer"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${observer}"
+      },
+      {
+       "$card": "owner:928"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.rumor-nonbody",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "rumor-nonbody",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 12,
+       "intrigue": 12,
+       "leadership": 8,
+       "psi": 6
+      },
+      "printedMarks": {
+       "shadow": 1
+      },
+      "boldTraits": [
+       "Imperial Telepath"
+      ],
+      "normalizedTraits": [
+       "Imperial Telepath"
+      ],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.rumor-nonbody",
+      "identityClass": "limited",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.number-one"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.rumor-nonbody",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "call",
+     "function": "stats.factionMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "shadow",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "marks"
+    },
+    {
+     "op": "bind",
+     "as": "subjectGen",
+     "path": "state.instances.${subjectId}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "storedGen",
+     "path": "state.instances.${stored}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "entry-promotion:rumor:${subjectId}:${subjectGen}:${stored}:${storedGen}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.convertedCardType",
+     "equals": "enhancement"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abDiplomacy"
+    },
+    {
+     "op": "expect",
+     "path": "$abDiplomacy",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abIntrigue"
+    },
+    {
+     "op": "expect",
+     "path": "$abIntrigue",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abLeadership"
+    },
+    {
+     "op": "expect",
+     "path": "$abLeadership",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "abPsi"
+    },
+    {
+     "op": "expect",
+     "path": "$abPsi",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.factionMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "shadow",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "marksNow"
+    },
+    {
+     "op": "expect",
+     "path": "$marksNow",
+     "equals": "${marks}"
+    },
+    {
+     "op": "call",
+     "function": "stats.hasCharacterTrait",
+     "args": [
+      {
+       "$ref": "state.instances.${stored}"
+      },
+      {
+       "$card": "fixture.services.rumor-nonbody"
+      },
+      "Imperial Telepath",
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "telepath"
+    },
+    {
+     "op": "expect",
+     "path": "$telepath",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${observer}"
+      },
+      {
+       "$card": "owner:928"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "intrigueNow"
+    },
+    {
+     "op": "expect",
+     "path": "$intrigueNow",
+     "equals": "${before}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "support",
+     "as": "conflictCard"
+    },
+    {
+     "op": "invoke",
+     "method": "addConflict",
+     "as": "conflictResult",
+     "args": [
+      {
+       "origin": "card",
+       "cardInstanceId": "${conflictCard}",
+       "behaviorId": "fixture.conflict.diplomacy",
+       "type": "diplomacy",
+       "initiatorSeat": "seat-narn",
+       "war": false,
+       "multiSide": false,
+       "automaticOpposition": 0,
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "faceDown": false
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${conflictCard}].id"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.rumor-opponent",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "rumor-opponent",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.rumor-opponent",
+      "identityClass": "multiple",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.services.rumor-opponent",
+     "zone": "support",
+     "set": {
+      "marks": {}
+     },
+     "as": "enemy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "oppose:${enemy}:${conflict}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${stored}:${conflict}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${stored}:${enemy}:${conflict}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${stored}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${stored}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${stored}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Rumor converted character does not provide original passive text restart=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "entry-promotion-five-fixtures#entryPromotionSetup",
+     "args": [
+      "owner:1264"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subjectId}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "restart",
+     "as": "restart-1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "decline"
+     }
+    },
+    {
+     "op": "restart",
+     "as": "restart-2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${hostId}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.services.rumor-passive-provider",
+     "from": "fixture.human.officer",
+     "set": {
+      "name": "rumor-passive-provider",
+      "primaryType": "character",
+      "subtypes": [],
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 8
+      },
+      "printedMarks": {},
+      "boldTraits": [],
+      "normalizedTraits": [],
+      "printedCost": 2,
+      "personalityKey": null,
+      "identityKey": "fixture.services.rumor-passive-provider",
+      "identityClass": "limited",
+      "raceRestricted": false,
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.kevin-sprach"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.services.rumor-passive-provider",
+     "zone": "hand",
+     "set": {
+      "marks": {}
+     },
+     "as": "stored"
+    },
+    {
+     "op": "bind",
+     "as": "subjectGen",
+     "path": "state.instances.${subjectId}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "storedGen",
+     "path": "state.instances.${stored}.entryGeneration"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "entry-promotion:rumor:${subjectId}:${subjectGen}:${stored}:${storedGen}",
+     "prefix": "service-action",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

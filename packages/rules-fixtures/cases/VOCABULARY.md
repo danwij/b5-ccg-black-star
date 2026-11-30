@@ -100,6 +100,7 @@ Open a base file to see its exact bindings and state.
 | `merge` | `path`, `value` | `Object.assign` into the object at `path`. |
 | `push` | `path`, `value` | Appends; an array `value` appends each element. A missing array is created first (`x ??= []`). `at` inserts at that index (`0` = the front, as `unshift`). |
 | `delete` | `path` | Removes a key or array element. |
+| any op but `expect`: `each` | a path to a list | Runs the step once per element, bound as `${item}`. Iterate over IDs: `"each": "state.instances[*zone=deck&definitionId in ${drakhIds}].$map:id"` with `"path": "state.instances.${item}.zone"`, or `invoke` `removeInstance` with `{"$ref": "state.instances.${item}"}` (the original's `for (const card of …) …`). Pick definitions by card field with `catalog[*printedRace=Drakh].$map:id`. |
 | `engineFlag` | `name`, `value` | Sets an engine field that stays set for the following steps (`recordingEventEffects`); `invoke` `flags` last for one call only. `value` is an argument (below), so a scope a method opens around a callback is written as the field it sets: `{"state": {"$ref": "state"}, "text": {"$newMap": true}, "entries": {"$newMap": true}}`, then `null` to close it. |
 | `serial` | `as` | Binds `state.nextSerial` and increments it (fixtures that name things `x-${engine.state.nextSerial++}`). |
 | `inject` | `seat`, `definition`, `zone?`, `set?`, `as?` | `injectCard(engine, seat, catalog.get(definition), zone ?? "support")`, then `Object.assign(card, set)`. Binds the instance ID. |

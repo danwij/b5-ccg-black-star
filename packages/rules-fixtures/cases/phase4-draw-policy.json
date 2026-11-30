@@ -1,0 +1,3467 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-draw-policy.test.ts",
+ "tests": [
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > owner:326 native behavior smoke",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch"
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ab"
+    },
+    {
+     "op": "expect",
+     "path": "$ab",
+     "equals": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": "${before}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "buy"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hC"
+    },
+    {
+     "op": "expect",
+     "path": "$hC.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > owner:988 native behavior smoke",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:988"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:988"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "global-draw:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > owner:1223 native behavior smoke",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1223"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1223"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "buy"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "buy"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hC"
+    },
+    {
+     "op": "expect",
+     "path": "$hC.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > owner:1394 native behavior smoke",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "beforeAb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "afterAb"
+    },
+    {
+     "op": "expect",
+     "path": "$afterAb",
+     "equals": {
+      "$add": [
+       "${beforeAb}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > owner:1507 native behavior smoke",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dk"
+    },
+    {
+     "op": "bind",
+     "as": "top",
+     "path": "$dk[0].id"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "some": {
+      "viewRef": "${top}",
+      "name": "Fixture Babylon Rising"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > Deep Agent acquires loyalty only through native sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > Deep Agent requires live Nightwatch text for the bonus and paid action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch"
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ab"
+    },
+    {
+     "op": "expect",
+     "path": "$ab",
+     "equals": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ab"
+    },
+    {
+     "op": "expect",
+     "path": "$ab",
+     "equals": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > Deep Agent rejects a same-race faction or insufficient payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch"
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > New Opportunities permits another player to pay and target self, once per turn for each player",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:988"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "global-draw:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "global-draw:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "canUseGlobalDraw",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cuH"
+    },
+    {
+     "op": "expect",
+     "path": "$cuH",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > New Opportunities rechecks live source generation and available influence at the saved target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:988"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "global-draw:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 4
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.globalDrawUses",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > New Opportunities restarts a serialized any-player target choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:988"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "global-draw:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "restart"
+    },
+    {
+     "op": "restore",
+     "name": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > Relaxation rejects self targeting and waits for an actual positive draw purchase",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1223"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${host}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      [
+       {
+        "op": "drawCards",
+        "amount": 1
+       }
+      ],
+      []
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hC"
+    },
+    {
+     "op": "expect",
+     "path": "$hC.length",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > Relaxation becomes irreversible after its hidden bonus cards are drawn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1223"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "unrevealed"
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > Right Contacts decline neither reveals the free card nor grants a bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dk"
+    },
+    {
+     "op": "bind",
+     "as": "top",
+     "path": "$dk[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "topDef",
+     "path": "$dk[0].definitionId"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision.$json",
+     "notContains": "${topDef}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${top}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > Right Contacts does not recurse for Bester's second free card or its own bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human",
+      2
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "state.drawHistory[*seatId=seat-human&kind=free]",
+     "length": 3
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > Right Contacts serializes its declaration before drawing and preserves public revelation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dk"
+    },
+    {
+     "op": "bind",
+     "as": "top",
+     "path": "$dk[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "restart"
+    },
+    {
+     "op": "restore",
+     "name": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "event"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "some": {
+      "viewRef": "${top}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > State Visit offers separate modes; healing is confined to the actor's Inner Circle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.severeDamage",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "heal"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "heal"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.severeDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > State Visit's draw rotates only the ambassador and draws one card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "draw"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].irreversibleReason",
+     "matches": "unrevealed"
+    }
+   ]
+  },
+  {
+   "name": "Draw-policy full text / R1 Draw Round; R2:p66:e12 > State Visit rejects every mode for an ISA member",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human"
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > Deep Agent's free-draw ban follows the performed action, survives departure and expires at turn end",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch"
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules[kind=no-free-draws].targetSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt"
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "no-free-draws"
+     ],
+     "as": "atr1"
+    },
+    {
+     "op": "expect",
+     "path": "$atr1.length",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${receipt}"
+     ],
+     "as": "reversed"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "no-free-draws"
+     ],
+     "as": "atr2"
+    },
+    {
+     "op": "expect",
+     "path": "$atr2.length",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activeTurnRules",
+     "args": [
+      "no-free-draws"
+     ],
+     "as": "atr3"
+    },
+    {
+     "op": "expect",
+     "path": "$atr3.length",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > Deep Agent's suppression prevents a required empty free draw without forfeiture and still offers purchases",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch"
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ab"
+    },
+    {
+     "op": "expect",
+     "path": "$ab",
+     "equals": 4
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": "${before}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "buy"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hC"
+    },
+    {
+     "op": "expect",
+     "path": "$hC.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-narn",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].eliminated"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-narn",
+      2
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > New Opportunities consumes the paying player's use, not the receiving player's use",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:988"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "global-draw:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.globalDrawUses",
+     "equals": [
+      {
+       "turn": "${turn}",
+       "seatId": "seat-human"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canUseGlobalDraw",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cuN"
+    },
+    {
+     "op": "expect",
+     "path": "$cuN",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "canUseGlobalDraw",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cuH"
+    },
+    {
+     "op": "expect",
+     "path": "$cuH",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > New Opportunities rejects blanking and a replaced source at commit without consuming usage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:988"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "global-draw:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.globalDrawUses",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > New Opportunities resolves an empty target deck with a real Inner Circle sacrifice and keeps its paid cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:988"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "sacrifice"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-narn",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "global-draw:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sacrifice}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.drawAwards",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > Relaxation gives no reward for a zero-influence purchase",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1223"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 0
+    },
+    {
+     "op": "defineCard",
+     "id": "cost-fixture",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "primaryType": "enhancement",
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.domestic-concerns"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "cost-fixture",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "cost-fixture",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "cost-fixture",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.turnRules[kind=relaxation].passedSeats",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > Relaxation's Limited event really occupies play until expiry and cannot be sponsored twice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1223"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1223",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${copy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.temporaryUntilEndOfTurn",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > Relaxation can be reversed before its trigger without refunding unrelated purchases",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1223"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "recordId",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${recordId}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${recordId}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "buy"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > Relaxation resumes the original buyer after a serialized recipient exhaustion decision",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1223"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "sacrifice"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "offerBuy",
+     "args": [
+      "seat-narn"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "draw-award-exhaustion"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "save",
+     "name": "serial"
+    },
+    {
+     "op": "restore",
+     "name": "serial"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sacrifice}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sacrifice}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > Right Contacts wrong type still reveals exactly the first card and grants no bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dk"
+    },
+    {
+     "op": "bind",
+     "as": "top",
+     "path": "$dk[0].id"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.cards",
+     "some": {
+      "viewRef": "${top}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.drawHistory[*kind=free]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > Right Contacts does not leak the next identity when the revealed card is returned and redrawn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dk"
+    },
+    {
+     "op": "bind",
+     "as": "top",
+     "path": "$dk[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "event"
+    },
+    {
+     "op": "bind",
+     "as": "oldKey",
+     "path": "state.instances.${top}.revealedHandKey"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${top}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${top}",
+     "at": 0
+    },
+    {
+     "op": "invoke",
+     "method": "drawOne",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "deck",
+        "args": [
+         "seat-human"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.secretKey",
+     "notEquals": "${oldKey}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${top}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > State Visit applies +2 current diplomacy and reversal removes just that modifier",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "beforeAb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "afterAb"
+    },
+    {
+     "op": "expect",
+     "path": "$afterAb",
+     "equals": {
+      "$add": [
+       "${beforeAb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "eventId",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${eventId}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "reAb"
+    },
+    {
+     "op": "expect",
+     "path": "$reAb",
+     "equals": "${beforeAb}"
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > State Visit applies +2 current intrigue and reversal removes just that modifier",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "beforeAb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "afterAb"
+    },
+    {
+     "op": "expect",
+     "path": "$afterAb",
+     "equals": {
+      "$add": [
+       "${beforeAb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "eventId",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${eventId}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "reAb"
+    },
+    {
+     "op": "expect",
+     "path": "$reAb",
+     "equals": "${beforeAb}"
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > State Visit applies +2 current leadership and reversal removes just that modifier",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "beforeAb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "leadership"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "afterAb"
+    },
+    {
+     "op": "expect",
+     "path": "$afterAb",
+     "equals": {
+      "$add": [
+       "${beforeAb}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "eventId",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${eventId}"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "reAb"
+    },
+    {
+     "op": "expect",
+     "path": "$reAb",
+     "equals": "${beforeAb}"
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > State Visit does not create Psi from a mundane's zero base",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "psi"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psiAb"
+    },
+    {
+     "op": "expect",
+     "path": "$psiAb",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > State Visit's healing reverses only actual severe healing and leaves normal damage alone",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.severeDamage",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "heal"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.severeDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "as": "eventId",
+     "path": "state.eventPlays[-1].id"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${eventId}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.severeDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Draw policies / lifetime, exhaustion and reversal boundaries > a recovered modal event offers its modes again rather than reusing the prior choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "draw"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.eventMode",
+     "absent": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "event-mode"
+    }
+   ]
+  },
+  {
+   "name": "State Visit required draw and positive Psi > an empty draw requires the actual non-ambassador sacrifice and leaves the paid rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "innerCircle",
+     "as": "sacrifice"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "draw"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sacrifice}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.drawAwards",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "State Visit required draw and positive Psi > the Psi mode adds two to an existing Psi ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "psi"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psiAb"
+    },
+    {
+     "op": "expect",
+     "path": "$psiAb",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Named and shared pipeline counterexamples > Deep Agent / Special Intelligence R2:p66:e12: sponsored Human loyalty qualifies for the racial bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:326"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1382",
+     "zone": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "equals": "Human"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:326"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ab"
+    },
+    {
+     "op": "expect",
+     "path": "$ab",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Named and shared pipeline counterexamples > all free draws are suppressed before Right Contacts can declare; purchases remain independent",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ]
+    },
+    {
+     "op": "defineCard",
+     "id": "owner:326",
+     "from": "owner:326",
+     "set": {
+      "boldTraits": [
+       "Nightwatch"
+      ],
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.deep-agent"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:326",
+     "zone": "support",
+     "as": "source"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "activate:${source}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hA"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "$hA.length"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human",
+      2
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "buy"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hB"
+    },
+    {
+     "op": "expect",
+     "path": "$hB.length",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].firstFreeDrawDeclaration",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Named and shared pipeline counterexamples > a blanked Right Contacts offers no declaration and does not reveal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1507"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "dk"
+    },
+    {
+     "op": "bind",
+     "as": "top",
+     "path": "$dk[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "draw"
+    },
+    {
+     "op": "bind",
+     "as": "cursorIdx",
+     "path": "state.initiative.$indexOf:seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": "${cursorIdx}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "requiredDraw",
+     "args": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "buy"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards",
+     "none": {
+      "viewRef": "${top}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Named and shared pipeline counterexamples > State Visit rechecks ISA membership at its saved mode selection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "draw-policy-fixtures#drawSetup",
+     "args": [
+      "owner:1394"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.isa",
+     "value": {
+      "exists": true,
+      "founderSeat": "seat-human",
+      "members": [
+       "seat-human"
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "draw",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    }
+   ]
+  }
+ ]
+}
