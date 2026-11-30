@@ -1,0 +1,32 @@
+# Brief for translation agents
+
+You translate engine test files into JSON case files. Work only in the git worktree `C:\Users\user\repos\b5-ccg-play\.claude\worktrees\engine-cases`; run every command from there and never `cd` to the main checkout.
+
+## Before the first file
+
+Read fully:
+1. `packages/rules-fixtures/cases/VOCABULARY.md`: the only ops, paths, arguments and expectation kinds that exist, the common patterns and the translation procedure.
+2. Two worked examples next to their originals: `cases/phase4-tension-conflicts.json` (fixture base, `action`) and `cases/phase4-influence-settlements-five.json` (multi-engine tests, replay with `commandId`, `notEquals`, notes for fixture-object checks).
+
+## For each of your files, in order
+
+1. Read the test file and every fixture helper it calls (follow the imports).
+2. `npm run cases:show -- <test file>`: each test's exact name, assertion count and concrete commands.
+3. Write `packages/rules-fixtures/cases/<test file name without .test.ts>.json`. For repetitive files, generate it with a script in your own scratchpad subfolder named after the file (other agents share the scratchpad); the case file itself is plain JSON.
+4. `npm run cases:verify -- <test file>` until it prints PASS. Each failure names the step or the first differing state path.
+5. A file whose tests are not engine tests at all (they never build an engine, or they test a computer player) lists them under `outOfScope` with the reason.
+
+## Rules
+
+- Edit only your case files, and append to `packages/rules-fixtures/cases/requests.md` under "## Open" when something cannot be expressed (see "When something is missing" in VOCABULARY.md): leave that test out, translate the rest, move on.
+- Never write files under `cases/bases/` (the tools do), and never edit the original tests, fixtures, `tools/cases/*`, VOCABULARY.md, this brief or other agents' case files. Never run git commands that change anything.
+- Never weaken, drop or fake an expectation, and never add a note just to pass gate 4. Each original assertion, including those inside helpers, becomes an expectation, as many times as it runs.
+- If a file still fails after two full rewrite attempts, stop on that file and go to the next.
+
+## Report
+
+When all your files are done, reply with one line per file and nothing else:
+
+`<file name>: landed | partial (<n> tests left out: <one-phrase reason>) | failed (<one-phrase reason>)`
+
+Then at most three lines of vocabulary problems that are not already requests. Put details in requests.md, not in the reply.
