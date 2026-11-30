@@ -1,0 +1,816 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-council-timing-entry.test.ts",
+ "tests": [
+  {
+   "name": "Council timing five native entry > owner:38 uses its native entry and complete vote mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:38"
+     ],
+     "as": "stand-in"
+    },
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:38"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.phase",
+     "equals": "action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}]",
+     "defined": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.diplomacy",
+     "value": 12
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${conflict}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "bind",
+     "as": "tension",
+     "path": "state.tensions.Narn->Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginResolution",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Centauri",
+     "equals": {
+      "$add": [
+       "${tension}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.voteRound",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteEffect",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": {
+      "$add": [
+       "${b5}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "viewHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "viewNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "viewSpectator",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ]
+  },
+  {
+   "name": "Council timing five native entry > owner:218 uses its native entry and complete vote mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:218"
+     ],
+     "as": "stand-in"
+    },
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:218"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "inward",
+     "path": "state.tensions.Narn->Centauri"
+    },
+    {
+     "op": "bind",
+     "as": "outward",
+     "path": "state.tensions.Centauri->Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.vote",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "reveal:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.voteRound",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteEffect",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Narn->Centauri",
+     "equals": {
+      "$add": [
+       "${inward}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.tensions.Centauri->Narn",
+     "equals": "${outward}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "viewHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "viewNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "viewSpectator",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ]
+  },
+  {
+   "name": "Council timing five native entry > owner:368 uses its native entry and complete vote mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:368"
+     ],
+     "as": "stand-in"
+    },
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:368"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "place:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.vote",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "reveal:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "reveal:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.voteRound",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": -1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "viewHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "viewNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "viewSpectator",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ]
+  },
+  {
+   "name": "Council timing five native entry > owner:433 uses its native entry and complete vote mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:433"
+     ],
+     "as": "stand-in"
+    },
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:433"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${receiver}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.vote",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "yes"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "yes"
+    },
+    {
+     "op": "expect",
+     "path": "state.voteRound",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.councilVoteEffect",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.effectCounters.councilYes",
+     "equals": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "viewHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "viewNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "viewSpectator",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ]
+  },
+  {
+   "name": "Council timing five native entry > owner:1109 uses its native entry and complete vote mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:1109"
+     ],
+     "as": "stand-in"
+    },
+    {
+     "op": "base",
+     "fixture": "council-timing-five-fixtures#timingSetup",
+     "args": [
+      "owner:1109"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${host}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "wave-conflict-${conflictSerial}"
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "wave-conflict-${conflictSerial}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "pull-entry",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "Play Political Pull"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "delete",
+     "path": "state.resolvingConflictId"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.vote",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "cancel-vote:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "cancel-vote:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.voteRound",
+     "absent": true
+    },
+    {
+     "op": "bind",
+     "as": "viewHuman",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "viewNarn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "viewSpectator",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewSpectator}"
+    }
+   ]
+  }
+ ]
+}

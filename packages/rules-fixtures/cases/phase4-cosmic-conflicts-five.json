@@ -1,0 +1,2028 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-cosmic-conflicts-five.test.ts",
+ "tests": [
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:105 native declaration and consequence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:105"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": {
+      "$add": [
+       "${b5}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:105 restarts declaration and participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:105"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": {
+      "$add": [
+       "${b5}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:589 native declaration and consequence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:589"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.convertedCardType",
+     "equals": "aftermath"
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": {
+      "$add": [
+       "${b5}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:589 restarts declaration and participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:589"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.convertedCardType",
+     "equals": "aftermath"
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": {
+      "$add": [
+       "${b5}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:893 native declaration and consequence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:893"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.convertedCardType",
+     "equals": "enhancement"
+    },
+    {
+     "op": "invoke",
+     "method": "cosmicDatabaseResistance",
+     "args": [],
+     "as": "resistance"
+    },
+    {
+     "op": "expect",
+     "path": "$resistance",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:893 restarts declaration and participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:893"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.convertedCardType",
+     "equals": "enhancement"
+    },
+    {
+     "op": "invoke",
+     "method": "cosmicDatabaseResistance",
+     "args": [],
+     "as": "resistance"
+    },
+    {
+     "op": "expect",
+     "path": "$resistance",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:1297 native declaration and consequence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:1297"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": {
+      "$add": [
+       "${other}",
+       -2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:1297 restarts declaration and participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:1297"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": {
+      "$add": [
+       "${other}",
+       -2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:289 native declaration and consequence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:289"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy:diplomacy:full"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].forfeitCause",
+     "equals": "surrender"
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > owner:289 restarts declaration and participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:289"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy:diplomacy:full"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].eliminated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       3
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].forfeitCause",
+     "equals": "surrender"
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > ISA membership forbids Giant Fusion Bomb and Attack Babylon 5",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:105"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "push",
+     "path": "state.isa.members",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "cardConflictOfferLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false,
+      false
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:589"
+     ],
+     "as": "second"
+    },
+    {
+     "op": "push",
+     "path": "state.isa.members",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "cardConflictOfferLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false,
+      false
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > Coup requires both war and at most five influence before ten is paid",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:289"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "cardConflictOfferLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false,
+      false
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > A failed Fusion Bomb neutralizes the highest participating fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:589"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.shadowInfluence",
+     "value": 100
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Cosmic conflicts / R1 resolution, surrender; R2:p56:e3 > A converted Medical Database blocks a second initiation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "cosmic-conflicts-five-fixtures#cosmicSetup",
+     "args": [
+      "owner:893"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "conflict",
+     "path": "state.conflicts[cardInstanceId=${subject}].id"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "initiated"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${member}:${conflict}",
+     "prefix": "resolution-action"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflict}].commitments",
+     "some": {
+      "instanceId": "${member}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "bind",
+     "as": "b5",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "resolve"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${conflict}"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${conflict}"
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].status",
+     "equals": "resolved"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[cardInstanceId=${subject}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.convertedCardType",
+     "equals": "enhancement"
+    },
+    {
+     "op": "invoke",
+     "method": "cosmicDatabaseResistance",
+     "args": [],
+     "as": "resistance"
+    },
+    {
+     "op": "expect",
+     "path": "$resistance",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "as": "subjectCopy",
+     "path": "state.instances.${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.database-copy",
+     "value": "${subjectCopy}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.database-copy.id",
+     "value": "database-copy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.database-copy.zone",
+     "value": "hand"
+    },
+    {
+     "op": "delete",
+     "path": "state.instances.database-copy.convertedCardType"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.database-copy.attachedTo",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "cardConflictOfferLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.database-copy"
+      },
+      false,
+      false
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  }
+ ]
+}

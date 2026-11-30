@@ -1,0 +1,3580 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-cosmic-locations.test.ts",
+  "tests": [
+    {
+      "name": "cosmic locations > sponsors owner:1030 through the legal command path",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 2
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.controlled",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "ctrl"
+        },
+        {
+          "op": "expect",
+          "path": "$ctrl",
+          "none": {
+            "id": "${card}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > sponsors owner:1360 through the legal command path",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1360",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.controlled",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "ctrl"
+        },
+        {
+          "op": "expect",
+          "path": "$ctrl",
+          "none": {
+            "id": "${card}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > sponsors owner:1641 through the legal command path",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 2
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 3
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.controlled",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "ctrl"
+        },
+        {
+          "op": "expect",
+          "path": "$ctrl",
+          "none": {
+            "id": "${card}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > sponsors owner:1732 through the legal command path",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.controlled",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "ctrl"
+        },
+        {
+          "op": "expect",
+          "path": "$ctrl",
+          "none": {
+            "id": "${card}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > sponsors owner:1367 through the legal command path",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1367",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.controlled",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "ctrl"
+        },
+        {
+          "op": "expect",
+          "path": "$ctrl",
+          "some": {
+            "id": "${card}"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "doom"
+          ],
+          "as": "doom"
+        },
+        {
+          "op": "expect",
+          "path": "$doom",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > resolves the printed clauses of owner:1030",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 2
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.vorlon.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "afterSponsor"
+        },
+        {
+          "op": "expect",
+          "path": "$afterSponsor",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "cosmic-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${loc}",
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "commitTargetedLocationOpposition",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments",
+          "some": {
+            "instanceId": "${loc}",
+            "role": "oppose"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.opposition",
+          "equals": 20
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "some": {
+            "id": "${loc}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "transferControl",
+          "args": [
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            "seat-narn",
+            {
+              "asLocationCapture": true,
+              "captureMethod": "war"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "afterCapture"
+        },
+        {
+          "op": "expect",
+          "path": "$afterCapture",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > resolves the printed clauses of owner:1360",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1360",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterSponsor"
+        },
+        {
+          "op": "expect",
+          "path": "$afterSponsor",
+          "equals": {
+            "$add": [
+              "${before}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "cosmic-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${loc}",
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "commitTargetedLocationOpposition",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.opposition",
+          "equals": 50
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.shadowWarThreshold",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterNeutral"
+        },
+        {
+          "op": "expect",
+          "path": "$afterNeutral",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > resolves the printed clauses of owner:1641",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 3
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "targetsFor",
+          "args": [
+            "seat-human",
+            "location"
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${loc}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventHostProtected",
+          "args": [
+            "seat-narn",
+            "${loc}",
+            "location"
+          ],
+          "as": "protected"
+        },
+        {
+          "op": "expect",
+          "path": "$protected",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-vorlon-provider",
+          "from": "owner:1641",
+          "set": {
+            "name": "vorlon provider",
+            "primaryType": "event",
+            "printedCost": 0,
+            "printedMarks": {
+              "vorlon": 1
+            },
+            "marksGranted": {
+              "shadow": 0,
+              "vorlon": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.no-such-behavior"
+            }
+          }
+        },
+        {
+          "op": "serial",
+          "as": "playId"
+        },
+        {
+          "op": "serial",
+          "as": "playSeq"
+        },
+        {
+          "op": "push",
+          "path": "state.eventPlays",
+          "value": {
+            "id": "elder-play-${playId}",
+            "definitionId": "fixture-vorlon-provider",
+            "playerSeat": "seat-human",
+            "sequence": "${playSeq}",
+            "turn": "${turn}",
+            "influencePaid": 0,
+            "marksRequired": 0,
+            "operationIds": [],
+            "reversed": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "observeMarkedCardPlays",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-shadow-provider",
+          "from": "owner:1641",
+          "set": {
+            "name": "shadow provider",
+            "primaryType": "event",
+            "printedCost": 0,
+            "printedMarks": {
+              "shadow": 1
+            },
+            "marksGranted": {
+              "shadow": 0,
+              "vorlon": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.no-such-behavior"
+            }
+          }
+        },
+        {
+          "op": "serial",
+          "as": "playId"
+        },
+        {
+          "op": "serial",
+          "as": "playSeq"
+        },
+        {
+          "op": "push",
+          "path": "state.eventPlays",
+          "value": {
+            "id": "elder-play-${playId}",
+            "definitionId": "fixture-shadow-provider",
+            "playerSeat": "seat-human",
+            "sequence": "${playSeq}",
+            "turn": "${turn}",
+            "influencePaid": 0,
+            "marksRequired": 0,
+            "operationIds": [],
+            "reversed": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "observeMarkedCardPlays",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > resolves the printed clauses of owner:1732",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1367",
+          "zone": "hand",
+          "as": "sleeping"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${sleeping}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sleeping}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "held"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "awakened"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${awakened}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "inst-93"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "inst-99"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "inst-105"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${awakened}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${sleeping}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${held}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.bannedIdentityKeys",
+          "contains": "owner:1367"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1367",
+          "zone": "hand",
+          "as": "again"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${again}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "applyReadyEffects",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowVorlonInfluenceLocked",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyReadyEffects",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1334",
+          "zone": "discard",
+          "as": "ship"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "marks"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${awakened}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ship}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "shadow"
+          ],
+          "as": "marksAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$marksAfter",
+          "equals": {
+            "$add": [
+              "${marks}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${awakened}.uncontrolledGlobal",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > resolves the printed clauses of owner:1367",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1367",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "doom"
+          ],
+          "as": "doom"
+        },
+        {
+          "op": "expect",
+          "path": "$doom",
+          "greaterThan": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "activate:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "path": "state.shadowInfluence",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture-shadow-provider",
+          "from": "owner:1641",
+          "set": {
+            "name": "shadow provider",
+            "primaryType": "event",
+            "printedCost": 0,
+            "printedMarks": {
+              "shadow": 1
+            },
+            "marksGranted": {
+              "shadow": 0,
+              "vorlon": 0
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.no-such-behavior"
+            }
+          }
+        },
+        {
+          "op": "serial",
+          "as": "playId"
+        },
+        {
+          "op": "serial",
+          "as": "playSeq"
+        },
+        {
+          "op": "push",
+          "path": "state.eventPlays",
+          "value": {
+            "id": "elder-play-${playId}",
+            "definitionId": "fixture-shadow-provider",
+            "playerSeat": "seat-human",
+            "sequence": "${playSeq}",
+            "turn": "${turn}",
+            "influencePaid": 0,
+            "marksRequired": 0,
+            "operationIds": [],
+            "reversed": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "observeMarkedCardPlays",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "cosmic-conflict-${cid}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": "${loc}",
+              "targetFactionSeat": "seat-human",
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "commitTargetedLocationOpposition",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments",
+          "none": {
+            "instanceId": "${loc}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > restores owner:1030 from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 2
+          }
+        },
+        {
+          "op": "save",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "viewHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "viewNarn"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "restore",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1030",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > restores owner:1360 from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "save",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1360",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "viewHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "viewNarn"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "restore",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1360",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > restores owner:1641 from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 3
+          }
+        },
+        {
+          "op": "save",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "viewHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "viewNarn"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "restore",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > restores owner:1732 from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "save",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "viewHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "viewNarn"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "restore",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1732",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > restores owner:1367 from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "save",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1367",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "viewHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "viewNarn"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.uncontrolledGlobal",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "restore",
+          "name": "initial"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1367",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${viewHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${viewNarn}"
+        },
+        {
+          "op": "call",
+          "function": "invariants.invariantProblems",
+          "args": [
+            {
+              "$ref": "state"
+            }
+          ],
+          "as": "problems"
+        },
+        {
+          "op": "expect",
+          "path": "$problems",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "cosmic locations > lets the player rotate Vorlon Space for the play that prompted it",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1030",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.observation-post"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1360",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sigma-957"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1641",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.vorlon-space"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1732",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.zhadum-awakened"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1367",
+          "merge": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.sleeping-zhadum"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 1
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "amb"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${amb}.marks",
+          "value": {
+            "vorlon": 3
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.vorlonInfluence",
+          "as": "before"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1641",
+          "zone": "hand",
+          "as": "loc"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${loc}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "loc:${loc}:vorlon"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "loc:${loc}:vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${loc}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

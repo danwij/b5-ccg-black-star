@@ -1,0 +1,4357 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-corps-combat.test.ts",
+  "tests": [
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:94 full legal command path and distinguishing result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:94"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg1"
+        },
+        {
+          "op": "serial",
+          "as": "cn2"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn2}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg1}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${host}:${enemy}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:736 full legal command path and distinguishing result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:736"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "instancePsiCorps",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "Neutral"
+        },
+        {
+          "op": "invoke",
+          "method": "instancePsiCorps",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:926 full legal command path and distinguishing result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:926"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cn3"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn3}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].psiCorps",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "oppose"
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].psiCorps",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments",
+          "some": {
+            "instanceId": "${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:1459 full legal command path and distinguishing result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg4"
+        },
+        {
+          "op": "serial",
+          "as": "cn5"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn5}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg4}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${subject}]",
+          "partial": {
+            "sourceAbility": "intrigue",
+            "asAbility": "psi"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:1483 full legal command path and distinguishing result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1483"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rt1"
+        },
+        {
+          "op": "expect",
+          "path": "$rt1",
+          "equals": 51
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mk1"
+        },
+        {
+          "op": "expect",
+          "path": "$mk1",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rt2"
+        },
+        {
+          "op": "expect",
+          "path": "$rt2",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mk2"
+        },
+        {
+          "op": "expect",
+          "path": "$mk2",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:736 attachment blank tears down only its ongoing grants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:736"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "Neutral"
+        },
+        {
+          "op": "invoke",
+          "method": "instancePsiCorps",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:736 attachment removed tears down only its ongoing grants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:736"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "Neutral"
+        },
+        {
+          "op": "invoke",
+          "method": "instancePsiCorps",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:736 attachment neutralized tears down only its ongoing grants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:736"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "Neutral"
+        },
+        {
+          "op": "invoke",
+          "method": "instancePsiCorps",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:1483 attachment blank tears down only its ongoing grants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1483"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rt"
+        },
+        {
+          "op": "expect",
+          "path": "$rt",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mk"
+        },
+        {
+          "op": "expect",
+          "path": "$mk",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:1483 attachment removed tears down only its ongoing grants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1483"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rt"
+        },
+        {
+          "op": "expect",
+          "path": "$rt",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mk"
+        },
+        {
+          "op": "expect",
+          "path": "$mk",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > owner:1483 attachment neutralized tears down only its ongoing grants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1483"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rt"
+        },
+        {
+          "op": "expect",
+          "path": "$rt",
+          "equals": 50
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mk"
+        },
+        {
+          "op": "expect",
+          "path": "$mk",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Join the Corps rejects Narn, mundane and fleet targets without changing their printing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "hostD"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "nx7"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nx7}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nx7}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${nx7}",
+          "zone": "support",
+          "as": "pe6"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${pe6}"
+            }
+          ],
+          "as": "al"
+        },
+        {
+          "op": "expect",
+          "path": "$al",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "nx9"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nx9}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nx9}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 0,
+              "intrigue": 0,
+              "psi": 0,
+              "leadership": 0
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${nx9}",
+          "zone": "support",
+          "as": "pe8"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${pe8}"
+            }
+          ],
+          "as": "al"
+        },
+        {
+          "op": "expect",
+          "path": "$al",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "nx11"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nx11}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nx11}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${nx11}",
+          "zone": "support",
+          "as": "pe10"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${pe10}"
+            }
+          ],
+          "as": "al"
+        },
+        {
+          "op": "expect",
+          "path": "$al",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${hostD}.printedRace",
+          "equals": "Neutral"
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Join the Corps uses positive current Psi on entry, but does not detach when damage later removes it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 7
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "al"
+        },
+        {
+          "op": "expect",
+          "path": "$al",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "Human"
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Join the Corps grants Human loyalty and Corps identity even while the host text is blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "instancePsiCorps",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "p"
+        },
+        {
+          "op": "expect",
+          "path": "$p",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Join the Corps participates in the shared Bloodhound prohibition oracle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "nx12"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nx12}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nx12}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${nx12}",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${attacker}.definitionId",
+          "as": "attackerD"
+        },
+        {
+          "op": "patchCard",
+          "id": "${attackerD}",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.bloodhound"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ],
+          "as": "cb"
+        },
+        {
+          "op": "expect",
+          "path": "$cb",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ],
+          "as": "cb2"
+        },
+        {
+          "op": "expect",
+          "path": "$cb2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Join the Corps grants Human loyalty and restores Neutral loyalty on departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.definitionId",
+          "as": "hostD"
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "Neutral"
+        },
+        {
+          "op": "expect",
+          "path": "catalog.${hostD}.printedRace",
+          "equals": "Neutral"
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Miss Constance distinguishes target faction from initiator and current Corps character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:926"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cn13"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn13}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].psiCorps",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "support"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "oppose"
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetFactionSeat",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "oppose"
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "oppose"
+          ],
+          "as": "c4"
+        },
+        {
+          "op": "expect",
+          "path": "$c4",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Miss Constance recognizes a Neutral character converted by Join the Corps",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "nx14"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nx14}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nx14}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${nx14}",
+          "zone": "support",
+          "as": "constance"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${constance}.definitionId",
+          "as": "constanceD"
+        },
+        {
+          "op": "patchCard",
+          "id": "${constanceD}",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.miss-constance"
+            }
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cn15"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn15}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "hg"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetCardId",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetCardGeneration",
+          "value": "${hg}"
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${constance}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "support"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${constance}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "support"
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "catalog.owner:926.printedRace",
+          "equals": "Human"
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > The Eye follows the host controller, not the enhancement owner, and neutralization is not blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1483"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "mk1"
+        },
+        {
+          "op": "expect",
+          "path": "$mk1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rt1"
+        },
+        {
+          "op": "expect",
+          "path": "$rt1",
+          "equals": 51
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rt2"
+        },
+        {
+          "op": "expect",
+          "path": "$rt2",
+          "equals": 50
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.effectiveInfluenceRating",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rt3"
+        },
+        {
+          "op": "expect",
+          "path": "$rt3",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > The Eye is Unique and cannot sponsor a second copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1483"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}",
+          "as": "subjCopy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.second-eye",
+          "value": "${subjCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.second-eye.id",
+          "value": "second-eye"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.second-eye.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.second-eye.attachedTo",
+          "value": null
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:second-eye",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > The Eye bonus is spendable and reconciles exactly once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1483"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 51
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > The Eye requires Centauri sponsor and host despite a foreign controlling faction / R2:p37:e5",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1483"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "nx16"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nx16}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nx16}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${nx16}",
+          "zone": "support",
+          "as": "human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${human}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${human}"
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementSponsorLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${sponsor}"
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$b",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${human}"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Assassination Device pre-combat damage reduces the subsequent exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:94"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg17"
+        },
+        {
+          "op": "serial",
+          "as": "cn18"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn18}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg17}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.normalDamage",
+          "value": 29
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${host}:${enemy}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Assassination Device works when defending and gives no attacker-only bonus to return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:94"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.entryGeneration",
+          "as": "eg19"
+        },
+        {
+          "op": "serial",
+          "as": "cn20"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn20}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "entryGeneration": "${eg19}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${host}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Assassination Device excludes another Weapon enhancement in either entry order",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:94"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "nx21"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${nx21}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${nx21}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${nx21}",
+          "zone": "support",
+          "as": "weapon"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${weapon}.definitionId",
+          "as": "weaponD"
+        },
+        {
+          "op": "patchCard",
+          "id": "${weaponD}",
+          "set": {
+            "primaryType": "enhancement",
+            "boldTraits": [
+              "Weapon."
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.attachedTo",
+          "value": "${host}"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "al"
+        },
+        {
+          "op": "expect",
+          "path": "$al",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Assassination Device blank removes prelude and attack bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:94"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg22"
+        },
+        {
+          "op": "serial",
+          "as": "cn23"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn23}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg22}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${host}:${enemy}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Assassination Device departure removes prelude and attack bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:94"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg24"
+        },
+        {
+          "op": "serial",
+          "as": "cn25"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn25}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg24}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${host}:${enemy}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Telepath Hunter cannot use conditional conversion against a mundane or for ordinary participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.definitionId",
+          "as": "enemyD"
+        },
+        {
+          "op": "patchCard",
+          "id": "${enemyD}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 10
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg26"
+        },
+        {
+          "op": "serial",
+          "as": "cn27"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn27}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg26}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:${cf}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "canParticipate",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.conflicts[0]"
+            },
+            "oppose"
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Telepath Hunter's conditional conversion disappears under source blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg28"
+        },
+        {
+          "op": "serial",
+          "as": "cn29"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn29}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg28}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:${cf}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Telepath Hunter offers native Psi versus Intrigue as Psi before rotating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg30"
+        },
+        {
+          "op": "serial",
+          "as": "cn31"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn31}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg30}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${subject}.continuous",
+          "value": {
+            "sourceId": "${subject}",
+            "ability": "psi",
+            "amount": 1,
+            "until": "permanent",
+            "createsPsi": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Defending conversion is a serializable opponent-owned choice with identical replay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "eg32"
+        },
+        {
+          "op": "serial",
+          "as": "cn33"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn33}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "entryGeneration": "${eg32}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "combatConversion",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            }
+          ],
+          "as": "cc"
+        },
+        {
+          "op": "expect",
+          "path": "$cc",
+          "equals": {
+            "source": "intrigue",
+            "as": "psi"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${enemy}:${subject}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "combat-return-ability"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "combat-return-ability"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "commandId": "return-choice"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "ms"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "mv"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "commandId": "return-choice"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${ms}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mv}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Telepath Hunter may decline the defensive conversion and return only Strife damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "eg34"
+        },
+        {
+          "op": "serial",
+          "as": "cn35"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn35}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "entryGeneration": "${eg34}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${enemy}:${subject}:${cf}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.abilityConversions",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > return choice rechecks blank before costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "eg36"
+        },
+        {
+          "op": "serial",
+          "as": "cn37"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn37}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "entryGeneration": "${eg36}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${enemy}:${subject}:${cf}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > return choice rechecks reentry before costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "eg38"
+        },
+        {
+          "op": "serial",
+          "as": "cn39"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn39}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "entryGeneration": "${eg38}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${enemy}:${subject}:${cf}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen40"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen40}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > return choice rechecks departure before costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "eg41"
+        },
+        {
+          "op": "serial",
+          "as": "cn42"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn42}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "entryGeneration": "${eg41}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${enemy}:${subject}:${cf}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Used As persists through the turn after the conversion is chosen and expires next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg43"
+        },
+        {
+          "op": "serial",
+          "as": "cn44"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn44}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg43}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:${cf}"
+        },
+        {
+          "op": "invoke",
+          "method": "conversionSources",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "psi"
+          ],
+          "as": "cs1"
+        },
+        {
+          "op": "expect",
+          "path": "$cs1",
+          "contains": "intrigue"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${t}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "conversionSources",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "psi"
+          ],
+          "as": "cs2"
+        },
+        {
+          "op": "expect",
+          "path": "$cs2",
+          "notContains": "intrigue"
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > A damaged teep still qualifies by fully-healed Psi",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg45"
+        },
+        {
+          "op": "serial",
+          "as": "cn46"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn46}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg45}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.normalDamage",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "combatConversion",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            }
+          ],
+          "as": "cc"
+        },
+        {
+          "op": "expect",
+          "path": "$cc",
+          "equals": {
+            "source": "intrigue",
+            "as": "psi"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 15
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Hunter with granted Psi can legally oppose then choose Intrigue for return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${subject}.continuous",
+          "value": {
+            "sourceId": "${subject}",
+            "ability": "psi",
+            "amount": 1,
+            "until": "permanent",
+            "createsPsi": true
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cn47"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn47}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${subject}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[0]",
+          "partial": {
+            "sourceAbility": "psi",
+            "asAbility": "psi"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${enemy}:${subject}:${cf}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "psi",
+            "intrigue"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.normalDamage",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > Canceling and restoring the accepted attack scopes its Used As permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg48"
+        },
+        {
+          "op": "serial",
+          "as": "cn49"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn49}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg48}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:${cf}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "conversionSources",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "psi"
+          ],
+          "as": "cs1"
+        },
+        {
+          "op": "expect",
+          "path": "$cs1",
+          "notContains": "intrigue"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "conversionSources",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "psi"
+          ],
+          "as": "cs2"
+        },
+        {
+          "op": "expect",
+          "path": "$cs2",
+          "contains": "intrigue"
+        }
+      ]
+    },
+    {
+      "name": "Corps and combat permissions / R1 Used As, Teep; R2:p58:e6,p74:e7 > A canceled conversion does not restore across character reentry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "corps-combat-fixtures#corpsSetup",
+          "args": [
+            "owner:1459"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "eg50"
+        },
+        {
+          "op": "serial",
+          "as": "cn51"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cn51}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "entryGeneration": "${eg50}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cf"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${enemy}:${cf}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen52"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen52}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "conversionSources",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "psi"
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "notContains": "intrigue"
+        }
+      ]
+    }
+  ]
+}
