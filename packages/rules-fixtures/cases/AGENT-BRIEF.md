@@ -8,6 +8,10 @@ Read fully:
 1. `packages/rules-fixtures/cases/VOCABULARY.md`: the only ops, paths, arguments and expectation kinds that exist, the common patterns and the translation procedure.
 2. Two worked examples next to their originals: `cases/phase4-tension-conflicts.json` (fixture base, `action`) and `cases/phase4-influence-settlements-five.json` (multi-engine tests, replay with `commandId`, `notEquals`, notes for fixture-object checks).
 
+## Files that already have a case file
+
+If `packages/rules-fixtures/cases/<name>.json` already exists, an earlier agent left some tests out (see `npm run cases:verify -- <test file>`: the `[coverage]` rows name them, and requests.md says why). The vocabulary has grown since; read the "Decided" sections of requests.md and VOCABULARY.md again. Add the missing tests and keep the passing ones as they are. If a passing test uses a workaround that a new form now expresses exactly (for example `none` standing in for `JSON.stringify(...).not.toContain`, now `$json` + `notContains`), replace the workaround.
+
 ## For each of your files, in order
 
 1. Read the test file and every fixture helper it calls (follow the imports).

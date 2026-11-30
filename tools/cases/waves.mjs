@@ -48,7 +48,8 @@ if (process.argv[2] === "--plan") {
     const name = String(entry.file).split(/[\\/]/).pop().replace(/\.test\.ts$/, "");
     tests.set(name, (tests.get(name) ?? 0) + 1);
   }
-  const queue = rows.filter(row => row.status === "todo" && !row.review).sort((a, b) => a.family.localeCompare(b.family) || a.file.localeCompare(b.file));
+  // Partial files first (their missing tests usually waited on a vocabulary change), then new files.
+  const queue = rows.filter(row => (row.status === "todo" || row.status === "partial") && !row.review).sort((a, b) => Number(b.status === "partial") - Number(a.status === "partial") || 0).sort((a, b) => a.family.localeCompare(b.family) || a.file.localeCompare(b.file));
   const batches = [];
   let current = [], load = 0;
   for (const row of queue) {
