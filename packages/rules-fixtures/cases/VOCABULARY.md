@@ -126,7 +126,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | Kind | Passes when | Typical original |
 |---|---|---|
 | `equals` | deep-equal (undefined fields ignored) | `toBe`, `toEqual`, `toStrictEqual` |
-| `notEquals` | defined and not deep-equal | `not.toEqual`, `not.toBe` |
+| `notEquals` | not deep-equal (a missing value counts as not equal, as in vitest) | `not.toEqual`, `not.toBe` |
 | `partial` | every given key matches, recursively | `toMatchObject` |
 | `contains` | a string contains it, or an array has an equal element | `toContain`, `toContainEqual` |
 | `notContains` | a string does not contain it, or no array element equals it | `not.toContain`, `.includes(x)).toBe(false)` |

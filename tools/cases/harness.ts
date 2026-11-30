@@ -217,8 +217,10 @@ class Run {
     if (!parent || typeof parent !== "object") throw new Error(`no object at ${all.join(".")}`);
     if (last.startsWith("[")) {
       const inner = last.slice(1, -1);
-      if (!Array.isArray(parent) || !/^-?\d+$/.test(inner)) throw new Error(`cannot assign ${last}`);
-      const index = Number(inner);
+      if (!Array.isArray(parent)) throw new Error(`cannot assign ${last}`);
+      // `[k=v]`: the first matching element's index.
+      const index = /^-?\d+$/.test(inner) ? Number(inner) : parent.findIndex(filterMatcher(inner));
+      if (index === -1) throw new Error(`no element matches ${last}`);
       return { parent, key: index < 0 ? parent.length + index : index };
     }
     return { parent, key: last };
@@ -304,7 +306,8 @@ function check(run: Run, step: Step): string | undefined {
   const got = `got ${show(actual)}`;
   switch (kind) {
     case "equals": return deepEqual(actual, expected) ? undefined : `expected ${show(expected)}, ${got}`;
-    case "notEquals": return actual !== undefined && !deepEqual(actual, expected) ? undefined : `expected a value other than ${show(expected)}, ${got}`;
+    // As vitest's `not.toEqual`: a missing value is also "not equal".
+    case "notEquals": return !deepEqual(actual, expected) ? undefined : `expected a value other than ${show(expected)}, ${got}`;
     case "partial": return partial(actual, expected) ? undefined : `expected to match ${show(expected)}, ${got}`;
     case "contains":
       if (typeof actual === "string") return actual.includes(String(expected)) ? undefined : `expected to contain ${show(expected)}, ${got}`;

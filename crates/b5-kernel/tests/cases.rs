@@ -802,7 +802,8 @@ impl Run<'_> {
         let number = |value: &Value| value.as_f64();
         let ok = match *kind {
             "equals" => !absent && same(&actual, &expected),
-            "notEquals" => !absent && !same(&actual, &expected),
+            // As vitest's `not.toEqual`: a missing value is also "not equal".
+            "notEquals" => absent || !same(&actual, &expected),
             "partial" => !absent && partial(&actual, &expected),
             "contains" => match &actual {
                 Value::String(text) => text.contains(&as_text(&expected)),
