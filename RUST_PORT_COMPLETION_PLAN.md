@@ -908,6 +908,7 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Changes.** Probe profile at `opt-level = 2` (Rust probe time 189 s to 121 s on the file; incremental rebuild 308 s, no slower). Read-scope stat caches in the Rust `Reader` (`projectionBlanking`): about 9% of Rust probe time at `opt-level = 2`. `probe` and `structural-apply` parse straight into the typed state and answer straight as text; mutator states go out as raw JSON (`raw_value`). The harness parses each answer-probe copy once and stringifies states without a deep copy (TypeScript probe time 114 s to 101 s, pinned). The Rust serialization change was not measured alone. Every command verdict and probe total on the file equals the baseline at every step.
 - **Pinned 54-file sample** (`wide-pinned1`, performance-core threads 0 to 15): **626 s wall, 6,717 s across workers**, against 1,624 s and 22,865 s for `merge31-32-20261129/wide1`. 2,118 of 2,118 tests passed; setup 9,351 of 9,351, match starts 1,831 of 1,833, gameplay 6,967 of 7,376, 0 divergences, every probe total identical. Two `turn-planning-agent` tests applied one more command each: their planner runs to a wall-clock budget.
 - **Merges** now use one fixed worktree (`.claude/worktrees/merge-31-32`, branch `rust-merge`) so the probe build stays incremental; a fresh worktree costs a 12-minute cold build.
+- **Correction (2026-11-30, `e76bdf4b`).** Timing the stages pinned showed the `Reader` stat caches gave no measurable gain, so they were removed; the Rust gains came from the typed text protocol and raw mutator states, and from the card-behavior memo across one action-list read (`BehaviorScope`, as TypeScript's `scopedCardBehavior`), which cut Rust probe time by about a quarter. `opt-level = 2` stays for the probe profile.
 
 **Phase 2 gameplay spine, milestone 33 (reward ops, `combatAftermathSeats`, card targets), done (2026-11-30):** built on `e76bdf4b`, in parallel with milestone 34 (activation ability fields and per-source actions). Code commit `3094ee52`.
 
@@ -947,6 +948,11 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   1. The activation effect ops, in the options legality and in the activate command.
   2. `foreignCharacterActions` and `substitutedInfluenceFloor`.
   3. Choosing the per-source options and `lowerTensionSupportOptions`.
+
+**Merge of milestones 33 and 34 (2026-11-30):** merged in the fixed merge worktree onto `e76bdf4b`; the only conflict was this file (both entries kept). `cargo check --features node`, clippy (plain and `--all-targets`, `-D warnings`) and `cargo test` (154) pass.
+
+- **Result** (`.b5-experiments/spine-20261125/merge33-34-20261130/wide1`, the same 54 files and default flows, pinned to the performance cores, every tenth state probed, 666 s wall after an 891 s incremental probe build): 2,118 of 2,118 tests passed; setup 9,351 of 9,351; match starts 1,831 of 1,833; gameplay **7,015 of 7,376** (was 6,967; 33 alone 6,994, 34 alone 6,988, so the gains add up); 0 command divergences, projections included; no probe diverged and no Rust error.
+  - `action:play` 284 of 376, `action:attack` 880 of 951, `aftermath` 223 of 248, `action:activate` 275 of 326.
 
 
 Step 1 implemented this design:
