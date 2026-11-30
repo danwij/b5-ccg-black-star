@@ -54,7 +54,7 @@ for (const input of inputs) {
   const caseFile = join(root, "packages/rules-fixtures/cases", `${name}.json`);
   if (!existsSync(caseFile)) { console.log(`${name}: no case file at ${caseFile}`); failed = true; continue; }
   // The case file may name new fixture bases; write them before the gates read them.
-  const bases = vitest(["tools/cases/make-bases.test.ts"], { CASES_MAKE_BASES: "1" });
+  const bases = vitest(["tools/cases/make-bases.test.ts"], { CASES_BASES_FOR: caseFile });
   if (bases.status !== 0) { console.log(`${name}: writing bases failed
 ${bases.stdout.slice(-3000)}${bases.stderr.slice(-2000)}`); failed = true; continue; }
   const report = join(work, `${name}.report.json`);

@@ -4,8 +4,8 @@
 // catalog entries that differ from catalogMap(), the number of commands the builder applied (gate 2
 // skips them in the original capture) and its bindings. Also writes, for the Rust harness, the
 // reference catalog, the starter decks and an index from each base step to its file (cases/generated).
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { it } from "vitest";
 import { catalogMap, starterDeck } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
@@ -51,19 +51,26 @@ async function builderFor(ref: BaseRef): Promise<() => Built> {
   };
 }
 
-it.runIf(process.env.CASES_MAKE_BASES === "1")("writes the base boards", async () => {
+// CASES_MAKE_BASES=1 rewrites everything (named bases, every fixture base, the generated files).
+// CASES_BASES_FOR=<case file> only writes that file's fixture bases that do not exist yet, so many
+// verify runs can share the folder: base files are deterministic, and existing ones are not touched.
+const only = process.env.CASES_BASES_FOR;
+it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards", async () => {
   const reference = catalogMap();
   const generated = join(CASES_DIR, "generated");
-  mkdirSync(generated, { recursive: true });
-  writeFileSync(join(generated, "catalog.json"), JSON.stringify(Object.fromEntries(reference)));
-  const decks: Record<string, unknown> = {};
-  for (const race of RACES) { try { decks[race] = starterDeck(race); } catch { /* no starter deck */ } }
-  writeFileSync(join(generated, "decks.json"), JSON.stringify(decks));
+  if (!only) {
+    mkdirSync(generated, { recursive: true });
+    writeFileSync(join(generated, "catalog.json"), JSON.stringify(Object.fromEntries(reference)));
+    const decks: Record<string, unknown> = {};
+    for (const race of RACES) { try { decks[race] = starterDeck(race); } catch { /* no starter deck */ } }
+    writeFileSync(join(generated, "decks.json"), JSON.stringify(decks));
+  }
 
   // Every base the case files use, plus every named base; the index maps "file|test|step" to a file.
-  const refs = new Map<string, BaseRef>(Object.keys(BASES).map(name => [basePath({ base: name }), { base: name }]));
+  const refs = new Map<string, BaseRef>(only ? [] : Object.keys(BASES).map(name => [basePath({ base: name }), { base: name }]));
   const index: Record<string, string> = {};
-  for (const file of readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort()) {
+  const files = only ? [basename(only)] : readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort();
+  for (const file of files) {
     for (const test of readCase(join(CASES_DIR, file)).tests) for (const [step, entry] of test.steps.entries()) {
       if (entry.op !== "base") continue;
       const ref = baseRef(entry);
@@ -71,9 +78,10 @@ it.runIf(process.env.CASES_MAKE_BASES === "1")("writes the base boards", async (
       index[`${file}|${test.name}|${step}`] = basePath(ref);
     }
   }
-  writeFileSync(join(generated, "base-index.json"), JSON.stringify(index, null, 1));
+  if (!only) writeFileSync(join(generated, "base-index.json"), JSON.stringify(index, null, 1));
 
   for (const [path, ref] of refs) {
+    if (only && existsSync(join(CASES_DIR, "bases", path))) continue;
     const build = await builderFor(ref);
     startCapture();
     const built = build();
@@ -87,6 +95,9 @@ it.runIf(process.env.CASES_MAKE_BASES === "1")("writes the base boards", async (
     const state = JSON.parse(renameIds(JSON.stringify(built.engine.snapshot()), names));
     const file = join(CASES_DIR, "bases", path);
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, `${JSON.stringify({ ref, skipCommands: capture.commands.length, bindings: bindingsOf(built.bind), catalogPatches, state })}\n`);
+    // Write to a temporary name and rename, so a concurrent reader never sees half a file.
+    const temporary = `${file}.${process.pid}.tmp`;
+    writeFileSync(temporary, `${JSON.stringify({ ref, skipCommands: capture.commands.length, bindings: bindingsOf(built.bind), catalogPatches, state })}\n`);
+    renameSync(temporary, file);
   }
 }, 600_000);
