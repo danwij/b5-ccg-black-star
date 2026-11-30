@@ -308,6 +308,22 @@ impl Run<'_> {
                 current = Some(Value::Array(items.iter().filter(|item| filter_matches(item, conditions)).cloned().collect()));
                 continue;
             }
+            if segment == "$size" {
+                current = current.and_then(|value| match value {
+                    Value::Array(items) => Some(json!(items.len())),
+                    Value::Object(fields) => Some(json!(fields.len())),
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => None,
+                });
+                continue;
+            }
+            if let Some(from) = segment.strip_prefix("$from:") {
+                let start = from.parse::<usize>().ok();
+                current = match (current, start) {
+                    (Some(Value::Array(items)), Some(start)) => Some(Value::Array(items.into_iter().skip(start).collect())),
+                    (Some(_) | None, _) => None,
+                };
+                continue;
+            }
             if segment == "$json" {
                 current = current.map(|value| Value::String(value.to_string()));
                 continue;
@@ -505,8 +521,12 @@ impl Run<'_> {
             }
             "use" => self.current = text("engine")?,
             "restart" => {
+                let state = match step.get("state") {
+                    Some(value) => Some(self.substitute(value)?),
+                    None => None,
+                };
                 let slot = self.slot()?;
-                let copy = Slot { state: slot.state.clone(), catalog: slot.catalog.clone(), content: slot.content.clone(), offers: NativeOffers::default() };
+                let copy = Slot { state: state.unwrap_or_else(|| slot.state.clone()), catalog: slot.catalog.clone(), content: slot.content.clone(), offers: NativeOffers::default() };
                 let as_name = step.get("as").and_then(Value::as_str).unwrap_or("main").to_owned();
                 self.slots.insert(as_name.clone(), copy);
                 self.current = as_name;

@@ -99,6 +99,9 @@ const filterMatcher = (conditions: string) => {
 const descend = (value: unknown, segment: string): unknown => {
   value = plain(value);
   if (value === null || value === undefined) return undefined;
+  // `$size`: an array's length or an object's key count. `$from:<n>`: an array from index n (`slice(n)`).
+  if (segment === "$size") return Array.isArray(value) ? value.length : typeof value === "object" ? Object.keys(value as object).length : undefined;
+  if (segment.startsWith("$from:")) return Array.isArray(value) ? value.slice(Number(segment.slice(6))) : undefined;
   // `$json`: the value's JSON text (`JSON.stringify(x)`), for `contains` / `notContains`.
   if (segment === "$json") return JSON.stringify(value);
   // `$sum:<field>`: the sum of that numeric field over an array (missing fields count 0).
@@ -345,7 +348,8 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
         case "base": { const ref = baseRef(step); setEngine(newEngineFromBase(run, ref), typeof step.as === "string" ? step.as : "main", readBase(ref).skipCommands); break; }
         case "use": { const engine = run.engines.get(str(step.engine, "engine")); if (!engine) fail(`no engine ${String(step.engine)}`); run.engine = engine!; break; }
         case "restart": {
-          const snapshot = JSON.parse(JSON.stringify(run.engine.snapshot())) as kernel.MatchState;
+          // `state`: start from a bound state instead (`new Engine(…, JSON.parse(saved))`).
+          const snapshot = JSON.parse(JSON.stringify(step.state === undefined ? run.engine.snapshot() : at("state"))) as kernel.MatchState;
           const deps = (run.engine as unknown as { deps: ConstructorParameters<typeof Engine>[4] }).deps;
           setEngine(new Engine(snapshot.matchId, snapshot.manifest, [], 1, deps, snapshot), typeof step.as === "string" ? step.as : "main", 0, run.engine);
           break;

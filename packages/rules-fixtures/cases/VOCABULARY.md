@@ -38,6 +38,8 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
 | `x[*a=1]` | every matching element (an array): `{"path": "state.operations[*kind=gain]", "length": 2}` is a filtered count |
 | `catalog[behaviorRefsByRuleset.published-original-v1=event.feint]` | a card definition found by its fields |
+| `x.$size` | an array's length or an object's key count (`Object.keys(state.instances).length`) |
+| `x.$from:3` | an array from index 3 (`events.slice(start)`; `$from:${start}` with a bound index) |
 | `x.$json` | the value's JSON text, for `contains` / `notContains` (`expect(JSON.stringify(x)).not.toContain("…")`) |
 | `x.length` | an array's or string's length, for `greaterThan` / `lessThan` (`toBeGreaterThan(0)` on a length) |
 | `x.$sum:amount` | the sum of a numeric field over an array (`adjustments.reduce((n, a) => n + a.amount, 0)`) |
@@ -52,7 +54,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 |---|---|---|
 | `base` | `fixture` + `args?`, or `base`; `as?` | Starts an engine from a base board and makes it current. Binds the base's names. `as` names the engine (default `main`). |
 | `use` | `engine` | Makes a named engine current. |
-| `restart` | `as?` | A new engine from a JSON copy of the current one's snapshot, sharing its catalog (as `restart()` / `serviceRestart()` in the fixtures). It becomes current. |
+| `restart` | `as?`, `state?` | A new engine from a JSON copy of the current one's snapshot (or of a bound `state`), sharing its catalog (as `restart()` / `serviceRestart()` in the fixtures). It becomes current. |
 | `save` / `restore` | `name` | `engine.snapshot()` / `engine.restore()`. |
 
 **Fixture bases (the usual case).** `{"op": "base", "fixture": "<module>#<function>", "args": [...]}` runs that function from `packages/rules-fixtures/src/<module>.ts` once, with those arguments, and stores the result as a snapshot under `cases/bases/fixture/` (`npm run cases:verify` does this for you). The function must return an Engine, or a bag with an `engine` or `e` field, as the setup helpers do. Arguments are JSON, plus `{"$card": "<card id>"}` for a catalog definition (`serviceSetup(id, peer)` with a peer card) and `{"$deck": "<race>"}` for a starter deck. Use the setup function the original test calls, with the same arguments: `serviceSetup("owner:275")` is `{"op": "base", "fixture": "ongoing-twenty-fixtures#serviceSetup", "args": ["owner:275"]}`. The base's bindings are the bag's fields (strings as is; instances by `id`; factions by `seatId`). A setup the test calls with changing state in between is not a base: call the setup, then translate what the test does afterwards.
@@ -158,6 +160,7 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 - **Computed values.** `$add` / `$mul` cover arithmetic on earlier reads (bind the read with `bind`, then refer to it); `$sum` sums an array field. Where the original computed a value some other way (`starterDeck`, `indexOf`), write the literal.
 - **Reading a method's result.** `invoke` or `call` with `as`, then a path into it: `$beh.aftermath` for `engine.behavior(card).aftermath`.
 - **`undefined`.** JSON has none: an argument the original leaves `undefined` is `null`; "is undefined" is `{"absent": true}`.
+- **Deck injections.** `inject` with `zone: "deck"` does not add the card to `state.deckOrder`; some fixtures' wrappers do. Follow it with `push` to `state.deckOrder.<seat>` when the original's helper does.
 - **Pushing a bound list.** `push` with `"${list}"` appends the list as one element; to append its elements, `set` the array or push each.
 - **Card IDs with dots.** `catalog.fixture.growth.learner` splits at the dots; use `catalog[id=fixture.growth.learner]`.
 - **Comparing states without some fields** (the fixtures' `stable()`): `bind` the state, `delete` the fields on the bound copy (`$copy.receipts`), compare the copies. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
