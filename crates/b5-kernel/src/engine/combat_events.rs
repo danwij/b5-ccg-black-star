@@ -126,17 +126,19 @@ impl Engine {
         );
         let before = self.tension_toward_seat(actor, seat)?;
         let causer = self.instance(source_id)?.controller_seat.clone();
-        let after = self.set_tension(&key, before + by, &causer)?;
+        let after = self.set_tension(&key, before + by, Some(&causer))?;
         self.record_tension_change(&key, after as f64 - before)
     }
 
     // ts: Engine.setTension
-    /// `causer` is the seat given, or the controller of the effect's source.
+    /// `causer` is the seat given, or the controller of the effect's source. Without one,
+    /// TypeScript falls back to the damage source's controller, which is not tracked here, so
+    /// a raise with a tension-discard source in play is refused.
     pub(crate) fn set_tension(
         &mut self,
         key: &str,
         proposed: f64,
-        causer: &str,
+        causer: Option<&str>,
     ) -> EngineResult<i64> {
         let proposed = if self
             .state
@@ -158,13 +160,19 @@ impl Engine {
                 }
             }
         }
-        let causer = faction(&self.state, causer)?;
-        let causer_race = self.political_race(causer);
-        let distinct = match self.state.factions.iter().find(|f| f.faction_id == to) {
-            Some(destination) => self.political_race(destination) != causer_race,
-            None => to != causer_race,
+        let raises_by_causer = match causer {
+            Some(causer) => {
+                let causer = faction(&self.state, causer)?;
+                let causer_race = self.political_race(causer);
+                let distinct = match self.state.factions.iter().find(|f| f.faction_id == to) {
+                    Some(destination) => self.political_race(destination) != causer_race,
+                    None => to != causer_race,
+                };
+                distinct && (from == causer_race || from == causer.faction_id)
+            }
+            None => true,
         };
-        if proposed > before && distinct && (from == causer_race || from == causer.faction_id) {
+        if proposed > before && raises_by_causer {
             for source in self.state.instances.values() {
                 if self.in_play(source)
                     && self.behavior(source)?.is_some_and(|b| {
@@ -247,7 +255,7 @@ impl Engine {
     }
 
     // ts: Engine.recordTensionChange
-    fn record_tension_change(&mut self, key: &str, amount: f64) -> EngineResult<()> {
+    pub(super) fn record_tension_change(&mut self, key: &str, amount: f64) -> EngineResult<()> {
         if amount == 0.0 {
             return Ok(());
         }
@@ -401,7 +409,7 @@ impl Engine {
             let z = self.political_race(faction(&self.state, &target)?);
             for key in [tension_key(&a, &z), tension_key(&z, &a)] {
                 let before = self.state.tensions.get(&key).copied().unwrap_or(2);
-                self.set_tension(&key, 5.0, actor)?;
+                self.set_tension(&key, 5.0, Some(actor))?;
                 let after = self.state.tensions.get(&key).copied().unwrap_or(2);
                 self.record_tension_change(&key, (after - before) as f64)?;
             }

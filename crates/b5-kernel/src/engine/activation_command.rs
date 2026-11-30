@@ -857,7 +857,8 @@ impl Engine {
         strength: Option<&StrengthChoice>,
     ) -> EngineResult<()> {
         if let Some(race) = activated.raise_tension_race.as_deref() {
-            self.raise_race_tension(actor, race)?;
+            let causer = self.instance(instance_id)?.controller_seat.clone();
+            self.raise_race_tension(actor, race, &causer)?;
         }
         if activated.self_damage_restore_floor.is_some() {
             let amount = variable_amount

@@ -8,8 +8,7 @@ use super::{
     sponsor_costs::tension_key,
 };
 use crate::model::{
-    CardInstance, CardType, ConflictStateStatus, DirectedChangeRecord, DirectedChangeRecordKind,
-    TurnRuleKind, js,
+    CardInstance, CardType, ConflictStateStatus, DirectedChangeRecordKind,
 };
 use serde_json::{Value, json};
 
@@ -117,138 +116,12 @@ impl Engine {
         destinations
     }
 
-    // ts: Engine.setTension with Engine.previewTension
-    /// A war by overflow, a tension-discard source, an air-tension partner, a diplomatic state
-    /// and a defense treaty are refused.
-    pub(super) fn set_tension(&mut self, key: &str, proposed: f64) -> EngineResult<()> {
-        let proposed = if self
-            .state
-            .babylon_destroyed_count
-            .is_some_and(|count| js::truthy_number(count.0))
-        {
-            js::max(2.0, proposed)
-        } else {
-            proposed
-        };
-        let before = self.state.tensions.get(key).copied().unwrap_or(2) as f64;
-        if proposed > 5.0 {
-            return unsupported("setTension: above five");
-        }
-        for card in self.state.instances.values() {
-            if !self.in_play(card) {
-                continue;
-            }
-            let behavior = self.behavior(card)?;
-            let Some(enhancement) = behavior.as_ref().and_then(|b| b.enhancement.as_ref()) else {
-                continue;
-            };
-            if proposed > before
-                && enhancement.tension_discard.is_some()
-                && !self.host_text_blanked(card)?
-            {
-                return unsupported("setTension: a tension discard");
-            }
-            if enhancement.something_in_air == Some(true) && card.designated_player.is_some() {
-                return unsupported("setTension: reconcileAirTensions");
-            }
-        }
-        if self
-            .state
-            .relations
-            .iter()
-            .any(|relation| matches!(relation.kind.as_str(), "non-aggression" | "officer-exchange"))
-        {
-            return unsupported("setTension: expireDiplomaticStates");
-        }
-        if self
-            .state
-            .instances
-            .values()
-            .any(|card| card.defense_treaty.is_some())
-        {
-            return unsupported("setTension: reconcileDefenseTreaties");
-        }
-        let after = self.preview_tension(key, before, proposed)?;
-        let after = super::helpers::safe_integer(after, "a tension")?;
-        self.state.tensions.insert(key.to_owned(), after)?;
-        Ok(())
-    }
-
-    fn preview_tension(&self, key: &str, before: f64, proposed: f64) -> EngineResult<f64> {
-        let (origin, target) = key.split_once("->").unwrap_or((key, ""));
-        let race_of = |id: &str| {
-            self.state
-                .factions
-                .iter()
-                .find(|seat| seat.faction_id == id)
-                .map_or_else(|| id.to_owned(), |seat| seat.race.clone())
-        };
-        let (from_race, race) = (race_of(origin), race_of(target));
-        let averted = proposed > before
-            && self
-                .active_turn_rules(TurnRuleKind::AvertTension)
-                .iter()
-                .any(|effect| {
-                    effect.race.as_deref() == Some(race.as_str())
-                        && effect
-                            .from_race
-                            .as_deref()
-                            .is_none_or(|from| from.is_empty() || from == from_race)
-                });
-        // ts: clampTension
-        let after = if averted {
-            before
-        } else {
-            js::max(1.0, js::min(5.0, proposed))
-        };
-        if after <= before {
-            return Ok(after);
-        }
-        let mut capped = after;
-        for card in self.state.instances.values() {
-            if !self.in_play(card) || self.host_text_blanked(card)? {
-                continue;
-            }
-            let behavior = self.behavior(card)?;
-            if let Some(cap) = behavior
-                .as_ref()
-                .and_then(|b| b.enhancement.as_ref()?.tension_cap.as_ref())
-                && cap.from == from_race
-                && cap.toward == race
-            {
-                capped = js::min(capped, cap.max.0);
-            }
-        }
-        Ok(js::max(before, capped))
-    }
-
-    // ts: Engine.recordTensionChange
-    fn record_tension_change(&mut self, key: &str, amount: i64) -> EngineResult<()> {
-        if amount == 0 {
-            return Ok(());
-        }
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
-        let current = self.state.tensions.get(key).copied().unwrap_or(2);
-        let record: DirectedChangeRecord = literal(json!({
-            "id": format!("chg-{serial}"),
-            "kind": "tension",
-            "turn": self.state.turn,
-            "before": current - amount,
-            "tensionKey": key,
-            "amount": amount,
-            "sequence": self.state.sequence,
-            "reversed": false,
-        }))?;
-        self.state.change_log.push(record);
-        Ok(())
-    }
-
     // ts: the raiseTensionRace branch of Engine.finishActivate
     pub(super) fn raise_race_tension(
         &mut self,
         actor: &str,
         race: &str,
+        causer: &str,
     ) -> EngineResult<()> {
         let from = self.political_race(faction(&self.state, actor)?);
         let to = self
@@ -258,9 +131,9 @@ impl Engine {
             .ok_or(EngineError::Invariant("a tension destination"))?;
         let key = tension_key(&from, &to);
         let before = self.state.tensions.get(&key).copied().unwrap_or(2);
-        self.set_tension(&key, before as f64 + 1.0)?;
+        self.set_tension(&key, before as f64 + 1.0, Some(causer))?;
         let after = self.state.tensions.get(&key).copied().unwrap_or(2);
-        self.record_tension_change(&key, after - before)
+        self.record_tension_change(&key, (after - before) as f64)
     }
 
     /// The newest change of this kind since the actor's last substantive action.
@@ -315,7 +188,7 @@ impl Engine {
             change.amount,
         );
         let before = self.state.tensions.get(&key).copied().unwrap_or(2);
-        self.set_tension(&key, (before - amount) as f64)?;
+        self.set_tension(&key, (before - amount) as f64, None)?;
         self.mark_change_reversed(index)?;
         let summary = format!("{} reverses a tension change.", self.name(actor));
         self.log("public", &summary, None)
