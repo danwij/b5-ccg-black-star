@@ -3329,6 +3329,454 @@
           "notEquals": "${before}"
         }
       ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:286 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].race",
+          "equals": "Human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "any"
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1252 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1252"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].race",
+          "equals": "Human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "any"
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1324 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1324"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:247",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "aftermath-copies",
+              "names": [
+                "Combat Experience"
+              ]
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1348 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1348"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].race",
+          "equals": "Human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "group"
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > owner:1355 whole printing native paid entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:1355"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].race",
+          "equals": "Human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "equals": "${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "deck",
+          "as": "target"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterSearchMatches",
+          "args": [
+            {
+              "actor": "seat-human",
+              "sourceId": "${subject}",
+              "filter": "non-ambassador"
+            }
+          ],
+          "as": "res"
+        },
+        {
+          "op": "expect",
+          "path": "$res[id=${target}]",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Drakh search five / R1 sponsorship, searches and abilities / R2 p109 e9,p110 e1-e2 > Declining does not shuffle; accepting a failed search does",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ],
+          "as": "accept"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*printedRace=Drakh].$map:id",
+          "as": "drakhIds"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=deck&definitionId in ${drakhIds}].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "search"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "notEquals": "${before}"
+        },
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ],
+          "as": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*printedRace=Drakh].$map:id",
+          "as": "drakhIds"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=deck&definitionId in ${drakhIds}].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subject}"
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "before"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "equals": "${before}"
+        }
+      ]
     }
   ]
 }

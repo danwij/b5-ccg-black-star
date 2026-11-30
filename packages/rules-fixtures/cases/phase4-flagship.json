@@ -1,0 +1,6128 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-flagship.test.ts",
+  "tests": [
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > real sponsorship grants a second legal leading action and sums both Military contributions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab1"
+        },
+        {
+          "op": "expect",
+          "path": "$ab1",
+          "equals": 17
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > does not admit a third leader or rotate a rejected character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "notContains": "lead:${third}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${third}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${third}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > blanked permission prevents another leading action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab2"
+        },
+        {
+          "op": "expect",
+          "path": "$ab2",
+          "equals": 13
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > removed permission prevents another leading action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab3"
+        },
+        {
+          "op": "expect",
+          "path": "$ab3",
+          "equals": 13
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > removing Agamemnon preserves both completed leading actions and their sustain permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab4"
+        },
+        {
+          "op": "expect",
+          "path": "$ab4",
+          "equals": 17
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainLeadership",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "${fleet}"
+          ],
+          "as": "can1"
+        },
+        {
+          "op": "expect",
+          "path": "$can1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainLeadership",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            "${fleet}"
+          ],
+          "as": "can2"
+        },
+        {
+          "op": "expect",
+          "path": "$can2",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${third}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > blanking does not retroactively detach already established leaders",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileFleetLeaderEligibility",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab5"
+        },
+        {
+          "op": "expect",
+          "path": "$ab5",
+          "equals": 17
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > both leaders remain through actual Ready sustain processing after source removal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "readyIds",
+          "path": "state.sourceActions[*leadingFleetId=${fleet}].$map:id"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": [
+                "${first}",
+                "${second}"
+              ]
+            },
+            {
+              "$set": [
+                "${readyIds[0]}",
+                "${readyIds[1]}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab6"
+        },
+        {
+          "op": "expect",
+          "path": "$ab6",
+          "equals": 17
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > neutralizing the fleet neutralizes both leaders without passing on its excess severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "damage",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            30,
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > a duplicate leading action from the same entry cannot consume the extra slot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > snapshot replay of the second leading action preserves state and player projections",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "flagship-second-leader",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "lead:${second}:${fleet}",
+                "label": "Lead"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}",
+          "commandId": "flagship-lead-replay"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}",
+          "commandId": "flagship-lead-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${expState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${expView}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Emfeeli repair cost > offers and executes a normal repair at zero influence, rotating once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "repair:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamageRemovedThisTurn",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Emfeeli repair cost > blanked Emfeeli cannot waive a payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "notContains": "repair:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Emfeeli repair cost > removed Emfeeli cannot waive a payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "notContains": "repair:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Emfeeli repair cost > neutralized Emfeeli cannot waive a payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "notContains": "repair:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Emfeeli repair cost > does not bypass a rotated host restriction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Emfeeli repair cost > does not bypass a neutralized host restriction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Emfeeli repair cost > repairs normal damage without removing severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.severeDamage",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Emfeeli repair cost > charges an ordinary fleet after the enhancement leaves even if it can afford repair",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Bester's Black Omega / R2:p12:e11 > admits a zero-Leadership teep only to the enhanced fleet and rounds half current Psi up",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129",
+            "enhancement.besters-black-omega"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "leadership": 0,
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "otherSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${otherSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${otherSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${otherSn}",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "otherDef",
+          "path": "state.instances.${other}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab7"
+        },
+        {
+          "op": "expect",
+          "path": "$ab7",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2.$map:id",
+          "notContains": "lead:${first}:${other}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab8"
+        },
+        {
+          "op": "expect",
+          "path": "$ab8",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab9"
+        },
+        {
+          "op": "expect",
+          "path": "$ab9",
+          "equals": 13
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Bester's Black Omega / R2:p12:e11 > does not admit a character with neither Psi nor Leadership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129",
+            "enhancement.besters-black-omega"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "leadership": 0,
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "leadership": 0,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Bester's Black Omega / R2:p12:e11 > evaluates the bonus from current damaged Psi rather than its printed value",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129",
+            "enhancement.besters-black-omega"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "leadership": 0,
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab10"
+        },
+        {
+          "op": "expect",
+          "path": "$ab10",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab11"
+        },
+        {
+          "op": "expect",
+          "path": "$ab11",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Bester's Black Omega / R2:p12:e11 > blanked source removes the bonus without canceling a completed leading action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129",
+            "enhancement.besters-black-omega"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "leadership": 0,
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileFleetLeaderEligibility",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab12"
+        },
+        {
+          "op": "expect",
+          "path": "$ab12",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainLeadership",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "${fleet}"
+          ],
+          "as": "can1"
+        },
+        {
+          "op": "expect",
+          "path": "$can1",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab13"
+        },
+        {
+          "op": "expect",
+          "path": "$ab13",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Bester's Black Omega / R2:p12:e11 > removed source removes the bonus without canceling a completed leading action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129",
+            "enhancement.besters-black-omega"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "leadership": 0,
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileFleetLeaderEligibility",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab14"
+        },
+        {
+          "op": "expect",
+          "path": "$ab14",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainLeadership",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "${fleet}"
+          ],
+          "as": "can1"
+        },
+        {
+          "op": "expect",
+          "path": "$can1",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab15"
+        },
+        {
+          "op": "expect",
+          "path": "$ab15",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Bester's Black Omega / R2:p12:e11 > readying a teep keeps its actual leading action and bonus; fleet neutralization still affects it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129",
+            "enhancement.besters-black-omega"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "leadership": 0,
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.rotated",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab16"
+        },
+        {
+          "op": "expect",
+          "path": "$ab16",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "damage",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            30,
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Bester's Black Omega / R2:p12:e11 > rejects a non-Psi Corps host through the attachment oracle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129",
+            "enhancement.besters-black-omega"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "leadership": 0,
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "otherSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${otherSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${otherSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${otherSn}",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "otherDef",
+          "path": "state.instances.${other}.definitionId"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${other}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > moves the attachment without rotating, paying, changing entry generation or rerunning sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132",
+            "enhancement.pride-of-the-khari"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab17"
+        },
+        {
+          "op": "expect",
+          "path": "$ab17",
+          "equals": 12
+        },
+        {
+          "op": "bind",
+          "as": "generation",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${destination}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.entryGeneration",
+          "equals": "${generation}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab18"
+        },
+        {
+          "op": "expect",
+          "path": "$ab18",
+          "equals": 10
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${destination}"
+            },
+            {
+              "$card": "${destinationDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "destMil"
+        },
+        {
+          "op": "expect",
+          "path": "$destMil",
+          "equals": 12
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "flagship-transfer"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > permits another move in the same window instead of inventing a once-per-turn limit",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132",
+            "enhancement.pride-of-the-khari"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > does not offer an end-only Flagship before sustain and readying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:53",
+            "enhancement.alexander"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sustain"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > offers Alexander at end Ready with a public decline",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:53",
+            "enhancement.alexander"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "endReady",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "public"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "done"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "notEquals": "ready"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > rejects a stale host-generation transfer without changing attachment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132",
+            "enhancement.pride-of-the-khari"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "destGen",
+          "path": "state.instances.${destination}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${destination}.entryGeneration",
+          "value": {
+            "$add": [
+              "${destGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > rejects a stale source-generation transfer without changing attachment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132",
+            "enhancement.pride-of-the-khari"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "subjGen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${subjGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > rejects a stale control transfer without changing attachment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132",
+            "enhancement.pride-of-the-khari"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${destination}.controllerSeat",
+          "value": "narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > rejects a stale source-blanked transfer without changing attachment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132",
+            "enhancement.pride-of-the-khari"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > transfer preserves both already established Agamemnon leaders on the old fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43",
+            "enhancement.agamemnon"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab19"
+        },
+        {
+          "op": "expect",
+          "path": "$ab19",
+          "equals": 17
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainLeadership",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "${fleet}"
+          ],
+          "as": "can1"
+        },
+        {
+          "op": "expect",
+          "path": "$can1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainLeadership",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            "${fleet}"
+          ],
+          "as": "can2"
+        },
+        {
+          "op": "expect",
+          "path": "$can2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Flagship: Ready transfer decisions > serializes a pending destination and replays the same accepted transfer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132",
+            "enhancement.pride-of-the-khari"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "ready",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "restart",
+          "as": "replay"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0",
+          "commandId": "flagship-transfer-replay"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "replay"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0",
+          "commandId": "flagship-transfer-replay"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${expState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${expView}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: control and repair limits > prevents sponsorship of a different Flagship while one is controlled, including a blanked Flagship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:53",
+          "zone": "hand",
+          "as": "other53"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${other53}"
+            }
+          ],
+          "as": "cs1"
+        },
+        {
+          "op": "expect",
+          "path": "$cs1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${other53}"
+            }
+          ],
+          "as": "cs2"
+        },
+        {
+          "op": "expect",
+          "path": "$cs2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Flagship: control and repair limits > guards put-into-play and control acquisition before changing controller or zone",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:53",
+          "zone": "hand",
+          "as": "other53"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${other53}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ],
+          "throws": "one Flagship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other53}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other53}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other53}.controllerSeat",
+          "value": "other-seat"
+        },
+        {
+          "op": "invoke",
+          "method": "transferControl",
+          "args": [
+            {
+              "$ref": "state.instances.${other53}"
+            },
+            "seat-human",
+            {}
+          ],
+          "throws": "one Flagship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${other53}.controllerSeat",
+          "equals": "other-seat"
+        }
+      ]
+    },
+    {
+      "name": "Flagship: control and repair limits > Emfeeli cannot override a faction-wide repair prohibition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:424",
+          "zone": "support",
+          "as": "blocker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${blocker}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Flagship: control and repair limits > Emfeeli respects a shared normal-damage repair cap",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:208",
+          "zone": "support",
+          "as": "cap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cap}.attachedTo",
+          "value": "${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamageRemovedThisTurn",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Emfeeli repair amount choice > preserves a meaningful choice to leave damage and rotates only after choosing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "repair-amount"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Emfeeli repair amount choice > rejects a stale repair generation without applying damage removal or rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444",
+            "enhancement.emfeeli"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetGen",
+          "path": "state.instances.${fleet}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "value": {
+            "$add": [
+              "${fleetGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > Alexander defense applies damage first and a neutralized attacker cannot retaliate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:53"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "enemySn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySn}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "bind",
+          "as": "enemyDef",
+          "path": "state.instances.${enemy}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "opponentSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${opponentSn}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${opponentSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 2,
+              "psi": 2,
+              "leadership": 2
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${opponentSn}",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "bind",
+          "as": "opponentDef",
+          "path": "state.instances.${opponent}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${opponent}:${enemy}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${fleet}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > R2:p6:e8 / Vree Scouts versus Alexander is simultaneous with real leaders on both fleets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:53"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1648",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.printedDelta.military",
+          "value": 7
+        },
+        {
+          "op": "bind",
+          "as": "opponentSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${opponentSn}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${opponentSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 2,
+              "psi": 2,
+              "leadership": 2
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${opponentSn}",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "bind",
+          "as": "opponentDef",
+          "path": "state.instances.${opponent}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${opponent}:${enemy}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "appliesFirstStrike",
+          "args": [
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            false
+          ],
+          "as": "fs1"
+        },
+        {
+          "op": "expect",
+          "path": "$fs1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "appliesFirstStrike",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            true
+          ],
+          "as": "fs2"
+        },
+        {
+          "op": "expect",
+          "path": "$fs2",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${fleet}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 12
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > Alexander blanked condition uses simultaneous damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:53"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "enemySn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySn}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "bind",
+          "as": "enemyDef",
+          "path": "state.instances.${enemy}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "opponentSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${opponentSn}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${opponentSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 2,
+              "psi": 2,
+              "leadership": 2
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${opponentSn}",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "bind",
+          "as": "opponentDef",
+          "path": "state.instances.${opponent}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${opponent}:${enemy}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "appliesFirstStrike",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            true
+          ],
+          "as": "fs"
+        },
+        {
+          "op": "expect",
+          "path": "$fs",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${fleet}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > Alexander equal condition uses simultaneous damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:53"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "enemySn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySn}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "bind",
+          "as": "enemyDef",
+          "path": "state.instances.${enemy}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "opponentSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${opponentSn}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${opponentSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 2,
+              "psi": 2,
+              "leadership": 2
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${opponentSn}",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "bind",
+          "as": "opponentDef",
+          "path": "state.instances.${opponent}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${opponent}:${enemy}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${opponent}.printedDelta.leadership",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "appliesFirstStrike",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            true
+          ],
+          "as": "fs"
+        },
+        {
+          "op": "expect",
+          "path": "$fs",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${fleet}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > Alexander attacker-unled condition uses simultaneous damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:53"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "enemySn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySn}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "bind",
+          "as": "enemyDef",
+          "path": "state.instances.${enemy}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "opponentSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${opponentSn}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${opponentSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 2,
+              "psi": 2,
+              "leadership": 2
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${opponentSn}",
+          "zone": "support",
+          "as": "opponent"
+        },
+        {
+          "op": "bind",
+          "as": "opponentDef",
+          "path": "state.instances.${opponent}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${opponent}:${enemy}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${opponent}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "expect",
+          "path": "$receipt",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "appliesFirstStrike",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            true
+          ],
+          "as": "fs"
+        },
+        {
+          "op": "expect",
+          "path": "$fs",
+          "equals": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${enemy}:${fleet}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > retained leaders are compared individually, never by summing separate Leadership abilities",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.printedDelta.leadership",
+          "value": -1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${second}:${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:53",
+          "zone": "support",
+          "as": "replacement"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${replacement}.attachedTo",
+          "value": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "enemySn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySn}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "bind",
+          "as": "enemyDef",
+          "path": "state.instances.${enemy}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "leaderSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${leaderSn}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${leaderSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${leaderSn}",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "bind",
+          "as": "leaderDef",
+          "path": "state.instances.${leader}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${enemy}"
+        },
+        {
+          "op": "invoke",
+          "method": "appliesFirstStrike",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            true
+          ],
+          "as": "fs1"
+        },
+        {
+          "op": "expect",
+          "path": "$fs1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.printedDelta.leadership",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "appliesFirstStrike",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$ref": "state.instances.${enemy}"
+            },
+            true
+          ],
+          "as": "fs2"
+        },
+        {
+          "op": "expect",
+          "path": "$fs2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > R2:p12:e11 / Hour of the Wolf preserves Bester's actual leading bonus; cancellation and scoped reversal remove and restore it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "psi": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:656",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${first}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab20"
+        },
+        {
+          "op": "expect",
+          "path": "$ab20",
+          "equals": 13
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab21"
+        },
+        {
+          "op": "expect",
+          "path": "$ab21",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$receipt"
+            }
+          ],
+          "as": "reversed"
+        },
+        {
+          "op": "expect",
+          "path": "$reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab22"
+        },
+        {
+          "op": "expect",
+          "path": "$ab22",
+          "equals": 12
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > Bester's bonus respects Nowhere But Down and source transfer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "psi": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1023",
+          "zone": "support",
+          "as": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.attachedTo",
+          "value": "${first}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab23"
+        },
+        {
+          "op": "expect",
+          "path": "$ab23",
+          "equals": 10
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${aftermath}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab24"
+        },
+        {
+          "op": "expect",
+          "path": "$ab24",
+          "equals": 13
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${destinationDef}",
+          "set": {
+            "boldTraits": [
+              "Psi Corps."
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "endReady",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab25"
+        },
+        {
+          "op": "expect",
+          "path": "$ab25",
+          "equals": 10
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainLeadership",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "${fleet}"
+          ],
+          "as": "can1"
+        },
+        {
+          "op": "expect",
+          "path": "$can1",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > during-Ready movement is available before Ready damage, while end-only Flagships wait",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${fleetDef}",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.brakiri-war"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.timing",
+          "equals": "readyStart"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.timing",
+          "equals": "ready"
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > temporary control expires through the common controller-transfer path without changing owner",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "owner",
+          "path": "state.instances.${subject}.ownerSeat"
+        },
+        {
+          "op": "invoke",
+          "method": "transferControl",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "seat-narn",
+            {
+              "until": "endOfTurn"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.controllerSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.controllerSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.ownerSeat",
+          "equals": "${owner}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.controlUntilEotPriorSeat",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > Limited identity also rejects a second copy via putIntoPlay admission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:43",
+          "zone": "hand",
+          "as": "duplicate"
+        },
+        {
+          "op": "invoke",
+          "method": "identityAllows",
+          "args": [
+            {
+              "$card": "owner:43"
+            }
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${duplicate}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ],
+          "throws": "one Flagship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${duplicate}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Flagship final lifecycle and named interactions > Limited identity also rejects a second copy via returnToPlay admission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:43"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:43",
+          "zone": "hand",
+          "as": "duplicate"
+        },
+        {
+          "op": "invoke",
+          "method": "identityAllows",
+          "args": [
+            {
+              "$card": "owner:43"
+            }
+          ],
+          "as": "allowed"
+        },
+        {
+          "op": "expect",
+          "path": "$allowed",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${duplicate}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ],
+          "throws": "one Flagship"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${duplicate}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Flagship remaining boundary coverage > restarts a pending free-repair amount choice in a new Engine",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:444"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "repair:${fleet}"
+        },
+        {
+          "op": "restart",
+          "as": "replay"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2",
+          "commandId": "repair-amount-restart"
+        },
+        {
+          "op": "bind",
+          "as": "expState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "expView",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "replay"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2",
+          "commandId": "repair-amount-restart"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${expState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${expView}"
+        }
+      ]
+    },
+    {
+      "name": "Flagship remaining boundary coverage > moving Pride can neutralize the old damaged host but does not recreate the enhancement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "generation",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 11
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "endReady",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${destination}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.entryGeneration",
+          "equals": "${generation}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Flagship remaining boundary coverage > Pride may move to a neutralized valid fleet but does not heal or unneutralize it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:1132"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "destinationSn",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${destinationSn}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${destinationSn}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${destinationSn}",
+          "zone": "support",
+          "as": "destination"
+        },
+        {
+          "op": "bind",
+          "as": "destinationDef",
+          "path": "state.instances.${destination}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${destination}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${destination}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "promptFlagshipTransfers",
+          "args": [
+            "endReady",
+            [
+              "seat-human"
+            ]
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "move:0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${destination}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${destination}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${destination}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Flagship remaining boundary coverage > Bester's damage-dependent Psi and Leadership propagate to the fleet's current Military",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "flagship-fixtures#setup",
+          "args": [
+            "owner:129"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "state.instances.${fleet}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "printedAbilities": {
+              "psi": 5,
+              "leadership": 0
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${first}:${fleet}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab26"
+        },
+        {
+          "op": "expect",
+          "path": "$ab26",
+          "equals": 13
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab27"
+        },
+        {
+          "op": "expect",
+          "path": "$ab27",
+          "equals": 11
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ab28"
+        },
+        {
+          "op": "expect",
+          "path": "$ab28",
+          "equals": 10
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Flagship: two leaders / R2:p5:e4 (6 May 1999) > enables exactly the completed five Flagship printings",
+      "reason": "reads card coverage metadata from the catalog and never builds an engine"
+    }
+  ]
+}

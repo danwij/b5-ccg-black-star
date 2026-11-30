@@ -1,0 +1,258 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/default-deck-strategy-review.test.ts",
+  "tests": [
+    {
+      "name": "Refa's Security Fleet requires the two-faction entry permission, Courtly Intrigue=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "owner:1303"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Refa's Security Fleet requires the two-faction entry permission, Courtly Intrigue=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "owner:1303"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:291",
+          "zone": "agenda"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "find",
+          "definition": "owner:291",
+          "seat": "seat-human",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${agenda}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:758",
+          "zone": "agenda"
+        },
+        {
+          "op": "bind",
+          "as": "target",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "some": {
+            "instanceId": "${subject}",
+            "sourceAbility": "military"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the revised Psi Corps list gives Lindstrom a real Psi-bonus event to retrieve",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "faction-stat-fixtures#factionStatSetup",
+          "args": [
+            "owner:808"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1060",
+          "zone": "deck",
+          "as": "otherEvent"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:430",
+          "zone": "deck",
+          "as": "ego"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${ego}",
+          "at": 0
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${otherEvent}",
+          "at": 0
+        },
+        {
+          "op": "bind",
+          "as": "entryGeneration",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${entryGeneration}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ego}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${otherEvent}.zone",
+          "equals": "deck"
+        }
+      ],
+      "notes": [
+        "assertion 1 (the saved Psi Corps list gives printing 430 a count of 2): reads tools/default-decks/seed.json, a data file rather than engine state, so no expectation can express it.",
+        "assertion 2 (printing 587 is absent from the saved Psi Corps list): reads tools/default-decks/seed.json, a data file rather than engine state, so no expectation can express it."
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "saved implementation priorities identify real printings, target decks and actionable work without enabling blocked cards",
+      "reason": "Never builds an engine: it audits the saved card-priority report (auditDeckCardPriorities) and the seed and priority-integration JSON for printings, decks and blocked status. Card coverage data, not rules behavior."
+    }
+  ]
+}

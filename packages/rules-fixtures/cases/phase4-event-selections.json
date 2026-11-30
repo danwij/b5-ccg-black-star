@@ -1,0 +1,5682 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-event-selections.test.ts",
+  "tests": [
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: actual Not Meant to Be command reverses the selected event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${reversal}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: full paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: source generation is checked before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: payment does not reduce influence rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: a saved selection replays to identical state and all recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-dec-10-271-${first}|${second}"
+        },
+        {
+          "op": "bind",
+          "as": "runState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "runHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "runOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "runSpectator",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-dec-10-271-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${runState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${runHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${runOther}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${runSpectator}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: event reversal preserves orange payment and restores effect-text application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "playId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${playId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstRev"
+        },
+        {
+          "op": "expect",
+          "path": "$firstRev",
+          "equals": 20
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: departing event source does not erase completed effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstDep"
+        },
+        {
+          "op": "expect",
+          "path": "$firstDep",
+          "equals": 22
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: actual Not Meant to Be command reverses the selected event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${reversal}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: full paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: source generation is checked before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: payment does not reduce influence rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: a saved selection replays to identical state and all recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-dec-10-271-${first}|${second}"
+        },
+        {
+          "op": "bind",
+          "as": "runState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "runHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "runOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "runSpectator",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-dec-10-271-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${runState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${runHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${runOther}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${runSpectator}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: event reversal preserves orange payment and restores effect-text application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "playId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${playId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: departing event source does not erase completed effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: actual Not Meant to Be command reverses the selected event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${reversal}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: full paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: source generation is checked before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: payment does not reduce influence rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: a saved selection replays to identical state and all recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ],
+          "commandId": "selection-dec-10-271-3"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ],
+          "commandId": "selection-dec-10-272-${first}#1|${second}#1|${second}#2"
+        },
+        {
+          "op": "bind",
+          "as": "runState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "runHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "runOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "runSpectator",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ],
+          "commandId": "selection-dec-10-271-3"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ],
+          "commandId": "selection-dec-10-272-${first}#1|${second}#1|${second}#2"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${runState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${runHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${runOther}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${runSpectator}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: event reversal preserves orange payment and restores effect-text application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "playId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${playId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: departing event source does not erase completed effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: actual Not Meant to Be command reverses the selected event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "firstCost",
+          "path": "catalog.owner:258.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$add": [
+                  "${firstCost}",
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${reversal}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: full paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "firstCost",
+          "path": "catalog.owner:258.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$add": [
+                  "${firstCost}",
+                  4
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: source generation is checked before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: payment does not reduce influence rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "firstCost",
+          "path": "catalog.owner:258.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$add": [
+                  "${firstCost}",
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: a saved selection replays to identical state and all recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-dec-10-271-${first}|${second}"
+        },
+        {
+          "op": "bind",
+          "as": "runState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "runHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "runOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "runSpectator",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "commandId": "selection-dec-10-271-${first}|${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${runState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${runHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${runOther}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${runSpectator}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: event reversal preserves orange payment and restores effect-text application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "firstCost",
+          "path": "catalog.owner:258.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$add": [
+                  "${firstCost}",
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "playId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${playId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.attachedTo",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: departing event source does not erase completed effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "firstCost",
+          "path": "catalog.owner:258.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$add": [
+                  "${firstCost}",
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1417: actual Not Meant to Be command reverses the selected event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${reversal}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1417: full paid command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1417: source generation is checked before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1417: payment does not reduce influence rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1417: a saved selection replays to identical state and all recipient views",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "-1"
+          ],
+          "commandId": "selection-dec-10-271--1"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "-1"
+          ],
+          "commandId": "selection-dec-10-272--1"
+        },
+        {
+          "op": "bind",
+          "as": "runState",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "runHuman",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "runOther",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "runSpectator",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "-1"
+          ],
+          "commandId": "selection-dec-10-271--1"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "-1"
+          ],
+          "commandId": "selection-dec-10-272--1"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${runState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${runHuman}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${runOther}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${runSpectator}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1417: event reversal preserves orange payment and restores effect-text application",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "as": "playId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${playId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1417: departing event source does not erase completed effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: duplicate selections cannot multiply an effect or meet the minimum",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${first}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:106: a selected new entry is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${first}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: duplicate selections cannot multiply an effect or meet the minimum",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${first}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: a selected new entry is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${first}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: duplicate selections cannot multiply an effect or meet the minimum",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${first}#1"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: a selected new entry is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${first}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: duplicate selections cannot multiply an effect or meet the minimum",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "beforeG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$beforeG.receipts"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${first}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "afterG",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$afterG.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$afterG",
+          "equals": "${beforeG}"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: a selected new entry is rejected atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${first}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Attack Formation needs two fleets, not a single fleet or its leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[1].role",
+          "value": "leader"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Attack Formation permits support and opposition in the same conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].commitments.$map:role",
+          "equals": [
+            "oppose",
+            "support"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Attack Formation rejects fleets in separate conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "thirdSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${thirdSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${thirdSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "boldTraits": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${thirdSerial}",
+          "zone": "support",
+          "as": "third"
+        },
+        {
+          "op": "serial",
+          "as": "otherSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            "${conflict}",
+            {
+              "id": "wave-conflict-${otherSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${third}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${third}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Attack Formation cannot include an enemy fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "thirdSerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${thirdSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${thirdSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "boldTraits": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${thirdSerial}",
+          "zone": "support",
+          "as": "third"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": "${conflict.commitments[0]}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].commitments[-1].instanceId",
+          "value": "${third}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${third}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Attack Formation ends with the turn and cannot affect a returning fleet entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:106"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "secondDef",
+          "path": "state.instances.${second}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstBefore"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondBefore"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$firstAfter",
+          "equals": {
+            "$add": [
+              "${firstBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$secondAfter",
+          "equals": {
+            "$add": [
+              "${secondBefore}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${first}"
+            },
+            {
+              "$card": "${firstDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "firstRet"
+        },
+        {
+          "op": "expect",
+          "path": "$firstRet",
+          "equals": 20
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$card": "${secondDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "secondRet"
+        },
+        {
+          "op": "expect",
+          "path": "$secondRet",
+          "equals": 20
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop distinguishes sponsorship, replacement and putting into play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "support",
+            "seat-human",
+            "sponsor"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "eventSelectionCards",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cards0"
+        },
+        {
+          "op": "expect",
+          "path": "$cards0",
+          "some": {
+            "id": "${first}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "eventSelectionCards",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cards1"
+        },
+        {
+          "op": "expect",
+          "path": "$cards1",
+          "none": {
+            "id": "${first}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "support",
+            "seat-human",
+            "replace"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "eventSelectionCards",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cards2"
+        },
+        {
+          "op": "expect",
+          "path": "$cards2",
+          "none": {
+            "id": "${first}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop recognizes an actual paid sponsorship command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${first}.sponsoredAtTurn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${first}"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.sponsoredAtTurn",
+          "equals": "${turn}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop sponsorship provenance expires next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "equals": []
+        },
+        {
+          "op": "choose",
+          "options": []
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop can rotate an opponent's newly sponsored card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop does not reveal a face-down sponsored agenda in public options",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "firstDef",
+          "path": "state.instances.${first}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${firstDef}",
+          "set": {
+            "primaryType": "agenda",
+            "name": "Hidden Agenda Identity"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.zone",
+          "value": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${first}].label",
+          "contains": "Face-down card"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.$json",
+          "notContains": "Hidden Agenda Identity"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop does not pay for targets the player declined",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop has no extra effect on an already rotated target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "sequence",
+          "path": "state.instances.${first}.rotationSequence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotationSequence",
+          "equals": "${sequence}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop cannot select more cards than it can pay for",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Rally to the Cause leaves allocation to the player rather than choosing an arbitrary card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Rally to the Cause does not heal normal damage or enemy severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "enemySerial",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${enemySerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "boldTraits": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${enemySerial}",
+          "zone": "support",
+          "as": "enemy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${enemy}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${enemy}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Rally to the Cause removes severe tokens without readying or unneutralizing the card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${first}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Rally to the Cause permits a payment larger than the available severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "9"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "opts",
+          "path": "state.pending.options.$map:id"
+        },
+        {
+          "op": "choose",
+          "options": "${opts}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Rally to the Cause rejects a stale token without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.severeDamage",
+          "value": 0
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Rally to the Cause cannot remove fewer available tokens than it paid for",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "2"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Security Crackdown requires the Weapon trait, not Weapon in a name",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:258",
+          "set": {
+            "name": "Weapon-shaped Ornament",
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${first}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Security Crackdown distinguishes undefined influence cost from zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:258",
+          "set": {
+            "printedCost": null,
+            "undefinedInfluenceCost": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "eventSelectionCards",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cards"
+        },
+        {
+          "op": "expect",
+          "path": "$cards",
+          "none": {
+            "id": "${first}"
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:258",
+          "set": {
+            "printedCost": 0
+          }
+        },
+        {
+          "op": "delete",
+          "path": "catalog.owner:258.undefinedInfluenceCost"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Security Crackdown sums all costs before discarding any enhancement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ],
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Security Crackdown reversal does not reattach to a new host entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "firstCost",
+          "path": "catalog.owner:258.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$add": [
+                  "${firstCost}",
+                  4
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "recordId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "hostId",
+          "path": "state.operations[targetInstanceId=${first}].discardedEnhancement.attachedTo"
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${hostId}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hostGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${recordId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1052: the printed optional zero selection is allowed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1194: the printed optional zero selection is allowed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "0"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > owner:1301: the printed optional zero selection is allowed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1301"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Subliminal Influence can independently raise, lower and leave ratings unchanged",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Narn->Human",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "-1"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Subliminal Influence uses bounded actual deltas for reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "playId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${playId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Subliminal Influence leaves payment untouched until all adjustments are chosen",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Subliminal Influence requires its full printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Subliminal Influence does not undo a tension delta already reversed by ISN",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1417"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "1"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "recordId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${sponsor}"
+            },
+            [
+              {
+                "op": "reverseLastTensionChange"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${recordId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop excludes older snapshots with no sponsorship turn rather than guessing from last entry method",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${first}.sponsoredAtTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.lastEntryMethod",
+          "value": "sponsor"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${first}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Out of the Loop reversal does not erase a later rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1052"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "recordId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "markRotated",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${recordId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "R1 events / public selections, typed payment and scoped reversals > Rally to the Cause reversal cannot add damage to a replacement entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "event-selection-fixtures#selectionSetup",
+          "args": [
+            "owner:1194"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "options": [
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "options": [
+            "${first}#1",
+            "${second}#1",
+            "${second}#2"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "recordId",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${first}"
+            },
+            "support",
+            "seat-human",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${recordId}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.severeDamage",
+          "equals": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

@@ -1,0 +1,3840 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-fleet-activation.test.ts",
+ "tests": [
+  {
+   "name": "Fleet enhancement activation batch > Katai pays five, readies its host, preserves its attack and bars repeating that conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1494"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.printedDelta.military",
+     "value": -19
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${fleet}:${enemy}:wave-conflict-${cA}"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions[sourceId=${fleet}&key=attack].preserved",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${fleet}:${enemy}:wave-conflict-${cA}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet enhancement activation batch > Katai rejects insufficient influence and an already ready host without costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1494"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet enhancement activation batch > Repeating Lasers requires an accepted attack this turn and withdraws its host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.printedDelta.military",
+     "value": -19
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${fleet}:${enemy}:wave-conflict-${cA}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "none": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.participationGuards.length",
+     "greaterThan": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet enhancement activation batch > merely rotated Repeating Lasers host is not enough",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet enhancement activation batch > Black Omega loses its ready Military bonus and grants two attack resistance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${fleet}.definitionId",
+     "as": "fleetDef"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "${fleetDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": 11
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${fleet}.definitionId",
+     "as": "fleetDef"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "${fleetDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": 10
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      5
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "addNormalDamage",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      1
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt"
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      5
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 5
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${receipt}"
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      5
+     ],
+     "as": "r3"
+    },
+    {
+     "op": "expect",
+     "path": "$r3",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet enhancement activation batch > First Squadron damages a co-participating enemy fleet without an attack exchange",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:wave-conflict-${cA}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${fleet}.definitionId",
+     "as": "fleetDef"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "${fleetDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m"
+    },
+    {
+     "op": "expect",
+     "path": "$m",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "Fleet enhancement activation batch > First Squadron rejects a fleet outside its host's conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet enhancement activation batch > Second Squadron damages only the location targeted by its host's conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1290"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:120",
+     "zone": "support",
+     "as": "loc"
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${loc}.printedDelta.military",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cA}].targetLocationId",
+     "value": "${loc}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:wave-conflict-${cA}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${loc}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > R1 p31 / Centauri Black Omega sponsorship: 0 Conspiracy, 0 Corps cards, allowed=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.conspiracy",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "flN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "military": 7
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flN}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:140.behaviorRefsByRuleset.published-original-v1",
+     "as": "bref"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "${bref}"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "expect",
+     "path": "$beh.enhancement.psiCorpsCard",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > R1 p31 / Centauri Black Omega sponsorship: 1 Conspiracy, 0 Corps cards, allowed=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "flN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "military": 7
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flN}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:140.behaviorRefsByRuleset.published-original-v1",
+     "as": "bref"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "${bref}"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "expect",
+     "path": "$beh.enhancement.psiCorpsCard",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fl}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > R1 p31 / Centauri Black Omega sponsorship: 1 Conspiracy, 1 Corps cards, allowed=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.conspiracy",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "flN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "military": 7
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flN}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:140",
+     "zone": "support",
+     "as": "prior"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "oflN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${oflN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${oflN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "military": 8
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${oflN}",
+     "zone": "support",
+     "as": "ofl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.attachedTo",
+     "value": "${ofl}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:140.behaviorRefsByRuleset.published-original-v1",
+     "as": "bref"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "${bref}"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "expect",
+     "path": "$beh.enhancement.psiCorpsCard",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > R1 p31 / Centauri Black Omega sponsorship: 2 Conspiracy, 1 Corps cards, allowed=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.conspiracy",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "flN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${flN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${flN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "military": 7
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${flN}",
+     "zone": "support",
+     "as": "fl"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:140",
+     "zone": "support",
+     "as": "prior"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "oflN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${oflN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${oflN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Centauri",
+      "printedAbilities": {
+       "military": 8
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${oflN}",
+     "zone": "support",
+     "as": "ofl"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prior}.attachedTo",
+     "value": "${ofl}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:140.behaviorRefsByRuleset.published-original-v1",
+     "as": "bref"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "${bref}"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "expect",
+     "path": "$beh.enhancement.psiCorpsCard",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fl}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:140: blanked source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:140: removed source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:140: neutralized source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:519: blanked source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:519: removed source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:519: neutralized source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1290: blanked source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1290"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1290: removed source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1290"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1290: neutralized source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1290"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1232: blanked source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1232: removed source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1232: neutralized source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1494: blanked source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1494"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1494: removed source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1494"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1494: neutralized source cannot activate or rotate/pay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1494"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${paid}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > Repeating Lasers has zero cost on Excalibur, without reducing its printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232",
+      {
+       "hostName": "Excalibur",
+       "influence": 0
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1232.printedCost",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > Repeating Lasers has zero cost on Victory, without reducing its printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232",
+      {
+       "hostName": "Victory",
+       "influence": 0
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:1232.printedCost",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > Repeating Lasers pays twelve on another fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > R2:p13:e4 / Black Omega may enhance a non-Corps fleet but is a Corps card for sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "invoke",
+     "method": "psiCorpsCard",
+     "args": [
+      {
+       "$card": "owner:140"
+      }
+     ],
+     "as": "pc1"
+    },
+    {
+     "op": "expect",
+     "path": "$pc1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "psiCorpsCard",
+     "args": [
+      {
+       "$invoke": {
+        "method": "def",
+        "args": [
+         {
+          "$ref": "state.instances.${fleet}"
+         }
+        ]
+       }
+      }
+     ],
+     "as": "pc2"
+    },
+    {
+     "op": "expect",
+     "path": "$pc2",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > Black Omega's resistance ends at end of turn and cannot be sustained",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      4
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "sustainedActions",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "sa"
+    },
+    {
+     "op": "expect",
+     "path": "$sa",
+     "equals": []
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      4
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:140: Carrier Group permits duplicate squadrons; a normal fleet rejects them",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:140",
+     "zone": "hand",
+     "as": "dup"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${dup}"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.carrier-group",
+     "zone": "support",
+     "as": "host"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${dup}"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "l2"
+    },
+    {
+     "op": "expect",
+     "path": "$l2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:519: Carrier Group permits duplicate squadrons; a normal fleet rejects them",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:519",
+     "zone": "hand",
+     "as": "dup"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${dup}"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.carrier-group",
+     "zone": "support",
+     "as": "host"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${dup}"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "l2"
+    },
+    {
+     "op": "expect",
+     "path": "$l2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > owner:1290: Carrier Group permits duplicate squadrons; a normal fleet rejects them",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1290"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1290",
+     "zone": "hand",
+     "as": "dup"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${dup}"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "l1"
+    },
+    {
+     "op": "expect",
+     "path": "$l1",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.carrier-group",
+     "zone": "support",
+     "as": "host"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": "${host}"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${dup}"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "l2"
+    },
+    {
+     "op": "expect",
+     "path": "$l2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > First Squadron does not target its own faction's fleet or a leader-only participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:wave-conflict-${cA}"
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "enhancement.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "othN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${othN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${othN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${othN}",
+     "zone": "support",
+     "as": "oth"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "value": {
+      "instanceId": "${oth}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "leader",
+      "sourceAbility": "military",
+      "asAbility": "military"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "activatedTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${subject}"
+         }
+        ],
+        "path": "enhancement.activated"
+       }
+      },
+      {
+       "$ref": "state.instances.${oth}"
+      }
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > Katai can be used while the enhancement is rotated, paying each time",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1494"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "paid"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${paid}",
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation lifecycle, costs and R2 squadron rules > Katai retains the Flagship exclusivity and during-Ready transfer permissions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1494"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:43",
+     "zone": "hand",
+     "as": "other"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${other}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "destN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${destN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${destN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${destN}",
+     "zone": "support",
+     "as": "dest"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "promptFlagshipTransfers",
+     "args": [
+      "readyStart",
+      [
+       "seat-human"
+      ]
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.moves.$map:hostId.$indexOf:${dest}",
+     "as": "idx"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "move:${idx}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${dest}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation serialized decisions > restarts the chosen target of a squadron damage action with no early rotation or damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "othN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${othN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${othN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${othN}",
+     "zone": "support",
+     "as": "oth"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "value": {
+      "instanceId": "${oth}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "oppose",
+      "sourceAbility": "military",
+      "asAbility": "military"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:wave-conflict-${cA}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${enemy}",
+     "commandId": "squadron-restart"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "expSnap"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "expView"
+    },
+    {
+     "op": "restart",
+     "state": "${saved}",
+     "as": "restarted"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${enemy}",
+     "commandId": "squadron-restart"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "restSnap"
+    },
+    {
+     "op": "expect",
+     "path": "$restSnap",
+     "equals": "${expSnap}"
+    },
+    {
+     "op": "invoke",
+     "method": "project",
+     "args": [
+      "seat-human"
+     ],
+     "as": "restView"
+    },
+    {
+     "op": "expect",
+     "path": "$restView",
+     "equals": "${expView}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet activation serialized decisions > rejects a stale squadron destination generation without rotating or damaging",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:519"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "othN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${othN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${othN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${othN}",
+     "zone": "support",
+     "as": "oth"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "value": {
+      "instanceId": "${oth}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "oppose",
+      "sourceAbility": "military",
+      "asAbility": "military"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${fleet}:wave-conflict-${cA}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${enemy}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${enemy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet readiness preserves history without stale participants > Repeating Lasers withdraws the fleet and its leaders while preserving leading and resolved history",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "ldN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${ldN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${ldN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${ldN}",
+     "zone": "support",
+     "as": "ld"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${ld}:${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.printedDelta.military",
+     "value": -19
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${fleet}:${enemy}:wave-conflict-${cA}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "some": {
+      "leadingFleetId": "${fleet}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=wave-conflict-${cA}]",
+     "as": "resolvedCopy"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${resolvedCopy}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].id",
+     "value": "old-resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[-1].status",
+     "value": "resolved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "none": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "none": {
+      "leadingFleetId": "${fleet}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=old-resolved].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ld}.leaderOf",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${fleet}.definitionId",
+     "as": "fleetDef"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "${fleetDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m"
+    },
+    {
+     "op": "expect",
+     "path": "$m",
+     "equals": 12
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=readyAction][-1]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments[*instanceId=${ld}]",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments[*instanceId=${fleet}]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet readiness preserves history without stale participants > squadron activation consumes the source action without rotating the host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions",
+     "some": {
+      "sourceId": "${subject}",
+      "key": "activate:default"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Fleet sponsorship admission > binds Repeating Lasers' zero-cost host before payment and rejects a disappearing discount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "faction-stat-fixtures#factionStatSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "discN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${discN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${discN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${discN}",
+     "zone": "support",
+     "as": "disc"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "ordN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${ordN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${ordN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${ordN}",
+     "zone": "support",
+     "as": "ord"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${discN}",
+     "set": {
+      "name": "Excalibur"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "secN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${secN}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${secN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${secN}",
+     "zone": "support",
+     "as": "sec"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${secN}",
+     "set": {
+      "name": "Victory"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsor-enhancement-host"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "${disc}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${ord}"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.faction-stat-${discN}",
+     "set": {
+      "name": "Other Fleet"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${disc}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet sponsorship admission > Black Omega sponsorship cannot bypass the Corps Conspiracy admission requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:140"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:140",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.conspiracy",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "withdrawal reversal cannot restore a departed leader as a conflict participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-activation-fixtures#activationSetup",
+     "args": [
+      "owner:1232"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${fleet}"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "ldN"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${ldN}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${ldN}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${ldN}",
+     "zone": "support",
+     "as": "ld"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${ld}:${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.printedDelta.military",
+     "value": -19
+    },
+    {
+     "op": "serial",
+     "as": "cA"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cA}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${fleet}:${enemy}:wave-conflict-${cA}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[*kind=readyAction][-1]",
+     "as": "receipt"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${ld}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      "${receipt}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "none": {
+      "instanceId": "${ld}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=wave-conflict-${cA}].commitments",
+     "some": {
+      "instanceId": "${fleet}"
+     }
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "Fleet enhancement activation batch > enables exactly the five completed production printings",
+   "reason": "checks card coverage in the owner card pool; it builds no engine"
+  }
+ ]
+}
