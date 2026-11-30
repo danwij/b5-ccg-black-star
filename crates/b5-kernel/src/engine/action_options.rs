@@ -384,6 +384,11 @@ impl Engine {
 
     // ts: Engine.actionOptionsUncached, with the action opportunities
     fn action_options_uncached(&self, actor: &str) -> EngineResult<Collected> {
+        // One card-behavior memo for the whole read, as TypeScript's stat cache scope.
+        self.with_behavior_scope(|| self.scoped_action_options(actor))
+    }
+
+    fn scoped_action_options(&self, actor: &str) -> EngineResult<Collected> {
         let mut collected = self.collect_action_options(actor)?;
         self.krantz_options_guard(actor)?;
         self.action_opportunity_options(actor, &mut collected.options)?;

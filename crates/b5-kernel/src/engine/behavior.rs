@@ -14,12 +14,12 @@ use super::{
     helpers::{controlled, literal},
 };
 use crate::model::{
-    ActivatedBehaviorTarget, CardInstance, CardInstanceEntryPromotionPresidentProfile,
+    ActivatedBehaviorTarget, Behavior, CardInstance, CardInstanceEntryPromotionPresidentProfile,
     CardType, EnhancementBehaviorAttachmentPolicy, EnhancementOrContingencyOrAftermath, JsNumber,
-    MarkAmount, MarkName, PublicCardAbilities, ZoneName,
+    MarkAmount, MarkName, MatchState, PublicCardAbilities, ZoneName,
 };
 use serde_json::{Value, json};
-use std::borrow::Cow;
+use std::{borrow::Cow, cell::RefCell, collections::HashMap};
 
 /// Reads one ability of a recorded ability set.
 type AbilityRead = fn(&PublicCardAbilities) -> Option<i64>;
@@ -46,6 +46,64 @@ pub(crate) fn printed_aftermath_behavior(
     original
 }
 
+/// Card behaviors already worked out in one `&self` engine read (`scopedCardBehavior` in
+/// stats.ts). A behavior reads only the state, the content and the command context, and none of
+/// them can change while the read borrows the engine. Only behaviors borrowed from the rule pack
+/// are kept, for the state's own cards (keyed by identity, as TypeScript's `Map<CardInstance>`):
+/// a built behavior is worked out again rather than copied. An engine copy starts with none.
+#[derive(Debug, Default)]
+pub(crate) struct BehaviorScope(RefCell<Option<Memo>>);
+
+/// A card identity, and its rule-pack behavior or none.
+type Memo = HashMap<usize, Option<&'static Box<Behavior>>>;
+
+impl Clone for BehaviorScope {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+impl BehaviorScope {
+    /// The memo key of `card`, inside a scope and when it is one of `state`'s own cards.
+    fn key(&self, state: &MatchState, card: &CardInstance) -> Option<usize> {
+        let open = self.0.borrow().is_some();
+        (open && state.instances.get(&card.id).is_some_and(|own| std::ptr::eq(own, card)))
+            .then(|| std::ptr::from_ref(card) as usize)
+    }
+
+    fn get(&self, key: usize) -> Option<Option<&'static Box<Behavior>>> {
+        self.0.borrow().as_ref()?.get(&key).copied()
+    }
+
+    fn keep(&self, key: usize, behavior: Option<&BehaviorCow>) {
+        let kept = match behavior {
+            None => None,
+            Some(Cow::Borrowed(behavior)) => Some(*behavior),
+            Some(Cow::Owned(_)) => return,
+        };
+        if let Some(memo) = self.0.borrow_mut().as_mut() {
+            memo.insert(key, kept);
+        }
+    }
+
+    /// Run `read` inside a scope, closing it afterwards (also on panic). A nested scope keeps
+    /// the enclosing one.
+    fn enter<T>(&self, read: impl FnOnce() -> T) -> T {
+        struct Close<'s>(&'s BehaviorScope);
+        impl Drop for Close<'_> {
+            fn drop(&mut self) {
+                self.0.0.borrow_mut().take();
+            }
+        }
+        if self.0.borrow().is_some() {
+            return read();
+        }
+        *self.0.borrow_mut() = Some(HashMap::new());
+        let _close = Close(self);
+        read()
+    }
+}
+
 impl Engine {
     // ts: Engine.behavior
     /// The card's behavior. TypeScript also takes `undefined` (giving `undefined`); callers with an
@@ -54,7 +112,20 @@ impl Engine {
         &'a self,
         card: &'a CardInstance,
     ) -> EngineResult<Option<BehaviorCow>> {
-        self.calculate_card_behavior(card)
+        let key = self.behavior_scope.key(&self.state, card);
+        if let Some(kept) = key.and_then(|key| self.behavior_scope.get(key)) {
+            return Ok(kept.map(Cow::Borrowed));
+        }
+        let behavior = self.calculate_card_behavior(card)?;
+        if let Some(key) = key {
+            self.behavior_scope.keep(key, behavior.as_ref());
+        }
+        Ok(behavior)
+    }
+
+    /// Run a read with one card-behavior memo for all of it (`scopedCardBehavior` in stats.ts).
+    pub(crate) fn with_behavior_scope<T>(&self, read: impl FnOnce() -> T) -> T {
+        self.behavior_scope.enter(read)
     }
 
     // ts: Engine.chrysalisWaiver
@@ -318,5 +389,40 @@ impl Engine {
             return Ok(Some(printed_aftermath_behavior(original, &name)));
         }
         Ok(Some(original))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::engine::error::EngineError;
+
+    #[test]
+    fn the_behavior_memo_keeps_borrowed_behaviors_inside_one_read() -> EngineResult<()> {
+        let Some(Cow::Borrowed(draw)) = get_behavior(Some("event.draw-2"))? else {
+            return Err(EngineError::Invariant("test: a borrowed rule-pack behavior"));
+        };
+        let scope = BehaviorScope::default();
+        scope.keep(1, Some(&Cow::Borrowed(draw)));
+        assert_eq!(scope.get(1), None, "outside a read nothing is kept");
+        let copied = scope.enter(|| {
+            scope.keep(1, Some(&Cow::Borrowed(draw)));
+            scope.keep(2, None);
+            scope.keep(3, Some(&Cow::Owned(draw.clone())));
+            assert!(scope.get(1).flatten().is_some_and(|kept| std::ptr::eq(kept, draw)));
+            assert_eq!(scope.get(2), Some(None), "no behavior is a kept answer");
+            assert_eq!(scope.get(3), None, "a built behavior is worked out again");
+            // A nested read keeps the enclosing memo.
+            scope.enter(|| assert!(scope.get(1).is_some()));
+            scope.clone()
+        });
+        assert_eq!(scope.get(1), None, "closed after the read");
+        assert!(copied.0.borrow().is_none(), "an engine copy starts with none");
+        let panicked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            scope.enter(|| panic!("read failed"))
+        }));
+        assert!(panicked.is_err());
+        assert!(scope.0.borrow().is_none(), "closed after a panic");
+        Ok(())
     }
 }

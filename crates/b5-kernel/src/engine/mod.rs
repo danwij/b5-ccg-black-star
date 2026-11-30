@@ -121,6 +121,8 @@ pub struct Engine {
     pub(crate) context: CommandContext,
     /// The performer records `actionOptions` keeps beside the state.
     pub offers: NativeOffers,
+    /// Card behaviors already worked out in the `&self` read in progress, if any.
+    pub(crate) behavior_scope: behavior::BehaviorScope,
 }
 
 /// ts: the value of `Engine.nativeCharacterOfferStates` for the current state. TypeScript keys it
@@ -271,6 +273,7 @@ impl Engine {
             content,
             context: CommandContext::default(),
             offers: NativeOffers::default(),
+            behavior_scope: behavior::BehaviorScope::default(),
         }
     }
 }
