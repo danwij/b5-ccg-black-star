@@ -1,0 +1,5035 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-search-services-five.test.ts",
+  "tests": [
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Leonard's normal racial price retains ordinary leadership-character discounts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793",
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "serial",
+          "as": "fl_a"
+        },
+        {
+          "op": "serial",
+          "as": "fl_b"
+        },
+        {
+          "op": "serial",
+          "as": "fl_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "fl_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${fl_a}",
+          "from": "${fl_from}",
+          "set": {
+            "name": "Search fleet ${fl_b}",
+            "identityKey": "search-service-${fl_c}",
+            "primaryType": "fleet",
+            "printedRace": "Babylon 5",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${fl_a}",
+          "zone": "support",
+          "as": "fl"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=group.war-college].id",
+          "as": "wc"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${wc}",
+          "zone": "support",
+          "as": "wcInst"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:793"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Paid private search resumes identically without paying or rotating twice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "cost_a"
+        },
+        {
+          "op": "serial",
+          "as": "cost_b"
+        },
+        {
+          "op": "serial",
+          "as": "cost_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "cost_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${cost_a}",
+          "from": "${cost_from}",
+          "set": {
+            "name": "Search fleet ${cost_b}",
+            "identityKey": "search-service-${cost_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${cost_a}",
+          "zone": "hand",
+          "as": "cost"
+        },
+        {
+          "op": "serial",
+          "as": "one_a"
+        },
+        {
+          "op": "serial",
+          "as": "one_b"
+        },
+        {
+          "op": "serial",
+          "as": "one_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "one_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${one_a}",
+          "from": "${one_from}",
+          "set": {
+            "name": "Search fleet ${one_b}",
+            "identityKey": "search-service-${one_c}",
+            "primaryType": "fleet",
+            "printedRace": "Babylon 5",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${one_a}",
+          "zone": "deck",
+          "as": "one"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${one}"
+        },
+        {
+          "op": "serial",
+          "as": "two_a"
+        },
+        {
+          "op": "serial",
+          "as": "two_b"
+        },
+        {
+          "op": "serial",
+          "as": "two_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "two_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${two_a}",
+          "from": "${two_from}",
+          "set": {
+            "name": "Search fleet ${two_b}",
+            "identityKey": "search-service-${two_c}",
+            "primaryType": "fleet",
+            "printedRace": "Babylon 5",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${two_a}",
+          "zone": "deck",
+          "as": "two"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${two}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-retrieval-search"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${two}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${two}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rh"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human",
+          "as": "rd"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${rd}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Kiro's source-plus-attachment discard continuation preserves the earned search",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:824"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1483",
+          "zone": "deck",
+          "as": "eye"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${eye}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:94",
+          "zone": "support",
+          "as": "att"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${att}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard-command-order"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "pend"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${pend.options[-1].id}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.pending",
+          "as": "pend"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${pend.options[-1].id}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rh"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${att}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eye}.attachedTo",
+          "equals": "${host}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Durano's retrieval can be stopped by native Lost Opportunities after the costs remain paid",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "card_a"
+        },
+        {
+          "op": "serial",
+          "as": "card_b"
+        },
+        {
+          "op": "serial",
+          "as": "card_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "card_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${card_a}",
+          "from": "${card_from}",
+          "set": {
+            "name": "Search contingency ${card_b}",
+            "identityKey": "search-service-${card_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${card_a}",
+          "zone": "discard",
+          "as": "card"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:833",
+          "zone": "support",
+          "as": "resp"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resp}.attachedTo",
+          "value": "${narnAmb}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${resp}.faceDown",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${resp}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 49
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Durano public retrieval snapshots preserve the single loss of rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "one_a"
+        },
+        {
+          "op": "serial",
+          "as": "one_b"
+        },
+        {
+          "op": "serial",
+          "as": "one_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "one_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${one_a}",
+          "from": "${one_from}",
+          "set": {
+            "name": "Search contingency ${one_b}",
+            "identityKey": "search-service-${one_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${one_a}",
+          "zone": "discard",
+          "as": "one"
+        },
+        {
+          "op": "serial",
+          "as": "two_a"
+        },
+        {
+          "op": "serial",
+          "as": "two_b"
+        },
+        {
+          "op": "serial",
+          "as": "two_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "two_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${two_a}",
+          "from": "${two_from}",
+          "set": {
+            "name": "Search contingency ${two_b}",
+            "identityKey": "search-service-${two_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${two_a}",
+          "zone": "discard",
+          "as": "two"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${one}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${one}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rh"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 49
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${two}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > A stale search entry rejects after costs without repeating them",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "cost_a"
+        },
+        {
+          "op": "serial",
+          "as": "cost_b"
+        },
+        {
+          "op": "serial",
+          "as": "cost_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "cost_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${cost_a}",
+          "from": "${cost_from}",
+          "set": {
+            "name": "Search fleet ${cost_b}",
+            "identityKey": "search-service-${cost_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${cost_a}",
+          "zone": "hand",
+          "as": "cost"
+        },
+        {
+          "op": "serial",
+          "as": "one_a"
+        },
+        {
+          "op": "serial",
+          "as": "one_b"
+        },
+        {
+          "op": "serial",
+          "as": "one_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "one_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${one_a}",
+          "from": "${one_from}",
+          "set": {
+            "name": "Search fleet ${one_b}",
+            "identityKey": "search-service-${one_c}",
+            "primaryType": "fleet",
+            "printedRace": "Babylon 5",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${one_a}",
+          "zone": "deck",
+          "as": "one"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${one}"
+        },
+        {
+          "op": "serial",
+          "as": "two_a"
+        },
+        {
+          "op": "serial",
+          "as": "two_b"
+        },
+        {
+          "op": "serial",
+          "as": "two_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "two_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${two_a}",
+          "from": "${two_from}",
+          "set": {
+            "name": "Search fleet ${two_b}",
+            "identityKey": "search-service-${two_c}",
+            "primaryType": "fleet",
+            "printedRace": "Babylon 5",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${two_a}",
+          "zone": "deck",
+          "as": "two"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${two}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cost}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${one}.entryGeneration",
+          "as": "oneGen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${one}.entryGeneration",
+          "value": {
+            "$add": [
+              "${oneGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${one}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cost}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Chorlini's promotion condition does not accept a homeworld or a different racial location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919",
+            "support"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=location&name=Centauri Prime].id",
+          "as": "cp"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${cp}",
+          "zone": "support",
+          "as": "homeworld"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${base}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${homeworld}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "loc_a"
+        },
+        {
+          "op": "serial",
+          "as": "loc_b"
+        },
+        {
+          "op": "serial",
+          "as": "loc_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=location].id",
+          "as": "loc_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${loc_a}",
+          "from": "${loc_from}",
+          "set": {
+            "name": "Search location ${loc_b}",
+            "identityKey": "search-service-${loc_c}",
+            "primaryType": "location",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${loc_a}",
+          "zone": "support",
+          "as": "loc"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Santiago's real action choice survives a snapshot and does not reverse an event's later use",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cidx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cidx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${plans[0].id}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${plans[0].id}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "rh"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${rh}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Chorlini ignores canceled and stale fleet participation, restoring only a live opposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "fleet_a"
+        },
+        {
+          "op": "serial",
+          "as": "fleet_b"
+        },
+        {
+          "op": "serial",
+          "as": "fleet_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "fleet_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${fleet_a}",
+          "from": "${fleet_from}",
+          "set": {
+            "name": "Search fleet ${fleet_b}",
+            "identityKey": "search-service-${fleet_c}",
+            "primaryType": "fleet",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${fleet_a}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:919.printedAbilities.leadership",
+          "as": "base"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${fleet}.entryGeneration",
+          "as": "fg"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].entryGeneration",
+          "value": {
+            "$add": [
+              "${fg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:919"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sv1"
+        },
+        {
+          "op": "expect",
+          "path": "$sv1",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].entryGeneration",
+          "value": "${fg}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].cardActionId",
+          "value": "missing-action"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:919"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sv2"
+        },
+        {
+          "op": "expect",
+          "path": "$sv2",
+          "equals": "${base}"
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].cardActionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:919"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sv3"
+        },
+        {
+          "op": "expect",
+          "path": "$sv3",
+          "equals": {
+            "$add": [
+              "${base}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Reversing event damage preserves Durano's paid retrieval costs and results",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "card_a"
+        },
+        {
+          "op": "serial",
+          "as": "card_b"
+        },
+        {
+          "op": "serial",
+          "as": "card_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "card_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${card_a}",
+          "from": "${card_from}",
+          "set": {
+            "name": "Search contingency ${card_b}",
+            "identityKey": "search-service-${card_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${card_a}",
+          "zone": "discard",
+          "as": "card"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id",
+          "as": "rec"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${rec}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 49
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > whole printing owner:793",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "hand_a"
+        },
+        {
+          "op": "serial",
+          "as": "hand_b"
+        },
+        {
+          "op": "serial",
+          "as": "hand_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "hand_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${hand_a}",
+          "from": "${hand_from}",
+          "set": {
+            "name": "Search fleet ${hand_b}",
+            "identityKey": "search-service-${hand_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${hand_a}",
+          "zone": "hand",
+          "as": "hand"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_a"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_b"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "wanted_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${wanted_a}",
+          "from": "${wanted_from}",
+          "set": {
+            "name": "Search fleet ${wanted_b}",
+            "identityKey": "search-service-${wanted_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${wanted_a}",
+          "zone": "deck",
+          "as": "wanted"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wanted}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${hand}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wanted}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hand}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > whole printing owner:824",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:824"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:824"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1483",
+          "zone": "deck",
+          "as": "wanted"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wanted}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wanted}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wanted}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wanted}.lastEntryMethod",
+          "equals": "putIntoPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > whole printing owner:842",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.changeLog[kind=unrest&unrestSeatId=seat-narn].before",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "length": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${plans[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > whole printing owner:919",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_a"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_b"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "wanted_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${wanted_a}",
+          "from": "${wanted_from}",
+          "set": {
+            "name": "Search fleet ${wanted_b}",
+            "identityKey": "search-service-${wanted_c}",
+            "primaryType": "fleet",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${wanted_a}",
+          "zone": "deck",
+          "as": "wanted"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${wanted}"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.search-service-${wanted_a}",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.home-defense"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wanted}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${rating}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > whole printing owner:920",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_a"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_b"
+        },
+        {
+          "op": "serial",
+          "as": "wanted_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "wanted_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${wanted_a}",
+          "from": "${wanted_from}",
+          "set": {
+            "name": "Search contingency ${wanted_b}",
+            "identityKey": "search-service-${wanted_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${wanted_a}",
+          "zone": "discard",
+          "as": "wanted"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${wanted}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:793 has ordinary legal entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:793.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:824 has ordinary legal entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:824",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:824.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:842 has ordinary legal entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:842.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:919 has ordinary legal entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:919.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:920 has ordinary legal entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920",
+            "hand"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:920.printedCost",
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:793 rejects a rotated or blanked source without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "hand_a"
+        },
+        {
+          "op": "serial",
+          "as": "hand_b"
+        },
+        {
+          "op": "serial",
+          "as": "hand_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "hand_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${hand_a}",
+          "from": "${hand_from}",
+          "set": {
+            "name": "Search fleet ${hand_b}",
+            "identityKey": "search-service-${hand_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${hand_a}",
+          "zone": "hand",
+          "as": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:824 rejects a rotated or blanked source without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:824"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:919 rejects a rotated or blanked source without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > owner:920 rejects a rotated or blanked source without costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "card_a"
+        },
+        {
+          "op": "serial",
+          "as": "card_b"
+        },
+        {
+          "op": "serial",
+          "as": "card_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "card_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${card_a}",
+          "from": "${card_from}",
+          "set": {
+            "name": "Search contingency ${card_b}",
+            "identityKey": "search-service-${card_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${card_a}",
+          "zone": "discard",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Leonard's normal price is conditional on actually controlling a B5 fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793",
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:793"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 16
+        },
+        {
+          "op": "serial",
+          "as": "fleet_a"
+        },
+        {
+          "op": "serial",
+          "as": "fleet_b"
+        },
+        {
+          "op": "serial",
+          "as": "fleet_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "fleet_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${fleet_a}",
+          "from": "${fleet_from}",
+          "set": {
+            "name": "Search fleet ${fleet_b}",
+            "identityKey": "search-service-${fleet_c}",
+            "primaryType": "fleet",
+            "printedRace": "Babylon 5",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${fleet_a}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:793"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 8
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:793"
+            }
+          ],
+          "as": "c3"
+        },
+        {
+          "op": "expect",
+          "path": "$c3",
+          "equals": 8
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:793"
+            }
+          ],
+          "as": "c4"
+        },
+        {
+          "op": "expect",
+          "path": "$c4",
+          "equals": 16
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Leonard rotates, pays a chosen fleet, and privately chooses any B5 fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "one_a"
+        },
+        {
+          "op": "serial",
+          "as": "one_b"
+        },
+        {
+          "op": "serial",
+          "as": "one_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "one_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${one_a}",
+          "from": "${one_from}",
+          "set": {
+            "name": "Search fleet ${one_b}",
+            "identityKey": "search-service-${one_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${one_a}",
+          "zone": "hand",
+          "as": "one"
+        },
+        {
+          "op": "serial",
+          "as": "two_a"
+        },
+        {
+          "op": "serial",
+          "as": "two_b"
+        },
+        {
+          "op": "serial",
+          "as": "two_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "two_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${two_a}",
+          "from": "${two_from}",
+          "set": {
+            "name": "Search fleet ${two_b}",
+            "identityKey": "search-service-${two_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${two_a}",
+          "zone": "hand",
+          "as": "two"
+        },
+        {
+          "op": "serial",
+          "as": "a_a"
+        },
+        {
+          "op": "serial",
+          "as": "a_b"
+        },
+        {
+          "op": "serial",
+          "as": "a_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "a_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${a_a}",
+          "from": "${a_from}",
+          "set": {
+            "name": "Search fleet ${a_b}",
+            "identityKey": "search-service-${a_c}",
+            "primaryType": "fleet",
+            "printedRace": "Babylon 5",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${a_a}",
+          "zone": "deck",
+          "as": "a"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${a}"
+        },
+        {
+          "op": "serial",
+          "as": "b_a"
+        },
+        {
+          "op": "serial",
+          "as": "b_b"
+        },
+        {
+          "op": "serial",
+          "as": "b_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "b_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${b_a}",
+          "from": "${b_from}",
+          "set": {
+            "name": "Search fleet ${b_b}",
+            "identityKey": "search-service-${b_c}",
+            "primaryType": "fleet",
+            "printedRace": "Babylon 5",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [
+              "Babylon 5"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${b_a}",
+          "zone": "deck",
+          "as": "b"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${b}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${two}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-retrieval-search"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.visibility",
+          "equals": "chooser"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${b}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${two}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${one}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${b}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.zone",
+          "equals": "deck"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Leonard's hand payment snapshots and rejects a stale hand key before rotating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "one_a"
+        },
+        {
+          "op": "serial",
+          "as": "one_b"
+        },
+        {
+          "op": "serial",
+          "as": "one_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "one_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${one_a}",
+          "from": "${one_from}",
+          "set": {
+            "name": "Search fleet ${one_b}",
+            "identityKey": "search-service-${one_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${one_a}",
+          "zone": "hand",
+          "as": "one"
+        },
+        {
+          "op": "serial",
+          "as": "two_a"
+        },
+        {
+          "op": "serial",
+          "as": "two_b"
+        },
+        {
+          "op": "serial",
+          "as": "two_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "two_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${two_a}",
+          "from": "${two_from}",
+          "set": {
+            "name": "Search fleet ${two_b}",
+            "identityKey": "search-service-${two_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${two_a}",
+          "zone": "hand",
+          "as": "two"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-retrieval-cost"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restored_h"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restored_n"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restored_s"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${restored_h}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restored_n}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${restored_s}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${one}.secretKey",
+          "value": "stale"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${one}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${two}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > A failed deck search still pays its actual costs and shuffles",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:793",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "cost_a"
+        },
+        {
+          "op": "serial",
+          "as": "cost_b"
+        },
+        {
+          "op": "serial",
+          "as": "cost_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "cost_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${cost_a}",
+          "from": "${cost_from}",
+          "set": {
+            "name": "Search fleet ${cost_b}",
+            "identityKey": "search-service-${cost_c}",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${cost_a}",
+          "zone": "hand",
+          "as": "cost"
+        },
+        {
+          "op": "bind",
+          "path": "state.randomState",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${cost}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "notEquals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Kiro's issued search survives his discard, consumes The Eye's Unique use and no sponsor discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:824"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1483",
+          "zone": "deck",
+          "as": "eye"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${eye}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eye}.lastEntryMethod",
+          "equals": "putIntoPlay"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${eye}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1483.identityKey",
+          "as": "ik"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "equals": [
+            "${ik}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Kiro does not waive The Eye's racial target or used-Unique restrictions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:824"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1483",
+          "zone": "deck",
+          "as": "eye"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${eye}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$beh.character.retrievalAction"
+            }
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:1483.identityKey",
+          "as": "ik"
+        },
+        {
+          "op": "push",
+          "path": "state.usedUnique",
+          "value": "${ik}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterRetrievalMatches",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$beh.character.retrievalAction"
+            }
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Chorlini applies two influence, not lost rating, and retrieves the first matching home-defense fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:243",
+          "zone": "deck",
+          "as": "first"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${first}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:243",
+          "zone": "deck",
+          "as": "later"
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${later}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${later}.zone",
+          "equals": "deck"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 50
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Chorlini's promotion saving needs a controlled non-homeworld Centauri location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919",
+            "support"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "serial",
+          "as": "loc_a"
+        },
+        {
+          "op": "serial",
+          "as": "loc_b"
+        },
+        {
+          "op": "serial",
+          "as": "loc_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=location].id",
+          "as": "loc_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${loc_a}",
+          "from": "${loc_from}",
+          "set": {
+            "name": "Search location ${loc_b}",
+            "identityKey": "search-service-${loc_c}",
+            "primaryType": "location",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${loc_a}",
+          "zone": "support",
+          "as": "loc"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": {
+            "$add": [
+              "${base}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Chorlini gains Leadership only while his led fleet opposes a conflict targeting his controller",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:919",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "fleet_a"
+        },
+        {
+          "op": "serial",
+          "as": "fleet_b"
+        },
+        {
+          "op": "serial",
+          "as": "fleet_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=fleet].id",
+          "as": "fleet_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${fleet_a}",
+          "from": "${fleet_from}",
+          "set": {
+            "name": "Search fleet ${fleet_b}",
+            "identityKey": "search-service-${fleet_c}",
+            "primaryType": "fleet",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {
+              "military": 6
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${fleet_a}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "path": "catalog.owner:919.printedAbilities.leadership",
+          "as": "base"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:919"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sv1"
+        },
+        {
+          "op": "expect",
+          "path": "$sv1",
+          "equals": {
+            "$add": [
+              "${base}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].targetCardId",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].targetFactionSeat",
+          "value": null
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:919"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sv2"
+        },
+        {
+          "op": "expect",
+          "path": "$sv2",
+          "equals": {
+            "$add": [
+              "${base}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].targetCardId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].targetLocationId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:919"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "sv3"
+        },
+        {
+          "op": "expect",
+          "path": "$sv3",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Durano chooses any contingency, not only the top, and loses actual rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "first_a"
+        },
+        {
+          "op": "serial",
+          "as": "first_b"
+        },
+        {
+          "op": "serial",
+          "as": "first_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "first_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${first_a}",
+          "from": "${first_from}",
+          "set": {
+            "name": "Search contingency ${first_b}",
+            "identityKey": "search-service-${first_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${first_a}",
+          "zone": "discard",
+          "as": "first"
+        },
+        {
+          "op": "serial",
+          "as": "top_a"
+        },
+        {
+          "op": "serial",
+          "as": "top_b"
+        },
+        {
+          "op": "serial",
+          "as": "top_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "top_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${top_a}",
+          "from": "${top_from}",
+          "set": {
+            "name": "Search contingency ${top_b}",
+            "identityKey": "search-service-${top_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${top_a}",
+          "zone": "discard",
+          "as": "top"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${first}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${top}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 49
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Durano cannot pay a one-rating loss at the influence floor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920",
+            "support"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "serial",
+          "as": "card_a"
+        },
+        {
+          "op": "serial",
+          "as": "card_b"
+        },
+        {
+          "op": "serial",
+          "as": "card_c"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[primaryType=contingency].id",
+          "as": "card_from"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.search-service-${card_a}",
+          "from": "${card_from}",
+          "set": {
+            "name": "Search contingency ${card_b}",
+            "identityKey": "search-service-${card_c}",
+            "primaryType": "contingency",
+            "printedRace": "Centauri",
+            "printedCost": 6,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "subtypes": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.search-service-${card_a}",
+          "zone": "discard",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "retrieve-card:${subject}:${gen}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > R2:p74:e3 Durano cannot receive direct, temporary or attached Strife while his text is active",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:920",
+            "support"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "addMark",
+                "mark": "strife",
+                "amount": 2
+              },
+              {
+                "op": "temporaryMark",
+                "mark": "strife",
+                "amount": 1
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:911",
+          "zone": "support",
+          "as": "weapon"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${weapon}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mt"
+        },
+        {
+          "op": "expect",
+          "path": "$mt",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Santiago cannot promote and resets another Human faction without erasing unrelated marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842",
+            "support"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.changeLog[kind=unrest].before",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${plans[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.marks.shadow",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "canPromote",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cp"
+        },
+        {
+          "op": "expect",
+          "path": "$cp",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Santiago offers separate Human-directed tension and Human unrest targets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842",
+            "support"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.tensions.Human->Narn",
+          "as": "tb",
+          "default": 2
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Human->Narn",
+            {
+              "$add": [
+                "${tb}",
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recordTensionChange",
+          "args": [
+            "Human->Narn",
+            2
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "length": 2
+        },
+        {
+          "op": "bind",
+          "path": "$plans[kind=tension].id",
+          "as": "tp"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${tp}"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Human->Narn",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Santiago ignores unrest of another race and tensions directed toward Humans",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842",
+            "support"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Narn"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.tensions.Narn->Human",
+          "as": "nb",
+          "default": 2
+        },
+        {
+          "op": "invoke",
+          "method": "setTension",
+          "args": [
+            "Narn->Human",
+            {
+              "$add": [
+                "${nb}",
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "recordTensionChange",
+          "args": [
+            "Narn->Human",
+            2
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Santiago preserves the actual turn-start baseline across clamped changes and reversals",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842",
+            "support"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 9
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.changeLog[kind=unrest].before",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.changeLog[0].reversed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans[0].before",
+          "equals": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${plans[0].id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Santiago's quoted stat and source entry are revalidated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842",
+            "support"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 1
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${plans[0].id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Search services five / R1 costs, search, entry; R2 Santiago and Durano > Santiago ignores last turn's changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "search-services-five-fixtures#searchServicesSetup",
+          "args": [
+            "owner:842",
+            "support"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "adjustUnrest",
+                "who": "target",
+                "amount": 2
+              }
+            ],
+            [
+              "seat:seat-narn"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "restoreRaceStatPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans"
+        },
+        {
+          "op": "expect",
+          "path": "$plans",
+          "length": 0
+        }
+      ]
+    }
+  ]
+}

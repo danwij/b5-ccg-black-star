@@ -1,0 +1,796 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/displayed-marks.test.ts",
+  "tests": [
+    {
+      "name": "displayed mark aggregation > projects a recruited Drakh's printed Shadow marks and preserves purges without changing gameplay totals",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+          "args": [
+            "owner:286",
+            false
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "makeInstance",
+          "args": [
+            "seat-human",
+            "owner:286",
+            "hand"
+          ],
+          "as": "subjectCard"
+        },
+        {
+          "op": "bind",
+          "path": "$subjectCard.id",
+          "as": "subjectId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "drakh:${subjectId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "total1"
+        },
+        {
+          "op": "expect",
+          "path": "$total1",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${subjectId}].marks.shadow",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards[viewRef=${subjectId}].marks.shadow",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            [
+              {
+                "op": "removeMark",
+                "mark": "shadow",
+                "amount": 1
+              }
+            ],
+            [
+              "${subjectId}"
+            ]
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.purgedPrintedMarks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subjectId}"
+            },
+            "shadow"
+          ],
+          "as": "total2"
+        },
+        {
+          "op": "expect",
+          "path": "$total2",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${subjectId}].marks.shadow",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${subjectId}].marks.shadow",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subjectId}.faceDown",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subjectId}.zone",
+          "as": "subjectZone"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards[hidden=true&ownerSeat=seat-human&zone=${subjectZone}].marks",
+          "equals": {}
+        }
+      ]
+    },
+    {
+      "name": "displayed mark aggregation > matches per-mark discovery across attachment, group, expiry and purge changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "hostId"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:877]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "catalog[id=owner:1391]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${hostId}",
+          "as": "hostCopy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-attachment",
+          "value": "${hostCopy}"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.displayed-attachment",
+          "value": {
+            "id": "displayed-attachment",
+            "definitionId": "owner:877",
+            "zone": "support",
+            "attachedTo": "${hostId}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-group",
+          "value": "${hostCopy}"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.displayed-group",
+          "value": {
+            "id": "displayed-group",
+            "definitionId": "owner:1391",
+            "zone": "support",
+            "attachedTo": null
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.marks",
+          "value": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.temporaryMarkGrants",
+          "value": [
+            {
+              "id": "active",
+              "mark": "shadow",
+              "amount": 3,
+              "turn": "${turn}"
+            },
+            {
+              "id": "expired",
+              "mark": "destiny",
+              "amount": 4,
+              "turn": {
+                "$add": [
+                  "${turn}",
+                  -1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snap1"
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "vHost1"
+        },
+        {
+          "op": "expect",
+          "path": "$vHost1",
+          "equals": {
+            "shadow": 5,
+            "conspiracy": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-attachment"
+            }
+          ],
+          "as": "vAtt1"
+        },
+        {
+          "op": "expect",
+          "path": "$vAtt1",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-group"
+            }
+          ],
+          "as": "vGrp1"
+        },
+        {
+          "op": "expect",
+          "path": "$vGrp1",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap1}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hostId}.purgedAttachedMarks",
+          "value": {
+            "shadow": 99,
+            "destiny": 99
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snap2"
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "vHost2"
+        },
+        {
+          "op": "expect",
+          "path": "$vHost2",
+          "equals": {
+            "shadow": 2,
+            "conspiracy": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-attachment"
+            }
+          ],
+          "as": "vAtt2"
+        },
+        {
+          "op": "expect",
+          "path": "$vAtt2",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-group"
+            }
+          ],
+          "as": "vGrp2"
+        },
+        {
+          "op": "expect",
+          "path": "$vGrp2",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap2}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-attachment.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-group.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snap3"
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "vHost3"
+        },
+        {
+          "op": "expect",
+          "path": "$vHost3",
+          "equals": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-attachment"
+            }
+          ],
+          "as": "vAtt3"
+        },
+        {
+          "op": "expect",
+          "path": "$vAtt3",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-group"
+            }
+          ],
+          "as": "vGrp3"
+        },
+        {
+          "op": "expect",
+          "path": "$vGrp3",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap3}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-attachment.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-group.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-attachment.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snap4"
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "vHost4"
+        },
+        {
+          "op": "expect",
+          "path": "$vHost4",
+          "equals": {
+            "shadow": 2,
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-attachment"
+            }
+          ],
+          "as": "vAtt4"
+        },
+        {
+          "op": "expect",
+          "path": "$vAtt4",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-group"
+            }
+          ],
+          "as": "vGrp4"
+        },
+        {
+          "op": "expect",
+          "path": "$vGrp4",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap4}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-attachment.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-attachment.attachedTo",
+          "value": "displayed-group"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snap5"
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "vHost5"
+        },
+        {
+          "op": "expect",
+          "path": "$vHost5",
+          "equals": {
+            "shadow": 2,
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-attachment"
+            }
+          ],
+          "as": "vAtt5"
+        },
+        {
+          "op": "expect",
+          "path": "$vAtt5",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-group"
+            }
+          ],
+          "as": "vGrp5"
+        },
+        {
+          "op": "expect",
+          "path": "$vGrp5",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap5}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-group.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snap6"
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "vHost6"
+        },
+        {
+          "op": "expect",
+          "path": "$vHost6",
+          "equals": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-attachment"
+            }
+          ],
+          "as": "vAtt6"
+        },
+        {
+          "op": "expect",
+          "path": "$vAtt6",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-group"
+            }
+          ],
+          "as": "vGrp6"
+        },
+        {
+          "op": "expect",
+          "path": "$vGrp6",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap6}"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snap7"
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "vHost7"
+        },
+        {
+          "op": "expect",
+          "path": "$vHost7",
+          "equals": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-attachment"
+            }
+          ],
+          "as": "vAtt7"
+        },
+        {
+          "op": "expect",
+          "path": "$vAtt7",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-group"
+            }
+          ],
+          "as": "vGrp7"
+        },
+        {
+          "op": "expect",
+          "path": "$vGrp7",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap7}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-attachment.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.displayed-group.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "snap8"
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.${hostId}"
+            }
+          ],
+          "as": "vHost8"
+        },
+        {
+          "op": "expect",
+          "path": "$vHost8",
+          "equals": {
+            "shadow": 2
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-attachment"
+            }
+          ],
+          "as": "vAtt8"
+        },
+        {
+          "op": "expect",
+          "path": "$vAtt8",
+          "equals": {
+            "conspiracy": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "visibleAppliedMarks",
+          "args": [
+            {
+              "$ref": "state.instances.displayed-group"
+            }
+          ],
+          "as": "vGrp8"
+        },
+        {
+          "op": "expect",
+          "path": "$vGrp8",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap8}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

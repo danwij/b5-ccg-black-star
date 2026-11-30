@@ -1,0 +1,254 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/attachment-projection-continuity.test.ts",
+  "tests": [
+    {
+      "name": "projects lasting Forced Impairment using the agenda's recipient-visible reference across Ready and restore",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "drakh-search-five-fixtures#drakhSearchSetup"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1269",
+          "zone": "agenda",
+          "as": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.faceDown",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:543",
+          "zone": "submitted",
+          "as": "forced"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${forced}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${agenda}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${agenda}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${forced}"
+            },
+            [
+              {
+                "op": "attachSelfAsEnhancementOnConflictTarget"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[0]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "parentRef",
+          "path": "view.seat-human.cards[zone=agenda&controllerSeat=seat-narn].viewRef"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${forced}].attachedTo",
+          "equals": "${parentRef}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.attachedTo",
+          "equals": "${agenda}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${agenda}"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${agenda}.faceDown",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "parentRef",
+          "path": "view.seat-human.cards[zone=agenda&controllerSeat=seat-narn].viewRef"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${forced}].attachedTo",
+          "equals": "${parentRef}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.attachedTo",
+          "equals": "${agenda}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${agenda}"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": true
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "bind",
+          "as": "parentRef",
+          "path": "view.seat-human.cards[zone=agenda&controllerSeat=seat-narn].viewRef"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[viewRef=${forced}].attachedTo",
+          "equals": "${parentRef}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.attachedTo",
+          "equals": "${agenda}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${forced}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${agenda}"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.cards[viewRef=${forced}].attachedTo",
+          "equals": "${agenda}"
+        }
+      ]
+    }
+  ]
+}

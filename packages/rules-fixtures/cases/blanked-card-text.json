@@ -1,0 +1,213 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/blanked-card-text.test.ts",
+ "tests": [
+  {
+   "name": "derives text blanking from Forced Impairment, restores it after reload, and clears it when the source leaves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+     "args": ["owner:286"]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1269",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.faceDown",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:543",
+     "zone": "submitted",
+     "as": "forced"
+    },
+    {
+     "op": "serial",
+     "as": "conflictSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${conflictSerial}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${agenda}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].status",
+     "value": "resolved"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].targetCardId",
+     "value": "${agenda}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[0].cardInstanceId",
+     "value": "${forced}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {"$ref": "state.instances.${forced}"},
+      [{"op": "attachSelfAsEnhancementOnConflictTarget"}],
+      []
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.manifest.rulesetId",
+     "as": "ruleset"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:1269.effectiveTextByRuleset.${ruleset}",
+     "as": "effectiveText"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${agenda}].textBlanked",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${agenda}].text",
+     "equals": "${effectiveText}"
+    },
+    {
+     "op": "save",
+     "name": "reload"
+    },
+    {
+     "op": "restore",
+     "name": "reload"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${agenda}].textBlanked",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [{"$ref": "state.instances.${forced}"}, "discard"]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${agenda}].textBlanked",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "keeps ordinary neutralization distinct from blanking and hides blanking metadata on concealed cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "drakh-search-five-fixtures#drakhSearchSetup",
+     "args": ["owner:1252"]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${subject}].textBlanked",
+     "absent": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1269",
+     "zone": "agenda",
+     "as": "agenda"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${agenda}.secretKey",
+     "as": "secret"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${secret}].hidden",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${secret}].textBlanked",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.cards[viewRef=${agenda}].textBlanked",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}
