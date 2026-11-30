@@ -19,7 +19,7 @@ If `packages/rules-fixtures/cases/<name>.json` already exists, an earlier agent 
    Work test by test in large files: translate one test (or one generated group), verify, then the next.
 3. Write `packages/rules-fixtures/cases/<test file name without .test.ts>.json`. For repetitive files, generate it with a script in your own scratchpad subfolder named after the file (other agents share the scratchpad); the case file itself is plain JSON.
 4. `npm run cases:verify -- <test file>` until it prints PASS. Each failure names the step or the first differing state path.
-5. A file whose tests are not engine tests at all (they never build an engine, or they test a computer player) lists them under `outOfScope` with the reason.
+5. A file whose tests are not engine tests at all (they never build an engine, or they test a computer player) lists them under `outOfScope` with the reason. So does a test that replaces or wraps an engine method to observe or change it (`vi.spyOn`, `engine.x = …`, a recording wrapper): its assertions are about the stub, not the engine.
 
 ## Rules
 
