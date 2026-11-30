@@ -164,7 +164,7 @@ Agents in batches. Primitive requests are reviewed and decided at least daily, a
 | 0. Proof of concept | done (one session) |
 | 1. Vocabulary v1 and base boards | 3–5 days |
 | 2. Translation waves | 1.5–2.5 weeks wall-clock |
-| **Total** | **about 2.5–3.5 weeks** after step 0. The pilot files average 53 lines, against 43 across the 568 files (24,531 lines), so file length is not the risk. How deep the fixture helpers go is: the 8 pilot files reach about 10 fixture modules, and the suite has well over 100 |
+| **Total** | **about 2.5–3.5 weeks** after step 0. The pilot files average 53 lines, against 43 across the 568 files (24,531 lines), so file length is not the risk. How deep the fixture helpers go is: the 8 pilot files reach about 10 fixture modules, and `packages/rules-fixtures/src` has 299 |
 
 ## Risks
 
