@@ -289,12 +289,20 @@ impl Run<'_> {
                 None => return failed(format!("unknown path root {other}")),
             },
         };
-        let mut current = Some(&start);
+        let mut current = Some(start);
         for segment in rest {
-            current = current.and_then(|value| descend(value, segment));
+            current = match (current, segment.strip_prefix("$sum:")) {
+                // `$sum:<field>`: the sum of that numeric field over an array (missing fields count 0).
+                (Some(Value::Array(items)), Some(field)) => {
+                    let total: f64 = items.iter().map(|item| item.get(field).and_then(Value::as_f64).unwrap_or(0.0)).sum();
+                    serde_json::Number::from_f64(total).map(Value::Number)
+                }
+                (Some(value), None) => descend(&value, segment).cloned(),
+                (Some(_) | None, _) => None,
+            };
         }
         // A missing value reads as `undefined`, written here as an absent marker.
-        Ok(current.cloned().unwrap_or_else(|| json!({"$undefined": true})))
+        Ok(current.unwrap_or_else(|| json!({"$undefined": true})))
     }
 
     fn substitute(&self, value: &Value) -> Step<Value> {
@@ -370,11 +378,12 @@ impl Run<'_> {
         Ok(())
     }
 
-    fn command(&mut self, actor: &str, kind: &str, args: Value, allow_error: bool) -> Step<()> {
+    /// `id` is the step's `commandId`, for tests whose outcome depends on it.
+    fn command(&mut self, actor: &str, kind: &str, args: Value, allow_error: bool, id: Option<String>) -> Step<()> {
         self.serial += 1;
         let mut engine = self.engine()?;
         let command: MatchCommand = serde_json::from_value(json!({
-            "matchId": engine.state.match_id, "commandId": format!("case-{}", self.serial),
+            "matchId": engine.state.match_id, "commandId": id.unwrap_or_else(|| format!("case-{}", self.serial)),
             "expectedVersion": engine.state.version, "kind": kind, "args": args,
         }))?;
         match engine.apply(actor, &command) {
@@ -403,8 +412,8 @@ impl Run<'_> {
         if let Some(items) = arg.get("$set") {
             return self.substitute(items);
         }
-        if arg.get("$invoke").is_some() {
-            return unsupported("`$invoke` arguments");
+        if arg.get("$invoke").is_some() || arg.get("$catalogValues").is_some() {
+            return unsupported("`$invoke` and `$catalogValues` arguments");
         }
         self.substitute(arg)
     }
@@ -478,23 +487,33 @@ impl Run<'_> {
             }
             "command" => {
                 let args = self.substitute(&step.get("args").cloned().unwrap_or_else(|| json!({})))?;
-                self.command(&text("actor")?, &text("kind")?, args, field("allowError") == Value::Bool(true))?;
+                let id = if step.get("commandId").is_some() { Some(text("commandId")?) } else { None };
+                self.command(&text("actor")?, &text("kind")?, args, field("allowError") == Value::Bool(true), id)?;
             }
             "action" => {
                 // The fixtures' chooseAction: a one-option Action prompt, then its answer.
                 let (actor, option) = (text("actor")?, text("option")?);
                 let prefix = if step.get("prefix").is_some() { text("prefix")? } else { "wave-action".to_owned() };
+                let id = if step.get("commandId").is_some() { Some(text("commandId")?) } else { None };
+                let phase = if step.get("phase").is_some() { Some(text("phase")?) } else { None };
+                let opportunity = step.get("opportunitySeat") == Some(&Value::Bool(true));
                 let slot = self.slot_mut()?;
                 let serial = slot.state.get("nextSerial").and_then(Value::as_u64).unwrap_or_default();
                 let decision = format!("{prefix}-{serial}");
                 let Some(state) = slot.state.as_object_mut() else { return failed("state is an object") };
                 state.insert("nextSerial".to_owned(), json!(serial + 1));
+                if let Some(phase) = &phase {
+                    state.insert("phase".to_owned(), json!(phase));
+                }
+                if opportunity {
+                    state.insert("actionOpportunitySeat".to_owned(), json!(actor));
+                }
                 state.insert("pending".to_owned(), json!({
                     "decisionId": decision, "chooserSeat": actor, "kind": "action", "optional": false, "visibility": "public",
                     "prompt": "Action", "publicPrompt": "Action", "options": [{"id": option, "label": option}], "min": 1, "max": 1,
                     "resume": {"flow": "action"},
                 }));
-                self.command(&actor, "submitChoice", json!({"decisionId": decision, "optionIds": [option]}), field("allowError") == Value::Bool(true))?;
+                self.command(&actor, "submitChoice", json!({"decisionId": decision, "optionIds": [option]}), field("allowError") == Value::Bool(true), id)?;
             }
             "choose" => {
                 let pending = self.value("state.pending")?;
@@ -510,7 +529,8 @@ impl Run<'_> {
                     Some(options) => self.substitute(options)?,
                     None => json!([text("option")?]),
                 };
-                self.command(&actor, "submitChoice", json!({"decisionId": decision, "optionIds": options}), field("allowError") == Value::Bool(true))?;
+                let id = if step.get("commandId").is_some() { Some(text("commandId")?) } else { None };
+                self.command(&actor, "submitChoice", json!({"decisionId": decision, "optionIds": options}), field("allowError") == Value::Bool(true), id)?;
             }
             "set" | "delete" => {
                 let mut parts = self.segments(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
@@ -694,7 +714,8 @@ impl Run<'_> {
             Err(error) => match throws {
                 Some(pattern) => {
                     let message = error.rejection().map_or_else(|| error.to_string(), str::to_owned);
-                    let ok = text_matches(&pattern, &message, true)?;
+                    // `"throws": true` accepts any error.
+                    let ok = step.get("throws") == Some(&Value::Bool(true)) || text_matches(&pattern, &message, true)?;
                     self.expectations.push((index, (!ok).then(|| format!("expected /{pattern}/, threw {message}"))));
                     Ok(())
                 }
@@ -711,7 +732,7 @@ impl Run<'_> {
             _ => found,
         };
         let absent = actual.get("$undefined").is_some();
-        let kinds = ["equals", "partial", "contains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"];
+        let kinds = ["equals", "notEquals", "partial", "contains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"];
         let present: Vec<&str> = kinds.into_iter().filter(|kind| step.get(*kind).is_some()).collect();
         let [kind] = present.as_slice() else { return failed("expect needs exactly one kind") };
         let expected = self.substitute(&step.get(*kind).cloned().unwrap_or(Value::Null))?;
@@ -721,6 +742,7 @@ impl Run<'_> {
         let number = |value: &Value| value.as_f64();
         let ok = match *kind {
             "equals" => !absent && same(&actual, &expected),
+            "notEquals" => !absent && !same(&actual, &expected),
             "partial" => !absent && partial(&actual, &expected),
             "contains" => match &actual {
                 Value::String(text) => text.contains(&as_text(&expected)),

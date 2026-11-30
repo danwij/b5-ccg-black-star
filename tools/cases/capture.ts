@@ -10,9 +10,10 @@ import { Engine } from "@b5/engine-kernel";
 import type { CommandResult, MatchCommand } from "@b5/rules-api";
 
 export type CapturedCommand = { id: string; engine: number; actor: string; kind: string; args: unknown; ok: boolean; error?: string; result: string; state: string };
-export type Capture = { commands: CapturedCommand[]; finals: string[]; skips: number[] };
+/** `parents[e]` is the engine `e` was restarted from (case runs only), or -1. */
+export type Capture = { commands: CapturedCommand[]; finals: string[]; skips: number[]; parents: number[] };
 
-let active: { engines: Engine[]; commands: CapturedCommand[]; skips: number[] } | undefined;
+let active: { engines: Engine[]; commands: CapturedCommand[]; skips: number[]; parents: number[] } | undefined;
 let depth = 0;
 const original = Engine.prototype.apply;
 const originalProject = Engine.prototype.project;
@@ -42,21 +43,24 @@ Engine.prototype.project = function (this: Engine, ...args: Parameters<Engine["p
   return originalProject.apply(this, args);
 };
 
-export function startCapture(): void { active = { engines: [], commands: [], skips: [] }; }
+export function startCapture(): void { active = { engines: [], commands: [], skips: [], parents: [] }; }
 
 /** The case harness registers each engine it creates, with the setup commands its base stands for. */
-export function registerEngine(engine: Engine, skip: number): void {
+export function registerEngine(engine: Engine, skip: number, parent?: Engine): void {
   if (!active) return;
-  active.skips[index(engine)] = skip;
+  const position = index(engine);
+  active.skips[position] = skip;
+  active.parents[position] = parent ? index(parent) : -1;
 }
 
 export function stopCapture(): Capture {
-  if (!active) return { commands: [], finals: [], skips: [] };
-  const { engines, commands, skips } = active;
+  if (!active) return { commands: [], finals: [], skips: [], parents: [] };
+  const { engines, commands, skips, parents } = active;
   active = undefined;
   return {
     commands,
     finals: engines.map(engine => JSON.stringify(engine.state)),
     skips: engines.map((_, position) => skips[position] ?? 0),
+    parents: engines.map((_, position) => parents[position] ?? -1),
   };
 }

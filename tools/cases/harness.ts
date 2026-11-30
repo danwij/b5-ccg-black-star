@@ -88,6 +88,11 @@ const plain = (value: unknown): unknown => {
 const descend = (value: unknown, segment: string): unknown => {
   value = plain(value);
   if (value === null || value === undefined) return undefined;
+  // `$sum:<field>`: the sum of that numeric field over an array (missing fields count 0).
+  if (segment.startsWith("$sum:")) {
+    const field = segment.slice(5);
+    return Array.isArray(value) ? value.reduce((total: number, item) => total + Number((item as Record<string, unknown>)?.[field] ?? 0), 0) : undefined;
+  }
   if (segment.startsWith("[")) {
     const inner = segment.slice(1, -1);
     if (!Array.isArray(value)) return undefined;
@@ -134,7 +139,8 @@ class Run {
     }
     if (typeof value === "string") {
       const whole = /^\$\{([^}]+)\}$/.exec(value);
-      if (whole) return this.value(`$${whole[1]}`);
+      // A copy, so a pushed or assigned value never aliases the binding.
+      if (whole) return structuredClone(this.value(`$${whole[1]}`));
       return value.replace(/\$\{([^}]+)\}/g, (_, name: string) => String(this.value(`$${name}`)));
     }
     if (Array.isArray(value)) return value.map(item => this.substitute(item));
@@ -159,6 +165,7 @@ class Run {
         return card;
       }
       if (arg.$catalog === true) return this.catalog();
+      if (arg.$catalogValues === true) return this.catalog().values();
       if (arg.$invoke && typeof arg.$invoke === "object" && !Array.isArray(arg.$invoke)) {
         const { method, args } = arg.$invoke as { method: string; args?: Json[] };
         const engine = this.engine as unknown as Record<string, (...a: unknown[]) => unknown>;
@@ -197,10 +204,11 @@ class Run {
     return value;
   }
 
-  command(actor: string, kind: string, args: Record<string, unknown>): CommandResult {
+  /** `id` is the step's `commandId`, for tests whose outcome depends on it (the same ID on two engines). */
+  command(actor: string, kind: string, args: Record<string, unknown>, id?: unknown): CommandResult {
     this.commandSerial += 1;
     return this.engine.apply(actor, {
-      matchId: this.engine.state.matchId, commandId: `case-${this.commandSerial}`,
+      matchId: this.engine.state.matchId, commandId: id === undefined ? `case-${this.commandSerial}` : String(id),
       expectedVersion: this.engine.state.version, kind, args,
     });
   }
@@ -244,7 +252,7 @@ const partial = (actual: unknown, expected: unknown): boolean => {
 const show = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 200);
 
 /** The expectation kinds of an `expect` step, in the order checked. Exactly one per step. */
-export const EXPECTATION_KINDS = ["equals", "partial", "contains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"] as const;
+export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "noKey"] as const;
 
 /** True when some object at any depth of `value` has `key`. */
 const hasKeyDeep = (value: unknown, key: string): boolean => {
@@ -264,6 +272,7 @@ function check(run: Run, step: Step): string | undefined {
   const got = `got ${show(actual)}`;
   switch (kind) {
     case "equals": return deepEqual(actual, expected) ? undefined : `expected ${show(expected)}, ${got}`;
+    case "notEquals": return actual !== undefined && !deepEqual(actual, expected) ? undefined : `expected a value other than ${show(expected)}, ${got}`;
     case "partial": return partial(actual, expected) ? undefined : `expected to match ${show(expected)}, ${got}`;
     case "contains":
       if (typeof actual === "string") return actual.includes(String(expected)) ? undefined : `expected to contain ${show(expected)}, ${got}`;
@@ -285,10 +294,10 @@ function check(run: Run, step: Step): string | undefined {
 }
 
 /** Run one test. A failed expectation is reported and the run continues; a failed step stops it. */
-export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number) => void): RunResult {
+export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number, parent?: Engine) => void): RunResult {
   const run = new Run();
   const expectations: Outcome[] = [];
-  const setEngine = (engine: Engine, name = "main", skip = 0) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip); };
+  const setEngine = (engine: Engine, name = "main", skip = 0, parent?: Engine) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip, parent); };
   for (const [index, step] of test.steps.entries()) {
     try {
       const at = (key: string) => run.substitute(step[key] ?? null);
@@ -298,11 +307,11 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
         case "restart": {
           const snapshot = JSON.parse(JSON.stringify(run.engine.snapshot())) as kernel.MatchState;
           const deps = (run.engine as unknown as { deps: ConstructorParameters<typeof Engine>[4] }).deps;
-          setEngine(new Engine(snapshot.matchId, snapshot.manifest, [], 1, deps, snapshot), typeof step.as === "string" ? step.as : "main");
+          setEngine(new Engine(snapshot.matchId, snapshot.manifest, [], 1, deps, snapshot), typeof step.as === "string" ? step.as : "main", 0, run.engine);
           break;
         }
         case "command": {
-          run.result = run.command(str(at("actor"), "actor"), str(step.kind, "kind"), (at("args") ?? {}) as Record<string, unknown>);
+          run.result = run.command(str(at("actor"), "actor"), str(step.kind, "kind"), (at("args") ?? {}) as Record<string, unknown>, step.commandId === undefined ? undefined : at("commandId"));
           if (!run.result.ok && !step.allowError) fail(`command ${String(step.kind)} failed: ${run.result.error?.message}`);
           break;
         }
@@ -312,7 +321,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           const actor = step.actor === undefined ? pending!.chooserSeat : str(at("actor"), "actor");
           if (pending!.chooserSeat !== actor) fail(`choose: expected ${actor} to choose, pending ${pending!.chooserSeat}`);
           const options = step.options !== undefined ? at("options") as string[] : [str(at("option"), "option")];
-          run.result = run.command(actor, "submitChoice", { decisionId: pending!.decisionId, optionIds: options });
+          run.result = run.command(actor, "submitChoice", { decisionId: pending!.decisionId, optionIds: options }, step.commandId === undefined ? undefined : at("commandId"));
           if (!run.result.ok && !step.allowError) fail(`choose ${options.join(",")} failed: ${run.result.error?.message}`);
           break;
         }
@@ -320,9 +329,12 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           // The fixtures' chooseAction: a one-option Action prompt, then its answer.
           const actor = str(at("actor"), "actor"), option = str(at("option"), "option");
           const prefix = step.prefix === undefined ? "wave-action" : str(at("prefix"), "prefix");
+          // Helpers that also open the Action round for the actor: `phase` and `opportunitySeat: true`.
+          if (step.phase !== undefined) run.engine.state.phase = str(at("phase"), "phase") as kernel.MatchState["phase"];
+          if (step.opportunitySeat === true) (run.engine.state as unknown as { actionOpportunitySeat: string }).actionOpportunitySeat = actor;
           run.engine.state.pending = { decisionId: `${prefix}-${run.engine.state.nextSerial++}`, chooserSeat: actor, kind: "action", optional: false,
             visibility: "public", prompt: "Action", publicPrompt: "Action", options: [{ id: option, label: option }], min: 1, max: 1, resume: { flow: "action" } } as kernel.MatchState["pending"];
-          run.result = run.command(actor, "submitChoice", { decisionId: run.engine.state.pending!.decisionId, optionIds: [option] });
+          run.result = run.command(actor, "submitChoice", { decisionId: run.engine.state.pending!.decisionId, optionIds: [option] }, step.commandId === undefined ? undefined : at("commandId"));
           if (!run.result.ok && !step.allowError) fail(`action ${option} failed: ${run.result.error?.message}`);
           break;
         }
@@ -382,7 +394,8 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           } catch (error) {
             if (step.throws === undefined) throw error;
             const message = error instanceof Error ? error.message : String(error);
-            const ok = new RegExp(String(at("throws")), "i").test(message);
+            // `"throws": true` accepts any error; a string is a case-insensitive regex.
+            const ok = step.throws === true || new RegExp(String(at("throws")), "i").test(message);
             expectations.push({ step: index, op: "invoke", ok, detail: ok ? undefined : `expected /${String(step.throws)}/, threw ${message}` });
           } finally { Object.assign(engine, previous); }
           break;
@@ -422,6 +435,7 @@ export function mutated(test: CaseTest, n: number): CaseTest {
     else if (kind === "defined") { delete step.defined; step.absent = true; }
     else if (kind === "matches") step.matches = "^\u0000never$";
     else if (kind === "noKey") { delete step.noKey; step.absent = true; }
+    else if (kind === "notEquals") { delete step.notEquals; step.equals = value; }
     else if (typeof value === "number") step[kind] = kind === "closeTo" ? value + 1 : kind === "greaterThan" ? 1e15 : kind === "lessThan" ? -1e15 : value + 1;
     else if (typeof value === "boolean") step[kind] = !value;
     else if (typeof value === "string") step[kind] = kind === "contains" ? "\u0000never" : `${value}\u0000`;

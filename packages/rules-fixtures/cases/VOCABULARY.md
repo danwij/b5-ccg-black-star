@@ -35,6 +35,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `$x.a` | a bound value |
 | `x[3]`, `x[-1]` | array index, `-1` is the last |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
+| `x.$sum:amount` | the sum of a numeric field over an array (`adjustments.reduce((n, a) => n + a.amount, 0)`) |
 
 `${x}` may appear inside a path segment (`state.instances.${card}.zone`, `state.conflicts[cardInstanceId=${card}]`). Maps and Sets read as objects and arrays.
 
@@ -70,7 +71,7 @@ Open a base file to see its exact bindings and state.
 
 | Op | Fields | Does |
 |---|---|---|
-| `action` | `actor`, `option`, `prefix?`, `allowError?` | The fixtures' `chooseAction`: sets a one-option Action prompt with decision ID `<prefix>-<nextSerial++>` and answers it. `prefix` is the helper's: `wave-action` (default, `passive-wave-fixtures`), `service-action` (`finite-services-five-fixtures`, `ongoing-twenty-fixtures`), `response-action` (`aftermath-response-five-fixtures`). |
+| `action` | `actor`, `option`, `prefix?`, `phase?`, `opportunitySeat?`, `allowError?` | The fixtures' `chooseAction`: sets a one-option Action prompt with decision ID `<prefix>-<nextSerial++>` and answers it. `prefix` is the helper's decision-ID prefix, any string: `wave-action` (default, `passive-wave-fixtures`), `service-action` (`finite-services-five-fixtures`, `ongoing-twenty-fixtures`), `response-action` (`aftermath-response-five-fixtures`), or whatever another helper uses. Helpers that also open the round set `phase` (`"phase": "action"`) and `actionOpportunitySeat` (`"opportunitySeat": true` sets it to the actor) first; give the op those fields instead of `set` steps. |
 | `command` | `actor`, `kind`, `args?`, `allowError?` | `engine.apply` with a fresh command ID and the current version. Fails the test if rejected, unless `allowError: true` (then check `result`). |
 | `choose` | `option` or `options`, `actor?`, `allowError?` | `submitChoice` on the pending decision. With `actor`, fails if someone else is choosing (as `play()`). |
 
@@ -93,7 +94,7 @@ Open a base file to see its exact bindings and state.
 
 | Op | Fields | Does |
 |---|---|---|
-| `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, and counts as an expectation. |
+| `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, or `true` for any error, and counts as an expectation. |
 | `call` | `function`, `args?`, `as` | Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`). |
 
 Arguments of `invoke` and `call`:
@@ -106,6 +107,7 @@ Arguments of `invoke` and `call`:
 | `{"$set": [...]}` | a `Set` |
 | `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`) |
 | `{"$card": "<card id>"}` | the card definition from the engine's catalog (`currentAbility(state, card, def, ability, catalog)` takes one) |
+| `{"$catalogValues": true}` | `catalog.values()` |
 | `{"$engine": true}` / `{"$catalog": true}` | the engine itself / its catalog Map, for helpers that take them (`capturePublicState(engine, seat, catalog, view)`) |
 
 ### Expectations
@@ -115,6 +117,7 @@ Arguments of `invoke` and `call`:
 | Kind | Passes when | Typical original |
 |---|---|---|
 | `equals` | deep-equal (undefined fields ignored) | `toBe`, `toEqual`, `toStrictEqual` |
+| `notEquals` | defined and not deep-equal | `not.toEqual`, `not.toBe` |
 | `partial` | every given key matches, recursively | `toMatchObject` |
 | `contains` | a string contains it, or an array has an equal element | `toContain`, `toContainEqual` |
 | `length` | `.length` equals | `toHaveLength` |
@@ -142,9 +145,12 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 - **Fabricated Action prompt.** `chooseAction(engine, actor, option)` is the `action` op with the helper's prefix. Other helpers that build a different pending object: `serial`, `set` `state.pending` to the same object, then `choose`.
 - **Starter decks.** `starterDeck(race)` anywhere a value goes is `{"$deck": "<race>"}` (for example in `submitDeck` args).
 - **Derived reads.** `currentAbility(engine.state, card, def, "diplomacy", catalog)` is `call` `stats.currentAbility` with args `[{"$ref": "state"}, {"$ref": "state.instances.${card}"}, {"$card": "<definition id>"}, "diplomacy", {"$catalog": true}]`.
-- **Computed values.** The vocabulary has no arithmetic or search. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
+- **Computed values.** The vocabulary has no arithmetic (except `$sum`) or search; `set` values are literals. Where the original computed a value (`starterDeck(race)`, `turnOrder().indexOf(seat)`, a before/after difference), write the concrete value from `cases:show` or the base file, or a `${name}` reference to a bound value. Gate 2 checks the result is the same board.
 - **Assertions inside helpers.** `expect` calls inside fixture helpers count in the original's assertion total. Translate them as expectations at the point the helper runs them, not as notes.
 - **Command results.** Only the last `command` / `choose` result is readable (`result`). Check it right after the step.
+- **Fixture-object checks.** An assertion about the test's own objects rather than the engine (`expect(s.engine).toBe(engine)`: the helper kept the same engine object) has no expectation; give it a note saying so.
+- **`$sum` on nothing.** A missing array sums to nothing; the original's `?? 0` is `"default": 0`.
+- **Command IDs.** The harness numbers commands itself. Where the outcome depends on the ID (the original applies the same `commandId` to two engines and compares them), give `command`, `choose` or `action` a `commandId`.
 
 ## Gates (`npm run cases:verify`)
 

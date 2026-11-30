@@ -69,23 +69,51 @@ function gatesFor(test: CaseTest, original: (Capture & { assertions: number }) |
 function sameRun(full: Capture, raw: Capture, comparison: Comparison): [boolean, string?] {
   // Commands a base stands for (its fixture setup) are left out of the original, per engine, and
   // named `#base-<n>` as in the base file. The rest are named by their order in each run.
+  // Fixtures can reuse a command ID on different engines (IDs built from nextSerial), so names are
+  // kept per engine; an engine's own names win over the run-wide ones (a restarted engine still holds
+  // its parent's receipts).
+  type Names = { global: Map<string, string>; engines: Map<number, Map<string, string>> };
+  const named = (): Names => ({ global: new Map(), engines: new Map() });
+  const assign = (names: Names, engine: number, id: string, name: string) => {
+    if (!names.global.has(id)) names.global.set(id, name);
+    const own = names.engines.get(engine) ?? new Map<string, string>();
+    own.set(id, name);
+    names.engines.set(engine, own);
+  };
+  // An engine's names: the run-wide ones, then its ancestors' (a restarted engine holds its parent's
+  // receipts), then its own. Restart lineage comes from the case run; the original has the same shape.
+  const lineage = (engine: number): number[] => {
+    const chain: number[] = [];
+    for (let at = engine; at >= 0 && !chain.includes(at); at = raw.parents[at] ?? -1) chain.unshift(at);
+    return chain;
+  };
+  const forEngine = (names: Names, engine: number) => new Map([...names.global, ...lineage(engine).flatMap(at => [...(names.engines.get(at) ?? [])])]);
   const seen = new Map<number, number>();
-  const names = new Map<string, string>();
+  const originalNames = named();
+  const setupNames: Array<[number, string, string]> = [];
   const kept = full.commands.filter(entry => {
     const count = (seen.get(entry.engine) ?? 0) + 1;
     seen.set(entry.engine, count);
     if (count > (raw.skips[entry.engine] ?? 0)) return true;
-    names.set(entry.id, `#base-${count - 1}`);
+    setupNames.push([entry.engine, entry.id, `#base-${count - 1}`]);
     return false;
   });
-  kept.forEach((entry, index) => names.set(entry.id, `#cmd-${index}`));
-  const rename = (capture: Capture, commands: Capture["commands"], map: Map<string, string>): Capture => ({
+  // Compared commands claim the run-wide names first: a restarted engine inherits its parent's
+  // receipts, while a base's setup ID only means something on that base's own engine.
+  kept.forEach((entry, index) => assign(originalNames, entry.engine, entry.id, `#cmd-${index}`));
+  for (const [engine, id, name] of setupNames) assign(originalNames, engine, id, name);
+  const caseNames = named();
+  raw.commands.forEach((entry, index) => assign(caseNames, entry.engine, entry.id, `#cmd-${index}`));
+  const rename = (capture: Capture, commands: Capture["commands"], names: Names): Capture => ({
     ...capture,
-    commands: commands.map(entry => ({ ...entry, result: renameIds(entry.result, map), state: renameIds(entry.state, map) })),
-    finals: capture.finals.map(text => renameIds(text, map)),
+    commands: commands.map(entry => {
+      const map = forEngine(names, entry.engine);
+      return { ...entry, result: renameIds(entry.result, map), state: renameIds(entry.state, map) };
+    }),
+    finals: capture.finals.map((text, engine) => renameIds(text, forEngine(names, engine))),
   });
-  const original = rename(full, kept, names);
-  const actual = rename(raw, raw.commands, new Map(raw.commands.map((entry, index) => [entry.id, `#cmd-${index}`])));
+  const original = rename(full, kept, originalNames);
+  const actual = rename(raw, raw.commands, caseNames);
   const length = Math.max(original.commands.length, actual.commands.length);
   for (let index = 0; index < length; index += 1) {
     const left = original.commands[index], right = actual.commands[index];
