@@ -1415,6 +1415,8 @@ pub struct ChoiceOption {
     pub sponsorship_quotes: Option<Vec<ChoiceOptionSponsorshipQuotes>>,
     #[serde(rename = "influenceCost", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub influence_cost: Option<i64>,
+    #[serde(rename = "discountedFleetSponsor", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub discounted_fleet_sponsor: Option<String>,
     #[serde(rename = "assistant", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
     pub assistant: Option<ChoiceOptionAssistant>,
     #[serde(rename = "targetRefs", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
@@ -3731,6 +3733,8 @@ pub struct ChoiceOptionAssistant {
     pub ambassador_ref: String,
     #[serde(rename = "abilityBonuses")]
     pub ability_bonuses: PublicCardAbilities,
+    #[serde(rename = "unlockedFleetRefs", default, skip_serializing_if = "Option::is_none", deserialize_with = "present")]
+    pub unlocked_fleet_refs: Option<Vec<String>>,
     #[serde(rename = "discountedRecruitment")]
     pub discounted_recruitment: Vec<ChoiceOptionAssistantDiscountedRecruitment>,
 }

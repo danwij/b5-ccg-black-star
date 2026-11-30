@@ -927,6 +927,27 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   2. `markNeutralized` outside an attack (neutralize and rescue ops, and the casualty treatments waiting on it).
   3. `conscriptFirstOwnRace` with its host prompt, and `purgeFactionMark`.
 
+**Phase 2 gameplay spine, milestone 34 (activation ability fields and per-source actions), done (2026-11-30):** built on `e76bdf4b`, in parallel with milestone 33 (reward ops). Code commit `9d4b8266`.
+
+- **Translated, ability fields** (`engine/activation_options.rs`), the 19 that reached the guard: `requireConflictIsBabylon4`, `targetNonIrrevocableEnhancement`, `requireForeignConflictTargetingActor`, `requireConflictTrait`, `targetOtherPlayerConflict`, `oncePerTurnGroup`, `currentAbilityCost`, `orderedDiscard` (with `orderedDiscardSourceLegal` and the candidates), `targetAttachedHost` (with `sharedEnhancementHosts`), `conflictType`, `conflictTypes`, `requireConflictBabylonLoss`, the `opsTargetSelf`/`currentAbilityCost` target requirement of grouped choices, and six with no clause in the options legality (`babylonSupport`, `blankParticipantWeapons`, `allowSelfFactionTarget`, `requireOtherControllerRaceRestrictedGroup`, `pickTensionDestinationFaction`, `signedDelta`).
+- **Translated, per-source options** (`engine/action_options.rs`): `canUseVulnerable`, `canUseGlobalDraw`, `canBankSourceChaos`, `canTransferToBabylon` and `canReturnHostEnhancement`, listed in TypeScript's order. Choosing one of them is not translated.
+- **Translated, found by the unblocked probes:** the `discountedFleetSponsor` field of a sponsor option and `unlockedFleetRefs` of the assist options (`engine/assist.rs`). `model/generated.rs` was out of date with `rules-api` for exactly these two fields and was regenerated.
+- **Guarded, by name:** an ordered discard whose top card is an event to play (`discardEventPreviewLegal`); the faction and state targets, and `lowerTensionSupportOptions`, as before; the activate command's own field list is unchanged (`activate: an untranslated ability field`); choosing a per-source option stops at `resolveActionNative: an action other than pass`. No new probe: `actionOptions`, `activatedTargetLegal` and `sharedActivationAvailable` already compare these reads.
+- **Result** (`.b5-experiments/spine-20261125/spine34-20261130/wide1` in the main checkout's experiments folder, the same 54 files and 2,118 tests, pinned to the performance cores, 673 s):
+  - setup 9,351 of 9,351; match starts 1,831 of 1,833; gameplay 6,988 of 7,376 (was 6,967); 0 divergences, projections included; no probe diverged and no Rust error; 2,118 of 2,118 tests passed;
+  - `action:attack` 880 of 951 (was 872); `play` 276 of 376 (was 272); `action:place` 22 of 26;
+  - both target stops are at zero (21 ability field, 20 `per-source actions`); `activation options: an untranslated effect op` rose from 9 to 25, where most of the rest now stop;
+  - probes (matched): `activatedTargetLegal` 1,051 of 1,281 (was 859), `sharedActivationAvailable` 465 of 476 (was 444), `replaceAnswer` 23,048 of 29,118 (was 20,782).
+- **Frontier** of all gameplay commands: an untranslated effect op 25, other reward ops 24, `foreignCharacterActions` 15, `combatAftermathSeats` 14, `combatEventAttacks` 11, `substitutedInfluenceFloor` 11, `applyOps` card targets 11, `canNamedReplace` 8, participant policies 8, `hasTensionOppositionDuty` 8. The reward items are milestone 33's.
+- **Validation.** Planted errors, each reported: the return-enhancement host check inverted (`mutation1`, 13 command divergences and 16 `actionOptions` probes); the conflict trait requirement and the ordered discard seats inverted (`mutation2`: `activatedTargetLegal` 8, `sharedActivationAvailable` 2, commands in the ordered discard file). The trait error alone also showed as 22 `replaceAnswer` divergences in `fields1` (see below); the `mutation1` files do not discriminate it. The sources were restored and checked by hash (`hashes.txt`, `hashes2.txt`). Clippy, plain and `--all-targets`, reported nothing; `cargo test` passed 154 tests. The ability-field files (successors, recovery constraints, ordered discard, ongoing review, defense) on a clean build (`fields2`): 255 tests, 0 divergences, no probe difference.
+- **Stale runs, kept but not evidence:** `fields1` and `diverge3` to `diverge5` ran an addon that still held a planted error. `Copy-Item` restored the sources with their old timestamps, so cargo did not rebuild; their 22 `replaceAnswer` divergences are that trait error. Touch a restored file (or restore by writing it) before the next build.
+- **Unverified:** no planted error or check shows that any run compared a state offering `vulnerable`, `global-draw`, `bank-source-chaos` or `babylon-transfer`; planted errors cover only two of the new ability clauses and neither of the two sponsorship fields (those showed as divergences before they were translated). No full gate ran, and `--all-features -D warnings` was not run.
+- **Merge with milestone 33:** the only file both changed is expected to be this one; 33 touches `conflict_rewards.rs`, `engine/mod.rs` and `attack_command.rs`, 34 `action_options.rs`, `activation_options.rs`, `assist.rs` and `model/generated.rs`.
+- **Proposed next parts:**
+  1. The activation effect ops, in the options legality and in the activate command.
+  2. `foreignCharacterActions` and `substitutedInfluenceFloor`.
+  3. Choosing the per-source options and `lowerTensionSupportOptions`.
+
 
 Step 1 implemented this design:
 

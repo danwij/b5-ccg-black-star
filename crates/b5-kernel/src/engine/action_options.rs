@@ -466,7 +466,7 @@ impl Engine {
         }
         self.entry_and_special_actions_guard(actor)?;
         self.board_action_guards(actor)?;
-        self.zone_action_guards(actor)?;
+        self.zone_actions(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor)?;
         self.hand_options(actor, seat, &mut collected)?;
         self.duty_options(actor, &mut collected)?;
@@ -878,8 +878,8 @@ impl Engine {
         )
     }
 
-    /// The sortie, command, anti-Psi and per-source toggles.
-    fn zone_action_guards(&self, actor: &str) -> EngineResult<()> {
+    /// The sortie, command and anti-Psi toggles, which are guarded, then the per-source toggles.
+    fn zone_actions(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
         guard(
             !self
                 .entry_policies(ConflictEntryPoliciesKind::Sortie)
@@ -909,36 +909,7 @@ impl Engine {
                 }
             }
         }
-        // canUseVulnerable, canUseGlobalDraw, canBankSourceChaos, canTransferToBabylon,
-        // lowerTensionSupportOptions and canReturnHostEnhancement
-        guard(
-            self.any_live_behavior(|card, behavior| {
-                behavior
-                    .aftermath
-                    .as_ref()
-                    .is_some_and(|a| a.vulnerable_ambassador.is_some())
-                    || behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.global_paid_draw_action.is_some())
-                    || (card.chaos > 0
-                        && behavior
-                            .character
-                            .as_ref()
-                            .is_some_and(|c| c.own_chaos_enhancement_discount.is_some()))
-                    || (card.zone == ZoneName::Agenda
-                        && card.controller_seat == actor
-                        && behavior
-                            .agenda
-                            .as_ref()
-                            .is_some_and(|a| a.transfer_influence_to_babylon_per_turn.is_some()))
-                    || behavior
-                        .enhancement
-                        .as_ref()
-                        .is_some_and(|e| e.host_may_return_to_owner_hand.is_some())
-            })?,
-            "per-source actions",
-        )?;
+        self.per_source_options(actor, collected)?;
         guard(
             self.has_initiated_conflict()
                 && self.any_live_behavior(|_, behavior| {
@@ -961,6 +932,173 @@ impl Engine {
             )?;
         }
         Ok(())
+    }
+
+    // ts: Engine.collectActionOptions, from canUseVulnerable to canReturnHostEnhancement
+    /// `lowerTensionSupportOptions`, between the last two, is guarded by the caller.
+    fn per_source_options(&self, actor: &str, collected: &mut Collected) -> EngineResult<()> {
+        let mut draws = Vec::new();
+        let mut own = Vec::new();
+        for source in self.state.instances.values() {
+            if self.can_use_vulnerable(actor, source)?
+                && let Some(host) = self.attached_host(source)
+            {
+                let label = format!(
+                    "Apply influence to lower {}'s ability",
+                    self.def(host)?.name
+                );
+                collected.push(format!("vulnerable:{}", source.id), label);
+            }
+            if let Some(cost) = self.global_draw_cost(actor, source)? {
+                let label = format!(
+                    "Apply {} influence: any player draws a card ({})",
+                    number_to_string(cost),
+                    self.def(source)?.name
+                );
+                draws.push((format!("global-draw:{}", source.id), label));
+            }
+            if self.can_bank_source_chaos(actor, source)? {
+                let label = format!(
+                    "Remove Chaos Tokens from {} to discount the next Character Enhancement it sponsors.",
+                    self.def(source)?.name
+                );
+                own.push((format!("bank-source-chaos:{}", source.id), label));
+            }
+            if self.can_transfer_to_babylon(actor, source)? {
+                let label = format!("Transfer 1 influence to Babylon 5 ({}).", self.def(source)?.name);
+                own.push((format!("babylon-transfer:{}", source.id), label));
+            }
+            if self.can_return_host_enhancement(actor, source)? {
+                let label = format!("Return {} to its owner's hand.", self.def(source)?.name);
+                own.push((format!("return-enhancement:{}", source.id), label));
+            }
+        }
+        for (id, label) in draws.into_iter().chain(own) {
+            collected.push(id, label);
+        }
+        Ok(())
+    }
+
+    fn attached_host(&self, source: &CardInstance) -> Option<&CardInstance> {
+        source
+            .attached_to
+            .as_deref()
+            .and_then(|id| self.state.instances.get(id))
+    }
+
+    // ts: Engine.canUseVulnerable
+    fn can_use_vulnerable(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        if self.state.phase != PhaseName::Action
+            || !self.in_play(source)
+            || self.host_text_blanked(source)?
+            || !self.behaves(source, |b| {
+                b.aftermath
+                    .as_ref()
+                    .is_some_and(|a| a.vulnerable_ambassador.is_some())
+            })?
+            || !self.attached_host(source).is_some_and(|host| self.in_play(host))
+            || self.payment_spendable(faction(&self.state, actor)?)? < 3.0
+        {
+            return Ok(false);
+        }
+        let key = format!("vulnerable:{actor}");
+        Ok(!self.state.source_actions.iter().flatten().any(|action| {
+            action.source_id == source.id
+                && action.generation == source.entry_generation
+                && action.turn == self.state.turn
+                && action.key == key
+                && action.canceled
+        }))
+    }
+
+    // ts: Engine.canUseGlobalDraw
+    /// The cost of an available draw.
+    fn global_draw_cost(&self, actor: &str, source: &CardInstance) -> EngineResult<Option<f64>> {
+        let Some(cost) = self.behavior(source)?.and_then(|b| {
+            b.enhancement
+                .as_ref()?
+                .global_paid_draw_action
+                .as_ref()
+                .map(|spec| spec.cost.0)
+        }) else {
+            return Ok(None);
+        };
+        let available = self.in_play(source)
+            && !self.host_text_blanked(source)?
+            && !source
+                .global_draw_uses
+                .iter()
+                .flatten()
+                .any(|used| used.turn == self.state.turn && used.seat_id == actor)
+            && self.payment_spendable(faction(&self.state, actor)?)? >= cost;
+        Ok(available.then_some(cost))
+    }
+
+    // ts: Engine.canBankSourceChaos
+    fn can_bank_source_chaos(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        Ok(source.controller_seat == actor
+            && self.in_play(source)
+            && !source.neutralized
+            && source.neutralized_at_turn != Some(self.state.turn)
+            && !self.host_text_blanked(source)?
+            && !self.action_banned(source, "bank-source-chaos")?
+            && source.chaos > 0
+            && self.behaves(source, |b| {
+                b.character
+                    .as_ref()
+                    .is_some_and(|c| c.own_chaos_enhancement_discount.is_some())
+            })?)
+    }
+
+    // ts: Engine.canTransferToBabylon
+    fn can_transfer_to_babylon(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        let amount = self
+            .behavior(source)?
+            .and_then(|b| b.agenda.as_ref()?.transfer_influence_to_babylon_per_turn)
+            .map_or(0.0, |amount| amount.0);
+        if amount == 0.0
+            || source.controller_seat != actor
+            || source.zone != ZoneName::Agenda
+            || source.face_down
+            || source.neutralized
+            || self.host_text_blanked(source)?
+            || !self.active_turn_rules(TurnRuleKind::BlockTransfers).is_empty()
+            || (faction(&self.state, actor)?.influence_rating as f64) - amount < 3.0
+        {
+            return Ok(false);
+        }
+        let definition = self.def(source)?;
+        Ok(!self
+            .state
+            .babylon_transfer_usage
+            .iter()
+            .flatten()
+            .any(|used| {
+                used.seat_id == actor
+                    && used.turn == self.state.turn
+                    && used.identity_key == definition.identity_key
+            }))
+    }
+
+    // ts: Engine.canReturnHostEnhancement
+    fn can_return_host_enhancement(&self, actor: &str, source: &CardInstance) -> EngineResult<bool> {
+        if !self.in_play(source)
+            || source.neutralized
+            || !self.behaves(source, |b| {
+                b.enhancement
+                    .as_ref()
+                    .is_some_and(|e| e.host_may_return_to_owner_hand.is_some())
+            })?
+            || self.host_text_blanked(source)?
+        {
+            return Ok(false);
+        }
+        Ok(match source.valarius_faction.as_ref() {
+            Some(grant) if grant.generation == source.entry_generation => grant.seat_id == actor,
+            Some(_) | None => self
+                .attached_host(source)
+                .is_some_and(|host| self.in_play(host) && host.controller_seat == actor),
+        })
     }
 
     /// The character and enhancement plans from card retrieval to discard recovery actions.
@@ -1129,6 +1267,8 @@ impl Engine {
                 .chain(faction_may.then_some(faction_number)),
         );
         let mut sponsorship_quotes = Vec::new();
+        // The affordable character quotes, for the assistant discount a fleet would lose.
+        let mut affordable = Vec::new();
         for (source, price) in &quotes {
             if self.sponsor_affordable(seat, card, source, Some(*price))? {
                 let Some(price) = price.cost() else {
@@ -1136,6 +1276,7 @@ impl Engine {
                 };
                 sponsorship_quotes
                     .push(json!({ "sponsorRef": source.id, "cost": JsNumber::from(price) }));
+                affordable.push((*source, price));
             }
         }
         if faction_may && let Price::Cost(price) = faction_quote {
@@ -1143,6 +1284,25 @@ impl Engine {
             if self.sponsor_payable(seat, &definition, price)? <= self.payment_spendable(seat)? {
                 sponsorship_quotes
                     .push(json!({ "sponsorRef": "faction", "cost": JsNumber::from(price) }));
+            }
+        }
+        // `discountedFleetSponsor`: a fleet's only quote, affordable without the assistant
+        // discount's own amount added back.
+        let mut discounted = None;
+        if let [(ambassador, price)] = affordable.as_slice()
+            && sponsorship_quotes.len() == 1
+            && self.def(card)?.primary_type == CardType::Fleet
+        {
+            let grant = self.assistant_sponsorship_discount(seat, Some(&ambassador.id))?;
+            if grant != 0.0
+                && !self.sponsor_affordable(
+                    seat,
+                    card,
+                    ambassador,
+                    Some(Price::Cost(price + grant)),
+                )?
+            {
+                discounted = Some(ambassador.id.clone());
             }
         }
         self.sponsor_previews_guard(actor, card)?;
@@ -1155,11 +1315,17 @@ impl Engine {
             "Sponsor {name} for {} influence.{rotation}",
             number_to_string(cost)
         );
-        Ok(json!({
+        let mut option = json!({
             "id": format!("sponsor:{}", card.id),
             "sponsorshipQuotes": sponsorship_quotes,
             "label": label,
-        }))
+        });
+        if let Some(sponsor) = discounted
+            && let Some(fields) = option.as_object_mut()
+        {
+            fields.insert("discountedFleetSponsor".to_owned(), Value::String(sponsor));
+        }
+        Ok(option)
     }
 
     // ts: Engine.eventActionOption
