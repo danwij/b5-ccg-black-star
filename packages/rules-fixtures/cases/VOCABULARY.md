@@ -100,7 +100,7 @@ Open a base file to see its exact bindings and state.
 | `serial` | `as` | Binds `state.nextSerial` and increments it (fixtures that name things `x-${engine.state.nextSerial++}`). |
 | `inject` | `seat`, `definition`, `zone?`, `set?`, `as?` | `injectCard(engine, seat, catalog.get(definition), zone ?? "support")`, then `Object.assign(card, set)`. Binds the instance ID. |
 | `find` | `definition`, `seat?`, `zone?`, `index?`, `as` | Binds the ID of the `index`-th (default 0) instance like `cards(state, seat, definition, zone)`. |
-| `bind` | `path`, `as` | Binds a copy of the value at `path`. |
+| `bind` | `path`, `as`, `default?` | Binds a copy of the value at `path`; `default` when it holds nothing (`x ?? 0`). |
 | `defineCard` | `id`, `from?`, `set` | `catalog.set(id, { ...catalog.get(from), ...set, id })`. |
 | `patchCard` | `id`, `set?`, `merge?` | Replaces fields of a definition; `merge` merges one level into object fields (`coverageByRuleset`, `behaviorRefsByRuleset`). |
 
@@ -108,8 +108,8 @@ Open a base file to see its exact bindings and state.
 
 | Op | Fields | Does |
 |---|---|---|
-| `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, or `true` for any error, and counts as an expectation. |
-| `call` | `function`, `args?`, `as` | Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`), or `card-behaviors.<function>` from the rule-content package (`card-behaviors.getBehavior`). |
+| `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, or `true` for any error, and counts as an expectation. `live: true` binds the result itself instead of a copy, for code that compares objects by identity (pass a part on with `{"$ref": "$beh.conflict"}`). |
+| `call` | `function`, `args?`, `as`, `live?` | Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`), or `card-behaviors.<function>` from the rule-content package (`card-behaviors.getBehavior`). |
 
 Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"from": {"$ref": "state.factions[0]"}}` passes a live faction):
 
@@ -122,6 +122,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`) |
 | `{"$card": "<card id>"}` | the card definition from the engine's catalog (`currentAbility(state, card, def, ability, catalog)` takes one) |
 | `{"$catalogValues": true}` | `catalog.values()` |
+| `{"$min": [a, b]}` / `{"$max": [a, b]}` | the smallest / largest: `Math.min(5, before + 1)` is `{"$min": [5, {"$add": ["${before}", 1]}]}` |
 | `{"$add": [a, b]}` / `{"$mul": [a, b]}` | the sum / product of numbers or `${name}` reads, anywhere a value goes: `{"equals": {"$add": ["${before}", 2]}}` for `toBe(before + 2)`. Prefer it to a hand-computed literal. |
 | `{"$number": "NaN"}` | a number JSON cannot hold (`NaN`, `Infinity`, `-Infinity`), anywhere a value goes |
 | `{"$jsonCopy": "<path>"}` | `JSON.parse(JSON.stringify(value))`: a JSON copy, without functions or undefined fields |

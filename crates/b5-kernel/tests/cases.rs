@@ -388,12 +388,17 @@ impl Run<'_> {
     }
 
     fn substitute(&self, value: &Value) -> Step<Value> {
-        for (op, unit) in [("$add", 0.0_f64), ("$mul", 1.0_f64)] {
+        for (op, unit) in [("$add", 0.0_f64), ("$mul", 1.0_f64), ("$min", f64::INFINITY), ("$max", f64::NEG_INFINITY)] {
             if let Some(terms) = value.get(op).and_then(Value::as_array).filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
                 let mut total = unit;
                 for term in terms {
                     let Some(number) = self.substitute(term)?.as_f64() else { return failed(format!("{op} needs numbers")) };
-                    total = if op == "$add" { total + number } else { total * number };
+                    total = match op {
+                        "$add" => total + number,
+                        "$mul" => total * number,
+                        "$min" => total.min(number),
+                        _ => total.max(number),
+                    };
                 }
                 return serde_json::Number::from_f64(total).map(Value::Number).map_or_else(|| failed(format!("{op} gave a non-finite number")), Ok);
             }
@@ -747,7 +752,11 @@ impl Run<'_> {
                 self.bindings.insert(text("as")?, id);
             }
             "bind" => {
-                let value = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                let found = self.value(step.get("path").and_then(Value::as_str).unwrap_or_default())?;
+                let value = match step.get("default") {
+                    Some(default) if found.get("$undefined").is_some() => self.substitute(default)?,
+                    _ => found,
+                };
                 self.bindings.insert(text("as")?, value);
             }
             "invoke" => self.invoke(index, step)?,

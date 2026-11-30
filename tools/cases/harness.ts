@@ -184,10 +184,10 @@ class Run {
     // `{"$number": "NaN" | "Infinity" | "-Infinity"}`: numbers JSON cannot hold.
     if (value && typeof value === "object" && !Array.isArray(value) && typeof value.$number === "string" && Object.keys(value).length === 1) return Number(value.$number);
     // `{"$add": [a, b, …]}` / `{"$mul": [a, b, …]}`: arithmetic on bound reads (`before + 2`).
-    for (const op of ["$add", "$mul"] as const) {
+    for (const op of ["$add", "$mul", "$min", "$max"] as const) {
       if (value && typeof value === "object" && !Array.isArray(value) && Array.isArray(value[op]) && Object.keys(value).length === 1) {
         const terms = (value[op] as Json[]).map(term => Number(this.substitute(term)));
-        return op === "$add" ? terms.reduce((a, b) => a + b, 0) : terms.reduce((a, b) => a * b, 1);
+        return op === "$add" ? terms.reduce((a, b) => a + b, 0) : op === "$mul" ? terms.reduce((a, b) => a * b, 1) : op === "$min" ? Math.min(...terms) : Math.max(...terms);
       }
     }
     if (value && typeof value === "object" && !Array.isArray(value) && typeof value.$deck === "string" && Object.keys(value).length === 1) {
@@ -467,7 +467,12 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           run.bindings.set(str(step.as, "as"), card!.id);
           break;
         }
-        case "bind": run.bindings.set(str(step.as, "as"), structuredClone(run.value(str(step.path, "path")))); break;
+        case "bind": {
+          // `default`: the value to bind when the path holds nothing (the original's `?? value`).
+          const found = run.value(str(step.path, "path"));
+          run.bindings.set(str(step.as, "as"), structuredClone(found === undefined && "default" in step ? at("default") : found));
+          break;
+        }
         case "invoke": {
           const engine = run.engine as unknown as Record<string, unknown>;
           const method = str(step.method, "method");
@@ -480,7 +485,7 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
             const value = (engine[method] as (...args: unknown[]) => unknown).apply(run.engine, args);
             if (step.throws !== undefined) {
               expectations.push({ step: index, op: "invoke", ok: false, detail: `expected ${method} to throw /${String(step.throws)}/, it returned` });
-            } else if (typeof step.as === "string") run.bindings.set(step.as, cloneOrKeep(plain(value)));
+            } else if (typeof step.as === "string") run.bindings.set(step.as, step.live === true ? value : cloneOrKeep(plain(value)));
           } catch (error) {
             if (step.throws === undefined) throw error;
             const message = error instanceof Error ? error.message : String(error);
@@ -495,7 +500,9 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           const fn = callable(name);
           if (typeof fn !== "function") fail(`call: no function ${name}`);
           const args = ((step.args ?? []) as Json[]).map(arg => run.argument(arg));
-          run.bindings.set(str(step.as, "as"), cloneOrKeep(plain((fn as (...a: unknown[]) => unknown)(...args))));
+          const result = (fn as (...a: unknown[]) => unknown)(...args);
+          // `live: true` binds the result itself, so `{"$ref": "$name.part"}` passes the same object on.
+          run.bindings.set(str(step.as, "as"), step.live === true ? result : cloneOrKeep(plain(result)));
           break;
         }
         case "save": run.saved.set(str(step.name, "name"), run.engine.snapshot()); break;
