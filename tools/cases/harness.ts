@@ -219,8 +219,9 @@ class Run {
       const inner = last.slice(1, -1);
       if (!Array.isArray(parent)) throw new Error(`cannot assign ${last}`);
       // `[k=v]`: the first matching element's index.
-      const index = /^-?\d+$/.test(inner) ? Number(inner) : parent.findIndex(filterMatcher(inner));
-      if (index === -1) throw new Error(`no element matches ${last}`);
+      const numeric = /^-?\d+$/.test(inner);
+      const index = numeric ? Number(inner) : parent.findIndex(filterMatcher(inner));
+      if (!numeric && index === -1) throw new Error(`no element matches ${last}`);
       return { parent, key: index < 0 ? parent.length + index : index };
     }
     return { parent, key: last };
