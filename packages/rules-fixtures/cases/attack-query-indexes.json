@@ -1,0 +1,2688 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/attack-query-indexes.test.ts",
+  "tests": [
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after live changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "some": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal true in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after neutralized changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "some": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal true in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after ready changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after rotation changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after generation changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.entryGeneration",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after canceled changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "$action.canceled",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after stopped changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "$action.stopped",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after departed changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after blanked changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after controller changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after target-race changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.definitionId",
+          "value": "fixture.human.diplomat"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches faction-ward scans after uncontrolled changes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.uncontrolledGlobal",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "wardRaces"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "expect",
+              "path": "$wardRaces.seat-narn",
+              "none": "${raceOf}"
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "cannot"
+            },
+            {
+              "op": "expect",
+              "path": "$cannot",
+              "equals": false
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ],
+      "notes": [
+        "The original's expect(expected) step checks the legacy scan (a JavaScript re-implementation, not in the case) against the live/neutralized rule. The computed expected value is the literal false in the two expectations above, so no separate expectation remains for it."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > retains war-only protection generations, canceled dependencies, reveal blanking and resolved conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "outside-attack-fixtures#outsideAttackSetup",
+          "args": [
+            "owner:472"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.controllerSeat",
+          "as": "targetSeat"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.show-the-colors",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "${targetSeat}",
+                  "sideSeat": "${targetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "commit"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].cardActionId",
+          "value": "${action.id}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "tgen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].entryGeneration",
+          "value": "${tgen}"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${target}.entryGeneration",
+              "as": "tg"
+            },
+            {
+              "op": "invoke",
+              "method": "warFleetAttackEntries",
+              "args": [],
+              "as": "wfe"
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "contains": "${tg}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "tgen0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${tgen0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${target}.entryGeneration",
+              "as": "tg"
+            },
+            {
+              "op": "invoke",
+              "method": "warFleetAttackEntries",
+              "args": [],
+              "as": "wfe"
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": "${tg}"
+            }
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[0].commitments[0].entryGeneration"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${target}.entryGeneration",
+              "as": "tg"
+            },
+            {
+              "op": "invoke",
+              "method": "warFleetAttackEntries",
+              "args": [],
+              "as": "wfe"
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "contains": {
+                "$undefined": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$action.canceled",
+          "value": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${target}.entryGeneration",
+              "as": "tg"
+            },
+            {
+              "op": "invoke",
+              "method": "warFleetAttackEntries",
+              "args": [],
+              "as": "wfe"
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": "${tg}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$action.canceled",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "$action.stopped",
+          "value": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${target}.entryGeneration",
+              "as": "tg"
+            },
+            {
+              "op": "invoke",
+              "method": "warFleetAttackEntries",
+              "args": [],
+              "as": "wfe"
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": "${tg}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "$action.stopped",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].declarationBlankedAtReveal",
+          "value": true
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${target}.entryGeneration",
+              "as": "tg"
+            },
+            {
+              "op": "invoke",
+              "method": "warFleetAttackEntries",
+              "args": [],
+              "as": "wfe"
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": "${tg}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].declarationBlankedAtReveal",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].status",
+          "value": "canceled"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${target}.entryGeneration",
+              "as": "tg"
+            },
+            {
+              "op": "invoke",
+              "method": "warFleetAttackEntries",
+              "args": [],
+              "as": "wfe"
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": {
+                "$undefined": true
+              }
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "none": "${tg}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].status",
+          "value": "resolved"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.instances.${target}.entryGeneration",
+              "as": "tg"
+            },
+            {
+              "op": "invoke",
+              "method": "warFleetAttackEntries",
+              "args": [],
+              "as": "wfe"
+            },
+            {
+              "op": "expect",
+              "path": "$wfe.${target}",
+              "contains": {
+                "$undefined": true
+              }
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "The original's legacyWarOnly assertion for #1 live check compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is true through the alternative shown (has(has(card.entryGeneration))); the other alternative is not asserted, because the vocabulary has no either-or over two lookups.",
+        "The original's legacyWarOnly assertion for #2 after target generation change compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
+        "The original's legacyWarOnly assertion for #3 after the entry generation is cleared compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is true through the alternative shown (has(has(undefined))); the other alternative is not asserted, because the vocabulary has no either-or over two lookups.",
+        "The original's legacyWarOnly assertion for #4 after the action is canceled compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
+        "The original's legacyWarOnly assertion for #5 after the action is stopped compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
+        "The original's legacyWarOnly assertion for #6 after reveal blanking compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
+        "The original's legacyWarOnly assertion for #7 after the conflict is canceled compares a JavaScript re-implementation of the scan with the literal false; that scan is not in the case. The indexed read is false, asserted as none of undefined and none of the generation, which is the exact negation.",
+        "The original's legacyWarOnly assertion for #8 after the conflict is resolved compares a JavaScript re-implementation of the scan with the literal true; that scan is not in the case. The indexed read is true through the alternative shown (has(has(undefined))); the other alternative is not asserted, because the vocabulary has no either-or over two lookups."
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > keeps attacker-dependent war and type restrictions separate from cached target facts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "outside-attack-fixtures#outsideAttackSetup",
+          "args": [
+            "owner:472"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.controllerSeat",
+          "as": "targetSeat"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.show-the-colors",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "${targetSeat}",
+                  "sideSeat": "${targetSeat}",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "set",
+          "path": "state.relations",
+          "value": []
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "c1"
+            },
+            {
+              "op": "expect",
+              "path": "$c1",
+              "equals": false
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                },
+                {
+                  "$ref": "state.instances.${attacker}"
+                }
+              ],
+              "as": "c2"
+            },
+            {
+              "op": "expect",
+              "path": "$c2",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                },
+                {
+                  "$ref": "state.instances.${character}"
+                }
+              ],
+              "as": "c3"
+            },
+            {
+              "op": "expect",
+              "path": "$c3",
+              "equals": true
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "declareWar",
+          "args": [
+            "seat-human",
+            "seat-narn",
+            "forced"
+          ]
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                },
+                {
+                  "$ref": "state.instances.${character}"
+                }
+              ],
+              "as": "c4"
+            },
+            {
+              "op": "expect",
+              "path": "$c4",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "cannotBeAttacked",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                },
+                {
+                  "$ref": "state.instances.${attacker}"
+                }
+              ],
+              "as": "c5"
+            },
+            {
+              "op": "expect",
+              "path": "$c5",
+              "equals": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > matches original whole-board target order across zones, concealment, neutralization and query modes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "outside-attack-fixtures#outsideAttackSetup",
+          "args": [
+            "owner:472"
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.definitionId",
+          "as": "targetDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${targetDef}",
+          "zone": "support",
+          "as": "z0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${targetDef}",
+          "zone": "innerCircle",
+          "as": "z1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${targetDef}",
+          "zone": "agenda",
+          "as": "z2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${targetDef}",
+          "zone": "hand",
+          "as": "z3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${targetDef}",
+          "zone": "deck",
+          "as": "z4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${targetDef}",
+          "zone": "discard",
+          "as": "z5"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${targetDef}",
+          "zone": "removed",
+          "as": "z6"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${z0}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${z1}.faceDown",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${targetDef}",
+          "zone": "support",
+          "as": "own"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.uncontrolledGlobal",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ],
+          "as": "t0"
+        },
+        {
+          "op": "expect",
+          "path": "$t0",
+          "some": {
+            "id": "${target}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                false,
+                false,
+                "seat-human"
+              ],
+              "as": "r0"
+            },
+            {
+              "op": "expect",
+              "path": "$r0.$map:id",
+              "equals": [
+                "matrix-fixture.faction-stat-274-274",
+                "matrix-fixture.faction-stat-274-276",
+                "matrix-fixture.faction-stat-274-277",
+                "matrix-fixture.faction-stat-274-282"
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                false,
+                false,
+                "seat-narn"
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1.$map:id",
+              "equals": [
+                "matrix-fixture.faction-stat-274-274",
+                "matrix-fixture.faction-stat-274-276",
+                "matrix-fixture.faction-stat-274-277",
+                "matrix-fixture.faction-stat-274-282"
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                false,
+                true,
+                "seat-human"
+              ],
+              "as": "r2"
+            },
+            {
+              "op": "expect",
+              "path": "$r2.$map:id",
+              "equals": [
+                "matrix-fixture.faction-stat-274-274",
+                "matrix-fixture.faction-stat-274-276",
+                "matrix-fixture.faction-stat-274-277",
+                "matrix-fixture.faction-stat-274-282"
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                false,
+                true,
+                "seat-narn"
+              ],
+              "as": "r3"
+            },
+            {
+              "op": "expect",
+              "path": "$r3.$map:id",
+              "equals": [
+                "matrix-fixture.faction-stat-274-274",
+                "matrix-fixture.faction-stat-274-276",
+                "matrix-fixture.faction-stat-274-277",
+                "matrix-fixture.faction-stat-274-282"
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                true,
+                false,
+                "seat-human"
+              ],
+              "as": "r4"
+            },
+            {
+              "op": "expect",
+              "path": "$r4.$map:id",
+              "equals": []
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                true,
+                false,
+                "seat-narn"
+              ],
+              "as": "r5"
+            },
+            {
+              "op": "expect",
+              "path": "$r5.$map:id",
+              "equals": []
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                true,
+                true,
+                "seat-human"
+              ],
+              "as": "r6"
+            },
+            {
+              "op": "expect",
+              "path": "$r6.$map:id",
+              "equals": []
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                },
+                true,
+                true,
+                "seat-narn"
+              ],
+              "as": "r7"
+            },
+            {
+              "op": "expect",
+              "path": "$r7.$map:id",
+              "equals": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "scoped attack query indexes > invalidates candidate and protection indexes after suspended mutations and on return",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "source"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotationSequence",
+          "value": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "ward"
+          ],
+          "as": "action",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$action.factionAttackWardRace",
+          "value": "Narn"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "first"
+            },
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "second"
+            },
+            {
+              "op": "invoke",
+              "method": "race",
+              "args": [
+                {
+                  "$ref": "state.instances.${target}"
+                }
+              ],
+              "as": "raceOf"
+            },
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "w1"
+            },
+            {
+              "op": "expect",
+              "path": "$w1.seat-narn",
+              "some": "${raceOf}"
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.instances.${source}.rotated",
+                  "value": false
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "factionAttackWardRaces",
+              "args": [],
+              "as": "w2"
+            },
+            {
+              "op": "expect",
+              "path": "$w2.seat-narn",
+              "none": "${raceOf}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionAttackWardRaces",
+          "args": [],
+          "as": "w3"
+        },
+        {
+          "op": "expect",
+          "path": "$w3.seat-narn",
+          "some": "${raceOf}"
+        },
+        {
+          "op": "base",
+          "fixture": "outside-attack-fixtures#outsideAttackSetup",
+          "args": [
+            "owner:472"
+          ],
+          "as": "outside"
+        },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                }
+              ],
+              "as": "o1"
+            },
+            {
+              "op": "expect",
+              "path": "$o1",
+              "some": {
+                "id": "${target}"
+              }
+            },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [
+                {
+                  "$ref": "state"
+                }
+              ],
+              "steps": [
+                {
+                  "op": "set",
+                  "path": "state.instances.${target}.zone",
+                  "value": "hand"
+                }
+              ]
+            },
+            {
+              "op": "invoke",
+              "method": "outsideAttackTargets",
+              "args": [
+                {
+                  "$ref": "state.instances.${attacker}"
+                }
+              ],
+              "as": "o2"
+            },
+            {
+              "op": "expect",
+              "path": "$o2",
+              "none": {
+                "id": "${target}"
+              }
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "The original's expect(factionAttackWardRaces()).toBe(first) checks that the cached index object is returned again. That is object identity of a JavaScript cache, so no expectation is written for it; the index contents are checked by the expectations above.",
+        "The original's expect(factionAttackWardRaces()).not.toBe(first) after the uncached mutation is object identity of a JavaScript cache, as above; the uncached contents are checked by the none expectation above."
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "scoped attack query indexes > does not share query data across catalogs and clears failed reads",
+      "reason": "asserts object identity of cached query results (toBe on the arrays scopedAttackQuery returns, one per catalog) and its throw comes from a JavaScript read callback; these check a JavaScript cache, not game behaviour"
+    }
+  ]
+}

@@ -1,0 +1,5238 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-ability-control.test.ts",
+  "tests": [
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:667 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:943 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1350 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1160 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1225 full command behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:667 settled JSON snapshot and next command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "view": "${v1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "view": "${v2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:943 settled JSON snapshot and next command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "view": "${v1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "view": "${v2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1350 settled JSON snapshot and next command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "view": "${v1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "view": "${v2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1160 settled JSON snapshot and next command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "view": "${v1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "view": "${v2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1225 settled JSON snapshot and next command",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "view": "${v1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "v2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "view": "${v2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:667 cannot activate while rotated, blanked or neutralized",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "mode": [
+              "rotated",
+              "suppressed",
+              "neutralized"
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "ability-control-fixtures#controlSetup",
+              "args": [
+                "owner:667"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${subject}.${mode}",
+              "value": true
+            },
+            {
+              "op": "bind",
+              "as": "sb",
+              "path": "state"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.receipts"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.pending"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.nextSerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            },
+            {
+              "op": "bind",
+              "as": "sa",
+              "path": "state"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.receipts"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.pending"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.nextSerial"
+            },
+            {
+              "op": "expect",
+              "path": "$sa",
+              "equals": "${sb}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:943 cannot activate while rotated, blanked or neutralized",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "mode": [
+              "rotated",
+              "suppressed",
+              "neutralized"
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "ability-control-fixtures#controlSetup",
+              "args": [
+                "owner:943"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${subject}.${mode}",
+              "value": true
+            },
+            {
+              "op": "bind",
+              "as": "sb",
+              "path": "state"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.receipts"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.pending"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.nextSerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            },
+            {
+              "op": "bind",
+              "as": "sa",
+              "path": "state"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.receipts"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.pending"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.nextSerial"
+            },
+            {
+              "op": "expect",
+              "path": "$sa",
+              "equals": "${sb}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1350 cannot activate while rotated, blanked or neutralized",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "mode": [
+              "rotated",
+              "suppressed",
+              "neutralized"
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "ability-control-fixtures#controlSetup",
+              "args": [
+                "owner:1350"
+              ]
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.zone",
+              "equals": "support"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${subject}.${mode}",
+              "value": true
+            },
+            {
+              "op": "bind",
+              "as": "sb",
+              "path": "state"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.receipts"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.pending"
+            },
+            {
+              "op": "delete",
+              "path": "$sb.nextSerial"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}",
+              "allowError": true
+            },
+            {
+              "op": "expect",
+              "path": "result.ok",
+              "equals": false
+            },
+            {
+              "op": "bind",
+              "as": "sa",
+              "path": "state"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.receipts"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.pending"
+            },
+            {
+              "op": "delete",
+              "path": "$sa.nextSerial"
+            },
+            {
+              "op": "expect",
+              "path": "$sa",
+              "equals": "${sb}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:667 strict current highest includes damage and bonuses / R2:p52:e5",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:667.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:667.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "ability": "leadership",
+            "amount": 10,
+            "until": "endOfTurn",
+            "sourceId": "${target}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:667.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:943 strict current highest includes damage and bonuses / R2:p52:e5",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:943.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:943.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": true
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "ability": "leadership",
+            "amount": 10,
+            "until": "endOfTurn",
+            "sourceId": "${target}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:943.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:667 source damage lowers the targeting threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:667.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:943 source damage lowers the targeting threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:943.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Hyach excludes ambassador targets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "value": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:667.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Hyach excludes rotated targets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:667.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Hyach excludes neutralized targets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:667.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Hyach rotation does not depend on later abilities or source departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Movekk rotates a lower Shadow character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "sMk",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sMk}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sMk}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Shadow",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sMk}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Movekk rotates a lower Shadow fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "sMk",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sMk}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sMk}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Shadow",
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sMk}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Movekk cannot treat a Shadow mark as Shadow racial loyalty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "patchCard",
+          "id": "${td}",
+          "set": {
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.shadow",
+          "value": 5
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:943.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:667 pending target rejects replacement generation without rotating source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "sPt",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sPt}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sPt}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "intrigue": 1,
+              "psi": 1,
+              "leadership": 1
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sPt}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "as": "egt",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${egt}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:943 pending target rejects replacement generation without rotating source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "sPt",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sPt}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sPt}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Shadow",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "intrigue": 1,
+              "psi": 1,
+              "leadership": 1
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sPt}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "as": "egt",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${egt}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1350 pending target rejects replacement generation without rotating source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "sPt",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sPt}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sPt}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "intrigue": 1,
+              "psi": 1,
+              "leadership": 1
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sPt}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "bind",
+          "as": "egt",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${egt}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > She'lah snapshots each current ability separately / R2:p109:e5",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.diplomacy",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > She'lah cannot target herself",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:1350.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "$beh.character.activated"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > She'lah repeats on a new target but does not stack on the same one / R2:p109:e6",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "as": "sSh",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sSh}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sSh}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sSh}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.activeSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${t}"
+        },
+        {
+          "op": "bind",
+          "as": "tdt",
+          "path": "state.instances.${t}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${t}"
+            },
+            {
+              "$card": "${tdt}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 7
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > She'lah penalties expire and do not become damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder applies after existing attached and continuous bonuses",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "ability": "psi",
+            "amount": 6,
+            "until": "endOfTurn",
+            "sourceId": "${target}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:778",
+          "zone": "support",
+          "as": "att",
+          "set": {
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "ability": "psi",
+            "amount": 3,
+            "until": "endOfTurn",
+            "sourceId": "${target}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder uses fully healed Psi to identify a damaged teep / R1 glossary",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.leadership",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder rejects rotated",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:1160.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$beh.event"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder rejects neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:1160.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$beh.event"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder rejects mundane",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${td}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 4,
+              "leadership": 4,
+              "psi": 0
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "bref",
+          "path": "catalog.owner:1160.behaviorRefsByRuleset.published-original-v1"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "${bref}"
+          ],
+          "as": "beh",
+          "live": true
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "$beh.event"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic target is rechecked after snapshot before spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "sRc",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sRc}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sRc}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6,
+              "psi": 6,
+              "leadership": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sRc}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder reverses only its own reduction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "ability": "psi",
+            "amount": 3,
+            "until": "endOfTurn",
+            "sourceId": "${target}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder expires at end of turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival affects a species-designated character / R2:p98:e2",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "defineCard",
+          "id": "festival-character",
+          "from": "fixture.narn.diplomat",
+          "set": {
+            "identityKey": "festival-character",
+            "personalityKey": null,
+            "primaryType": "character",
+            "printedRace": "Non-Aligned",
+            "name": "Gaim Test",
+            "species": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "festival-character",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival affects a species-designated fleet / R2:p98:e2",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "defineCard",
+          "id": "festival-fleet",
+          "from": "fixture.narn.cruiser",
+          "set": {
+            "identityKey": "festival-fleet",
+            "personalityKey": null,
+            "primaryType": "fleet",
+            "printedRace": "Non-Aligned",
+            "name": "Gaim Test",
+            "species": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "festival-fleet",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival affects a species-designated location / R2:p98:e2",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "defineCard",
+          "id": "festival-location",
+          "from": "fixture.narn.diplomat",
+          "set": {
+            "identityKey": "festival-location",
+            "personalityKey": null,
+            "primaryType": "location",
+            "printedRace": "Non-Aligned",
+            "name": "Gaim Test",
+            "species": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "festival-location",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival affects a species-designated group / R2:p98:e2",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "defineCard",
+          "id": "festival-group",
+          "from": "fixture.narn.diplomat",
+          "set": {
+            "identityKey": "festival-group",
+            "personalityKey": null,
+            "primaryType": "group",
+            "printedRace": "Non-Aligned",
+            "name": "Gaim Test",
+            "species": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "festival-group",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival includes title-only Pak'ma'ra Lurkers / R2:p98:e1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "defineCard",
+          "id": "festival-lurkers",
+          "from": "${td}",
+          "set": {
+            "identityKey": "festival-lurkers",
+            "primaryType": "group",
+            "name": "Pak'ma'ra Lurkers",
+            "species": [],
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "festival-lurkers",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Pak'ma'ra"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival species choice excludes major races and resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "species:Narn"
+          }
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$expected.receipts"
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "bind",
+          "as": "actual",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$actual.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$actual",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival reverse restores only rotations it caused",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "sPr",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sPr}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sPr}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sPr}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "bind",
+          "as": "tdp",
+          "path": "state.instances.${t}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdp}",
+          "set": {
+            "species": [
+              "Gaim"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${t}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival reverse cannot undo a later rotation or replacement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "rotateCard",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "egt",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${egt}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival ignores another species and Neutral Disaffected",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "sNd",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sNd}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sNd}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Neutral",
+            "printedAbilities": {
+              "diplomacy": 4,
+              "intrigue": 4,
+              "psi": 4,
+              "leadership": 4
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sNd}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "bind",
+          "as": "tdn",
+          "path": "state.instances.${t}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${tdn}",
+          "set": {
+            "name": "Disaffected Gaim",
+            "species": [
+              "Gaim"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${t}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:667 pending choice resumes to identical settled state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:667"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "sPc",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sPc}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sPc}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "intrigue": 1,
+              "psi": 1,
+              "leadership": 1
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sPc}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "p1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${p1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "p2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${p2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:943 pending choice resumes to identical settled state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:943"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "sPc",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sPc}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sPc}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Shadow",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "intrigue": 1,
+              "psi": 1,
+              "leadership": 1
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sPc}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "p1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${p1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "p2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${p2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1350 pending choice resumes to identical settled state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "sPc",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sPc}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sPc}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "intrigue": 1,
+              "psi": 1,
+              "leadership": 1
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sPc}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "p1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${p1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "p2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${p2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1160 pending choice resumes to identical settled state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "sPc",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sPc}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sPc}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 1,
+              "intrigue": 1,
+              "psi": 1,
+              "leadership": 1
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sPc}",
+          "zone": "support",
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s1.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "p1",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "r1",
+          "value": {
+            "state": "${s1}",
+            "human": "${h1}",
+            "narn": "${n1}",
+            "spectator": "${p1}"
+          }
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$s2.receipts"
+        },
+        {
+          "op": "bind",
+          "as": "h2",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n2",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "p2",
+          "path": "view.spectator"
+        },
+        {
+          "op": "bind",
+          "as": "r2",
+          "value": {
+            "state": "${s2}",
+            "human": "${h2}",
+            "narn": "${n2}",
+            "spectator": "${p2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": "${r1}"
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder affects a temporary teep without counting its reset twice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${td}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 4,
+              "psi": 0,
+              "leadership": 4
+            }
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "ability": "psi",
+            "amount": 6,
+            "until": "endOfTurn",
+            "sourceId": "${target}",
+            "createsPsi": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${target}.continuous",
+          "value": {
+            "ability": "psi",
+            "amount": 2,
+            "until": "endOfTurn",
+            "sourceId": "${target}",
+            "requiresExistingPsi": true,
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1160 applied changes survive source departure and clear on target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > owner:1350 applied changes survive source departure and clear on target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1350"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.continuous",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Psychic Blunder reversal ignores a new target generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1160"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "egt",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${egt}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.continuous",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "${td}"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival rotation is not conflict participation or an attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts.$map:commitments.$json",
+          "notContains": "\"instanceId\":\"${target}\""
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Current ability control / R1 teep and R2 Hyach, She'lah, Festival > Festival reversal cannot undo a later ordinary leadership rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ability-control-fixtures#controlSetup",
+          "args": [
+            "owner:1225"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "td",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "species:Gaim"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "sLd",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${sLd}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${sLd}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${sLd}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "invoke",
+          "method": "lead",
+          "args": [
+            "seat-narn",
+            "${target}",
+            "${fleet}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "rev"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${rev}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.leaderOf",
+          "equals": "${fleet}"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

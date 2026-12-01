@@ -1,0 +1,988 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/londo-security-detail.test.ts",
+  "tests": [
+    {
+      "name": "Londo / Security Detail / persistent personal Strife > keeps Londo's mark and rejects another weapon while the first is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "weapon",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "subjectMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$subjectMarks",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${peerSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${peerSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "traits"
+        },
+        {
+          "op": "expect",
+          "path": "$traits",
+          "contains": "Weapon."
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "subjectTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$subjectTotal",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "charMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$charMarks",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "factionMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$factionMarks",
+          "equals": 1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "second",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "peer2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${peer2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${peer2Serial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.faction-stat-${peer2Serial}",
+          "zone": "support",
+          "as": "centauri"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${second}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${subject}"
+          }
+        },
+        {
+          "op": "save",
+          "name": "beforeReject"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "applied"
+        },
+        {
+          "op": "restore",
+          "name": "beforeReject"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${applied}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.attachedTo",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "subjectTotalAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$subjectTotalAfter",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Londo / Security Detail / persistent personal Strife > restores the weapon next turn without granting Londo another personal mark, including restart/replay",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "character-policy-fixtures#characterPolicySetup",
+          "args": [
+            "owner:820"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:258",
+          "zone": "hand",
+          "as": "weapon",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${weapon}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "subjectMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$subjectMarks",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1302",
+          "zone": "hand",
+          "as": "detail"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${detail}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${sponsor}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${detail}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "path": "state.nextSerial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${peerSerial}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 10,
+              "intrigue": 10,
+              "psi": 10,
+              "leadership": 10
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${peerSerial}",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${detail}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              6
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "blanked"
+        },
+        {
+          "op": "expect",
+          "path": "$blanked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${weapon}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "effectiveBoldTraits",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "traits"
+        },
+        {
+          "op": "expect",
+          "path": "$traits",
+          "contains": "Weapon."
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "subjectTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$subjectTotal",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.characterMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "charMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$charMarks",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.factionMarkCount",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "strife",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "factionMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$factionMarks",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn0"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id=pass||id=decline].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id=pass||id=decline].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "equals": {
+            "$add": [
+              "${turn0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "blankedMain"
+        },
+        {
+          "op": "expect",
+          "path": "$blankedMain",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "mainMark"
+        },
+        {
+          "op": "expect",
+          "path": "$mainMark",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "mainHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "mainNarn"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "mainSpectator"
+        },
+        {
+          "op": "bind",
+          "as": "mainViews",
+          "value": [
+            "${mainHuman}",
+            "${mainNarn}",
+            "${mainSpectator}"
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "restarted"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "restartedBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$restartedBefore",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id=pass||id=decline].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[*id=pass||id=decline].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.turn",
+          "equals": {
+            "$add": [
+              "${turn1}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "hostTextBlanked",
+          "args": [
+            {
+              "$ref": "state.instances.${weapon}"
+            }
+          ],
+          "as": "blankedRestarted"
+        },
+        {
+          "op": "expect",
+          "path": "$blankedRestarted",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "restartedMark"
+        },
+        {
+          "op": "expect",
+          "path": "$restartedMark",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "restartedHuman"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "restartedNarn"
+        },
+        {
+          "op": "bind",
+          "path": "view.spectator",
+          "as": "restartedSpectator"
+        },
+        {
+          "op": "bind",
+          "as": "restartedViews",
+          "value": [
+            "${restartedHuman}",
+            "${restartedNarn}",
+            "${restartedSpectator}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$restartedViews",
+          "equals": "${mainViews}"
+        }
+      ]
+    }
+  ]
+}

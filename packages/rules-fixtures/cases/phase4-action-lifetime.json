@@ -1,0 +1,1855 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-action-lifetime.test.ts",
+  "tests": [
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > records a successful activated action and binds its modifiers to that action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.latestCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.rotationSequence",
+          "as": "rot"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.sustainedAbility.id",
+          "as": "sid"
+        },
+        {
+          "op": "expect",
+          "path": "$action",
+          "partial": {
+            "sourceId": "${subject}",
+            "generation": "${gen}",
+            "key": "activate:default",
+            "canceled": false,
+            "preserved": false,
+            "rotationSequence": "${rot}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.continuous[*sustainActionId=${sid}]",
+          "every": {
+            "cardActionId": "${action.id}"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > an illegal action leaves no action record or payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "prior"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "$prior.sourceActions",
+          "as": "priorActions"
+        },
+        {
+          "op": "expect",
+          "path": "state.sourceActions",
+          "equals": "${priorActions}"
+        },
+        {
+          "op": "bind",
+          "path": "$prior.instances.${subject}.continuous",
+          "as": "priorContinuous"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.continuous",
+          "equals": "${priorContinuous}"
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > a different rotation cannot revive the original while-rotated modifier",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "serial",
+          "as": "seq"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotationSequence",
+          "value": "${seq}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > readying normally ends a while-rotated modifier",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > preserving an action keeps its modifier active while the source is ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > cancellation removes only that action's ongoing bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${peer}.continuous",
+          "value": {
+            "ability": "diplomacy",
+            "amount": 2,
+            "until": "endOfTurn",
+            "sourceId": "${peer}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > scoped reversal restores a bonus without restoring unrelated match state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev1"
+        },
+        {
+          "op": "expect",
+          "path": "$rev1",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev2"
+        },
+        {
+          "op": "expect",
+          "path": "$rev2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > a stale reversal cannot overwrite a later identical cancellation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > preservation does not bypass a neutralized source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > preservation does not bypass a departed source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > preservation does not bypass a new entry source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > cancellation and reversal survive JSON snapshots identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "snap"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$jsonCopy": "$receipt"
+            }
+          ],
+          "as": "rev1"
+        },
+        {
+          "op": "expect",
+          "path": "$rev1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "state1"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rating1"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "state": "${state1}",
+            "view": "${view1}",
+            "rating": "${rating1}"
+          },
+          "as": "expected"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$jsonCopy": "$receipt"
+            }
+          ],
+          "as": "rev2"
+        },
+        {
+          "op": "expect",
+          "path": "$rev2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "state2"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "rating2"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "state": "${state2}",
+            "view": "${view2}",
+            "rating": "${rating2}"
+          },
+          "as": "second"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${expected}"
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > a new entry never inherits the previous entry's action or reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.latestCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "latestNow"
+        },
+        {
+          "op": "expect",
+          "path": "$latestNow",
+          "absent": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > latest means latest action, leaving an older preserved action intact",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.latestCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "old",
+          "live": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            true
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.beginCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "activate:other"
+          ],
+          "as": "next",
+          "live": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$old.preserved",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "$old.canceled",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "$next.canceled",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > completed permanent ability changes survive cancellation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.latestCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "action"
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${peer}.continuous",
+          "value": {
+            "cardActionId": "${action.id}",
+            "ability": "diplomacy",
+            "amount": 2,
+            "until": "permanent",
+            "sourceId": "${subject}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > dangling action references fail closed while old untagged saves still work",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "delete",
+          "path": "state.sourceActions"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${peer}.continuous[0].cardActionId"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${peer}.continuous[1].cardActionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > an end-of-turn action bonus survives ordinary readying and source departure, but can be canceled",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:1441"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "activated action provenance foundation / R1 sustained actions > a source in play dependency cannot attach to a new entry of its source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "sustained-boost-fixtures#boostSetup",
+          "args": [
+            "owner:985"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.latestCardAction",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.continuous",
+          "value": [
+            {
+              "cardActionId": "${action.id}",
+              "ability": "diplomacy",
+              "amount": 2,
+              "until": "whileSourceInPlay",
+              "sourceId": "${subject}",
+              "createsPsi": false
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "owner:1228"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now"
+        },
+        {
+          "op": "expect",
+          "path": "$now",
+          "equals": {
+            "$add": [
+              "${before}",
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

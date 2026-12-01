@@ -1,0 +1,2629 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-applied-opposition.test.ts",
+ "tests": [
+  {
+   "name": "applied opposition > applies one current ability, or half Psi rounded up, and can return to hand",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "serial",
+     "as": "rotatorSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${rotatorSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${rotatorSerial}"
+      ],
+      "name": "Human 1/6/5",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 1,
+       "intrigue": 6,
+       "psi": 5
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${rotatorSerial}",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${rotatorSerial}",
+     "zone": "support",
+     "as": "rotator",
+     "set": {
+      "faceDown": false,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${rotator}.continuous",
+     "value": {
+      "ability": "diplomacy",
+      "amount": 10,
+      "until": "endOfTurn",
+      "sourceId": "${rotator}",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "solo-live"
+     }
+    },
+    {
+     "op": "serial",
+     "as": "spareSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${spareSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${spareSerial}"
+      ],
+      "name": "Human 1",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 1
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${spareSerial}",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${spareSerial}",
+     "zone": "hand",
+     "as": "spare",
+     "set": {
+      "faceDown": true,
+      "marks": {}
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "mainSoloEv"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${mainSoloEv}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${spare}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${rotator}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=solo-live]"
+      }
+     ],
+     "as": "liveFirst"
+    },
+    {
+     "op": "expect",
+     "path": "$liveFirst.opposition",
+     "equals": 11
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mainSoloEv}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${spare}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${mainSoloEv}].id",
+     "as": "mainPlayId"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${mainPlayId}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mainSoloEv}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${spare}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${rotator}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=solo-live]"
+      }
+     ],
+     "as": "liveAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$liveAfter.opposition",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "half"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "serial",
+     "as": "teepSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${teepSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${teepSerial}"
+      ],
+      "name": "Human 5",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 5
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${teepSerial}",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${teepSerial}",
+     "zone": "support",
+     "as": "teep",
+     "set": {
+      "faceDown": false,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "solo-half"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "halfEvEv"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${halfEvEv}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "half-psi"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=solo-half]"
+      }
+     ],
+     "as": "halfStrength"
+    },
+    {
+     "op": "expect",
+     "path": "$halfStrength.opposition",
+     "equals": 3
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "zero"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "serial",
+     "as": "blankSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${blankSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${blankSerial}"
+      ],
+      "name": "Human 0/1",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "psi": 1
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${blankSerial}",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${blankSerial}",
+     "zone": "support",
+     "as": "blank",
+     "set": {
+      "faceDown": false,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "solo-zero"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "zeroEvEv"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${zeroEvEv}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "diplomacy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${blank}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=solo-zero].strengthAdjustments",
+     "equals": [],
+     "default": []
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=solo-zero]"
+      }
+     ],
+     "as": "zeroStrength"
+    },
+    {
+     "op": "expect",
+     "path": "$zeroStrength.opposition",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "odd"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "serial",
+     "as": "oneSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${oneSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${oneSerial}"
+      ],
+      "name": "Human 1",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "psi": 1
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${oneSerial}",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${oneSerial}",
+     "zone": "support",
+     "as": "one",
+     "set": {
+      "faceDown": false,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "solo-odd"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "oddEvEv"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${oddEvEv}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "half-psi"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=solo-odd]"
+      }
+     ],
+     "as": "oddStrength"
+    },
+    {
+     "op": "expect",
+     "path": "$oddStrength.opposition",
+     "equals": 1
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "blocked"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": true,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "solo-none"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1375",
+     "zone": "hand",
+     "as": "blockedEv"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${blockedEv}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "applied opposition > lets a character with no Psi add +2 opposition without participating",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "serial",
+     "as": "characterSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${characterSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${characterSerial}"
+      ],
+      "name": "Human 1",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 1
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${characterSerial}",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${characterSerial}",
+     "zone": "support",
+     "as": "character",
+     "set": {
+      "faceDown": false,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "psi",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.psi",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "anti-live"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "before"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:80",
+     "zone": "hand",
+     "as": "antiEv"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "antiBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${antiEv}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${antiEv}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[*eliminated=false].length",
+     "as": "antiSeats"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${antiBefore}",
+       "${antiSeats}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-1.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.inst-91.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "anti-psi"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=anti-live]"
+      }
+     ],
+     "as": "scored"
+    },
+    {
+     "op": "expect",
+     "path": "$scored.opposition",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "$scored.opposingParticipants",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=anti-live].commitments",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[sourceInstanceId=${antiEv}].id",
+     "as": "antiPlayId"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-narn",
+      "${antiPlayId}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=anti-live]"
+      }
+     ],
+     "as": "scoredAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$scoredAfter.opposition",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${character}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "antiPsiOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "antiOptsFirst"
+    },
+    {
+     "op": "expect",
+     "path": "$antiOptsFirst",
+     "equals": []
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "closed"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "serial",
+     "as": "laterSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${laterSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${laterSerial}"
+      ],
+      "name": "Human 1",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 1
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${laterSerial}",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${laterSerial}",
+     "zone": "support",
+     "as": "later",
+     "set": {
+      "faceDown": false,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "psi",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.psi",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "anti-window"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:80",
+     "zone": "hand",
+     "as": "closedAntiEv"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "closedAntiBefore"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${closedAntiEv}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${closedAntiEv}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[*eliminated=false].length",
+     "as": "closedAntiSeats"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${closedAntiBefore}",
+       "${closedAntiSeats}"
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "antiPsiOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "antiOptsClosed"
+    },
+    {
+     "op": "expect",
+     "path": "$antiOptsClosed",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${later}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "wrong"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "anti-diplomacy"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:80",
+     "zone": "hand",
+     "as": "denied"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${denied}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "sided"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "psi",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.psi",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": true,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "anti-multi"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:80",
+     "zone": "hand",
+     "as": "multi"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${multi}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "poor"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 29
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "psi",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.psi",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "anti-poor"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:80",
+     "zone": "hand",
+     "as": "expensive"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${expensive}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 29
+    }
+   ]
+  },
+  {
+   "name": "applied opposition > applies the discarded card's printed ability and offers both sides",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:166",
+     "zone": "support",
+     "as": "priest",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "discardedSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${discardedSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${discardedSerial}"
+      ],
+      "name": "Non-Aligned 2/5",
+      "primaryType": "character",
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 2,
+       "intrigue": 5
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${discardedSerial}",
+      "identityClass": "multiple",
+      "personalityKey": "brakiri-discard",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${discardedSerial}",
+     "zone": "hand",
+     "as": "discarded",
+     "set": {
+      "faceDown": true,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${discarded}.continuous",
+     "value": {
+      "ability": "diplomacy",
+      "amount": 10,
+      "until": "endOfTurn",
+      "sourceId": "${discarded}",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "brakiri-live"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${priest}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "brakiri-role"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "oppose"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "support"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "oppose"
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=brakiri-live]"
+      }
+     ],
+     "as": "brakiriScore"
+    },
+    {
+     "op": "expect",
+     "path": "$brakiriScore.opposition",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "$brakiriScore.support",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "$brakiriScore.opposingParticipants",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${priest}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${discarded}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "military"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:166",
+     "zone": "support",
+     "as": "fighter",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "militaryPersonSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${militaryPersonSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${militaryPersonSerial}"
+      ],
+      "name": "Non-Aligned 8/3",
+      "primaryType": "character",
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "military": 8,
+       "diplomacy": 3
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${militaryPersonSerial}",
+      "identityClass": "multiple",
+      "personalityKey": "military-only",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${militaryPersonSerial}",
+     "zone": "hand",
+     "as": "militaryPerson",
+     "set": {
+      "faceDown": true,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "military",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.military",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "brakiri-military"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${fighter}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "human"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:166",
+     "zone": "support",
+     "as": "native",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "humanPersonSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${humanPersonSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${humanPersonSerial}"
+      ],
+      "name": "Human 4",
+      "primaryType": "character",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${humanPersonSerial}",
+      "identityClass": "multiple",
+      "personalityKey": null,
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${humanPersonSerial}",
+     "zone": "hand",
+     "as": "humanPerson",
+     "set": {
+      "faceDown": true,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "brakiri-human"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${native}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "base": "action/human-narn",
+     "as": "duplicate"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1375",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.solo-flight"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:80",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "event.anti-psi-training"
+      }
+     }
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:166",
+     "merge": {
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      },
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.brakiri-priest"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:166",
+     "zone": "support",
+     "as": "copy",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dupSupportSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${dupSupportSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${dupSupportSerial}"
+      ],
+      "name": "Non-Aligned 4",
+      "primaryType": "character",
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${dupSupportSerial}",
+      "identityClass": "multiple",
+      "personalityKey": "same-version",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${dupSupportSerial}",
+     "zone": "support",
+     "as": "dupSupport",
+     "set": {
+      "faceDown": false,
+      "marks": {}
+     }
+    },
+    {
+     "op": "serial",
+     "as": "dupHandSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "opposition-${dupHandSerial}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "printingIds": [
+       "opposition-${dupHandSerial}"
+      ],
+      "name": "Non-Aligned 4",
+      "primaryType": "character",
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 4
+      },
+      "printedMarks": {},
+      "identityKey": "opposition-${dupHandSerial}",
+      "identityClass": "multiple",
+      "personalityKey": "same-version",
+      "boldTraits": [],
+      "behaviorRefsByRuleset": {},
+      "coverageByRuleset": {
+       "published-original-v1": "enabled"
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "opposition-${dupHandSerial}",
+     "zone": "hand",
+     "as": "dupHand",
+     "set": {
+      "faceDown": true,
+      "marks": {}
+     }
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": {
+      "revealedCardId": null,
+      "origin": "card",
+      "initiatorSeat": "seat-human",
+      "type": "diplomacy",
+      "cardInstanceId": null,
+      "behaviorId": "conflict.diplomacy",
+      "faceDown": false,
+      "status": "initiated",
+      "resolveFirst": false,
+      "rewardMargin": null,
+      "multiSide": false,
+      "war": false,
+      "automaticOpposition": 0,
+      "targetLocationId": null,
+      "targetFactionSeat": null,
+      "targetCardId": null,
+      "alternateParticipationAbilities": [],
+      "participantHalfDamageSeats": [],
+      "commitments": [],
+      "won": null,
+      "rewardThresholdMet": null,
+      "contested": null,
+      "support": 0,
+      "opposition": 0,
+      "sides": {},
+      "declarationOrder": 0,
+      "immediateAftermaths": [],
+      "selectedFilter": null,
+      "locationsCapturedIds": [],
+      "locationsNeutralizedIds": [],
+      "id": "brakiri-version"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${copy}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${priest}.rotated",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "conflictStrength",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=brakiri-live]"
+      }
+     ],
+     "as": "brakiriRestored"
+    },
+    {
+     "op": "expect",
+     "path": "$brakiriRestored.opposition",
+     "equals": 2
+    }
+   ]
+  }
+ ]
+}

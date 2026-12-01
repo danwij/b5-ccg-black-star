@@ -1,0 +1,2471 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/applied-opposition-regressions.test.ts",
+  "tests": [
+    {
+      "name": "applied opposition regression interactions > does not invent Intrigue permission on an ordinary Psi conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:166",
+          "zone": "support",
+          "as": "priest",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1557",
+          "zone": "hand",
+          "as": "discarded"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "psi",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.psi",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "ordinary-psi"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${priest}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${discarded}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${priest}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > restores Brakiri's ability and side choices with the printed rating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:166",
+          "zone": "support",
+          "as": "priest",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser_discarded"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_discarded}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_discarded}"
+            ],
+            "name": "Non-Aligned 3/5",
+            "identityKey": "opposition-${ser_discarded}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 3,
+              "intrigue": 5
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_discarded}",
+          "zone": "hand",
+          "as": "discarded",
+          "set": {
+            "faceDown": true,
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "brakiri-restored",
+            "alternateOppositionAbilities": [
+              "intrigue"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${priest}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "brakiri-ability"
+        },
+        {
+          "op": "save",
+          "name": "s1"
+        },
+        {
+          "op": "restore",
+          "name": "s1"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "diplomacy",
+            "intrigue"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "brakiri-role"
+        },
+        {
+          "op": "save",
+          "name": "s2"
+        },
+        {
+          "op": "restore",
+          "name": "s2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=brakiri-restored]"
+            }
+          ],
+          "as": "str1"
+        },
+        {
+          "op": "expect",
+          "path": "$str1.opposition",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${discarded}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "lastAction",
+          "path": "state.sourceActions[-1].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=brakiri-restored].strengthAdjustments[0].cardActionId",
+          "equals": "${lastAction}"
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > keeps separate Anti-Psi grants reversible after snapshot restore",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "psi",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.psi",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "two-grants"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:80",
+          "zone": "hand",
+          "as": "first"
+        },
+        {
+          "op": "bind",
+          "as": "before2",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${first}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${first}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "fc3",
+          "path": "state.factions.length"
+        },
+        {
+          "op": "bind",
+          "as": "ec4",
+          "path": "state.factions[*eliminated=true].length"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before2}",
+              {
+                "$add": [
+                  "${fc3}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${ec4}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:80",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "as": "before5",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${second}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "fc6",
+          "path": "state.factions.length"
+        },
+        {
+          "op": "bind",
+          "as": "ec7",
+          "path": "state.factions[*eliminated=true].length"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before5}",
+              {
+                "$add": [
+                  "${fc6}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${ec7}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "firstPlay",
+          "path": "state.eventPlays[sourceInstanceId=${first}]"
+        },
+        {
+          "op": "bind",
+          "as": "secondPlay",
+          "path": "state.eventPlays[sourceInstanceId=${second}]"
+        },
+        {
+          "op": "serial",
+          "as": "ser_character1"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_character1}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_character1}"
+            ],
+            "name": "Human 1",
+            "identityKey": "opposition-${ser_character1}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_character1}",
+          "zone": "support",
+          "as": "character1",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rot9",
+          "path": "state.instances.${character1}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars10",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars10}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars10}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character1}.rotated",
+          "value": "${rot9}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "anti-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "anti-psi"
+        },
+        {
+          "op": "save",
+          "name": "opt8s"
+        },
+        {
+          "op": "restore",
+          "name": "opt8s"
+        },
+        {
+          "op": "bind",
+          "as": "opt8",
+          "path": "state.pending.options[*id$=:${firstPlay.id}][0].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt8}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_character2"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_character2}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_character2}"
+            ],
+            "name": "Human 1",
+            "identityKey": "opposition-${ser_character2}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_character2}",
+          "zone": "support",
+          "as": "character2",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rot12",
+          "path": "state.instances.${character2}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars13",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars13}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars13}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character2}.rotated",
+          "value": "${rot12}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "anti-psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "anti-psi"
+        },
+        {
+          "op": "save",
+          "name": "opt11s"
+        },
+        {
+          "op": "restore",
+          "name": "opt11s"
+        },
+        {
+          "op": "bind",
+          "as": "opt11",
+          "path": "state.pending.options[*id$=:${secondPlay.id}][0].id"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opt11}"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=two-grants]"
+            }
+          ],
+          "as": "str14"
+        },
+        {
+          "op": "expect",
+          "path": "$str14.opposition",
+          "equals": 4
+        },
+        {
+          "op": "save",
+          "name": "s4"
+        },
+        {
+          "op": "restore",
+          "name": "s4"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${firstPlay.id}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=two-grants]"
+            }
+          ],
+          "as": "str15"
+        },
+        {
+          "op": "expect",
+          "path": "$str15.opposition",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${secondPlay.id}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=two-grants]"
+            }
+          ],
+          "as": "str16"
+        },
+        {
+          "op": "expect",
+          "path": "$str16.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > Solo Flight preserves a later hand-key",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "serial",
+          "as": "ser_character"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_character}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_character}"
+            ],
+            "name": "Human 4",
+            "identityKey": "opposition-${ser_character}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_character}",
+          "zone": "support",
+          "as": "character",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser_spare"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_spare}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_spare}"
+            ],
+            "name": "Human 1",
+            "identityKey": "opposition-${ser_spare}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_spare}",
+          "zone": "hand",
+          "as": "spare",
+          "set": {
+            "faceDown": true,
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "solo-new-entry"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rot17",
+          "path": "state.instances.${character}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars18",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars18}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars18}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.rotated",
+          "value": "${rot17}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1375",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spare}"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[sourceInstanceId=${event}]"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${event}.secretKey",
+          "value": "a-later-return-to-hand"
+        },
+        {
+          "op": "save",
+          "name": "s5"
+        },
+        {
+          "op": "restore",
+          "name": "s5"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${record.id}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=solo-new-entry]"
+            }
+          ],
+          "as": "str19"
+        },
+        {
+          "op": "expect",
+          "path": "$str19.opposition",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > Solo Flight preserves a later entry-generation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "serial",
+          "as": "ser_character"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_character}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_character}"
+            ],
+            "name": "Human 4",
+            "identityKey": "opposition-${ser_character}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_character}",
+          "zone": "support",
+          "as": "character",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser_spare"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_spare}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_spare}"
+            ],
+            "name": "Human 1",
+            "identityKey": "opposition-${ser_spare}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_spare}",
+          "zone": "hand",
+          "as": "spare",
+          "set": {
+            "faceDown": true,
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "solo-new-entry"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rot21",
+          "path": "state.instances.${character}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars22",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars22}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars22}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.rotated",
+          "value": "${rot21}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1375",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${spare}"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[sourceInstanceId=${event}]"
+        },
+        {
+          "op": "bind",
+          "as": "gen20",
+          "path": "state.instances.${event}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${event}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen20}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "save",
+          "name": "s5"
+        },
+        {
+          "op": "restore",
+          "name": "s5"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${record.id}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${spare}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=solo-new-entry]"
+            }
+          ],
+          "as": "str23"
+        },
+        {
+          "op": "expect",
+          "path": "$str23.opposition",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > Brakiri Priest permits Trakis's Intrigue to oppose Exposed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:166",
+          "zone": "support",
+          "as": "priest",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1557",
+          "zone": "hand",
+          "as": "discarded"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "psi",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.exposed",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "exposed",
+            "alternateOppositionAbilities": [
+              "diplomacy",
+              "intrigue"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${priest}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": {
+              "$matches": "^oppose(:|$)"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=exposed]"
+            }
+          ],
+          "as": "str24"
+        },
+        {
+          "op": "expect",
+          "path": "$str24.opposition",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${discarded}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${priest}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=exposed].commitments",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > Interference cancels Brakiri Priest's applied strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:166",
+          "zone": "support",
+          "as": "priest",
+          "set": {
+            "faceDown": false
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser_discarded"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_discarded}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_discarded}"
+            ],
+            "name": "Non-Aligned 4",
+            "identityKey": "opposition-${ser_discarded}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Non-Aligned",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_discarded}",
+          "zone": "hand",
+          "as": "discarded",
+          "set": {
+            "faceDown": true,
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "priest-cancel"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${priest}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": {
+              "$matches": "^oppose(:|$)"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "oppose"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:701",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${priest}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=priest-cancel]"
+            }
+          ],
+          "as": "str25"
+        },
+        {
+          "op": "expect",
+          "path": "$str25.opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${discarded}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "save",
+          "name": "s6"
+        },
+        {
+          "op": "restore",
+          "name": "s6"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[sourceInstanceId=${event}]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-human",
+            "${record.id}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=priest-cancel]"
+            }
+          ],
+          "as": "str26"
+        },
+        {
+          "op": "expect",
+          "path": "$str26.opposition",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${priest}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > Interference cancels Anti-Psi Training's rotation strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "serial",
+          "as": "ser_character"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_character}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_character}"
+            ],
+            "name": "Human 4",
+            "identityKey": "opposition-${ser_character}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_character}",
+          "zone": "support",
+          "as": "character",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "psi",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.psi",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "anti-cancel"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:80",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "bind",
+          "as": "before27",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ev1}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "fc28",
+          "path": "state.factions.length"
+        },
+        {
+          "op": "bind",
+          "as": "ec29",
+          "path": "state.factions[*eliminated=true].length"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before27}",
+              {
+                "$add": [
+                  "${fc28}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${ec29}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rot30",
+          "path": "state.instances.${character}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars31",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars31}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars31}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.rotated",
+          "value": "${rot30}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "anti-psi"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:701",
+          "zone": "hand",
+          "as": "ev2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${ev2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${character}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${character}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=anti-cancel]"
+            }
+          ],
+          "as": "str32"
+        },
+        {
+          "op": "expect",
+          "path": "$str32.opposition",
+          "equals": 0
+        },
+        {
+          "op": "save",
+          "name": "s7"
+        },
+        {
+          "op": "restore",
+          "name": "s7"
+        },
+        {
+          "op": "bind",
+          "as": "record",
+          "path": "state.eventPlays[sourceInstanceId=${ev2}]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-human",
+            "${record.id}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=anti-cancel]"
+            }
+          ],
+          "as": "str33"
+        },
+        {
+          "op": "expect",
+          "path": "$str33.opposition",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > Interference prevents repeating the canceled Anti-Psi action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "serial",
+          "as": "ser_character"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_character}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_character}"
+            ],
+            "name": "Human 4",
+            "identityKey": "opposition-${ser_character}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_character}",
+          "zone": "support",
+          "as": "character",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "psi",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.psi",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "anti-ban"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:80",
+          "zone": "hand",
+          "as": "ev1"
+        },
+        {
+          "op": "bind",
+          "as": "before34",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${ev1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ev1}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "fc35",
+          "path": "state.factions.length"
+        },
+        {
+          "op": "bind",
+          "as": "ec36",
+          "path": "state.factions[*eliminated=true].length"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before34}",
+              {
+                "$add": [
+                  "${fc35}",
+                  {
+                    "$mul": [
+                      -1,
+                      "${ec36}"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rot37",
+          "path": "state.instances.${character}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars38",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars38}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars38}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.rotated",
+          "value": "${rot37}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "anti-psi"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:701",
+          "zone": "hand",
+          "as": "ev2"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${ev2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${character}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${character}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.actionBans",
+          "some": {
+            "sourceId": "${character}",
+            "key": {
+              "$matches": "^anti-psi:"
+            }
+          }
+        },
+        {
+          "op": "save",
+          "name": "s8"
+        },
+        {
+          "op": "restore",
+          "name": "s8"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "actions",
+          "path": "state.sourceActions.length"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "anti-psi",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${character}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${paid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.sourceActions",
+          "length": "${actions}"
+        },
+        {
+          "op": "serial",
+          "as": "ser_other"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_other}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_other}"
+            ],
+            "name": "Human 1",
+            "identityKey": "opposition-${ser_other}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_other}",
+          "zone": "support",
+          "as": "other",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rot39",
+          "path": "state.instances.${other}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars40",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars40}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars40}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.rotated",
+          "value": "${rot39}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "anti-psi"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=anti-ban]"
+            }
+          ],
+          "as": "str41"
+        },
+        {
+          "op": "expect",
+          "path": "$str41.opposition",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "applied opposition regression interactions > reversing an old Solo Flight does not remove its later return to hand",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "applied-opposition-fixtures#oppositionTable"
+        },
+        {
+          "op": "serial",
+          "as": "ser_first"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_first}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_first}"
+            ],
+            "name": "Human 4",
+            "identityKey": "opposition-${ser_first}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 4
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_first}",
+          "zone": "support",
+          "as": "first",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser_second"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_second}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_second}"
+            ],
+            "name": "Human 3",
+            "identityKey": "opposition-${ser_second}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 3
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_second}",
+          "zone": "support",
+          "as": "second",
+          "set": {
+            "faceDown": false,
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser_a"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_a}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_a}"
+            ],
+            "name": "Human 1",
+            "identityKey": "opposition-${ser_a}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_a}",
+          "zone": "hand",
+          "as": "a",
+          "set": {
+            "faceDown": true,
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "ser_b"
+        },
+        {
+          "op": "defineCard",
+          "id": "opposition-${ser_b}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "printingIds": [
+              "opposition-${ser_b}"
+            ],
+            "name": "Human 1",
+            "identityKey": "opposition-${ser_b}",
+            "identityClass": "multiple",
+            "primaryType": "character",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 1
+            },
+            "printedMarks": {},
+            "personalityKey": null,
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {},
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "opposition-${ser_b}",
+          "zone": "hand",
+          "as": "b",
+          "set": {
+            "faceDown": true,
+            "marks": {}
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "revealedCardId": null,
+            "origin": "card",
+            "initiatorSeat": "seat-human",
+            "type": "diplomacy",
+            "cardInstanceId": null,
+            "behaviorId": "conflict.diplomacy",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": null,
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": [],
+            "id": "repeated-solo"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rot42",
+          "path": "state.instances.${first}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars43",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars43}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars43}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.rotated",
+          "value": "${rot42}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1375",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${a}"
+        },
+        {
+          "op": "bind",
+          "as": "old",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "rot44",
+          "path": "state.instances.${second}.rotated"
+        },
+        {
+          "op": "bind",
+          "as": "chars45",
+          "path": "catalog[*primaryType=character].$map:id"
+        },
+        {
+          "each": "state.instances[*zone=support&definitionId in ${chars45}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "each": "state.instances[*zone=innerCircle&definitionId in ${chars45}].$map:id",
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.rotated",
+          "value": "${rot44}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${b}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[*sourceInstanceId=${event}]",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "bind",
+          "as": "latest",
+          "path": "state.eventPlays[*sourceInstanceId=${event}][-1]"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.secretKey",
+          "equals": "${latest.recycledHandKey}"
+        },
+        {
+          "op": "call",
+          "function": "public-state-reconstruction.capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-narn",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "publicState"
+        },
+        {
+          "op": "expect",
+          "path": "$publicState.$json",
+          "notContains": "recycledHandKey"
+        },
+        {
+          "op": "expect",
+          "path": "$publicState.$json",
+          "notContains": "${latest.recycledHandKey}"
+        },
+        {
+          "op": "save",
+          "name": "s9"
+        },
+        {
+          "op": "restore",
+          "name": "s9"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${old}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${a}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${b}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=repeated-solo]"
+            }
+          ],
+          "as": "str46"
+        },
+        {
+          "op": "expect",
+          "path": "$str46.opposition",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${latest.id}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${event}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${b}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=repeated-solo]"
+            }
+          ],
+          "as": "str47"
+        },
+        {
+          "op": "expect",
+          "path": "$str47.opposition",
+          "equals": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}
