@@ -91,7 +91,12 @@ const plain = (value: unknown): unknown => {
 };
 // Conditions `key=value` (equal as strings) or `key~=text` (contains), joined by `&`. A key may be
 // nested (`a.b`); `@` is the element itself (arrays of strings).
-const filterMatcher = (conditions: string) => {
+const filterMatcher = (conditions: string): ((item: unknown) => boolean) => {
+  // `a||b`: either group matches (`filter(o => o.a || o.b)`); `&` binds tighter.
+  if (conditions.includes("||")) {
+    const groups = conditions.split("||").map(filterMatcher);
+    return (item: unknown) => groups.some(matches => matches(item));
+  }
   const parsed = conditions.split("&").map(condition => {
     // `key in a,b` (or a JSON list, as Rust interpolates one): the key equals one of the listed values.
     const among = / in (.*)$/.exec(condition);
@@ -102,7 +107,7 @@ const filterMatcher = (conditions: string) => {
     const at = condition.indexOf("=");
     // `key>n` / `key<n`: a number field compared with a number (`row.sequence > accepted`).
     const compared = at < 0 ? /^([^<>]+)([<>])(.+)$/.exec(condition) : null;
-    if (compared) return { keys: compared[1].split("."), wanted: compared[3], contains: compared[2], list: undefined as string[] | undefined, truthy: false };
+    if (compared) return { keys: compared[1] === "@" ? [] : compared[1].split("."), wanted: compared[3], contains: compared[2], list: undefined as string[] | undefined, truthy: false };
     // A bare key: that field is truthy (`find(a => a.boost)`).
     if (at < 0) return { keys: condition.split("."), wanted: "", contains: "", list: undefined as string[] | undefined, truthy: true };
     // `~=` contains, `^=` starts with, `$=` ends with (`options[*id^=support:]`).
@@ -132,6 +137,10 @@ const descend = (value: unknown, segment: string): unknown => {
   // `$indexOf:<value>`: the position of that element in an array (-1 when absent), for order checks.
   if (segment.startsWith("$indexOf:")) return Array.isArray(value) ? value.findIndex(item => String(item) === segment.slice(9)) : undefined;
   // `$size`: an array's length or an object's key count. `$from:<n>`: an array from index n (`slice(n)`).
+  // `$values`: an object's values (`Object.values(x)`).
+  if (segment === "$values") return typeof value === "object" ? Object.values(value as object) : undefined;
+  // `$keys`: an object's keys (`Object.keys(x)`).
+  if (segment === "$keys") return typeof value === "object" && !Array.isArray(value) ? Object.keys(value as object) : undefined;
   if (segment === "$size") return Array.isArray(value) ? value.length : typeof value === "object" ? Object.keys(value as object).length : undefined;
   if (segment.startsWith("$from:")) return Array.isArray(value) ? value.slice(Number(segment.slice(6))) : undefined;
   // `$json`: the value's JSON text (`JSON.stringify(x)`), for `contains` / `notContains`.

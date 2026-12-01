@@ -123,6 +123,10 @@ fn position(value: &Value, segment: &str) -> Option<Position> {
 /// Conditions `key=value` (equal as text) or `key~=text` (contains), joined by `&`; keys may be
 /// nested, and `@` is the element itself.
 fn filter_matches(item: &Value, conditions: &str) -> bool {
+    // `a||b`: either group matches (`filter(o => o.a || o.b)`); `&` binds tighter.
+    if conditions.contains("||") {
+        return conditions.split("||").any(|group| filter_matches(item, group));
+    }
     conditions.split('&').all(|condition| {
         // `key in a,b` or `key in ["a","b"]`: the key equals one of the listed values.
         if let Some((key, list)) = condition.split_once(" in ") {
@@ -144,8 +148,10 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
                 let (key, rest) = condition.split_at(at);
                 let wanted = rest[1..].parse::<f64>().ok();
                 let mut found = Some(item);
-                for part in key.split('.') {
-                    found = found.and_then(|value| value.get(part));
+                if key != "@" {
+                    for part in key.split('.') {
+                        found = found.and_then(|value| value.get(part));
+                    }
                 }
                 let number = found.and_then(Value::as_f64);
                 return match (number, wanted) {
@@ -433,6 +439,23 @@ impl Run<'_> {
                     current = Some(json!(text.encode_utf16().count()));
                     continue;
                 }
+            }
+            // `$values`: an object's values (`Object.values(x)`).
+            if segment == "$values" {
+                current = current.and_then(|value| match value {
+                    Value::Object(fields) => Some(Value::Array(fields.values().cloned().collect())),
+                    Value::Array(items) => Some(Value::Array(items.clone())),
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) => None,
+                });
+                continue;
+            }
+            // `$keys`: an object's keys (`Object.keys(x)`).
+            if segment == "$keys" {
+                current = current.and_then(|value| match value {
+                    Value::Object(fields) => Some(Value::Array(fields.keys().map(|key| json!(key)).collect())),
+                    Value::Null | Value::Bool(_) | Value::Number(_) | Value::String(_) | Value::Array(_) => None,
+                });
+                continue;
             }
             if segment == "$size" {
                 current = current.and_then(|value| match value {

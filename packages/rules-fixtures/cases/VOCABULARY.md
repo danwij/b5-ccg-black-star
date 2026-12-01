@@ -39,7 +39,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x["a.b"]` | an object key containing dots, written whole: `state.instances["matrix-fixture.fleet-result-1-267"].zone` |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
-| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring, `^=` a prefix (`options[*id^=support:]`), `$=` a suffix; `key>n` / `key<n` compare a number field (`commitmentSequences[*actor=seat-human&sequence>${accepted}]` with `length` and `greaterThan: 0` for `some(row => row.sequence > accepted)`); `@` is the element itself (arrays of strings): `delete` `state.deckOrder.seat-human[@=${id}]` removes that ID. With `[*…]` and `length`, a filtered count |
+| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring, `^=` a prefix (`options[*id^=support:]`), `$=` a suffix; `a||b` keeps elements matching either group (`&` binds tighter; `[*reactionAttachment||reactionFactionReadySkip]` for `filter(o => o.reactionAttachment || o.reactionFactionReadySkip)`); `key>n` / `key<n` compare a number field (`commitmentSequences[*actor=seat-human&sequence>${accepted}]` with `length` and `greaterThan: 0` for `some(row => row.sequence > accepted)`); `@` is the element itself (arrays of strings): `delete` `state.deckOrder.seat-human[@=${id}]` removes that ID. With `[*…]` and `length`, a filtered count |
 | `state.operations[*id in ${ids}]` | `in`: the key equals one of a bound list's values (`ids.includes(x.id)`), for "the entries this play lists by ID" |
 | `x[*a=1][-1]` | the last matching element (`filter(…).at(-1)`) |
 | `state.instances[*ownerSeat=seat-human&zone=hand]` | on an object (a record), filters search its values: with `length`, a count of instances |
@@ -48,6 +48,8 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x.$map:id` | that field of every element, in order: `{"path": "state.pending.options.$map:id", "equals": ["pass", "decline"]}` for `options.map(o => o.id)` |
 | `x.$indexOf:inst-12` | the position of that element (`-1` if absent). For "A before B": `bind` `x.$indexOf:${a}` as `ia`, then `{"path": "x.$indexOf:${b}", "greaterThan": "${ia}"}` |
 | `x.$size` | an array's length or an object's key count (`Object.keys(state.instances).length`) |
+| `x.$values` | an object's values as an array (`Object.values(x)`): `Object.values(tensions).every(n => n >= 2)` is `{"path": "state.tensions.$values[*@<2]", "length": 0}` |
+| `x.$keys` | an object's keys (`Object.keys(x)`): keys starting with `master:` are `effectCounters.$keys[*@^=master:]` |
 | `x.$from:3` | an array from index 3 (`events.slice(start)`; `$from:${start}` with a bound index) |
 | `x.$json` | the value's JSON text, for `contains` / `notContains` (`expect(JSON.stringify(x)).not.toContain("…")`) |
 | `x.length` | an array's or string's length, for `greaterThan` / `lessThan` (`toBeGreaterThan(0)` on a length) |
@@ -183,7 +185,7 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 - **Computed values.** `$add` / `$mul` / `$floorDiv` / `$ceilDiv` cover arithmetic on earlier reads (bind the read with `bind`, then refer to it); `$sum` sums an array field. Where the original computed a value some other way (`starterDeck`, `indexOf`), write the literal.
 - **Reading a method's result.** `invoke` or `call` with `as`, then a path into it: `$beh.aftermath` for `engine.behavior(card).aftermath`.
 - **`undefined`.** JSON has none: an argument the original leaves `undefined` is `null`; "is undefined" is `{"absent": true}`.
-- **Deck injections.** `inject` with `zone: "deck"` does not add the card to `state.deckOrder`; some fixtures' wrappers do. Follow it with `push` to `state.deckOrder.<seat>` when the original's helper does.
+- **Deck injections.** `inject` with `zone: "deck"` does not add the card to `state.deckOrder`; some fixtures' wrappers do. Follow it with `push` to `state.deckOrder.<seat>` when the original's helper does. Likewise, wrappers that clear `marks` on the new card (the ongoing fixtures' `put`) need `"set": {"marks": {}}` on the `inject`; gate 2 shows which.
 - **Pushing a bound list.** `push` with `"${list}"` appends the list as one element; to append its elements, `set` the array or push each.
 - **Callback wrappers that only set an engine field.** `engine["withConflictBenefit"](c, () => engine["applyOps"](…))` sets `conflictRewardContextId` to the conflict for the call: write the inner call as `invoke` with `"flags": {"conflictRewardContextId": "${conflict}"}`. Check the wrapper's code; if it does more than set fields, request a form instead.
 - **Membership in any order.** `~=` on an array field matches its comma-joined text, so "a war between these two seats, in either order" is `{"path": "state.relations[kind=war&parties~=seat-human&parties~=seat-narn]", "defined": true}`. Do not use `$json` + `contains` over a whole list for this: any element would satisfy it.

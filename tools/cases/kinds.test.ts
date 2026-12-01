@@ -31,7 +31,13 @@ it("new expectation kinds pass and their mutations fail", async () => {
     // Number comparisons in filters.
     { op: "expect", path: "state.factions[*appliedInfluence>-1]", length: 2 },
     { op: "expect", path: "state.factions[*appliedInfluence<-1]", length: 0 },
-  ] } as unknown as CaseTest, 9);
+    // Either group: `||`.
+    { op: "expect", path: "state.factions[*seatId=seat-human||seatId=seat-narn]", length: 2 },
+    // A record's values, and a number filter on the element itself.
+    { op: "set", path: "state.caseRecord", value: { a: 1, b: 3 } },
+    { op: "expect", path: "state.caseRecord.$values[*@<2]", length: 1 },
+    { op: "expect", path: "state.caseRecord.$keys[*@^=b]", length: 1 },
+  ] } as unknown as CaseTest, 12);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {
