@@ -51,6 +51,16 @@ fn segments(path: &str) -> Vec<String> {
     let mut chars = path.chars();
     while let Some(ch) = chars.next() {
         match ch {
+            // A `${x.a}` reference is one piece of a segment: its dots do not split the path.
+            '$' if chars.clone().next() == Some('{') => {
+                current.push(ch);
+                for next in chars.by_ref() {
+                    current.push(next);
+                    if next == '}' {
+                        break;
+                    }
+                }
+            }
             '.' => {
                 if !current.is_empty() {
                     out.push(std::mem::take(&mut current));

@@ -12,7 +12,7 @@ import { Engine } from "@b5/engine-kernel";
 import type { CardDefinition } from "@b5/rules-api";
 import { BASES, bindingsOf, type Built } from "./bases";
 import { engineNumber, renameForeignIds, renameIds, startCapture, stopCapture } from "./capture";
-import { basePath, baseRef, CASES_DIR, readCase, type BaseRef } from "./harness";
+import { basePath, baseRef, CASES_DIR, flatSteps, readCase, type BaseRef, type Step } from "./harness";
 
 const RACES = ["Human", "Narn", "Minbari", "Centauri", "Vorlon", "Shadow", "Non-Aligned"];
 
@@ -71,11 +71,16 @@ it.runIf(process.env.CASES_MAKE_BASES === "1" || !!only)("writes the base boards
   const index: Record<string, string> = {};
   const files = only ? [basename(only)] : readdirSync(CASES_DIR).filter(name => name.endsWith(".json")).sort();
   for (const file of files) {
-    for (const test of readCase(join(CASES_DIR, file)).tests) for (const [step, entry] of test.steps.entries()) {
-      if (entry.op !== "base") continue;
-      const ref = baseRef(entry);
-      refs.set(basePath(ref), ref);
-      index[`${file}|${test.name}|${step}`] = basePath(ref);
+    for (const test of readCase(join(CASES_DIR, file)).tests) for (const [step, top] of test.steps.entries()) {
+      // A base inside `for`/`scope` is keyed by its top-level step, the index Rust runs nested steps under.
+      for (const entry of flatSteps([top as Step])) {
+        if (entry.op !== "base") continue;
+        const ref = baseRef(entry), key = `${file}|${test.name}|${step}`;
+        if (JSON.stringify(entry).includes("${")) throw new Error(`${key}: a base's arguments cannot use bound names`);
+        if (index[key] !== undefined && index[key] !== basePath(ref)) throw new Error(`${key}: two different bases in one top-level step`);
+        refs.set(basePath(ref), ref);
+        index[key] = basePath(ref);
+      }
     }
   }
   if (!only) writeFileSync(join(generated, "base-index.json"), JSON.stringify(index, null, 1));

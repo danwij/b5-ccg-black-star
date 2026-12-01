@@ -80,7 +80,8 @@ const callable = (name: string): unknown => {
  * `state`, `result` (last command result), `view.<seat>` (engine.project(seat)), `catalog.<id>`, `$name`. */
 const segments = (path: string): string[] => {
   const out: string[] = [];
-  for (const match of path.matchAll(/([^.[\]]+)|\[([^\]]*)\]/g)) out.push(match[1] !== undefined ? match[1] : `[${match[2]}]`);
+  // A `${x.a}` reference is one piece of a segment: its dots do not split the path.
+  for (const match of path.matchAll(/((?:\$\{[^}]*\}|[^.[\]])+)|\[([^\]]*)\]/g)) out.push(match[1] !== undefined ? match[1] : `[${match[2]}]`);
   return out;
 };
 const plain = (value: unknown): unknown => {
@@ -666,7 +667,7 @@ export function mutated(test: CaseTest, n: number): CaseTest {
 }
 
 /** Every step in run order, a `scope`'s nested steps in its place. */
-function* flatSteps(steps: Step[]): Generator<Step> {
+export function* flatSteps(steps: Step[]): Generator<Step> {
   for (const step of steps) {
     yield step;
     if (step.op === "scope" || step.op === "for") yield* flatSteps((step.steps ?? []) as Step[]);

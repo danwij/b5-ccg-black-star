@@ -25,7 +25,10 @@ it("new expectation kinds pass and their mutations fail", async () => {
     // Prefix and suffix filters.
     { op: "expect", path: "state.factions[*seatId^=seat-]", length: 2 },
     { op: "expect", path: "state.factions[*seatId$=narn]", length: 1 },
-  ] } as unknown as CaseTest, 6);
+    // A dotted reference inside a path segment is not split at its dot.
+    { op: "bind", path: "state.instances[zone=deck]", as: "card" },
+    { op: "expect", path: "state.instances.${card.id}.zone", equals: "deck" },
+  ] } as unknown as CaseTest, 7);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {
