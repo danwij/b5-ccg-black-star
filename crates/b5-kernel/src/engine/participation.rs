@@ -139,10 +139,6 @@ impl Engine {
             "participation: participation effects",
         )?;
         guard(
-            !self.active_participant_policies().is_empty(),
-            "participation: participant policies",
-        )?;
-        guard(
             filled(&state.conflict_policies),
             "participation: conflict policies",
         )?;
@@ -221,15 +217,6 @@ impl Engine {
                     .as_ref()
                     .is_some_and(|f| f.united_fleet.is_some()),
                 "participation: a united fleet",
-            )?;
-            guard(
-                behavior.character.as_ref().is_some_and(|c| {
-                    truthy(c.block_narn_fleet_leaders)
-                        || c.leaders_world_character.is_some()
-                        || truthy(c.participation_avoid_psi_corps)
-                        || truthy(c.snapshot_half_psi)
-                }),
-                "participation: a character mechanism",
             )?;
             guard(
                 self.ongoing_kind(card)? == Some(OngoingCardPolicy::Irrelevant),
@@ -488,7 +475,8 @@ impl Engine {
             }
         }
         let declared = !truthy(conflict.declaration_blanked_at_reveal);
-        let ignore_race = self.mobilization_president(card, conflict)?;
+        let ignore_race =
+            self.citizen_permission(card)? || self.mobilization_president(card, conflict)?;
         if declared
             && rule.is_some_and(|r| truthy(r.racial_fleet_skirmish))
             && !self.skirmish_role_allowed(card, conflict, role)?
@@ -519,6 +507,9 @@ impl Engine {
             }
         }
         if !blanked {
+            if self.psi_corps_avoided(card, conflict, role)? {
+                return Ok(false);
+            }
             let support = role == SupportOrOppose::Support;
             if let Some(fleet) = fleet {
                 if !support
@@ -922,7 +913,7 @@ impl Engine {
     }
 
     // ts: Engine.participationTextAllows
-    /// `joining_as_leader` also matters to Narn fleet leaders, which are guarded.
+    /// `joining_as_leader` also matters to Narn fleet leaders.
     pub(crate) fn participation_text_allows(
         &self,
         card: &CardInstance,
@@ -936,7 +927,8 @@ impl Engine {
         )?;
         let conflict_behavior = self.conflict_behavior_for(conflict, card)?;
         let rule = conflict_part(&conflict_behavior);
-        let ignore_race = self.mobilization_president(card, conflict)?;
+        let ignore_race =
+            self.citizen_permission(card)? || self.mobilization_president(card, conflict)?;
         if !truthy(conflict.declaration_blanked_at_reveal)
             && rule.is_some_and(|r| truthy(r.racial_fleet_skirmish))
             && !self.skirmish_card_allowed(card, conflict, joining_as_leader)?
@@ -969,6 +961,9 @@ impl Engine {
                 }
             }
         }
+        if self.own_conflicts_blocks(&restricted, conflict)? {
+            return Ok(false);
+        }
         if conflict.r#type == "military"
             && !self
                 .active_turn_rules(TurnRuleKind::MilitaryElderFleetsOnly)
@@ -987,6 +982,9 @@ impl Engine {
                     return Ok(false);
                 }
             }
+        }
+        if !self.narn_fleet_leaders_allow(&card.id, &restricted, conflict, joining_as_leader)? {
+            return Ok(false);
         }
         let turn = self.state.turn;
         for participant in &restricted {
@@ -1144,7 +1142,7 @@ impl Engine {
     }
 
     // ts: Engine.participationAbilityValue
-    fn participation_ability_value(
+    pub(crate) fn participation_ability_value(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
@@ -1421,8 +1419,8 @@ impl Engine {
     }
 
     // ts: Engine.contextualParticipationOptions
-    /// The ordinary choices, with the raid's own fleet using Military. The other additions come
-    /// from mechanisms the scope guard refuses.
+    /// The ordinary choices, with the raid's own fleet using Military and the participant
+    /// policies. The other additions come from mechanisms the scope guard refuses.
     pub(crate) fn contextual_participation_options(
         &self,
         card: &CardInstance,
@@ -1430,9 +1428,11 @@ impl Engine {
         role: SupportOrOppose,
     ) -> EngineResult<Vec<Chosen>> {
         let mut options = self.ordinary_participation_options(card, conflict, role)?;
+        self.add_mage_military_options(card, conflict, role, &mut options)?;
         if self.raid_fleet_option(card, conflict, role)? {
             options.push(Chosen::plain(AbilityName::Military));
         }
+        self.add_policy_options(card, conflict, role, &mut options)?;
         Ok(options)
     }
 
@@ -1480,7 +1480,7 @@ impl Engine {
 
     // ts: Engine.ordinaryContextualParticipationOptions
     /// Outside the guarded mechanisms, only a psi opposer of a military conflict offers a choice.
-    fn ordinary_participation_options(
+    pub(crate) fn ordinary_participation_options(
         &self,
         card: &CardInstance,
         conflict: &ConflictState,
@@ -1498,6 +1498,10 @@ impl Engine {
                 }),
             "conflictCanLowerTensions",
         )?;
+        // A snapshot half Psi offers the plain abilities and the half before any conflict rule.
+        if let Some(options) = self.snapshot_half_options(card, conflict, role)? {
+            return Ok(options);
+        }
         if !truthy(conflict.declaration_blanked_at_reveal)
             && self
                 .conflict_behavior_for(conflict, card)?
@@ -1560,6 +1564,56 @@ impl Engine {
         Ok(allowed)
     }
 
+    /// The snapshot half Psi branch of `ordinaryContextualParticipationOptions`; none when the
+    /// card has no such half ability for this conflict's type.
+    fn snapshot_half_options(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+    ) -> EngineResult<Option<Vec<Chosen>>> {
+        if self.host_text_blanked(card)? {
+            return Ok(None);
+        }
+        let behavior = self.behavior(card)?;
+        let Some(half) = behavior
+            .as_ref()
+            .and_then(|b| b.character.as_ref())
+            .filter(|c| truthy(c.snapshot_half_psi))
+            .and_then(|c| c.use_half_ability_as.as_ref())
+        else {
+            return Ok(None);
+        };
+        let Some(kind) = ability_named(&conflict.r#type).filter(|kind| half.r#as.contains(kind))
+        else {
+            return Ok(None);
+        };
+        let mut abilities = vec![kind];
+        abilities.extend(conflict.alternate_participation_abilities.iter().copied());
+        if role == SupportOrOppose::Oppose {
+            abilities.extend(self.opposition_abilities(conflict)?);
+        }
+        let mut options: Vec<Chosen> = abilities.into_iter().map(Chosen::plain).collect();
+        options.push(Chosen {
+            source: half.source,
+            counts_as: kind,
+            half: true,
+        });
+        let definition = self.def(card)?;
+        let mut allowed = Vec::new();
+        for option in options {
+            if self
+                .reader()
+                .current_ability(card, &definition, option.source)?
+                > 0.0
+                && self.ability_use_allowed(card, option.source, role, conflict, option.counts_as)?
+            {
+                allowed.push(option);
+            }
+        }
+        Ok(Some(allowed))
+    }
+
     /// The `chooseAlternateParticipation` branch of `contextualParticipationOptions`, with
     /// `halfParticipationOptions`. Attached participation abilities are none here: the scope
     /// guard refuses every card that grants one.
@@ -1572,10 +1626,6 @@ impl Engine {
         let blanked = self.host_text_blanked(card)?;
         let behavior = self.behavior(card)?;
         let character = behavior.as_ref().and_then(|b| b.character.as_ref());
-        guard(
-            !blanked && character.is_some_and(|c| truthy(c.snapshot_half_psi)),
-            "contextualParticipationOptions: a snapshot half Psi",
-        )?;
         // An untyped conflict has no ability of its own.
         let fallback = ability_named(&conflict.r#type);
         let opposition = if role == SupportOrOppose::Oppose {

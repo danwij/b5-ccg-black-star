@@ -700,22 +700,28 @@ impl Engine {
         if !legal {
             return rejected("Choose a matching deck entry.");
         }
-        self.finish_search_for_one(actor, option)
+        self.finish_search(actor, &[option])
     }
 
-    // ts: Engine.finishFilteredSearch, for one unrevealed and untraced card
-    fn finish_search_for_one(&mut self, actor: &str, id: &str) -> EngineResult<()> {
-        self.move_zone(id, ZoneName::Hand)?;
-        let serial = self.state.next_serial;
-        self.state.next_serial += 1;
-        let card = self
-            .state
-            .instances
-            .get_mut(id)
-            .ok_or(EngineError::Invariant("a searched card"))?;
-        card.face_down = true;
-        card.secret_key = format!("hand-{actor}-{serial}");
-        let rest: Vec<String> = self.deck(actor).into_iter().filter(|other| other != id).collect();
+    // ts: Engine.finishFilteredSearch, unrevealed; the caller records a traced search
+    pub(super) fn finish_search(&mut self, actor: &str, ids: &[&str]) -> EngineResult<()> {
+        for &id in ids {
+            self.move_zone(id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self
+                .state
+                .instances
+                .get_mut(id)
+                .ok_or(EngineError::Invariant("a searched card"))?;
+            card.face_down = true;
+            card.secret_key = format!("hand-{actor}-{serial}");
+        }
+        let rest: Vec<String> = self
+            .deck(actor)
+            .into_iter()
+            .filter(|other| !ids.contains(&other.as_str()))
+            .collect();
         let shuffled = random_shuffle(&mut self.state, rest, &format!("filtered-search:{actor}"))?;
         let shuffled = self.set_deck_order(actor, shuffled)?;
         for (index, next) in shuffled.iter().enumerate() {
@@ -731,8 +737,9 @@ impl Engine {
             card.secret_key = format!("deck-{actor}-{serial}-{index}");
         }
         let summary = format!(
-            "{} takes 1 card(s) into hand and shuffles their deck.",
-            self.name(actor)
+            "{} takes {} card(s) into hand and shuffles their deck.",
+            self.name(actor),
+            ids.len()
         );
         self.log("public", &summary, None)
     }

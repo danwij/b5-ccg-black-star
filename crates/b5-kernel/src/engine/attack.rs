@@ -900,6 +900,39 @@ impl Engine {
         Ok(usable)
     }
 
+    // ts: Engine.abilityUseSources, for an attack that names no opponent
+    pub(crate) fn unopposed_attack_sources(
+        &self,
+        card: &CardInstance,
+        effective: AbilityName,
+    ) -> EngineResult<Vec<AbilityName>> {
+        let mut sources = vec![effective];
+        sources.extend(self.conversion_sources(card, effective)?);
+        if !self.host_text_blanked(card)?
+            && self.behavior(card)?.is_some_and(|b| {
+                b.character.as_ref().is_some_and(|c| {
+                    c.snapshot_half_psi == Some(true)
+                        && c.use_half_ability_as
+                            .as_ref()
+                            .is_some_and(|half| half.r#as.contains(&effective))
+                })
+            })
+        {
+            sources.push(AbilityName::Psi);
+        }
+        let definition = self.def(card)?;
+        let mut usable = Vec::new();
+        for source in sources {
+            if !usable.contains(&source)
+                && self.attack_ability_use_allowed(card, source, effective)?
+                && self.reader().current_ability(card, &definition, source)? > 0.0
+            {
+                usable.push(source);
+            }
+        }
+        Ok(usable)
+    }
+
     // ts: Engine.abilityUseAllowed, for an attack, which names no conflict
     fn attack_ability_use_allowed(
         &self,

@@ -1,6 +1,6 @@
 //! The Action Round's `attack:` answer: `attack`, `beginAttackDamage`, `resolveAttackDamage` and
-//! the damage batch, for an attack on a participant of an initiated conflict or an ordinary attack
-//! outside a conflict. Special and granted attacks, ability and conversion choices, damage
+//! the damage batch, for an attack on a participant of an initiated conflict or an ordinary,
+//! special or granted attack outside a conflict. Ability and conversion choices, damage
 //! protections, interruptions, led attacking fleets and the card effects on this path are reported
 //! as untranslated. The window before the damage opens in `response_window.rs`; other response
 //! windows are untranslated.
@@ -21,7 +21,7 @@ use crate::model::{
     AbilityName, AttackDamageBatch, AttackDamageStage, CardInstance, CardType, CommitmentRole,
     EnhancementBehaviorFleetPolicy,
     ContinuityCardPolicy, ForeignCharacterActionKind, NativeCharacterActionKind, OngoingCardPolicy,
-    TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
+    SpecialAttackSpecRetaliation, TurnRuleKind, ZoneName, js::contains_word_ignore_ascii_case,
 };
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -61,7 +61,16 @@ struct Attack {
 
 impl Attack {
     fn outside(&self) -> bool {
-        self.conflict == "outside"
+        self.conflict == "outside" || self.special().is_some()
+    }
+
+    /// `None` for an ordinary attack, else whether the special attack is a granted one.
+    fn special(&self) -> Option<bool> {
+        match self.conflict.as_str() {
+            "special" => Some(false),
+            "granted" => Some(true),
+            _ => None,
+        }
     }
 
     fn parse(actor: &str, option: &str) -> Self {
@@ -207,6 +216,16 @@ impl Engine {
 
     // ts: Engine.attack
     fn attack(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        self.attack_with(actor, option, None)
+    }
+
+    /// `attack` with the effective ability a tied special attack's target already chose.
+    pub(crate) fn attack_with(
+        &mut self,
+        actor: &str,
+        option: &str,
+        selected: Option<AbilityName>,
+    ) -> EngineResult<()> {
         let attack = Attack::parse(actor, option);
         self.collar_gun_guard(&attack)?;
         let attacker = self.attack_card(&attack.attacker)?;
@@ -231,7 +250,7 @@ impl Engine {
                 payment_key: None,
             };
             self.with_native_character_actor(performer, None, |engine| {
-                engine.attack(actor, option)
+                engine.attack_with(actor, option, selected)
             })?;
             return Ok(());
         }
@@ -240,10 +259,6 @@ impl Engine {
             return rejected("That canceled attack cannot repeat.");
         }
         guard(self.state.tactical_attack.is_some(), "tacticalAttackPermission")?;
-        guard(
-            matches!(attack.conflict.as_str(), "granted" | "special"),
-            "attack: a special attack",
-        )?;
         // `interruptionAttackAllowed`
         guard(
             self.state
@@ -270,7 +285,7 @@ impl Engine {
         let target = self.attack_card(&attack.target)?;
         let targets = match conflict {
             Some(conflict) => self.attack_targets(attacker, conflict, actor)?,
-            None => self.outside_attack_targets(attacker, actor)?,
+            None => self.outside_targets_of(attacker, actor, attack.special())?,
         };
         if !targets.iter().any(|entry| entry.id == target.id) {
             return rejected("That attack is not legal.");
@@ -284,7 +299,9 @@ impl Engine {
             },
         )?;
         // `ensureMasterPermission`
-        if let Some(conflict) = conflict {
+        if let Some(conflict) = conflict
+            && !self.citizen_permission(attacker)?
+        {
             guard(
                 !self
                     .continuity_sources(ContinuityCardPolicy::MasterManipulation, true)?
@@ -310,12 +327,30 @@ impl Engine {
                 )?;
             }
         }
+        let special_abilities = match attack.special() {
+            Some(granted) => self.special_attack_abilities(attacker, target, granted)?,
+            None => Vec::new(),
+        };
+        if special_abilities.len() > 1 && selected.is_none() {
+            let (attacker, target) = (attacker.id.clone(), target.id.clone());
+            return self.prompt_special_attack_ability(
+                actor,
+                option,
+                &attacker,
+                &target,
+                &special_abilities,
+            );
+        }
         let effective = match conflict {
             Some(conflict) => self.attack_effective_abilities(target, conflict, attacker)?,
+            None if !special_abilities.is_empty() => special_abilities,
             None => self.retaliation_attack_abilities(attacker, target, actor)?,
         };
-        guard(effective.len() > 1, "attack: an ability choice")?;
-        let Some(effective) = effective.first().copied() else {
+        if selected.is_some_and(|ability| !effective.contains(&ability)) {
+            return rejected("That attack ability is no longer legal.");
+        }
+        guard(selected.is_none() && effective.len() > 1, "attack: an ability choice")?;
+        let Some(effective) = selected.or_else(|| effective.first().copied()) else {
             return unsupported("attack: no ability");
         };
         let sources = self.attack_use_sources(attacker, effective, target)?;
@@ -388,16 +423,12 @@ impl Engine {
         let target_type = self.def(target)?.primary_type;
         if attack.outside()
             && !self
-                .outside_attack_targets(attacker, actor)?
+                .outside_targets_of(attacker, actor, attack.special())?
                 .iter()
                 .any(|entry| entry.id == target.id)
         {
             return rejected("That outside attack is no longer legal.");
         }
-        guard(
-            source == AbilityName::Psi && ability != AbilityName::Psi,
-            "snapshotHalfPsi",
-        )?;
         // `noteTrapAttack`
         guard(
             attacker_type == CardType::Fleet
@@ -458,6 +489,9 @@ impl Engine {
             )?;
         }
         let target_controller = target.controller_seat.clone();
+        if let Some(granted) = attack.special() {
+            self.pay_special_attack(attack, granted, ability)?;
+        }
         self.rotate_attacker(&attack.attacker)?;
         let attacker = self.attack_card(&attack.attacker)?;
         let target = self.attack_card(&attack.target)?;
@@ -616,16 +650,9 @@ impl Engine {
             target_type == CardType::Location && attacker_type == CardType::Fleet,
             "applyMassDriversUse",
         )?;
-        // `promptFleetWithdrawal`
-        guard(
-            target_type == CardType::Fleet
-                && self.any_live(|b| {
-                    b.character
-                        .as_ref()
-                        .is_some_and(|c| c.withdraw_attacked_fleet_race.is_some())
-                })?,
-            "promptFleetWithdrawal",
-        )?;
+        if self.prompt_fleet_withdrawal()? {
+            return Ok(());
+        }
         let about = AboutToAttack {
             attacker: &attack.attacker,
             target: &attack.target,
@@ -635,6 +662,58 @@ impl Engine {
             return self.open_pre_attack_responses(&about);
         }
         self.resolve_attack_damage(attack, AttackStage::Initial)
+    }
+
+    // ts: the special attack costs of Engine.beginAttackDamage
+    fn pay_special_attack(
+        &mut self,
+        attack: &Attack,
+        granted: bool,
+        ability: AbilityName,
+    ) -> EngineResult<()> {
+        let attacker = self.attack_card(&attack.attacker)?;
+        let target = self.attack_card(&attack.target)?;
+        let Some(spec) = self.special_attack_spec(attacker, granted)? else {
+            return Ok(());
+        };
+        // The hand cards are chosen at a `special-attack-discard` prompt.
+        guard(
+            spec.discard_hand.is_some_and(|cards| cards.0 != 0.0),
+            "special attack: discard hand",
+        )?;
+        if !self
+            .special_attack_abilities(attacker, target, granted)?
+            .contains(&ability)
+        {
+            return Ok(());
+        }
+        let seat = target.controller_seat.clone();
+        if let Some(error) = self.pay_influence(&attack.actor, spec.cost.map_or(0.0, |n| n.0))? {
+            return rejected(&error);
+        }
+        let Some(retaliation) = spec.retaliation else {
+            return Ok(());
+        };
+        let attacker = self.attack_card_mut(&attack.attacker)?;
+        let mut grant = json!({
+            "generation": attacker.entry_generation,
+            "ability": text(ability)?,
+        });
+        let seat = (retaliation == SpecialAttackSpecRetaliation::TargetFaction).then_some(seat);
+        if let Some(seat) = &seat
+            && let Some(fields) = grant.as_object_mut()
+        {
+            fields.insert("seat".to_owned(), json!(seat));
+        }
+        let generation = attacker.entry_generation;
+        let grants = attacker.special_retaliations.get_or_insert_default();
+        if !grants
+            .iter()
+            .any(|g| g.generation == generation && g.ability == ability && g.seat == seat)
+        {
+            grants.push(record("a special retaliation", grant)?);
+        }
+        Ok(())
     }
 
     // ts: Engine.rotateCard and Engine.markRotated, for an attacker
@@ -1113,14 +1192,22 @@ impl Engine {
             "attackOption": attack.option,
             "forceHalfOnTarget": false,
         });
+        // `special && spec?.discardAfterAttack`: absent when the special attack says nothing.
+        let discard = match attack.special() {
+            None => Some(false),
+            Some(granted) => self
+                .special_attack_spec(attacker, granted)?
+                .and_then(|spec| spec.discard_after_attack),
+        };
         if attack.outside()
             && let Some(fields) = context.as_object_mut()
         {
             fields.insert("outsideConflict".to_owned(), json!(true));
             fields.insert("attackAbility".to_owned(), text(ability)?);
             fields.insert("sourceAbility".to_owned(), text(source)?);
-            // TypeScript writes `special && …`, which is `false` here.
-            fields.insert("discardSpecialAttacker".to_owned(), json!(false));
+            if let Some(discard) = discard {
+                fields.insert("discardSpecialAttacker".to_owned(), json!(discard));
+            }
         }
         let history = record("an attack history", history)?;
         let context = record("an attack context", context)?;
@@ -1134,6 +1221,11 @@ impl Engine {
     }
 
     // ts: Engine.resolveAttackDamage, without a special attack
+    /// `resolveAttackDamage` from the start, for an attack a prompt interrupted.
+    pub(crate) fn resume_attack_damage(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        self.resolve_attack_damage(&Attack::parse(actor, option), AttackStage::Initial)
+    }
+
     fn resolve_attack_damage(&mut self, attack: &Attack, stage: AttackStage) -> EngineResult<()> {
         self.observe_contextual_mark_gains()?;
         let actor = attack.actor.as_str();
@@ -1334,11 +1426,23 @@ impl Engine {
             "applyBruderRemoval",
         )?;
         let (attacker_id, target_id) = (attacker.id.clone(), target.id.clone());
+        if attack.outside()
+            && context
+                .as_ref()
+                .is_some_and(|c| c.discard_special_attacker == Some(true))
+        {
+            self.remove_instance(&attacker_id, ZoneName::Discard)?;
+        }
         self.note_chance(actor, true)?;
         let mut context = context.ok_or(EngineError::Invariant("resolveAttackDamage: context"))?;
         context.attacker_id = attacker_id;
         context.target_id = target_id;
-        context.conflict_id = attack.conflict.clone();
+        // TypeScript writes the conflict's id, or `outside` without one.
+        context.conflict_id = if attack.outside() {
+            "outside".to_owned()
+        } else {
+            attack.conflict.clone()
+        };
         guard(
             context.deferred_attacker_mark.is_some()
                 || context.discard_attacker_after_attack == Some(true),
@@ -2658,7 +2762,15 @@ impl Engine {
         let result = action(self);
         self.context.character_payment_context = payment;
         self.context.native_character_actor = previous;
-        result?;
+        // TypeScript records in a `finally`: a command paused for a decision keeps the record. Any
+        // other error rejects the command, which restores the state.
+        let paused = match result {
+            Err(EngineError::Paused) => true,
+            other => {
+                other?;
+                false
+            }
+        };
         let performed = self
             .state
             .source_actions
@@ -2755,6 +2867,9 @@ impl Engine {
             choice
                 .resume
                 .insert("characterActionActor".to_owned(), text(&performer)?)?;
+        }
+        if paused {
+            return Err(EngineError::Paused);
         }
         Ok(())
     }
