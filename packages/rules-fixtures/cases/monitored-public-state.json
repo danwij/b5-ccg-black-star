@@ -1,0 +1,67 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/engine-kernel/src/monitored-public-state.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "private contexts, drafts and processed IDs never enter or change the accepted public snapshot",
+      "reason": "builds no engine: it runs the monitored-contracts functions and the public-snapshot export/hydrate/validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "public snapshots are detached, JSON-stable, and preserve known optional undefined without accepting unknown fields",
+      "reason": "builds no engine: it runs the monitored-contracts functions and the public-snapshot export/validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot top",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot contract",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot source",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot terms",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot clause",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot progress",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot prototype-name",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot policy",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot sparse",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "rejects unreviewed or malformed public snapshot extra-array",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "cannot turn an ongoing prohibition into a paid inability buyout through a forged public status",
+      "reason": "builds no engine: it runs the public-snapshot export and validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "preserves historical accepted refs without fabricating present ballot or card eligibility",
+      "reason": "builds no engine: it runs the monitored-contracts functions and the public-snapshot export/hydrate/validate functions on a plain MonitoredDealState object, not a rules Engine"
+    },
+    {
+      "name": "keeps the shared penalty budget after public hydration so later breach ends both duties without another loss",
+      "reason": "builds no engine: it runs the monitored-contracts functions (observe, assess, confirm breach) and the public-snapshot export/hydrate functions on a plain MonitoredDealState object, not a rules Engine"
+    }
+  ]
+}

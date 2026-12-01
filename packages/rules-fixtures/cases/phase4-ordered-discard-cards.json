@@ -1,0 +1,4508 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-ordered-discard-cards.test.ts",
+ "tests": [
+  {
+   "name": "ordered discard card actions > owner:154 performs its complete normal action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[-1]",
+     "equals": "${top}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:154 rejects unavailable blanked sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:154 rejects unavailable departed sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:154 rejects unavailable rotated sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:154 rejects unavailable neutralized sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:154 rejects missing chronological history",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "delete",
+     "path": "state.discardOrder"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:573 performs its complete normal action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:573"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[-1]",
+     "equals": "${bottom}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:573 rejects unavailable blanked sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:573"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:573 rejects unavailable departed sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:573"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:573 rejects unavailable rotated sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:573"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:573 rejects unavailable neutralized sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:573"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:573 rejects missing chronological history",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:573"
+     ]
+    },
+    {
+     "op": "delete",
+     "path": "state.discardOrder"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:799 performs its complete normal action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].playerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:799 rejects unavailable blanked sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:799 rejects unavailable departed sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:799 rejects unavailable rotated sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:799 rejects unavailable neutralized sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:799 rejects missing chronological history",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "delete",
+     "path": "state.discardOrder"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 performs its complete normal action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 rejects unavailable blanked sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 rejects unavailable departed sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 rejects unavailable rotated sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 rejects unavailable neutralized sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 rejects missing chronological history",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "delete",
+     "path": "state.discardOrder"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 performs its complete normal action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.lastEntryMethod",
+     "equals": "returnToPlay"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 rejects unavailable blanked sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 rejects unavailable departed sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 rejects unavailable rotated sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 rejects unavailable neutralized sources",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 rejects missing chronological history",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "delete",
+     "path": "state.discardOrder"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Blue Narn moves only the top card to its original owner's deck with no fee",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${top}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[-1]",
+     "equals": "${top}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${top}"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > the Crystal Ball rotates itself and retrieves its controller's bottom card, not the host's",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:573"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Crystal Ball sponsorship requires a Techno-mage host but no Techno-mage sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:573"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attachedTo",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.crystal-techno-host",
+     "from": "${hostDef}",
+     "set": {
+      "identityKey": "fixture.crystal-techno-host",
+      "boldTraits": [
+       "Techno-mage"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.crystal-techno-host",
+     "zone": "support",
+     "as": "host2",
+     "set": {
+      "neutralized": true
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${host2}"
+      }
+     ],
+     "as": "legal2"
+    },
+    {
+     "op": "expect",
+     "path": "$legal2",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Blue Narn sponsors as Neutral at seven without changing printed Narn loyalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:154"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": 7
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "invoke",
+     "method": "race",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "race"
+    },
+    {
+     "op": "expect",
+     "path": "$race",
+     "equals": "Narn"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 prohibits Minbari sponsorship only",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 resets prior entry and returns even after its source leaves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.marks.doom",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.printedDelta.diplomacy",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "printedMarks",
+     "path": "catalog[\"fixture.human.diplomat\"].printedMarks"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.marks",
+     "equals": "${printedMarks}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.printedDelta",
+     "equals": {}
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.suppressed",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 does not return a later entry of the same physical character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${bottom}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${bottom}"
+      },
+      "support",
+      "seat-narn",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 never skips an ineligible top character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:54",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 respects Limited identity even under another controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:154",
+     "zone": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:154",
+     "zone": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 prohibits Minbari sponsorship only",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Minbari"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "support"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 resets prior entry and returns even after its source leaves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.marks.doom",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.printedDelta.diplomacy",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.normalDamage",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "printedMarks",
+     "path": "catalog[\"fixture.human.diplomat\"].printedMarks"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.marks",
+     "equals": "${printedMarks}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.printedDelta",
+     "equals": {}
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.suppressed",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 does not return a later entry of the same physical character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${bottom}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${bottom}"
+      },
+      "support",
+      "seat-narn",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 never skips an ineligible top character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:54",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 respects Limited identity even under another controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:154",
+     "zone": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:154",
+     "zone": "support"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram requires an event on top rather than searching underneath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram plays while rotated and neutralized, preserving event owner and actor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "some": {
+      "id": "activate:${subject}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].playerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:154 saves and resumes its discard-owner selection without changing the result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "bind",
+       "as": "dec",
+       "path": "state.pending.decisionId"
+      },
+      {
+       "op": "command",
+       "actor": "seat-narn",
+       "kind": "submitChoice",
+       "args": {
+        "decisionId": "${dec}",
+        "optionIds": [
+         "${top}"
+        ]
+       },
+       "commandId": "unauthorized-discard-target",
+       "allowError": true
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": false
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "bind",
+       "as": "dec",
+       "path": "state.pending.decisionId"
+      },
+      {
+       "op": "command",
+       "actor": "seat-human",
+       "kind": "submitChoice",
+       "args": {
+        "decisionId": "${dec}",
+        "optionIds": [
+         "${top}"
+        ]
+       },
+       "commandId": "ordered-target-restart"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "bind",
+     "as": "cloneState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "cloneView",
+     "path": "view.third"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${cloneState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.third",
+     "equals": "${cloneView}"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 saves and resumes its discard-owner selection without changing the result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "bind",
+       "as": "dec",
+       "path": "state.pending.decisionId"
+      },
+      {
+       "op": "command",
+       "actor": "seat-narn",
+       "kind": "submitChoice",
+       "args": {
+        "decisionId": "${dec}",
+        "optionIds": [
+         "${bottom}"
+        ]
+       },
+       "commandId": "unauthorized-discard-target",
+       "allowError": true
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": false
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "bind",
+       "as": "dec",
+       "path": "state.pending.decisionId"
+      },
+      {
+       "op": "command",
+       "actor": "seat-human",
+       "kind": "submitChoice",
+       "args": {
+        "decisionId": "${dec}",
+        "optionIds": [
+         "${bottom}"
+        ]
+       },
+       "commandId": "ordered-target-restart"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "bind",
+     "as": "cloneState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "cloneView",
+     "path": "view.third"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${cloneState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.third",
+     "equals": "${cloneView}"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 saves and resumes its discard-owner selection without changing the result",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "bind",
+       "as": "dec",
+       "path": "state.pending.decisionId"
+      },
+      {
+       "op": "command",
+       "actor": "seat-narn",
+       "kind": "submitChoice",
+       "args": {
+        "decisionId": "${dec}",
+        "optionIds": [
+         "${bottom}"
+        ]
+       },
+       "commandId": "unauthorized-discard-target",
+       "allowError": true
+      },
+      {
+       "op": "expect",
+       "path": "result.ok",
+       "equals": false
+      }
+     ]
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "bind",
+       "as": "dec",
+       "path": "state.pending.decisionId"
+      },
+      {
+       "op": "command",
+       "actor": "seat-human",
+       "kind": "submitChoice",
+       "args": {
+        "decisionId": "${dec}",
+        "optionIds": [
+         "${bottom}"
+        ]
+       },
+       "commandId": "ordered-target-restart"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "bind",
+     "as": "cloneState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "cloneView",
+     "path": "view.third"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${cloneState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.third",
+     "equals": "${cloneView}"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Not Meant to Be reverses the borrowed event but does not refund Lhim/Dram",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "eventId",
+     "path": "state.eventPlays[-1].sourceInstanceId"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${eventId}].reversed",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.ownerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram pays ordered attachment discards before the borrowed event effect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:94",
+     "zone": "support",
+     "as": "att1",
+     "set": {
+      "attachedTo": "${subject}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:94",
+     "zone": "support",
+     "as": "att2",
+     "set": {
+      "attachedTo": "${subject}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "discard-command-order"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${before}"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "bind",
+       "as": "opt",
+       "path": "state.pending.options[0].id"
+      },
+      {
+       "op": "choose",
+       "actor": "seat-human",
+       "option": "${opt}",
+       "commandId": "lhim-discard-payment-0"
+      },
+      {
+       "op": "bind",
+       "as": "opt",
+       "path": "state.pending.options[0].id"
+      },
+      {
+       "op": "choose",
+       "actor": "seat-human",
+       "option": "${opt}",
+       "commandId": "lhim-discard-payment-1"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cloneState",
+     "path": "state"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${cloneState}"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > a temporarily controlled Lhim/Dram and the selected event may have the same original owner",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.ownerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.discardOrder.seat-narn",
+     "equals": [
+      "${top}",
+      "${subject}",
+      "${bottom}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram's ordinary event target survives snapshot restart",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${top}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "taree",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.taree].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taree}",
+     "zone": "discard",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "target"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "bind",
+       "as": "amb",
+       "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+      },
+      {
+       "op": "choose",
+       "actor": "seat-human",
+       "option": "${amb}",
+       "commandId": "lhim-restart"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cloneState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "cloneView",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${cloneState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${cloneView}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.ownerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Blue Narn offers a paid end-Ready opportunity without spending an action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.factions[seatId=${seat}].conflictDeclared",
+       "value": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptOrderedDiscardEndReady",
+     "args": [
+      [
+       {
+        "id": "${subject}",
+        "generation": {
+         "$path": "state.instances.${subject}.entryGeneration"
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-ready"
+    },
+    {
+     "op": "bind",
+     "as": "ordinal",
+     "path": "state.actionOrdinal.seat-human"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "use"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.actionOrdinal.seat-human",
+     "equals": "${ordinal}"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:154 rechecks source, entry generation and selected pile at a saved choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${top}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${top}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${top}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${top}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${top}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 rechecks source, entry generation and selected pile at a saved choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${bottom}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${bottom}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${bottom}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${bottom}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 rechecks source, entry generation and selected pile at a saved choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${bottom}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${bottom}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${bottom}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${bottom}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "state.factions[seatId=seat-narn]"
+    },
+    {
+     "op": "set",
+     "path": "$other.seatId",
+     "value": "third"
+    },
+    {
+     "op": "set",
+     "path": "$other.displayName",
+     "value": "Third"
+    },
+    {
+     "op": "push",
+     "path": "state.factions",
+     "value": "${other}"
+    },
+    {
+     "op": "bind",
+     "as": "narnPref",
+     "path": "state.preferences.seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.third",
+     "value": "${narnPref}"
+    },
+    {
+     "op": "inject",
+     "seat": "third",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "ordered-discard-target"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${bottom}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram pays the event's ordinary influence and records the true discard origin",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${top}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "taree",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.taree].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taree}",
+     "zone": "discard",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${event}].origin",
+     "equals": {
+      "zone": "discard",
+      "ownerSeat": "seat-narn",
+      "permissionSourceId": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 forbids Drakh alternative entry even when the borrowing faction is Drakh",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].drakh",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "drakhId",
+     "path": "catalog[primaryType=character&printedRace=Drakh].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${drakhId}",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 forbids Drakh alternative entry even when the borrowing faction is Drakh",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].drakh",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "drakhId",
+     "path": "catalog[primaryType=character&printedRace=Drakh].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${drakhId}",
+     "zone": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram rejects event requirements and insufficient ordinary payment without discarding himself",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${top}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "taree",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.taree].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taree}",
+     "zone": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${top}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "taree",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.taree].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taree}",
+     "zone": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.forbidEventsUntilTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram's faction-wide event computes costs from the player, not the original owner",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${top}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "silver",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.silver-tongue].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${silver}",
+     "zone": "discard",
+     "as": "event"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityTradeCharacters",
+     "args": [
+      "seat-human",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${event}"
+         }
+        ],
+        "path": "event"
+       }
+      }
+     ],
+     "as": "ownTrades"
+    },
+    {
+     "op": "bind",
+     "as": "own",
+     "path": "$ownTrades[*qualifies=true].length"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityTradeCharacters",
+     "args": [
+      "seat-narn",
+      {
+       "$invoke": {
+        "method": "behavior",
+        "args": [
+         {
+          "$ref": "state.instances.${event}"
+         }
+        ],
+        "path": "event"
+       }
+      }
+     ],
+     "as": "otherTrades"
+    },
+    {
+     "op": "bind",
+     "as": "other",
+     "path": "$otherTrades[*qualifies=true].length"
+    },
+    {
+     "op": "expect",
+     "path": "$own",
+     "greaterThan": "${other}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${own}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram cannot supply the sole faction mark required by the event after he is discarded",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${top}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${item}.marks",
+     "value": {},
+     "each": "state.instances[*controllerSeat=seat-human].$map:id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "ydnu",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.you-do-not-understand].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${ydnu}",
+     "zone": "discard",
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "eventPlayLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${event}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Lhim/Dram preserves the committed event permission if a later card is discarded while choosing its target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:799"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${top}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "taree",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.taree].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taree}",
+     "zone": "discard",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "submitted"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.hand",
+     "none": {
+      "viewRef": "${event}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "eventDef",
+     "path": "state.instances.${event}.definitionId"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.cards",
+     "some": {
+      "viewRef": "${event}",
+      "definitionId": "${eventDef}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Blue Narn decline and insufficient end-Ready funds leave both card and pile untouched",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.factions[seatId=${seat}].conflictDeclared",
+       "value": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptOrderedDiscardEndReady",
+     "args": [
+      [
+       {
+        "id": "${subject}",
+        "generation": {
+         "$path": "state.instances.${subject}.entryGeneration"
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.factions[seatId=${seat}].conflictDeclared",
+       "value": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 6
+    },
+    {
+     "op": "invoke",
+     "method": "promptOrderedDiscardEndReady",
+     "args": [
+      [
+       {
+        "id": "${subject}",
+        "generation": {
+         "$path": "state.instances.${subject}.entryGeneration"
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Soul Hunter's borrowed supporting character can use an ordinary ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:154",
+     "zone": "discard",
+     "as": "blue"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:154",
+     "merge": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "character.blue-narn"
+      }
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${blue}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${blue}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${blue}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${top}.zone",
+     "equals": "deck"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > Blue Narn's paid end-Ready choice resumes identically in a fresh Engine",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:154"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "for",
+     "over": {
+      "seat": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.factions[seatId=${seat}].conflictDeclared",
+       "value": false
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-human.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptOrderedDiscardEndReady",
+     "args": [
+      [
+       {
+        "id": "${subject}",
+        "generation": {
+         "$path": "state.instances.${subject}.entryGeneration"
+        }
+       }
+      ]
+     ]
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "choose",
+       "actor": "seat-human",
+       "option": "use",
+       "commandId": "blue-ready-restart"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cloneState",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "cloneView",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${cloneState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${cloneView}"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1259 preserves the borrowed return schedule across snapshots and ordinary end-turn commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1259"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ],
+      "actor": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "set",
+       "path": "state.pending",
+       "value": {
+        "decisionId": "return-pass-${actor}",
+        "chooserSeat": "${actor}",
+        "kind": "action",
+        "optional": false,
+        "visibility": "public",
+        "prompt": "Pass",
+        "publicPrompt": "Pass",
+        "options": [
+         {
+          "id": "pass",
+          "label": "Pass"
+         }
+        ],
+        "min": 1,
+        "max": 1,
+        "resume": {
+         "flow": "action"
+        }
+       }
+      },
+      {
+       "op": "choose",
+       "actor": "${actor}",
+       "option": "pass",
+       "commandId": "return-pass-${actor}"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "cloneState",
+     "path": "state"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${cloneState}"
+    }
+   ]
+  },
+  {
+   "name": "ordered discard card actions > owner:1379 preserves the borrowed return schedule across snapshots and ordinary end-turn commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "ordered-discard-card-fixtures#orderedCardSetup",
+     "args": [
+      "owner:1379"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": [
+       "main",
+       "clone"
+      ],
+      "actor": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "use",
+       "engine": "${e}"
+      },
+      {
+       "op": "set",
+       "path": "state.pending",
+       "value": {
+        "decisionId": "return-pass-${actor}",
+        "chooserSeat": "${actor}",
+        "kind": "action",
+        "optional": false,
+        "visibility": "public",
+        "prompt": "Pass",
+        "publicPrompt": "Pass",
+        "options": [
+         {
+          "id": "pass",
+          "label": "Pass"
+         }
+        ],
+        "min": 1,
+        "max": 1,
+        "resume": {
+         "flow": "action"
+        }
+       }
+      },
+      {
+       "op": "choose",
+       "actor": "${actor}",
+       "option": "pass",
+       "commandId": "return-pass-${actor}"
+      }
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "use",
+     "engine": "clone"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${bottom}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "cloneState",
+     "path": "state"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${cloneState}"
+    }
+   ]
+  }
+ ]
+}

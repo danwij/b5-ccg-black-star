@@ -1,0 +1,19 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/default-deck-priority-integration.test.ts",
+ "tests": [],
+ "outOfScope": [
+  {
+   "name": "retains twelve integrated priorities and the reviewed deck replacements",
+   "reason": "Builds no engine: it audits the card-priority plan and reads the default-deck seed and card catalog (auditDeckCardPriorities, catalogMap), then checks deck list contents and audit statuses."
+  },
+  {
+   "name": "includes a Coup mark route independent of Senator Young without replacing Clark's opening",
+   "reason": "Builds no engine: it reads the default-deck seed, the card catalog's printed marks and effective text, and deck opening lists, with no match state or commands."
+  },
+  {
+   "name": "keeps the actual sources and targets of the new conditional packages",
+   "reason": "Builds no engine: it reads the default-deck seed and card catalog (printed abilities, designations, bold traits) and checks deck contents, with no match state or commands."
+  }
+ ]
+}

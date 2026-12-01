@@ -1,0 +1,19 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/engine-kernel/src/private-reference-matcher.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "private reference literal matcher > recognizes exact and colon-adjacent references without hiding ordinary substrings",
+      "reason": "builds no engine and runs no commands: it calls the pure string matcher privateReferenceMatcher directly on literal strings, so it tests a JavaScript helper rather than game behaviour"
+    },
+    {
+      "name": "private reference literal matcher > treats metacharacters, backslashes and Unicode in private identifiers literally",
+      "reason": "builds no engine and runs no commands: it calls the pure string matcher privateReferenceMatcher directly on literal strings, so it tests a JavaScript helper rather than game behaviour"
+    },
+    {
+      "name": "private reference literal matcher > preserves the previous boundary across overlapping references and varied strings",
+      "reason": "builds no engine and runs no commands: it calls the pure string matcher privateReferenceMatcher directly over a generated grid of strings, so it tests a JavaScript helper rather than game behaviour"
+    }
+  ]
+}
