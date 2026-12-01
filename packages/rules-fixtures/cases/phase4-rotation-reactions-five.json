@@ -1,0 +1,3809 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-rotation-reactions-five.test.ts",
+ "tests": [
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:186 completes native sponsorship and its full mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 7
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "support",
+      "seat-human",
+      "sponsor"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.preDamageAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:417 completes native sponsorship and its full mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:417"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.normalDamage",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:790 completes native sponsorship and its full mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:790"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 8
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "readyTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "preserve": false
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "rl"
+    },
+    {
+     "op": "expect",
+     "path": "$rl",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:1628 completes native sponsorship and its full mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 6
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "serial",
+     "as": "enemyA"
+    },
+    {
+     "op": "serial",
+     "as": "enemyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${enemyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${enemyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${enemyA}",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-reaction"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:1644 completes native sponsorship and its full mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "elder-fleets-five-fixtures#elderFleetSetup",
+     "args": [
+      "owner:1644"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 15
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.elder-${peerA}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.elder-${peerB}",
+      "personalityKey": null,
+      "printedRace": "Vorlon",
+      "printedAbilities": {
+       "military": 12
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.elder-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      10,
+      "military",
+      false,
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      true
+     ],
+     "as": "res"
+    },
+    {
+     "op": "expect",
+     "path": "$res",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:186 refuses sponsorship without sufficient influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:417 refuses sponsorship without sufficient influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:417",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:790 refuses sponsorship without sufficient influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:790",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:1628 refuses sponsorship without sufficient influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:1644 refuses sponsorship without sufficient influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1644",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn counts any faction's sponsorship including himself, while neutralized / R2:p15:e10",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.preDamageAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 3
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Minbari",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "support",
+      "seat-narn",
+      "sponsor"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.preDamageAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r2"
+    },
+    {
+     "op": "expect",
+     "path": "$r2",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.printedDelta.diplomacy",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn ignores putIntoPlay rather than actual sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Minbari",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "support",
+      "seat-narn",
+      "putIntoPlay"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn ignores replace rather than actual sponsorship",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Minbari",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "support",
+      "seat-narn",
+      "replace"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn suppresses the sponsorship trigger while blanked and does not replay it later",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Minbari",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "support",
+      "seat-narn",
+      "sponsor"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn refuses an unavailable rotated activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.preDamageAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn refuses an unavailable neutralized activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.preDamageAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn refuses an unavailable blanked activation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "stats.preDamageAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Du'Rog does not trigger from hand / R2:p35:e2-e3",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:417"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactions",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "character-reaction"
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Du'Rog does not trigger from removed / R2:p35:e2-e3",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:417"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactions",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "character-reaction"
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Du'Rog does not trigger from blanked / R2:p35:e2-e3",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:417"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactions",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "character-reaction"
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Du'Rog can decline his completed discard trigger without damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:417"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:417 target choice serializes and rejects a changed target entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:417"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.normalDamage",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactionResume",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:1628 target choice serializes and rejects a changed target entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "serial",
+     "as": "enemyA"
+    },
+    {
+     "op": "serial",
+     "as": "enemyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${enemyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${enemyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${enemyA}",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactionResume",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vizak's target must be a controlled nonneutralized character, but can be Vizak",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "enemyA"
+    },
+    {
+     "op": "serial",
+     "as": "enemyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${enemyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${enemyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${enemyA}",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "serial",
+     "as": "neutralA"
+    },
+    {
+     "op": "serial",
+     "as": "neutralB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${neutralA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${neutralB}",
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${neutralA}",
+     "zone": "support",
+     "as": "neutral"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${neutral}.neutralized",
+     "value": true
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${enemy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${neutral}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vizak leading a fleet creates no support/opposition damage / R2:p133:e9",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactions",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vizak attacking does not count as rotating to support or oppose",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "enemyA"
+    },
+    {
+     "op": "serial",
+     "as": "enemyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${enemyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${enemyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${enemyA}",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${enemy}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactions",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vizak's blanked text creates no damage choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "enemyA"
+    },
+    {
+     "op": "serial",
+     "as": "enemyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${enemyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${enemyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${enemyA}",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactions",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Lemm's penalty is -2 after a permanent +1, survives departure and occurs only once / R2:p62:e4",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:790"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Lemm can ready during Ready, but independent actions in other rounds cannot ready him",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:790"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "readyTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "preserve": false
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "rl1"
+    },
+    {
+     "op": "expect",
+     "path": "$rl1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "invoke",
+     "method": "readyTargetLegal",
+     "args": [
+      "seat-human",
+      {
+       "preserve": false
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "rl2"
+    },
+    {
+     "op": "expect",
+     "path": "$rl2",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "finishReady",
+     "args": [
+      {
+       "$set": []
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Lemm's scheduled loss survives a saved source departure with identical replay",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:790"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "again"
+    },
+    {
+     "op": "expect",
+     "path": "$again",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vorlon War Fleet opposes only Shadow-marked conflicts and supports only Vorlon-marked Military",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "elder-fleets-five-fixtures#elderFleetSetup",
+     "args": [
+      "owner:1644"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.elder-${peerA}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.elder-${peerB}",
+      "personalityKey": null,
+      "printedRace": "Vorlon",
+      "printedAbilities": {
+       "military": 12
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.elder-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${peer}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].behaviorId",
+     "value": "fixture.conflict.elder-mark"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:${c}"
+    },
+    {
+     "op": "base",
+     "fixture": "elder-fleets-five-fixtures#elderFleetSetup",
+     "args": [
+      "owner:1644"
+     ],
+     "as": "other"
+    },
+    {
+     "op": "serial",
+     "as": "peer2A"
+    },
+    {
+     "op": "serial",
+     "as": "peer2B"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.elder-${peer2A}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.elder-${peer2B}",
+      "personalityKey": null,
+      "printedRace": "Vorlon",
+      "printedAbilities": {
+       "military": 12
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.elder-${peer2A}",
+     "zone": "support",
+     "as": "peer2"
+    },
+    {
+     "op": "serial",
+     "as": "c2N"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${c2N}",
+     "as": "c2"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${c2N}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${peer2}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:${c2}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vorlon War Fleet requires six marks and current war",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1644",
+      false
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.vorlon",
+     "value": 5
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1644",
+      false
+     ],
+     "as": "war"
+    },
+    {
+     "op": "set",
+     "path": "state.shadowWar",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Lemm cannot be blanked by the native blank operation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:790"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      [
+       {
+        "op": "blankText"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "hb"
+    },
+    {
+     "op": "expect",
+     "path": "$hb",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Canceling Lemm's source action does not rewind power or erase his scheduled penalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:790"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].powerBonus",
+     "equals": -1
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Canceling Calenn's completed action does not undo self-neutralization or his permanent bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "stats.preDamageAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:186 creates no event eligible for Not Meant to Be",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "length": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "nmtb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${nmtb}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > owner:790 creates no event eligible for Not Meant to Be",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:790"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays",
+     "length": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "nmtb"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${nmtb}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vizak triggers for opposition as well as support and never twice for one rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "allyA"
+    },
+    {
+     "op": "serial",
+     "as": "allyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${allyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${allyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${allyA}",
+     "zone": "support",
+     "as": "ally"
+    },
+    {
+     "op": "serial",
+     "as": "enemyA"
+    },
+    {
+     "op": "serial",
+     "as": "enemyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${enemyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${enemyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${enemyA}",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "oppose:${subject}:${c}"
+    },
+    {
+     "op": "invoke",
+     "method": "applyParticipationEntry",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      true
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactions",
+     "length": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ally}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ally}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vizak's damage consequence survives removal after the rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:1628"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "enemyA"
+    },
+    {
+     "op": "serial",
+     "as": "enemyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${enemyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${enemyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${enemyA}",
+     "zone": "support",
+     "as": "enemy"
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${enemy}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "allyA"
+    },
+    {
+     "op": "serial",
+     "as": "allyB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${allyA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${allyB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.reaction-${allyA}",
+     "zone": "support",
+     "as": "ally"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${ally}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${ally}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Du'Rog resolves a real nonattack discard effect and restores the interrupted choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:417"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "targetA"
+    },
+    {
+     "op": "serial",
+     "as": "targetB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${targetA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${targetB}",
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${targetA}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.flow",
+     "as": "prior"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-narn",
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      [
+       {
+        "op": "discardTarget"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "character-reaction"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "${prior}"
+    },
+    {
+     "op": "expect",
+     "path": "state.characterReactions",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn's lost Diplomacy does not return when the sponsored Minbari leaves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Minbari",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "support",
+      "seat-narn",
+      "sponsor"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r1"
+    },
+    {
+     "op": "expect",
+     "path": "$r1",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Calenn's triggered loss is a secondary consequence rather than a reversible sponsor-event receipt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "rotation-reactions-five-fixtures#reactionSetup",
+     "args": [
+      "owner:186"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.reaction-${peerA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.reaction-${peerB}",
+      "printedRace": "Minbari",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "leadership": 4
+      },
+      "personalityKey": null,
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.reaction-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.operations.$size",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      "support",
+      "seat-narn",
+      "sponsor"
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:186"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "r0"
+    },
+    {
+     "op": "expect",
+     "path": "$r0",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.operations.$from:${before}[*kind=continuousAbility&targetInstanceId=${subject}]",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Rotation reactions five / R1; R2 Calenn, Du'Rog, Lemm and Vizak > Vorlon War Fleet's matching-race leaders, resistance, support priority and ordinary attack route compose",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "elder-fleets-five-fixtures#elderFleetSetup",
+     "args": [
+      "owner:1644"
+     ]
+    },
+    {
+     "op": "serial",
+     "as": "leaderA"
+    },
+    {
+     "op": "serial",
+     "as": "leaderB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.elder-${leaderA}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.elder-${leaderB}",
+      "personalityKey": null,
+      "printedRace": "Vorlon",
+      "printedAbilities": {
+       "leadership": 4,
+       "diplomacy": 6
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.elder-${leaderA}",
+     "zone": "support",
+     "as": "leader"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${leader}:${subject}"
+    },
+    {
+     "op": "serial",
+     "as": "peerA"
+    },
+    {
+     "op": "serial",
+     "as": "peerB"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.elder-${peerA}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.elder-${peerB}",
+      "personalityKey": null,
+      "printedRace": "Vorlon",
+      "printedAbilities": {
+       "military": 12
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.elder-${peerA}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "serial",
+     "as": "cN"
+    },
+    {
+     "op": "bind",
+     "value": "wave-conflict-${cN}",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cN}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${peer}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resist",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      10,
+      "military"
+     ],
+     "as": "res"
+    },
+    {
+     "op": "expect",
+     "path": "$res",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "tg"
+    },
+    {
+     "op": "expect",
+     "path": "$tg",
+     "some": {
+      "id": "${peer}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].behaviorId",
+     "value": "fixture.conflict.vorlon-mark"
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "tg2"
+    },
+    {
+     "op": "expect",
+     "path": "$tg2",
+     "length": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${subject}:${c}"
+    }
+   ]
+  }
+ ]
+}

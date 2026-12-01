@@ -1,0 +1,2735 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-intrigue-eye-obey.test.ts",
+  "tests": [
+    {
+      "name": "Intrigues Mature native scoring > requires a native Diplomacy conflict",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:711",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${ownSerial}",
+            "personalityKey": "fixture.tactical-${ownSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 0,
+              "intrigue": 9
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${ownSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "serial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${enemySerial}",
+            "personalityKey": "fixture.tactical-${enemySerial}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${enemySerial}",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].type",
+          "value": "intrigue"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "play:${source}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Eye native development scoring > quotes the host controller's benefit including neutralized hosts",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1483",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${hostSerial}",
+            "personalityKey": "fixture.tactical-${hostSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${hostSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "serial",
+          "as": "foreignSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${foreignSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${foreignSerial}",
+            "personalityKey": "fixture.tactical-${foreignSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${foreignSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "foreign"
+        },
+        {
+          "op": "serial",
+          "as": "sponsorSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${sponsorSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${sponsorSerial}",
+            "personalityKey": "fixture.tactical-${sponsorSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${sponsorSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "zone": "innerCircle"
+          },
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "eyeDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "quotes"
+        },
+        {
+          "op": "expect",
+          "path": "$quotes[hostRef=${host}].ratingGain",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "$quotes[hostRef=${host}].destinyGain",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "$quotes[hostRef=${foreign}].recipientSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "$quotes[hostRef=${foreign}].power[seatId=seat-narn].before",
+          "as": "narnBefore"
+        },
+        {
+          "op": "expect",
+          "path": "$quotes[hostRef=${foreign}].power[seatId=seat-narn].after",
+          "equals": {
+            "$add": [
+              "${narnBefore}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Eye native development scoring > respects native race restrictions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1483",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${hostSerial}",
+            "personalityKey": "fixture.tactical-${hostSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${hostSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "serial",
+          "as": "foreignSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${foreignSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${foreignSerial}",
+            "personalityKey": "fixture.tactical-${foreignSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${foreignSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "foreign"
+        },
+        {
+          "op": "serial",
+          "as": "sponsorSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${sponsorSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${sponsorSerial}",
+            "personalityKey": "fixture.tactical-${sponsorSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${sponsorSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "zone": "innerCircle"
+          },
+          "as": "sponsor"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "sponsor:${source}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "The Eye native development scoring > respects native unique restrictions",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1483",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${hostSerial}",
+            "personalityKey": "fixture.tactical-${hostSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${hostSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "serial",
+          "as": "foreignSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${foreignSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${foreignSerial}",
+            "personalityKey": "fixture.tactical-${foreignSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${foreignSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "foreign"
+        },
+        {
+          "op": "serial",
+          "as": "sponsorSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${sponsorSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${sponsorSerial}",
+            "personalityKey": "fixture.tactical-${sponsorSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${sponsorSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "zone": "innerCircle"
+          },
+          "as": "sponsor"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "sourceDef"
+        },
+        {
+          "op": "push",
+          "path": "state.usedUnique",
+          "value": "${sourceDef.identityKey}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "sponsor:${source}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Obey native scoring > bounds simulations while retaining native payer choices",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1029",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${ownSerial}",
+            "personalityKey": "fixture.tactical-${ownSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${ownSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "serial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${enemySerial}",
+            "personalityKey": "fixture.tactical-${enemySerial}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 9
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${enemySerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${payerSerial}",
+            "personalityKey": "fixture.tactical-${payerSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${payerSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "enemyGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${enemy}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "targetCardGeneration": "${enemyGeneration}"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "extra0Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra0Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra0Serial}",
+            "personalityKey": "fixture.tactical-${extra0Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra0Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra0"
+        },
+        {
+          "op": "serial",
+          "as": "extra1Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra1Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra1Serial}",
+            "personalityKey": "fixture.tactical-${extra1Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra1Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra1"
+        },
+        {
+          "op": "serial",
+          "as": "extra2Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra2Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra2Serial}",
+            "personalityKey": "fixture.tactical-${extra2Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra2Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra2"
+        },
+        {
+          "op": "serial",
+          "as": "extra3Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra3Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra3Serial}",
+            "personalityKey": "fixture.tactical-${extra3Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra3Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra3"
+        },
+        {
+          "op": "serial",
+          "as": "extra4Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra4Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra4Serial}",
+            "personalityKey": "fixture.tactical-${extra4Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra4Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra4"
+        },
+        {
+          "op": "serial",
+          "as": "extra5Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra5Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra5Serial}",
+            "personalityKey": "fixture.tactical-${extra5Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra5Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra5"
+        },
+        {
+          "op": "serial",
+          "as": "extra6Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra6Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra6Serial}",
+            "personalityKey": "fixture.tactical-${extra6Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra6Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra6"
+        },
+        {
+          "op": "serial",
+          "as": "extra7Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra7Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra7Serial}",
+            "personalityKey": "fixture.tactical-${extra7Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra7Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra7"
+        },
+        {
+          "op": "serial",
+          "as": "extra8Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra8Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra8Serial}",
+            "personalityKey": "fixture.tactical-${extra8Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra8Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra8"
+        },
+        {
+          "op": "serial",
+          "as": "extra9Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra9Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra9Serial}",
+            "personalityKey": "fixture.tactical-${extra9Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra9Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra9"
+        },
+        {
+          "op": "serial",
+          "as": "extra10Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra10Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra10Serial}",
+            "personalityKey": "fixture.tactical-${extra10Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra10Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra10"
+        },
+        {
+          "op": "serial",
+          "as": "extra11Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra11Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra11Serial}",
+            "personalityKey": "fixture.tactical-${extra11Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra11Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra11"
+        },
+        {
+          "op": "serial",
+          "as": "extra12Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra12Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra12Serial}",
+            "personalityKey": "fixture.tactical-${extra12Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra12Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra12"
+        },
+        {
+          "op": "serial",
+          "as": "extra13Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra13Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra13Serial}",
+            "personalityKey": "fixture.tactical-${extra13Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra13Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra13"
+        },
+        {
+          "op": "serial",
+          "as": "extra14Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra14Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra14Serial}",
+            "personalityKey": "fixture.tactical-${extra14Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra14Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra14"
+        },
+        {
+          "op": "serial",
+          "as": "extra15Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra15Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra15Serial}",
+            "personalityKey": "fixture.tactical-${extra15Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra15Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra15"
+        },
+        {
+          "op": "serial",
+          "as": "extra16Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra16Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra16Serial}",
+            "personalityKey": "fixture.tactical-${extra16Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra16Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra16"
+        },
+        {
+          "op": "serial",
+          "as": "extra17Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra17Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra17Serial}",
+            "personalityKey": "fixture.tactical-${extra17Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra17Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra17"
+        },
+        {
+          "op": "serial",
+          "as": "extra18Serial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${extra18Serial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${extra18Serial}",
+            "personalityKey": "fixture.tactical-${extra18Serial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${extra18Serial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "extra18"
+        },
+        {
+          "op": "invoke",
+          "method": "participationTacticPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "tactics"
+        },
+        {
+          "op": "expect",
+          "path": "$tactics.length",
+          "equals": 16
+        },
+        {
+          "op": "invoke",
+          "method": "eventRotationCandidates",
+          "args": [
+            "seat-human",
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${source}"
+                  }
+                ],
+                "path": "event"
+              }
+            }
+          ],
+          "as": "rotations"
+        },
+        {
+          "op": "expect",
+          "path": "$rotations.length",
+          "equals": 20
+        }
+      ]
+    },
+    {
+      "name": "Obey native scoring > rejects missing psi",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1029",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${ownSerial}",
+            "personalityKey": "fixture.tactical-${ownSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${ownSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "serial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${enemySerial}",
+            "personalityKey": "fixture.tactical-${enemySerial}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 9
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${enemySerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${payerSerial}",
+            "personalityKey": "fixture.tactical-${payerSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${payerSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "enemyGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${enemy}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "targetCardGeneration": "${enemyGeneration}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "play:${source}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Obey native scoring > rejects missing budget",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1029",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${ownSerial}",
+            "personalityKey": "fixture.tactical-${ownSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${ownSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "serial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${enemySerial}",
+            "personalityKey": "fixture.tactical-${enemySerial}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 9
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${enemySerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${payerSerial}",
+            "personalityKey": "fixture.tactical-${payerSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${payerSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "enemyGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${enemy}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "targetCardGeneration": "${enemyGeneration}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 16
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "play:${source}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Obey native scoring > rejects missing target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1029",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${ownSerial}",
+            "personalityKey": "fixture.tactical-${ownSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${ownSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "serial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${enemySerial}",
+            "personalityKey": "fixture.tactical-${enemySerial}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 9
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${enemySerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${payerSerial}",
+            "personalityKey": "fixture.tactical-${payerSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${payerSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "enemyGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${enemy}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "targetCardGeneration": "${enemyGeneration}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].targetCardId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "none": {
+            "id": "play:${source}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "public tactical previews > withholds Intrigues Mature estimates on concealed boards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:711",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${ownSerial}",
+            "personalityKey": "fixture.tactical-${ownSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 0,
+              "intrigue": 9
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${ownSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "serial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${enemySerial}",
+            "personalityKey": "fixture.tactical-${enemySerial}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 0
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${enemySerial}",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${enemy}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationTacticPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "tactics"
+        },
+        {
+          "op": "expect",
+          "path": "$tactics",
+          "typeOf": "undefined"
+        },
+        {
+          "op": "invoke",
+          "method": "eyeDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "eyeQuotes"
+        },
+        {
+          "op": "expect",
+          "path": "$eyeQuotes",
+          "typeOf": "undefined"
+        }
+      ]
+    },
+    {
+      "name": "public tactical previews > withholds The Eye estimates on concealed boards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1483",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "hostSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${hostSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${hostSerial}",
+            "personalityKey": "fixture.tactical-${hostSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${hostSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "host"
+        },
+        {
+          "op": "serial",
+          "as": "foreignSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${foreignSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${foreignSerial}",
+            "personalityKey": "fixture.tactical-${foreignSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${foreignSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "foreign"
+        },
+        {
+          "op": "serial",
+          "as": "sponsorSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${sponsorSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${sponsorSerial}",
+            "personalityKey": "fixture.tactical-${sponsorSerial}",
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${sponsorSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "zone": "innerCircle"
+          },
+          "as": "sponsor"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationTacticPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "tactics"
+        },
+        {
+          "op": "expect",
+          "path": "$tactics",
+          "typeOf": "undefined"
+        },
+        {
+          "op": "invoke",
+          "method": "eyeDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "eyeQuotes"
+        },
+        {
+          "op": "expect",
+          "path": "$eyeQuotes",
+          "typeOf": "undefined"
+        }
+      ]
+    },
+    {
+      "name": "public tactical previews > withholds Obey estimates on concealed boards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1029",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "serial",
+          "as": "ownSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${ownSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${ownSerial}",
+            "personalityKey": "fixture.tactical-${ownSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 8
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${ownSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "own"
+        },
+        {
+          "op": "serial",
+          "as": "enemySerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${enemySerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${enemySerial}",
+            "personalityKey": "fixture.tactical-${enemySerial}",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 9
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.tactical-${enemySerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "enemy"
+        },
+        {
+          "op": "serial",
+          "as": "payerSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.tactical-${payerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.tactical-${payerSerial}",
+            "personalityKey": "fixture.tactical-${payerSerial}",
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 5
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.tactical-${payerSerial}",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "payer"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${enemy}.entryGeneration",
+          "as": "enemyGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": "${enemy}",
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "targetCardGeneration": "${enemyGeneration}"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "participationTacticPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "tactics"
+        },
+        {
+          "op": "expect",
+          "path": "$tactics",
+          "typeOf": "undefined"
+        },
+        {
+          "op": "invoke",
+          "method": "eyeDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "eyeQuotes"
+        },
+        {
+          "op": "expect",
+          "path": "$eyeQuotes",
+          "typeOf": "undefined"
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Intrigues Mature native scoring > buys a useful alternate ability and uses native Intrigue support",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Intrigues Mature native scoring > prices the same permission for opposing players",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Intrigues Mature native scoring > declines redundant permission",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Intrigues Mature native scoring > does not spend when the existing Diplomacy plan already suffices",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Intrigues Mature native scoring > weighs rival support when enabling opposition, rivalGain=false",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Intrigues Mature native scoring > weighs rival support when enabling opposition, rivalGain=true",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Intrigues Mature native scoring > chooses the meaningful conflict after restart",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "The Eye native development scoring > sponsors and attaches to an owned legal host with native bonuses",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "The Eye native development scoring > preserves the sponsor needed for a live conflict",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "The Eye native development scoring > uses native sponsorship discounts",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "The Eye native development scoring > preserves native paid host choices and restart ranking",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > waits for current rating ten even with a discounted Eye, rating=9",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > waits for current rating ten even with a discounted Eye, rating=10",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > uses rating rather than temporary or currently spendable influence",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > still builds ordinary influence below ten",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > also defers a character's passive influence investment",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > does not pay recovery for a recruit whose income entry is deferred",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > does not start Kiro's direct Eye retrieval below ten",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > gates direct income events by rating rather than their zero price, rating=9",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "influence-investment timing > gates direct income events by rating rather than their zero price, rating=10",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Obey native scoring > pays a teep and prevents a future opposing entry",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Obey native scoring > does not invent withdrawal of existing commitments",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Obey native scoring > chooses the useful conflict and retains unpaid choices across restart",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Obey native scoring > chooses the native cheaper payer before the conflict selection",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Obey native scoring > prices native Cloud of Doom damage and avoids a neutralizing payer",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "Obey native scoring > does not block a friendly target as if it were an enemy",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "public tactical previews > keeps Intrigues Mature quotes read-only and private-state independent",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "public tactical previews > keeps The Eye quotes read-only and private-state independent",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    },
+    {
+      "name": "public tactical previews > keeps Obey quotes read-only and private-state independent",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent decision or rank on the same observation (bot.decide / bot.rank); no agent op exists, so it is not expressed"
+    }
+  ]
+}

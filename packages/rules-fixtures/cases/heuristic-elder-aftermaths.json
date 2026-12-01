@@ -1,0 +1,5286 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-elder-aftermaths.test.ts",
+  "tests": [
+    {
+      "name": "owner:1495 contextual native mark aftermath > quotes the actual mark and fixed elder gain and matches native resolution",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1495",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0]",
+          "as": "q0"
+        },
+        {
+          "op": "bind",
+          "path": "$q0.marksBefore",
+          "as": "mb"
+        },
+        {
+          "op": "bind",
+          "path": "$q0.elderBefore",
+          "as": "eb"
+        },
+        {
+          "op": "bind",
+          "path": "$q0.elderAfter",
+          "as": "ea"
+        },
+        {
+          "op": "expect",
+          "path": "$q0.marksAfter",
+          "equals": {
+            "$add": [
+              "${mb}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$q0.elderAfter",
+          "equals": {
+            "$add": [
+              "${eb}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "observation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.marks.shadow",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "permanentElder",
+          "args": [
+            "shadow"
+          ],
+          "as": "pe"
+        },
+        {
+          "op": "expect",
+          "path": "$pe",
+          "equals": "${ea}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "$q0.power",
+          "as": "qpower"
+        },
+        {
+          "op": "for",
+          "over": {
+            "p": "$qpower"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "opportunityPower",
+              "args": [],
+              "as": "opp"
+            },
+            {
+              "op": "expect",
+              "path": "$opp[seatId=${p.seatId}].power",
+              "equals": "${p.after}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > withholds illegal losing, non-supporting, unmarked and foreign targets",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1495",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].commitments[0].role",
+          "value": "oppose"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "inst-91"
+          ],
+          "as": "a4"
+        },
+        {
+          "op": "expect",
+          "path": "$a4",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > keeps all native target options and attaches chooser-only quotes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1495",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other0"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.instanceId",
+          "value": "${other0}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other0}.entryGeneration",
+          "as": "g0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.entryGeneration",
+          "value": "${g0}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_0}"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "observation"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn.pending.decision.options.$size",
+          "as": "narnBefore"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*!elderDevelopment]",
+          "length": "${narnBefore}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "contains": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "contains": "${other0}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending.decision.options.$size",
+          "as": "humanOptions"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*elderDevelopment.length=1]",
+          "length": "${humanOptions}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn.pending.decision.options.$size",
+          "as": "narnAfter"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*!elderDevelopment]",
+          "length": "${narnAfter}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > supports the selected target after the root forecast's eight-target bound",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1495",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other0"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.instanceId",
+          "value": "${other0}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other0}.entryGeneration",
+          "as": "g0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.entryGeneration",
+          "value": "${g0}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_0}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other1"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_1"
+        },
+        {
+          "op": "set",
+          "path": "$c0_1.instanceId",
+          "value": "${other1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other1}.entryGeneration",
+          "as": "g1"
+        },
+        {
+          "op": "set",
+          "path": "$c0_1.entryGeneration",
+          "value": "${g1}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_1}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other2"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_2"
+        },
+        {
+          "op": "set",
+          "path": "$c0_2.instanceId",
+          "value": "${other2}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other2}.entryGeneration",
+          "as": "g2"
+        },
+        {
+          "op": "set",
+          "path": "$c0_2.entryGeneration",
+          "value": "${g2}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_2}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other3"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_3"
+        },
+        {
+          "op": "set",
+          "path": "$c0_3.instanceId",
+          "value": "${other3}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other3}.entryGeneration",
+          "as": "g3"
+        },
+        {
+          "op": "set",
+          "path": "$c0_3.entryGeneration",
+          "value": "${g3}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_3}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other4"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_4"
+        },
+        {
+          "op": "set",
+          "path": "$c0_4.instanceId",
+          "value": "${other4}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other4}.entryGeneration",
+          "as": "g4"
+        },
+        {
+          "op": "set",
+          "path": "$c0_4.entryGeneration",
+          "value": "${g4}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_4}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other5"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_5"
+        },
+        {
+          "op": "set",
+          "path": "$c0_5.instanceId",
+          "value": "${other5}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other5}.entryGeneration",
+          "as": "g5"
+        },
+        {
+          "op": "set",
+          "path": "$c0_5.entryGeneration",
+          "value": "${g5}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_5}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other6"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_6"
+        },
+        {
+          "op": "set",
+          "path": "$c0_6.instanceId",
+          "value": "${other6}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other6}.entryGeneration",
+          "as": "g6"
+        },
+        {
+          "op": "set",
+          "path": "$c0_6.entryGeneration",
+          "value": "${g6}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_6}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other7"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_7"
+        },
+        {
+          "op": "set",
+          "path": "$c0_7.instanceId",
+          "value": "${other7}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other7}.entryGeneration",
+          "as": "g7"
+        },
+        {
+          "op": "set",
+          "path": "$c0_7.entryGeneration",
+          "value": "${g7}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_7}"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "own-supporting-with-mark",
+            {
+              "$path": "state.noSuchValue"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${source}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "length": 9
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q8"
+        },
+        {
+          "op": "expect",
+          "path": "$q8",
+          "length": 8
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "${targets[8]}"
+          ],
+          "as": "q9"
+        },
+        {
+          "op": "expect",
+          "path": "$q9",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > is deterministic, isolated and equivalent after snapshot restart",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1495",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "shadow": 1
+            },
+            "rotated": true
+          },
+          "as": "other0"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.instanceId",
+          "value": "${other0}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other0}.entryGeneration",
+          "as": "g0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.entryGeneration",
+          "value": "${g0}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_0}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q3"
+        },
+        {
+          "op": "expect",
+          "path": "$q3",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > ignores actual foreign hand definitions and unknown deck order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1495",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1322"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "inst-25",
+            "inst-81",
+            "inst-55",
+            "inst-79",
+            "inst-9",
+            "inst-69",
+            "inst-31",
+            "inst-87",
+            "inst-11",
+            "inst-71",
+            "inst-83",
+            "inst-39",
+            "inst-33",
+            "inst-67",
+            "inst-41",
+            "inst-49",
+            "inst-47",
+            "inst-27",
+            "inst-85",
+            "inst-45",
+            "inst-21",
+            "inst-89",
+            "inst-75",
+            "inst-65",
+            "inst-35",
+            "inst-17",
+            "inst-73",
+            "inst-43",
+            "inst-51",
+            "inst-63",
+            "inst-29",
+            "inst-77",
+            "inst-57",
+            "inst-15",
+            "inst-53",
+            "inst-5",
+            "inst-13",
+            "inst-59",
+            "inst-19",
+            "inst-23",
+            "inst-61"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > recomputes marks/generation and withholds off-table target forecasts",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1495",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].marksBefore",
+          "as": "mb0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.entryGeneration",
+          "value": {
+            "$add": [
+              "${hostGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks.shadow",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2[0].marksBefore",
+          "greaterThan": "${mb0}"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-1"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q3"
+        },
+        {
+          "op": "expect",
+          "path": "$q3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > quotes the actual mark and fixed elder gain and matches native resolution",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1646",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0]",
+          "as": "q0"
+        },
+        {
+          "op": "bind",
+          "path": "$q0.marksBefore",
+          "as": "mb"
+        },
+        {
+          "op": "bind",
+          "path": "$q0.elderBefore",
+          "as": "eb"
+        },
+        {
+          "op": "bind",
+          "path": "$q0.elderAfter",
+          "as": "ea"
+        },
+        {
+          "op": "expect",
+          "path": "$q0.marksAfter",
+          "equals": {
+            "$add": [
+              "${mb}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$q0.elderAfter",
+          "equals": {
+            "$add": [
+              "${eb}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "observation"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.inst-1.marks.vorlon",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "permanentElder",
+          "args": [
+            "vorlon"
+          ],
+          "as": "pe"
+        },
+        {
+          "op": "expect",
+          "path": "$pe",
+          "equals": "${ea}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "$q0.power",
+          "as": "qpower"
+        },
+        {
+          "op": "for",
+          "over": {
+            "p": "$qpower"
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "opportunityPower",
+              "args": [],
+              "as": "opp"
+            },
+            {
+              "op": "expect",
+              "path": "$opp[seatId=${p.seatId}].power",
+              "equals": "${p.after}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > withholds illegal losing, non-supporting, unmarked and foreign targets",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1646",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].commitments[0].role",
+          "value": "oppose"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "inst-91"
+          ],
+          "as": "a4"
+        },
+        {
+          "op": "expect",
+          "path": "$a4",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > keeps all native target options and attaches chooser-only quotes",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1646",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other0"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.instanceId",
+          "value": "${other0}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other0}.entryGeneration",
+          "as": "g0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.entryGeneration",
+          "value": "${g0}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_0}"
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAftermath",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "observation"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn.pending.decision.options.$size",
+          "as": "narnBefore"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*!elderDevelopment]",
+          "length": "${narnBefore}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "aftermath:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "contains": "inst-1"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options.$map:id",
+          "contains": "${other0}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human.pending.decision.options.$size",
+          "as": "humanOptions"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*elderDevelopment.length=1]",
+          "length": "${humanOptions}"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn.pending.decision.options.$size",
+          "as": "narnAfter"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*!elderDevelopment]",
+          "length": "${narnAfter}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > supports the selected target after the root forecast's eight-target bound",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1646",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other0"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.instanceId",
+          "value": "${other0}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other0}.entryGeneration",
+          "as": "g0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.entryGeneration",
+          "value": "${g0}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_0}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other1"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_1"
+        },
+        {
+          "op": "set",
+          "path": "$c0_1.instanceId",
+          "value": "${other1}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other1}.entryGeneration",
+          "as": "g1"
+        },
+        {
+          "op": "set",
+          "path": "$c0_1.entryGeneration",
+          "value": "${g1}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_1}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other2"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_2"
+        },
+        {
+          "op": "set",
+          "path": "$c0_2.instanceId",
+          "value": "${other2}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other2}.entryGeneration",
+          "as": "g2"
+        },
+        {
+          "op": "set",
+          "path": "$c0_2.entryGeneration",
+          "value": "${g2}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_2}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other3"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_3"
+        },
+        {
+          "op": "set",
+          "path": "$c0_3.instanceId",
+          "value": "${other3}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other3}.entryGeneration",
+          "as": "g3"
+        },
+        {
+          "op": "set",
+          "path": "$c0_3.entryGeneration",
+          "value": "${g3}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_3}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other4"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_4"
+        },
+        {
+          "op": "set",
+          "path": "$c0_4.instanceId",
+          "value": "${other4}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other4}.entryGeneration",
+          "as": "g4"
+        },
+        {
+          "op": "set",
+          "path": "$c0_4.entryGeneration",
+          "value": "${g4}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_4}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other5"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_5"
+        },
+        {
+          "op": "set",
+          "path": "$c0_5.instanceId",
+          "value": "${other5}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other5}.entryGeneration",
+          "as": "g5"
+        },
+        {
+          "op": "set",
+          "path": "$c0_5.entryGeneration",
+          "value": "${g5}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_5}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other6"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_6"
+        },
+        {
+          "op": "set",
+          "path": "$c0_6.instanceId",
+          "value": "${other6}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other6}.entryGeneration",
+          "as": "g6"
+        },
+        {
+          "op": "set",
+          "path": "$c0_6.entryGeneration",
+          "value": "${g6}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_6}"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other7"
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "second-mark-holder",
+          "set": {
+            "identityClass": "multiple"
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_7"
+        },
+        {
+          "op": "set",
+          "path": "$c0_7.instanceId",
+          "value": "${other7}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other7}.entryGeneration",
+          "as": "g7"
+        },
+        {
+          "op": "set",
+          "path": "$c0_7.entryGeneration",
+          "value": "${g7}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_7}"
+        },
+        {
+          "op": "invoke",
+          "method": "aftermathTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "own-supporting-with-mark",
+            {
+              "$path": "state.noSuchValue"
+            },
+            {
+              "$invoke": {
+                "method": "behavior",
+                "args": [
+                  {
+                    "$ref": "state.instances.${source}"
+                  }
+                ],
+                "path": "aftermath"
+              }
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "length": 9
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q8"
+        },
+        {
+          "op": "expect",
+          "path": "$q8",
+          "length": 8
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "${targets[8]}"
+          ],
+          "as": "q9"
+        },
+        {
+          "op": "expect",
+          "path": "$q9",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > is deterministic, isolated and equivalent after snapshot restart",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1646",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "defineCard",
+          "id": "second-mark-holder",
+          "from": "fixture.human.ambassador",
+          "set": {
+            "identityKey": "second-mark-holder",
+            "personalityKey": "second-mark-holder"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "second-mark-holder",
+          "zone": "support",
+          "set": {
+            "marks": {
+              "vorlon": 1
+            },
+            "rotated": true
+          },
+          "as": "other0"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[id=${cid}].commitments[0]",
+          "as": "c0_0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.instanceId",
+          "value": "${other0}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${other0}.entryGeneration",
+          "as": "g0"
+        },
+        {
+          "op": "set",
+          "path": "$c0_0.entryGeneration",
+          "value": "${g0}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${c0_0}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "restarted"
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q3"
+        },
+        {
+          "op": "expect",
+          "path": "$q3",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > ignores actual foreign hand definitions and unknown deck order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1646",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1322"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "inst-25",
+            "inst-81",
+            "inst-55",
+            "inst-79",
+            "inst-9",
+            "inst-69",
+            "inst-31",
+            "inst-87",
+            "inst-11",
+            "inst-71",
+            "inst-83",
+            "inst-39",
+            "inst-33",
+            "inst-67",
+            "inst-41",
+            "inst-49",
+            "inst-47",
+            "inst-27",
+            "inst-85",
+            "inst-45",
+            "inst-21",
+            "inst-89",
+            "inst-75",
+            "inst-65",
+            "inst-35",
+            "inst-17",
+            "inst-73",
+            "inst-43",
+            "inst-51",
+            "inst-63",
+            "inst-29",
+            "inst-77",
+            "inst-57",
+            "inst-15",
+            "inst-53",
+            "inst-5",
+            "inst-13",
+            "inst-59",
+            "inst-19",
+            "inst-23",
+            "inst-61"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > recomputes marks/generation and withholds off-table target forecasts",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1646",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-91.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-1.entryGeneration",
+          "as": "hostGen"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "resolved",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "inst-1",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy",
+                  "entryGeneration": "${hostGen}"
+                }
+              ],
+              "won": true,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 5,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[0].id",
+          "as": "cid"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "aftermath"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.aftermathMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "humanIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].marksBefore",
+          "as": "mb0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.entryGeneration",
+          "value": {
+            "$add": [
+              "${hostGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-1.marks.vorlon",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2[0].marksBefore",
+          "greaterThan": "${mb0}"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.inst-1"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "elderDevelopmentPreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "q3"
+        },
+        {
+          "op": "expect",
+          "path": "$q3",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "owner:1495 contextual native mark aftermath > declines a mark without a demonstrated current benefit",
+      "reason": "computer-player test: every assertion reads HeuristicAgent scores or its decision, and the test asserts no engine state of its own"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > does not invent an elder victory threshold",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > values native current agenda power rather than an intrinsic mark bonus",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > plays for native elder victory and resolves it through legal commands",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > avoids giving a rival native elder victory",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > prices loss of an existing standard winning position when Shadow War begins",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > values held mark prerequisites only until they are met",
+      "reason": "computer-player test: every assertion reads HeuristicAgent scores or its decision, and the test asserts no engine state of its own"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > conditions future prerequisite demand on remaining copies and disclosed top positions",
+      "reason": "computer-player test: every assertion reads HeuristicAgent scores or its decision, and the test asserts no engine state of its own"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > does not turn a prevented character mark into fictitious progress or a larger elder gift",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > uses permanent elder influence rather than temporary totals for victory",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > obeys the native elder influence lock without discarding the character mark",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1495 contextual native mark aftermath > withholds positive quotes on a concealed board and reports the coverage gap",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > declines a mark without a demonstrated current benefit",
+      "reason": "computer-player test: every assertion reads HeuristicAgent scores or its decision, and the test asserts no engine state of its own"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > does not invent an elder victory threshold",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > values native current agenda power rather than an intrinsic mark bonus",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > plays for native elder victory and resolves it through legal commands",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > avoids giving a rival native elder victory",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > prices loss of an existing standard winning position when Shadow War begins",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > values held mark prerequisites only until they are met",
+      "reason": "computer-player test: every assertion reads HeuristicAgent scores or its decision, and the test asserts no engine state of its own"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > conditions future prerequisite demand on remaining copies and disclosed top positions",
+      "reason": "computer-player test: every assertion reads HeuristicAgent scores or its decision, and the test asserts no engine state of its own"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > does not turn a prevented character mark into fictitious progress or a larger elder gift",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > uses permanent elder influence rather than temporary totals for victory",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > obeys the native elder influence lock without discarding the character mark",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "owner:1646 contextual native mark aftermath > withholds positive quotes on a concealed board and reports the coverage gap",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "The Long Night selects Morden's useful already-committed strength gain",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    },
+    {
+      "name": "The Long Night does not invent another Action Round during resolution",
+      "reason": "pairs an engine read with a HeuristicAgent score, rank or decision; the agent's ranking or decision is the subject, so no agent op is requested"
+    }
+  ]
+}

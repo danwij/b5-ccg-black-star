@@ -1,0 +1,7001 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-pricing-five.test.ts",
+  "tests": [
+    {
+      "name": "Pricing five > Leaving the selected hand entry clears temporary pricing and still permits cancellation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn1",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn1}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn2",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans4"
+        },
+        {
+          "op": "bind",
+          "as": "alt3",
+          "path": "$plans4[card.id=${target}]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt3.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "cancel-alternate"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > A departed and returned Reprogrammer cannot use the old promotion choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn5",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn5}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans7"
+        },
+        {
+          "op": "bind",
+          "as": "alt6",
+          "path": "$plans7[card.id=${subject}]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt6.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "cancel-alternate"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "atLeast": -1e+308
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "atMost": 1e+308
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans8"
+        },
+        {
+          "op": "bind",
+          "as": "alt2",
+          "path": "$plans8[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt2",
+          "defined": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > The alternate path remains playable when only its eight-influence price is affordable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn9",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn9}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn10",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn10}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 52
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans11"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans11[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans13"
+        },
+        {
+          "op": "bind",
+          "as": "alt12",
+          "path": "$plans13[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt12",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt12.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 60
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Affirm Alliance uses the actual ambassador payer (Reprogrammer=false)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn14",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn14}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn15",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn15}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Corps"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ambDef",
+          "path": "state.instances.${host}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "ambDiplo",
+          "path": "catalog[id=${ambDef}].printedAbilities.diplomacy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": {
+            "$mul": [
+              -1,
+              "${ambDiplo}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "${host}"
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:37",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${expected}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Affirm Alliance uses the actual ambassador payer (Reprogrammer=true)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn16",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn16}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn17",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn17}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Corps"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "assignAmbassador",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "ambDef",
+          "path": "state.instances.${subject}.definitionId"
+        },
+        {
+          "op": "bind",
+          "as": "ambDiplo",
+          "path": "catalog[id=${ambDef}].printedAbilities.diplomacy",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.diplomacy",
+          "value": {
+            "$mul": [
+              -1,
+              "${ambDiplo}"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "${subject}"
+          ],
+          "as": "expected"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:37",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${expected}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > A temporary character-payment allowance is usable without becoming another reduction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn18",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn18}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn19",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn19}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "turnA",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence",
+          "value": [
+            {
+              "id": "pricing-allowance",
+              "turn": "${turnA}",
+              "amount": 3,
+              "remaining": 3,
+              "activated": true,
+              "purpose": "character-sponsor"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorDiscount",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans21"
+        },
+        {
+          "op": "bind",
+          "as": "alt20",
+          "path": "$plans21[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt20",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt20.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].scheduledInfluence[0].remaining",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].sponsorDiscount",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Positive sponsorship surcharges remain on the nonstacking normal price",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn22",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn22}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn23",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn23}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1576",
+          "zone": "support",
+          "as": "tax"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tax}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans25"
+        },
+        {
+          "op": "bind",
+          "as": "alt24",
+          "path": "$plans25[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt24",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt24.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Reversing a price-changing unrest event does not refund a later sponsorship",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn26",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn26}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn27",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn27}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1576",
+          "zone": "support",
+          "as": "tax"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tax}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1417",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans29"
+        },
+        {
+          "op": "bind",
+          "as": "alt28",
+          "path": "$plans29[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt28",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt28.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              9
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${event}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              9
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Source departure disables the alternative without changing the ordinary price",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn30",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn30}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn31",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn31}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans32"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans32[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.pricing-Centauri"
+            }
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": 16
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Only the source controller receives the normal-price permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn33",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn33}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn34",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn34}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans35"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans35[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Reprogrammer's ten is unaffected by a positive promotion surcharge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn36",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn36}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1576",
+          "zone": "support",
+          "as": "tax"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tax}.enhancedFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 12
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans38"
+        },
+        {
+          "op": "bind",
+          "as": "alt37",
+          "path": "$plans38[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt37",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt37.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Fixed promotion does not bypass neutralization, rotation or insufficient influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn39",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn39}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans40"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans40[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans41"
+        },
+        {
+          "op": "bind",
+          "as": "alt2",
+          "path": "$plans41[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 51
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans42"
+        },
+        {
+          "op": "bind",
+          "as": "alt3",
+          "path": "$plans42[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > A changed ambassador cannot silently replace the chosen ten-price permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn43",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn43}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans45"
+        },
+        {
+          "op": "bind",
+          "as": "alt44",
+          "path": "$plans45[card.id=${subject}]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt44.id}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.acquiredTraits",
+          "value": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "cancel-alternate"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Neutralized and blanked Inner Circle Psi Cops still count for a ready Reprogrammer",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn46",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn46}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn47",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn47}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "cop"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${cop}"
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cop}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cop}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Corps"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "${subject}"
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "${host}"
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": {
+            "$add": [
+              "${p2}",
+              -3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > whole printed card owner:373",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:373"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:373"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn48",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn48}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn49",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn49}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans51"
+        },
+        {
+          "op": "bind",
+          "as": "alt50",
+          "path": "$plans51[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt50",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt50.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "view52",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "view53",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view54",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view52}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${view53}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${view54}"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > whole printed card owner:374",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:374"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:374"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn55",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn55}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn56",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn56}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans58"
+        },
+        {
+          "op": "bind",
+          "as": "alt57",
+          "path": "$plans58[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt57",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt57.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "view59",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "view60",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view61",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view59}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${view60}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${view61}"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > whole printed card owner:375",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:375"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:375"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn62",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn62}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn63",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn63}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans65"
+        },
+        {
+          "op": "bind",
+          "as": "alt64",
+          "path": "$plans65[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt64",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt64.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "view66",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "view67",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view68",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view66}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${view67}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${view68}"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > whole printed card owner:376",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:376"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:376"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn69",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn69}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn70",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn70}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": "Neutral"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans72"
+        },
+        {
+          "op": "bind",
+          "as": "alt71",
+          "path": "$plans72[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt71",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt71.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              8
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "view73",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "view74",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view75",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view73}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${view74}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${view75}"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > whole printed card owner:1234",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ],
+          "as": "probe"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn76",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn76}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans78"
+        },
+        {
+          "op": "bind",
+          "as": "alt77",
+          "path": "$plans78[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt77",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt77.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "view79",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "view80",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view81",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "probe"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view79}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${view80}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${view81}"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:373 needs Inner Circle text but not a ready or unneutralized granting character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:373"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn82",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn82}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn83",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn83}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans84"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans84[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans85"
+        },
+        {
+          "op": "bind",
+          "as": "alt2",
+          "path": "$plans85[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans86"
+        },
+        {
+          "op": "bind",
+          "as": "alt3",
+          "path": "$plans86[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:373 permits only one copy per controller and remains Neutral",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:373"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn87",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn87}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn88",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn88}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:373",
+          "zone": "hand",
+          "as": "duplicate"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${duplicate}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": "Neutral"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:373 ordinary and nonstacking prices remain separately selectable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:373"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn89",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn89}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn90",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn90}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "turnG",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants",
+          "value": [
+            {
+              "kind": "next-discount",
+              "turn": "${turnG}",
+              "amount": 12,
+              "consumed": false,
+              "id": "pricing-grant"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.pricing-Centauri"
+            }
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans91"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans91[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans93"
+        },
+        {
+          "op": "bind",
+          "as": "alt92",
+          "path": "$plans93[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt92",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt92.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants[0].consumed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:374 needs Inner Circle text but not a ready or unneutralized granting character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:374"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn94",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn94}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn95",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn95}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans96"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans96[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans97"
+        },
+        {
+          "op": "bind",
+          "as": "alt2",
+          "path": "$plans97[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans98"
+        },
+        {
+          "op": "bind",
+          "as": "alt3",
+          "path": "$plans98[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:374 permits only one copy per controller and remains Neutral",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:374"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn99",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn99}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn100",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn100}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:374",
+          "zone": "hand",
+          "as": "duplicate"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${duplicate}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": "Neutral"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:374 ordinary and nonstacking prices remain separately selectable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:374"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn101",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn101}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn102",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn102}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "turnG",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants",
+          "value": [
+            {
+              "kind": "next-discount",
+              "turn": "${turnG}",
+              "amount": 12,
+              "consumed": false,
+              "id": "pricing-grant"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.pricing-Human"
+            }
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans103"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans103[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans105"
+        },
+        {
+          "op": "bind",
+          "as": "alt104",
+          "path": "$plans105[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt104",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt104.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants[0].consumed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:375 needs Inner Circle text but not a ready or unneutralized granting character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:375"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn106",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn106}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn107",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn107}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans108"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans108[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans109"
+        },
+        {
+          "op": "bind",
+          "as": "alt2",
+          "path": "$plans109[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans110"
+        },
+        {
+          "op": "bind",
+          "as": "alt3",
+          "path": "$plans110[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:375 permits only one copy per controller and remains Neutral",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:375"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn111",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn111}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn112",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn112}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:375",
+          "zone": "hand",
+          "as": "duplicate"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${duplicate}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": "Neutral"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:375 ordinary and nonstacking prices remain separately selectable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:375"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn113",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn113}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn114",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn114}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "turnG",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants",
+          "value": [
+            {
+              "kind": "next-discount",
+              "turn": "${turnG}",
+              "amount": 12,
+              "consumed": false,
+              "id": "pricing-grant"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.pricing-Minbari"
+            }
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans115"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans115[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans117"
+        },
+        {
+          "op": "bind",
+          "as": "alt116",
+          "path": "$plans117[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt116",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt116.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants[0].consumed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:376 needs Inner Circle text but not a ready or unneutralized granting character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:376"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn118",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn118}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn119",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn119}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans120"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans120[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans121"
+        },
+        {
+          "op": "bind",
+          "as": "alt2",
+          "path": "$plans121[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans122"
+        },
+        {
+          "op": "bind",
+          "as": "alt3",
+          "path": "$plans122[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:376 permits only one copy per controller and remains Neutral",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:376"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn123",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn123}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn124",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn124}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:376",
+          "zone": "hand",
+          "as": "duplicate"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${duplicate}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "rc"
+        },
+        {
+          "op": "expect",
+          "path": "$rc",
+          "equals": "Neutral"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > owner:376 ordinary and nonstacking prices remain separately selectable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:376"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn125",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn125}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn126",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn126}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "turnG",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants",
+          "value": [
+            {
+              "kind": "next-discount",
+              "turn": "${turnG}",
+              "amount": 12,
+              "consumed": false,
+              "id": "pricing-grant"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "fixture.pricing-Narn"
+            }
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans127"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans127[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans129"
+        },
+        {
+          "op": "bind",
+          "as": "alt128",
+          "path": "$plans129[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt128",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt128.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants[0].consumed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > The alternative discovery is a pure query",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn130",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn130}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn131",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn131}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Nonstacking terms preserve banked, typed and assistant discounts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn132",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn132}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn133",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn133}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "turnT",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts",
+          "value": [
+            {
+              "race": "${race}",
+              "amount": 2,
+              "turn": "${turnT}"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorDiscount",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans135"
+        },
+        {
+          "op": "bind",
+          "as": "alt134",
+          "path": "$plans135[card.id=${target}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt134",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt134.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].sponsorDiscount",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Normal sponsorship can use the reductions instead",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn136",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn136}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn137",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn137}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 13
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].bankedSponsorshipDiscount",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > A pending alternative can cancel without spending or rotating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn138",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn138}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn139",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn139}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans141"
+        },
+        {
+          "op": "bind",
+          "as": "alt140",
+          "path": "$plans141[card.id=${target}]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt140.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "cancel-alternate"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "cancel-alternate"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.alternatePrice",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > The granting entry is revalidated before a chosen payer spends",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn142",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn142}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn143",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn143}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans145"
+        },
+        {
+          "op": "bind",
+          "as": "alt144",
+          "path": "$plans145[card.id=${target}]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt144.id}"
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "cancel-alternate"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Pricing and payer choices survive snapshot/restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn146",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn146}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn147",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn147}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans149"
+        },
+        {
+          "op": "bind",
+          "as": "alt148",
+          "path": "$plans149[card.id=${target}]"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt148.id}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "view150",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "view151",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view152",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view150}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${view151}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${view152}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "bind",
+          "as": "view153",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "view154",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "view155",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${view153}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${view154}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${view155}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Fixed Reprogrammer promotion requires a current Psi Cop ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn156",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn156}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans157"
+        },
+        {
+          "op": "bind",
+          "as": "alt1",
+          "path": "$plans157[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt1",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans158"
+        },
+        {
+          "op": "bind",
+          "as": "alt2",
+          "path": "$plans158[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt2",
+          "defined": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans159"
+        },
+        {
+          "op": "bind",
+          "as": "alt3",
+          "path": "$plans159[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Fixed ten ignores discounts but ordinary promotion can be cheaper",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn160",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn160}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnF",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants",
+          "value": [
+            {
+              "kind": "next-discount",
+              "turn": "${turnF}",
+              "amount": 5,
+              "consumed": false,
+              "id": "promotion-grant"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "pc"
+        },
+        {
+          "op": "expect",
+          "path": "$pc",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "alternatePricingPlans",
+          "args": [
+            "seat-human"
+          ],
+          "as": "plans162"
+        },
+        {
+          "op": "bind",
+          "as": "alt161",
+          "path": "$plans162[card.id=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$alt161",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "${alt161.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants[0].consumed",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Reprogrammer's ordinary cheaper promotion consumes its actual reduction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn163",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn163}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turnR",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants",
+          "value": [
+            {
+              "kind": "next-discount",
+              "turn": "${turnR}",
+              "amount": 5,
+              "consumed": false,
+              "id": "promotion-grant"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].sponsorActionGrants[0].consumed",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Reprogrammer discount belongs only to the actual sponsor of a Corps target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn164",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn164}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn165",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn165}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Corps"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Psi Cop"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "${host}"
+          ],
+          "as": "ordinary"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "${subject}"
+          ],
+          "as": "discount"
+        },
+        {
+          "op": "expect",
+          "path": "$discount",
+          "equals": {
+            "$add": [
+              "${ordinary}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${discount}"
+        }
+      ]
+    },
+    {
+      "name": "Pricing five > Non-Corps promotion receives no Reprogrammer discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "pricing-five-fixtures#pricingSetup",
+          "args": [
+            "owner:1234"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn166",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn166}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn167",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn167}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "each": "state.factions.$map:seatId",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "each": "state.instances.$keys",
+          "path": "state.instances.${item}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "${subject}"
+          ],
+          "as": "a"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "${host}"
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${b}"
+        }
+      ]
+    }
+  ]
+}

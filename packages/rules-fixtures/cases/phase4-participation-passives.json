@@ -1,0 +1,3127 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-participation-passives.test.ts",
+  "tests": [
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > owner:128 enters by its legal route and executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > owner:1526 enters by its legal route and executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1526"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > owner:1460 enters by its legal route and executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].support",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].commitments",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > owner:923 enters by its legal route and executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:923"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.centauri.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "pi",
+          "path": "catalog[\"fixture.centauri.diplomat\"].printedAbilities.intrigue",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.centauri.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": {
+            "$add": [
+              "${pi}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.centauri.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": {
+            "$add": [
+              "${pi}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > owner:1608 enters by its legal route and executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1608"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.shadow",
+          "value": 6
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 48
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Third Battle Fleet needs a preceding fleet in the same role: support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1526"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": [
+            {
+              "instanceId": "${peer}",
+              "seatId": "seat-narn",
+              "sideSeat": "seat-narn",
+              "role": "oppose",
+              "sourceAbility": "military",
+              "asAbility": "military"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": [
+            {
+              "instanceId": "${peer}",
+              "seatId": "seat-narn",
+              "sideSeat": "seat-narn",
+              "role": "support",
+              "sourceAbility": "military",
+              "asAbility": "military"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Third Battle Fleet needs a preceding fleet in the same role: oppose",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1526"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cserial}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": [
+            {
+              "instanceId": "${peer}",
+              "seatId": "seat-narn",
+              "sideSeat": "seat-narn",
+              "role": "support",
+              "sourceAbility": "military",
+              "asAbility": "military"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cserial}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": [
+            {
+              "instanceId": "${peer}",
+              "seatId": "seat-narn",
+              "sideSeat": "seat-narn",
+              "role": "oppose",
+              "sourceAbility": "military",
+              "asAbility": "military"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > a prior fleet attacker does not unlock Third Battle Fleet's support, but blanking removes its restriction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1526"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "attack"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > a departed fleet no longer supplies Third Battle Fleet's same-role requirement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1526"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Bester accepts another character's prior participation by support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Bester accepts another character's prior participation by oppose",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "oppose"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Bester accepts another character's prior participation by attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "attack"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Bester accepts another character's prior participation by leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments[0].role",
+          "value": "leader"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Bester cannot be the first character supporting his own conflict; fleets do not qualify",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Bester's condition does not prohibit foreign-support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Bester's condition does not prohibit oppose",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cserial}"
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Telepath Recruit gives fixed automatic support without participating, persisting after departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].support",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].contested",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].commitments",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Telepath Recruit must qualify at initiation: blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Telepath Recruit must qualify at initiation: departed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Telepath Recruit must qualify at initiation: enemy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > multiple Recruits stack, including a neutralized Recruit whose text still applies",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1460",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.neutralized",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1460",
+          "zone": "support",
+          "as": "third"
+        },
+        {
+          "op": "invoke",
+          "method": "applyInitiationSupport",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${third}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > initiation support belongs to the initiator's side of a multi-side conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[cardInstanceId=${card}].multiSide",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[cardInstanceId=${card}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].sides.seat-human",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card}].won",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Virini affects Centauri supporting-row characters in every faction, even nonparticipants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:923"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.centauri.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "pi",
+          "path": "catalog[\"fixture.centauri.diplomat\"].printedAbilities.intrigue",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.centauri.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": {
+            "$add": [
+              "${pi}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.centauri.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": {
+            "$add": [
+              "${pi}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.centauri.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": {
+            "$add": [
+              "${pi}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.centauri.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r4"
+        },
+        {
+          "op": "expect",
+          "path": "$r4",
+          "equals": {
+            "$add": [
+              "${pi}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Virini's aura stops when the source is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:923"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.centauri.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "pi",
+          "path": "catalog[\"fixture.centauri.diplomat\"].printedAbilities.intrigue",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.centauri.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": {
+            "$add": [
+              "${pi}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Virini's aura stops when the source is departed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:923"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.centauri.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.intrigue",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "pi",
+          "path": "catalog[\"fixture.centauri.diplomat\"].printedAbilities.intrigue",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "fixture.centauri.diplomat"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": {
+            "$add": [
+              "${pi}",
+              3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Virini can neutralize a damaged Adira when her reduced capacity reaches damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:923"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:33",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Urza applies completed groups of Centauri faction marks, independent of his controller and neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1608"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.shadow",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "rating",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": "${rating}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.shadow",
+          "value": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": {
+            "$add": [
+              "${rating}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.shadow",
+          "value": 6
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": {
+            "$add": [
+              "${rating}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Urza's power penalty stops when he is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1608"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.shadow",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Urza's power penalty stops when he is departed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1608"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.shadow",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Urza does not count offboard marks or penalize another race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1608"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.shadow",
+          "value": 9
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 50
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.shadow",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Urza's penalty is reflected in recipient projections and the victory checkpoint without lowering influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1608"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.shadow",
+          "value": 3
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.factions[seatId=seat-human].power",
+          "equals": 19
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "some": {
+            "seatId": "seat-human"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > automatic initiation support applies to generated Psi conflicts as well as declared cards",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "psi"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].initiationAutomaticSupport",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "generateConflict",
+                "conflictType": "intrigue"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[-1].initiationAutomaticSupport",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Bester's prior-character requirement survives a prior character leaving after participation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:128"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cserial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Participation passives: R1 Participants / Supporting, R2 1999-03-16 and 2000-07-05 > Recruit initiation and passive aura state replay deterministically from a snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "participation-passive-fixtures#participationSetup",
+          "args": [
+            "owner:1460"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card}"
+        },
+        {
+          "op": "serial",
+          "as": "ser"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "bind",
+          "as": "expected",
+          "path": "state.conflicts[cardInstanceId=${card}].initiationAutomaticSupport"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.psi",
+          "zone": "hand",
+          "as": "card2"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "bind",
+          "as": "cursor_card2",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor_card2}"
+        },
+        {
+          "op": "serial",
+          "as": "ser2"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "declare-test-${ser2}",
+            "chooserSeat": "seat-human",
+            "kind": "declare",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Declare",
+            "publicPrompt": "Declare",
+            "options": [
+              {
+                "id": "declare:${card2}",
+                "label": "Declare Psi"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "declare"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card2}].initiationAutomaticSupport",
+          "equals": "${expected}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${card2}].commitments",
+          "length": 0
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

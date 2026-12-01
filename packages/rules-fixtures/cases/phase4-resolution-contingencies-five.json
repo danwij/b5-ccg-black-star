@@ -1,0 +1,7049 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-resolution-contingencies-five.test.ts",
+  "tests": [
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:559 executes its complete native mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*kind=gainInfluence&sourceInstanceId=${subject}]",
+          "noKey": "conflictId"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:1067 executes its complete native mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_diplomacy"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_intrigue"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_leadership"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_military"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "pre_psi"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "post_diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "$post_diplomacy",
+          "equals": {
+            "$add": [
+              "${pre_diplomacy}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "post_intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "$post_intrigue",
+          "equals": {
+            "$add": [
+              "${pre_intrigue}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "post_leadership"
+        },
+        {
+          "op": "expect",
+          "path": "$post_leadership",
+          "equals": {
+            "$add": [
+              "${pre_leadership}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "post_military"
+        },
+        {
+          "op": "expect",
+          "path": "$post_military",
+          "equals": {
+            "$add": [
+              "${pre_military}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.preDamageAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "post_psi"
+        },
+        {
+          "op": "expect",
+          "path": "$post_psi",
+          "equals": {
+            "$add": [
+              "${pre_psi}",
+              0
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:1074 executes its complete native mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1074"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1074"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "babylon",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${babylon}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:1121 executes its complete native mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1121"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1121"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup0"
+        },
+        {
+          "op": "bind",
+          "as": "g0",
+          "path": "state.instances.${sup0}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup0}",
+            "entryGeneration": "${g0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup1"
+        },
+        {
+          "op": "bind",
+          "as": "g1",
+          "path": "state.instances.${sup1}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup1}",
+            "entryGeneration": "${g1}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fx",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$fx.seatId",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "$fx.factionId",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "$fx.ambassadorInstanceId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "$fx.eliminated",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${fx}"
+        },
+        {
+          "op": "push",
+          "path": "state.initiative",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.resolution-seat-2",
+          "value": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "resolution-seat-2",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup2"
+        },
+        {
+          "op": "bind",
+          "as": "g2",
+          "path": "state.instances.${sup2}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup2}",
+            "entryGeneration": "${g2}",
+            "seatId": "resolution-seat-2",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*kind=gainInfluence&sourceInstanceId=${subject}]",
+          "noKey": "conflictId"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:1192 executes its complete native mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ],
+          "as": "outer"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "conflictMayAwardDestiny",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "may"
+        },
+        {
+          "op": "expect",
+          "path": "$may",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aD"
+        },
+        {
+          "op": "expect",
+          "path": "$aD",
+          "equals": {
+            "$add": [
+              "${bD}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:559 cannot be placed after a pass",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "noteChance",
+          "args": [
+            "seat-human",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:1067 cannot be placed after a pass",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "noteChance",
+          "args": [
+            "seat-human",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:1074 cannot be placed after a pass",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1074"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "noteChance",
+          "args": [
+            "seat-human",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > owner:1121 cannot be placed after a pass",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1121"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "noteChance",
+          "args": [
+            "seat-human",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > does not expose an illegal placement as a legal action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "noteChance",
+          "args": [
+            "seat-human",
+            false
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "place:${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > rejects foreign, cardless and dual-conflict hosts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ],
+          "as": "foreign"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ],
+          "as": "cardless"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].cardInstanceId",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ],
+          "as": "dual"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "bind",
+          "as": "dupc",
+          "path": "state.conflicts[id=${cid}]"
+        },
+        {
+          "op": "set",
+          "path": "$dupc.id",
+          "value": "dual-conflict"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${dupc}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > rejects printed participation restrictions but permits any-player-supported conflicts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].behaviorId",
+          "value": "conflict.with-an-iron-fist"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].behaviorId",
+          "value": "conflict.diplomacy"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].multiSide",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Power in Consensus requires an opposable host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1121"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].multiSide",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Further Gains needs an initiator win by at least ten",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ],
+          "as": "margin9"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ],
+          "as": "margin10"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Peace Dividend can reveal on a lost conflict if no attack occurred",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1074"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "b5before",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > an actual attack suppresses Peace Dividend even if the attacker later leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1074"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "oppose:${target}:${cid}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${host}:${target}:${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].attackOccurred",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Consensus counts different supporting factions, not number of characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1121"
+          ],
+          "as": "count2"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup0"
+        },
+        {
+          "op": "bind",
+          "as": "g0",
+          "path": "state.instances.${sup0}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup0}",
+            "entryGeneration": "${g0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup1"
+        },
+        {
+          "op": "bind",
+          "as": "g1",
+          "path": "state.instances.${sup1}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup1}",
+            "entryGeneration": "${g1}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "member"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${member}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1121"
+          ],
+          "as": "count3"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup0"
+        },
+        {
+          "op": "bind",
+          "as": "g0",
+          "path": "state.instances.${sup0}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup0}",
+            "entryGeneration": "${g0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup1"
+        },
+        {
+          "op": "bind",
+          "as": "g1",
+          "path": "state.instances.${sup1}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup1}",
+            "entryGeneration": "${g1}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fx",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$fx.seatId",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "$fx.factionId",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "$fx.ambassadorInstanceId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "$fx.eliminated",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${fx}"
+        },
+        {
+          "op": "push",
+          "path": "state.initiative",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.resolution-seat-2",
+          "value": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "resolution-seat-2",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup2"
+        },
+        {
+          "op": "bind",
+          "as": "g2",
+          "path": "state.instances.${sup2}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup2}",
+            "entryGeneration": "${g2}",
+            "seatId": "resolution-seat-2",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > keeps reveal optional and private until the player chooses",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "choose",
+          "option": "decline",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > serializes the resolution response without paying or awarding twice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "mainH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${mainH}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > allows only one copy per occurrence while a different contingency can also reveal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:559",
+          "zone": "support",
+          "as": "dup"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1074",
+          "zone": "support",
+          "as": "peace"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${dup}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${dup}.attachedTo",
+          "value": "${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peace}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peace}.attachedTo",
+          "value": "${card}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "reveal:${dup}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${peace}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Parlay chooses a current participant character, including another faction's supporter",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "as": "gTarget",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${target}",
+            "entryGeneration": "${gTarget}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psiNow"
+        },
+        {
+          "op": "expect",
+          "path": "$psiNow",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "mainN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mainN}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "fixture.human.diplomat"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Stakes margin 5 awards only destiny",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "bO"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyScheduledConflictMarks",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "aO"
+        },
+        {
+          "op": "expect",
+          "path": "$aD",
+          "equals": {
+            "$add": [
+              "${bD}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$aO",
+          "equals": "${bO}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Stakes margin -5 awards only doom",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "bO"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyScheduledConflictMarks",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "aO"
+        },
+        {
+          "op": "expect",
+          "path": "$aD",
+          "equals": "${bD}"
+        },
+        {
+          "op": "expect",
+          "path": "$aO",
+          "equals": {
+            "$add": [
+              "${bO}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Stakes margin 4 awards only null",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "bO"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyScheduledConflictMarks",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "aO"
+        },
+        {
+          "op": "expect",
+          "path": "$aD",
+          "equals": "${bD}"
+        },
+        {
+          "op": "expect",
+          "path": "$aO",
+          "equals": "${bO}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Stakes margin -4 awards only null",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "bO"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyScheduledConflictMarks",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "aO"
+        },
+        {
+          "op": "expect",
+          "path": "$aD",
+          "equals": "${bD}"
+        },
+        {
+          "op": "expect",
+          "path": "$aO",
+          "equals": "${bO}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Stakes margin 0 awards only null",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "bO"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "applyScheduledConflictMarks",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aD"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "aO"
+        },
+        {
+          "op": "expect",
+          "path": "$aD",
+          "equals": "${bD}"
+        },
+        {
+          "op": "expect",
+          "path": "$aO",
+          "equals": "${bO}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Stakes is first-action-only, including passing and the mercenary window",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ],
+          "as": "pass"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "noteChance",
+          "args": [
+            "seat-human",
+            false
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ],
+          "as": "mercenary"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "mercenary"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > a real reversal removes the deferred Stakes policy without refunding its cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "nmtb",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${nmtb}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictMayAwardDestiny",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "may"
+        },
+        {
+          "op": "expect",
+          "path": "$may",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aD"
+        },
+        {
+          "op": "expect",
+          "path": "$aD",
+          "equals": "${bD}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > compares Further Gains against the strongest opposing side in an any-player-supported conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].multiSide",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].sides",
+          "value": {
+            "seat-human": 12,
+            "seat-narn": 8
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].sides.seat-narn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig2"
+        },
+        {
+          "op": "expect",
+          "path": "$elig2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > runs the actual scoring pipeline before offering a resolution reveal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${host}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginResolution",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "resolved"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].support",
+          "atLeast": 10
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > a discarded physical host removes its hidden contingency before resolution",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > a blanked hidden source cannot reveal at resolution",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Consensus may reveal on a loss with three supporting factions",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1121"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup0"
+        },
+        {
+          "op": "bind",
+          "as": "g0",
+          "path": "state.instances.${sup0}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup0}",
+            "entryGeneration": "${g0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup1"
+        },
+        {
+          "op": "bind",
+          "as": "g1",
+          "path": "state.instances.${sup1}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup1}",
+            "entryGeneration": "${g1}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fx",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$fx.seatId",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "$fx.factionId",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "$fx.ambassadorInstanceId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "$fx.eliminated",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${fx}"
+        },
+        {
+          "op": "push",
+          "path": "state.initiative",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.resolution-seat-2",
+          "value": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "resolution-seat-2",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup2"
+        },
+        {
+          "op": "bind",
+          "as": "g2",
+          "path": "state.instances.${sup2}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup2}",
+            "entryGeneration": "${g2}",
+            "seatId": "resolution-seat-2",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Stakes awards the initiator's current ambassador rather than the event player's ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "bT"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "own"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${amb}"
+            },
+            "destiny"
+          ],
+          "as": "aT"
+        },
+        {
+          "op": "expect",
+          "path": "$aT",
+          "equals": {
+            "$add": [
+              "${bT}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aOwn"
+        },
+        {
+          "op": "expect",
+          "path": "$aOwn",
+          "equals": "${own}"
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Stakes survives event source removal through a serialized accepted effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aM"
+        },
+        {
+          "op": "expect",
+          "path": "$aM",
+          "equals": {
+            "$add": [
+              "${bD}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "rM"
+        },
+        {
+          "op": "expect",
+          "path": "$rM",
+          "equals": {
+            "$add": [
+              "${bD}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Power in Consensus may be placed under a physical dual conflict card and waits for a qualifying conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1121"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "bind",
+          "as": "oc",
+          "path": "state.conflicts[id=${cid}]"
+        },
+        {
+          "op": "set",
+          "path": "$oc.id",
+          "value": "another-physical-conflict"
+        },
+        {
+          "op": "set",
+          "path": "$oc.multiSide",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${oc}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.conflictContingencyId",
+          "absent": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup0"
+        },
+        {
+          "op": "bind",
+          "as": "g0",
+          "path": "state.instances.${sup0}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup0}",
+            "entryGeneration": "${g0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup1"
+        },
+        {
+          "op": "bind",
+          "as": "g1",
+          "path": "state.instances.${sup1}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup1}",
+            "entryGeneration": "${g1}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "fx",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$fx.seatId",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "$fx.factionId",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "$fx.ambassadorInstanceId",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "$fx.eliminated",
+          "value": false
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${fx}"
+        },
+        {
+          "op": "push",
+          "path": "state.initiative",
+          "value": "resolution-seat-2"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.resolution-seat-2",
+          "value": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "resolution-seat-2",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup2"
+        },
+        {
+          "op": "bind",
+          "as": "g2",
+          "path": "state.instances.${sup2}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup2}",
+            "entryGeneration": "${g2}",
+            "seatId": "resolution-seat-2",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > unrevealed conflict contingencies are publicly discarded when their conflict is cleaned up",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1074"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].attackOccurred",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Parlay's saved target choice rejects a new entry without consuming the effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup0"
+        },
+        {
+          "op": "bind",
+          "as": "g0",
+          "path": "state.instances.${sup0}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup0}",
+            "entryGeneration": "${g0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "sup1"
+        },
+        {
+          "op": "bind",
+          "as": "g1",
+          "path": "state.instances.${sup1}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${sup1}",
+            "entryGeneration": "${g1}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "target",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rejBefore",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$rejBefore.receipts"
+        },
+        {
+          "op": "choose",
+          "option": "${target}",
+          "actor": "seat-human",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "rejNow",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$rejNow.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$rejNow",
+          "equals": "${rejBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > a fleet participant cannot receive Parlay's character enhancement",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "path": "catalog[primaryType=fleet].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${fleetDef}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${fleet}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > an attack commitment without an actual exchange does not invalidate Peace Dividend",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1074"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "attack",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > a placement target entry is rechecked before the first action is consumed",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:559"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "bind",
+          "as": "cdef",
+          "path": "state.instances.${card}.definitionId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${cdef}",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "bind",
+          "as": "secConf",
+          "path": "state.conflicts[id=${cid}]"
+        },
+        {
+          "op": "set",
+          "path": "$secConf.id",
+          "value": "second-placement-host"
+        },
+        {
+          "op": "set",
+          "path": "$secConf.cardInstanceId",
+          "value": "${second}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": "${secConf}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "attach-contingency"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${card}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${card}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "chkBefore",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$chkBefore.receipts"
+        },
+        {
+          "op": "choose",
+          "option": "${card}",
+          "actor": "seat-human",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "chkNow",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$chkNow.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$chkNow",
+          "equals": "${chkBefore}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionChanceOrdinal",
+          "args": [
+            "seat-human"
+          ],
+          "as": "ord"
+        },
+        {
+          "op": "expect",
+          "path": "$ord",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Parlay can enhance a neutralized participant without healing or reviving it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dipNow"
+        },
+        {
+          "op": "expect",
+          "path": "$dipNow",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > Parlay's nonzero bonus is live and cannot sustain an otherwise absent Psi ability",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "reveal:${subject}"
+        },
+        {
+          "op": "choose",
+          "option": "reveal:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi0"
+        },
+        {
+          "op": "expect",
+          "path": "$psi0",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi1"
+        },
+        {
+          "op": "expect",
+          "path": "$psi1",
+          "equals": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "psi2"
+        },
+        {
+          "op": "expect",
+          "path": "$psi2",
+          "equals": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dipBefore"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "dipAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$dipAfter",
+          "equals": {
+            "$add": [
+              "${dipBefore}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > a lost conflict never permits Parlay's reveal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1067"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "hostGen",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${host}",
+            "entryGeneration": "${hostGen}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].support",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].opposition",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "continueResolvedConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionContingencyEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Resolution contingencies five: full placement and outcomes (R1,C28,C29,R2:p45,p87,p90,p96) > a canceled Stakes target never awards marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-contingencies-five-fixtures#resolutionSetup",
+          "args": [
+            "owner:1192"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[cardInstanceId=${card}].id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "canceled"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "bD"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "beginResolution",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "destiny"
+          ],
+          "as": "aD"
+        },
+        {
+          "op": "expect",
+          "path": "$aD",
+          "equals": "${bD}"
+        }
+      ]
+    }
+  ]
+}

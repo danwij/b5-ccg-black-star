@@ -1,0 +1,163 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/turn-planning-agent.test.ts",
+  "tests": [],
+  "outOfScope": [
+    {
+      "name": "whole-turn computer planning > preserves the 0.68.1 source and descriptor",
+      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves the 0.68.0 planner and saved descriptor",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > charges initial ranking against the original decision deadline",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > keeps a verified conflict prefix when later ranking exhausts the deadline",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > answers mandatory choices legally when the decision deadline expires",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > cancels expensive native menus without mutating authority or leaking cancellation",
+      "reason": "computer-player test: wraps the engine method def (vi.spyOn) and the planning deadline (withPlanningDeadline) to observe reads and cancellation. It asserts a stub and the planner's deadline, not engine behavior; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves the 0.67.2 source and the recorded game's saved descriptor hash",
+      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > returns the same command and complete plan with fewer repeated projections",
+      "reason": "computer-player test: spies on Engine.prototype.projectView to count repeated projections, a JavaScript implementation detail of the planner's search cost; it compares two TurnPlanningAgent versions. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves fixed-work decisions after damage changes",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves fixed-work decisions after rotation changes",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves fixed-work decisions after control changes",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves fixed-work decisions after removal changes",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves fixed-work decisions after generation changes",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves fixed-work decisions after discount changes",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves fixed-work decisions after attachment changes",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves fixed-work decisions after rule changes",
+      "reason": "computer-player test: stubs performance.now and/or HeuristicAgent.prototype.rank (vi.spyOn) to move the planner's deadline clock, and asserts TurnPlanningAgent deadline diagnostics. It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > does not reuse read results across native commands or an intervening modifier",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > transfers a reconstructed simulation without aliasing public packet data",
+      "reason": "computer-player test: checks that reconstructPlanningState builds an owned copy of a planning packet (object identity and aliasing of the JavaScript packet). It is a planner-internal packet test; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves the unoptimized 0.67.1 source and saved player descriptor",
+      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > preserves the original 0.67.0 source and saved player descriptor",
+      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > supports normally when the character has a separate unused draw ability",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > prefers a native winning conflict over high-value recruitment and executes the win",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > does not label reaching 20 a win when native victory rules reject it (tie)",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > does not label reaching 20 a win when native victory rules reject it (ineligible)",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > does not label reaching 20 a win when native victory rules reject it (shadow-war)",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > assigns disjoint support and sponsorship before declaring, then executes through native choices",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > declines a conflict when no complete allocation can earn its reward",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > can declare with a native recruit-then-support plan rather than requiring an already-ready supporter",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > revises after an opponent changes the board and checks priorities at every opportunity",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > compares development with conflict support rather than overbooking the only sponsor",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > does not depend on actual hidden hands, draw order, or shuffle RNG",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > rebuilds a live turn plan after a controller restart",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > ends a conditional plan at a draw instead of predicting the hidden card",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > uses the shared controller adapter with a redacted planning packet and legal commands",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > discards an asynchronous plan when authority advances during its search",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > keeps a legal declaration fallback at a zero search budget and rejects stale public packets",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > revises when a public cost changes without a card moving",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > interrupts its plan to deny a rival who approaches victory",
+      "reason": "computer-player test: asserts TurnPlanningAgent decisions, plans or inspectPlan() diagnostics on a legal observation; that is not an engine rule. No agent op exists and none is requested."
+    },
+    {
+      "name": "whole-turn computer planning > registers the turn planner as the new-game default and preserves prior policies",
+      "reason": "computer-player registry test: hashes the planner source files and/or reads BUILTIN_COMPUTER_PLAYERS and createComputerPlayer (saved descriptors, agentVersion). It asserts no engine rule; no agent op exists and none is requested."
+    }
+  ]
+}

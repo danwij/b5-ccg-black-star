@@ -1,0 +1,2491 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-inspection.test.ts",
+  "tests": [
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1577 legal printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1577"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1498 legal printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer2}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*viewRef=${peer}&!hidden].length",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1525 legal printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer2}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards",
+          "length": 10
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*viewRef=${d0}&!hidden].length",
+          "greaterThan": 0
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:269 legal printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:269"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.marks.conspiracy",
+          "equals": 1
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.cards",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:184 legal printed effect",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d1",
+          "value": "${deck[1].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d3",
+          "value": "${deck[3].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "drawn-discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "length": 7
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d3}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d3}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1577 rejects unaffordable play without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1577"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambH}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1498 rejects unaffordable play without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1525 rejects unaffordable play without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:269 rejects unaffordable play without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:269"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:184 rejects unaffordable play without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1577 continuation survives JSON snapshot with identical result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1577"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterFirst"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "$afterFirst"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterSecond"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "$afterSecond"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1498 continuation survives JSON snapshot with identical result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterFirst"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "$afterFirst"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterSecond"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "$afterSecond"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1525 continuation survives JSON snapshot with identical result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "page:1"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterFirst"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "$afterFirst"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "page:1"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterSecond"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "$afterSecond"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:269 continuation survives JSON snapshot with identical result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:269"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterFirst"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "$afterFirst"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterSecond"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "$afterSecond"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:184 continuation survives JSON snapshot with identical result",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d0}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterFirst"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "$afterFirst"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d0}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterSecond"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "$afterSecond"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1498 rotation is a cost and accepts current Psi / Seeress only",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1525 rotation is a cost and accepts current Psi / Seeress only",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1498 authorized page is private and ends explicitly",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "r": [
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "view.${r}.cards",
+              "none": {
+                "viewRef": "${peer}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-human"
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "none": {
+            "sourceInstanceId": "${subject}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "pendingId",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${pendingId}",
+            "optionIds": [
+              "done"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1525 authorized page is private and ends explicitly",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "r": [
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "view.${r}.cards",
+              "none": {
+                "viewRef": "${d0}"
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-human"
+          ],
+          "as": "elig"
+        },
+        {
+          "op": "expect",
+          "path": "$elig",
+          "none": {
+            "sourceInstanceId": "${subject}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "pendingId",
+          "path": "state.pending.decisionId"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitChoice",
+          "args": {
+            "decisionId": "${pendingId}",
+            "optionIds": [
+              "done"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${d0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Things to Come preserves every deck position and reveals only its current page",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d9",
+          "value": "${deck[9].id}"
+        },
+        {
+          "op": "bind",
+          "as": "deckIds",
+          "path": "$deck.$map:id"
+        },
+        {
+          "op": "bind",
+          "as": "order",
+          "path": "state.deckOrder.seat-human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*zone=deck]",
+          "length": 3
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "page:1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "page:2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "page:3"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*zone=deck].$map:viewRef",
+          "equals": [
+            "${d9}"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${order}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id in ${deckIds}]",
+          "every": {
+            "zone": "deck"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Conspiracy! decline preserves RNG and permits reversal of the mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:269"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "bind",
+          "as": "rng",
+          "path": "state.randomState"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomState",
+          "equals": "${rng}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.marks.conspiracy",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.marks.conspiracy",
+          "default": 0,
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Conspiracy! accepting exposes exactly one random card and makes the whole event irreversible",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:269"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*zone=hand]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Buy New Resources cannot discard a preexisting hand card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "deckRest",
+          "path": "$deck.$map:id.$from:5"
+        },
+        {
+          "op": "bind",
+          "as": "old",
+          "path": "view.seat-human.hand[0].viewRef"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${old}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human",
+          "equals": "${deckRest}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].irreversibleReason",
+          "matches": ".+"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Buy New Resources failed draw offers actual non-ambassador sacrifice then discards only drawn cards",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-draw-exhaustion"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${ambH}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer2}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Uncertain Futures discards available aftermaths before revealing a shortage; remainder influence is paid",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1577"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer2}.zone",
+          "value": "deck"
+        },
+        {
+          "op": "bind",
+          "as": "narnDeck",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=deck].$map:id"
+        },
+        {
+          "op": "bind",
+          "as": "other",
+          "value": "${narnDeck[0]}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "9"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "hand-inspection"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Things to Come displays shuffled deck order rather than instance insertion order",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d1",
+          "value": "${deck[1].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d2",
+          "value": "${deck[2].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d3",
+          "value": "${deck[3].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d4",
+          "value": "${deck[4].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d5",
+          "value": "${deck[5].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d6",
+          "value": "${deck[6].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d7",
+          "value": "${deck[7].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d8",
+          "value": "${deck[8].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d9",
+          "value": "${deck[9].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d10",
+          "value": "${deck[10].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d11",
+          "value": "${deck[11].id}"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d11}",
+            "${d10}",
+            "${d9}",
+            "${d8}",
+            "${d7}",
+            "${d6}",
+            "${d5}",
+            "${d4}",
+            "${d3}",
+            "${d2}",
+            "${d1}",
+            "${d0}"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards[*zone=deck].$map:viewRef",
+          "equals": [
+            "${d11}",
+            "${d10}",
+            "${d9}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1498 rechecks stale rotation costs before spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-rotation-cost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1525 rechecks stale rotation costs before spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-rotation-cost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > The Mind's Eye accepts current bonus Psi but refuses a mundane after that bonus expires",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.inspection-payer",
+          "merge": {
+            "printedAbilities": {
+              "psi": 3
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.printedDelta.psi",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${payer}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1498 does not disclose a departed or rekeyed entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "bind",
+          "as": "sk",
+          "path": "state.instances.${peer}.secretKey"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.secretKey",
+          "value": "${sk}-new"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${peer}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${peer}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1525 does not disclose a departed or rekeyed entry",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "bind",
+          "as": "sk",
+          "path": "state.instances.${d0}.secretKey"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${d0}.secretKey",
+          "value": "${sk}-new"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${d0}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${d0}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${d0}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "none": {
+            "viewRef": "${d0}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Uncertain Futures zero payment leaves all aftermaths and hidden cards untouched",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1577"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "notEquals": "hand-inspection"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Uncertain Futures reversal returns the chosen aftermath and effect-text influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1577"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${peer2}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.lastChanceSequence.seat-narn",
+          "value": -1
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "reversal"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${reversal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer2}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Conspiracy! private random pick and recipient projection replay identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:269"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "random",
+          "path": "state.randomLog"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${first}"
+        },
+        {
+          "op": "expect",
+          "path": "state.randomLog",
+          "equals": "${random}"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Buy New Resources protects against stale discard entries",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "bind",
+          "as": "d1",
+          "value": "${deck[1].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${d0}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d0}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d1}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Buy New Resources exhaustion without an eligible Inner Circle character forfeits without discarding the ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].forfeitCause",
+          "equals": "deck-exhaustion"
+        },
+        {
+          "op": "bind",
+          "as": "ambH",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambH}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Buy New Resources rejects a reentered copy even when it is back in hand",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${d0}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${d0}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${d0}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${d0}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Buy New Resources exhaustion continuation survives a JSON restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:184"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "${d0}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer2}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterFirst"
+        },
+        {
+          "op": "bind",
+          "as": "first",
+          "path": "$afterFirst"
+        },
+        {
+          "op": "delete",
+          "path": "$first.receipts"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "afterSecond"
+        },
+        {
+          "op": "bind",
+          "as": "second",
+          "path": "$afterSecond"
+        },
+        {
+          "op": "delete",
+          "path": "$second.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": "${first}"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1498 inspection persists after the event and rotation payer leave",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1498"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "some": {
+            "viewRef": "${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > owner:1525 inspection persists after the event and rotation payer leave",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "removed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${payer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.cards",
+          "some": {
+            "viewRef": "${d0}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "done"
+        }
+      ]
+    },
+    {
+      "name": "Private inspection batch / R1 deck order, R2 Reducing Risk, REV03 > Things to Come's private card identities do not affect another seat's observation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "inspection-fixtures#inspectionSetup",
+          "args": [
+            "owner:1525"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "d0",
+          "value": "${deck[0].id}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${payer}"
+        },
+        {
+          "op": "bind",
+          "as": "narnView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${d0}.definitionId",
+          "value": "owner:1525"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${narnView}"
+        },
+        {
+          "op": "invoke",
+          "method": "exportReplay",
+          "args": [
+            "public"
+          ],
+          "as": "replay"
+        },
+        {
+          "op": "expect",
+          "path": "$replay.$json",
+          "notContains": "Shown cards:"
+        }
+      ]
+    }
+  ]
+}
