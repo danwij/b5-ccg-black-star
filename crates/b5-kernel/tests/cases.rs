@@ -162,18 +162,24 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
             }
         }
         let Some((key, wanted)) = condition.split_once('=') else {
-            // A bare key: that field is truthy in JavaScript's sense (`find(a => a.boost)`).
+            // A bare key: that field is truthy in JavaScript's sense (`find(a => a.boost)`);
+            // `!key`: falsy or missing (`!p.reversed`).
+            let (negated, condition) = match condition.strip_prefix('!') {
+                Some(rest) => (true, rest),
+                None => (false, condition),
+            };
             let mut found = Some(item);
             for part in condition.split('.') {
                 found = found.and_then(|value| value.get(part));
             }
-            return match found {
+            let truthy = match found {
                 None | Some(Value::Null) => false,
                 Some(Value::Bool(flag)) => *flag,
                 Some(Value::Number(number)) => number.as_f64().is_some_and(|number| number != 0.0),
                 Some(Value::String(text)) => !text.is_empty(),
                 Some(Value::Array(_) | Value::Object(_)) => true,
             };
+            return truthy != negated;
         };
         // `~=` contains, `^=` starts with, `$=` ends with.
         let (key, mode) = match key.chars().last().filter(|mark| "~^$".contains(*mark)) {

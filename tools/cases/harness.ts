@@ -108,7 +108,8 @@ const filterMatcher = (conditions: string): ((item: unknown) => boolean) => {
     // `key>n` / `key<n`: a number field compared with a number (`row.sequence > accepted`).
     const compared = at < 0 ? /^([^<>]+)([<>])(.+)$/.exec(condition) : null;
     if (compared) return { keys: compared[1] === "@" ? [] : compared[1].split("."), wanted: compared[3], contains: compared[2], list: undefined as string[] | undefined, truthy: false };
-    // A bare key: that field is truthy (`find(a => a.boost)`).
+    // A bare key: that field is truthy (`find(a => a.boost)`); `!key`: falsy or missing (`!p.reversed`).
+    if (at < 0 && condition.startsWith("!")) return { keys: condition.slice(1).split("."), wanted: "", contains: "!", list: undefined as string[] | undefined, truthy: true };
     if (at < 0) return { keys: condition.split("."), wanted: "", contains: "", list: undefined as string[] | undefined, truthy: true };
     // `~=` contains, `^=` starts with, `$=` ends with (`options[*id^=support:]`).
     const contains = "~^$".includes(condition[at - 1] ?? "") ? condition[at - 1] : "";
@@ -118,7 +119,7 @@ const filterMatcher = (conditions: string): ((item: unknown) => boolean) => {
   return (item: unknown) => item !== null && item !== undefined && parsed.every(({ keys, wanted, contains, list, truthy }) => {
     let found: unknown = item;
     for (const key of keys) found = found && typeof found === "object" ? (found as Record<string, unknown>)[key] : undefined;
-    if (truthy) return Boolean(found);
+    if (truthy) return contains === "!" ? !found : Boolean(found);
     if (found === undefined || found === null) return false;
     if (list) return list.includes(String(found));
     if (contains === ">" || contains === "<") {
@@ -256,7 +257,7 @@ class Run {
   argument(arg: Json): unknown {
     if (Array.isArray(arg)) return arg.map(item => this.argument(item));
     if (arg && typeof arg === "object" && !Array.isArray(arg)) {
-      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$floorDiv", "$ceilDiv", "$in", "$out", "$fn", "$newMap"];
+      const special = ["$undefined", "$not", "$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$floorDiv", "$ceilDiv", "$in", "$out", "$fn", "$newMap"];
       // An ordinary object: its fields are arguments too, so a `$ref` inside it stays live.
       if (!Object.keys(arg).some(key => special.includes(key))) return Object.fromEntries(Object.entries(arg).map(([key, item]) => [key, this.argument(item)]));
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
@@ -264,6 +265,9 @@ class Run {
       if (typeof arg.$out === "string") { const out: unknown[] = []; this.bindings.set(arg.$out, out); return out; }
       // `{"$fn": <argument>}`: a callback that evaluates that argument each time it is called. With
       // `"param": "card"` its first argument is bound as `card` first (a predicate such as `card => …`).
+      // `{"$not": <argument>}`: the negation of an argument (`card => !engine.hostTextBlanked(card)`).
+      if (arg.$not !== undefined) return !this.argument(arg.$not as Json);
+      if (arg.$undefined === true) return undefined;
       if (arg.$fn !== undefined) {
         const body = arg.$fn as Json, param = typeof arg.param === "string" ? arg.param : undefined;
         return (value?: unknown) => { if (param) this.bindings.set(param, cloneOrKeep(plain(value))); return this.argument(body); };

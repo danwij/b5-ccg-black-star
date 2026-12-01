@@ -43,7 +43,16 @@ it("new expectation kinds pass and their mutations fail", async () => {
     // An undefined member.
     { op: "set", path: "state.caseHoles", value: [1, { $undefined: true }] },
     { op: "expect", path: "state.caseHoles", contains: { $undefined: true } },
-  ] } as unknown as CaseTest, 14);
+    // $not inside a $fn predicate.
+    { op: "call", function: "stats.withProjectionStatCache", args: [{ $ref: "state" }, { $catalog: true }, { $fn: { $not: { $invoke: { method: "hostTextBlanked", args: [{ $ref: "state.instances[zone=deck]" }] } } } }], as: "notBlanked" },
+    { op: "expect", path: "$notBlanked", equals: true },
+    // $undefined as an argument (a missing trailing argument).
+    { op: "call", function: "stats.withProjectionStatCache", args: [{ $ref: "state" }, { $catalog: true }, { $fn: { $undefined: true } }], as: "nothing" },
+    { op: "expect", path: "$nothing", typeOf: "undefined" },
+    // `!key`: falsy or missing.
+    { op: "set", path: "state.casePlays", value: [{ id: "a", reversed: true }, { id: "b" }, { id: "c", reversed: false }] },
+    { op: "expect", path: "state.casePlays[*!reversed].$map:id", equals: ["b", "c"] },
+  ] } as unknown as CaseTest, 17);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {
