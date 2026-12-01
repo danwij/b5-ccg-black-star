@@ -1,0 +1,638 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/sampled-continuation.test.ts",
+  "tests": [
+    {
+      "name": "samples only unseen cards, preserves the chooser view and isolates each branch",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "observation"
+        },
+        {
+          "op": "call",
+          "function": "capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "publicState"
+        },
+        {
+          "op": "bind",
+          "path": "state.submittedDeckLists",
+          "as": "publicDecks"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "schema": "b5.continuation-position.v1",
+            "observation": "${observation}",
+            "publicState": "${publicState}",
+            "publicDecks": "${publicDecks}"
+          },
+          "as": "input"
+        },
+        {
+          "op": "call",
+          "function": "sampleContinuation",
+          "args": [
+            "${input}",
+            {
+              "$catalogValues": true
+            },
+            71
+          ],
+          "as": "a",
+          "live": true
+        },
+        {
+          "op": "call",
+          "function": "sampleContinuation",
+          "args": [
+            "${input}",
+            {
+              "$catalogValues": true
+            },
+            71
+          ],
+          "as": "b",
+          "live": true
+        },
+        {
+          "op": "call",
+          "function": "sampleContinuation",
+          "args": [
+            "${input}",
+            {
+              "$catalogValues": true
+            },
+            73
+          ],
+          "as": "c",
+          "live": true
+        },
+        {
+          "op": "use",
+          "engine": "$a"
+        },
+        {
+          "op": "invoke",
+          "method": "project",
+          "args": [
+            "seat-human"
+          ],
+          "as": "aView"
+        },
+        {
+          "op": "call",
+          "function": "continuationObservation",
+          "args": [
+            "${aView}"
+          ],
+          "as": "aObservation"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "aState"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder",
+          "as": "deckA"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances",
+          "as": "instA"
+        },
+        {
+          "op": "use",
+          "engine": "$b"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "bState"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[0].influenceRating",
+          "as": "influenceB"
+        },
+        {
+          "op": "use",
+          "engine": "$c"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder",
+          "as": "deckC"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances",
+          "as": "instC"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "call",
+          "function": "continuationObservation",
+          "args": [
+            "${input.observation}"
+          ],
+          "as": "inputObservation"
+        },
+        {
+          "op": "expect",
+          "path": "$aObservation",
+          "equals": "${inputObservation}"
+        },
+        {
+          "op": "expect",
+          "path": "$aState",
+          "equals": "${bState}"
+        },
+        {
+          "op": "bind",
+          "value": {},
+          "as": "drawsA"
+        },
+        {
+          "op": "bind",
+          "value": {},
+          "as": "drawsC"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ]
+          },
+          "steps": [
+            {
+              "op": "for",
+              "over": {
+                "id": "$deckA.${seat}"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$instA.${id}.definitionId",
+                  "as": "def"
+                },
+                {
+                  "op": "push",
+                  "path": "$drawsA.${seat}",
+                  "value": "${def}"
+                }
+              ]
+            },
+            {
+              "op": "for",
+              "over": {
+                "id": "$deckC.${seat}"
+              },
+              "steps": [
+                {
+                  "op": "bind",
+                  "path": "$instC.${id}.definitionId",
+                  "as": "defC"
+                },
+                {
+                  "op": "push",
+                  "path": "$drawsC.${seat}",
+                  "value": "${defC}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$drawsA",
+          "notEquals": "${drawsC}"
+        },
+        {
+          "op": "use",
+          "engine": "$a"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[0].influenceRating",
+          "as": "influenceA"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[0].influenceRating",
+          "value": {
+            "$add": [
+              "${influenceA}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[0].influenceRating",
+          "as": "influenceAfter"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "$influenceAfter",
+          "notEquals": "${influenceB}"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "depends on authorized inputs rather than actual hidden draw order or match RNG",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "observation"
+        },
+        {
+          "op": "call",
+          "function": "capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "publicState"
+        },
+        {
+          "op": "bind",
+          "path": "state.submittedDeckLists",
+          "as": "publicDecks"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "schema": "b5.continuation-position.v1",
+            "observation": "${observation}",
+            "publicState": "${publicState}",
+            "publicDecks": "${publicDecks}"
+          },
+          "as": "input"
+        },
+        {
+          "op": "call",
+          "function": "sampleContinuation",
+          "args": [
+            "${input}",
+            {
+              "$catalogValues": true
+            },
+            79
+          ],
+          "as": "beforeSample",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "state.randomState",
+          "value": 12345
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn"
+            ]
+          },
+          "steps": [
+            {
+              "op": "bind",
+              "path": "state.deckOrder.${seat}",
+              "as": "order"
+            },
+            {
+              "op": "set",
+              "path": "state.deckOrder.${seat}",
+              "value": []
+            },
+            {
+              "op": "push",
+              "each": "$order",
+              "path": "state.deckOrder.${seat}",
+              "at": 0,
+              "value": "${item}"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-93.definitionId",
+          "as": "firstHidden"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.inst-179.definitionId",
+          "as": "lastHidden"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-93.definitionId",
+          "value": "${lastHidden}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.inst-179.definitionId",
+          "value": "${firstHidden}"
+        },
+        {
+          "op": "call",
+          "function": "capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "publicAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$publicAfter",
+          "equals": "${input.publicState}"
+        },
+        {
+          "op": "call",
+          "function": "sampleContinuation",
+          "args": [
+            "${input}",
+            {
+              "$catalogValues": true
+            },
+            79
+          ],
+          "as": "afterSample",
+          "live": true
+        },
+        {
+          "op": "expect",
+          "path": "$afterSample.state",
+          "equals": "${beforeSample.state}"
+        },
+        {
+          "op": "expect",
+          "path": "$input.publicState.world.randomState",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$input.publicState.world.deckOrder",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "certifies only supported early action boundaries without leaking private contents",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences",
+          "value": {}
+        },
+        {
+          "op": "call",
+          "function": "continuationBoundaryProblem",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human"
+          ],
+          "as": "boundary0"
+        },
+        {
+          "op": "expect",
+          "path": "$boundary0",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 5
+        },
+        {
+          "op": "call",
+          "function": "continuationBoundaryProblem",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human"
+          ],
+          "as": "boundary1"
+        },
+        {
+          "op": "expect",
+          "path": "$boundary1",
+          "contains": "early"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.damageCommandContinuation",
+          "value": {
+            "privateSecret": "never-export-this"
+          }
+        },
+        {
+          "op": "call",
+          "function": "continuationBoundaryProblem",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human"
+          ],
+          "as": "reason"
+        },
+        {
+          "op": "expect",
+          "path": "$reason",
+          "contains": "damageCommandContinuation"
+        },
+        {
+          "op": "expect",
+          "path": "$reason",
+          "notContains": "never-export-this"
+        }
+      ]
+    },
+    {
+      "name": "refuses hidden dependencies, stale decisions and missing public priors",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "observation"
+        },
+        {
+          "op": "call",
+          "function": "capturePublicState",
+          "args": [
+            {
+              "$engine": true
+            },
+            "seat-human",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "publicState"
+        },
+        {
+          "op": "bind",
+          "path": "state.submittedDeckLists",
+          "as": "publicDecks"
+        },
+        {
+          "op": "bind",
+          "value": {
+            "schema": "b5.continuation-position.v1",
+            "observation": "${observation}",
+            "publicState": "${publicState}",
+            "publicDecks": "${publicDecks}"
+          },
+          "as": "input"
+        },
+        {
+          "op": "bind",
+          "path": "$input",
+          "as": "hidden"
+        },
+        {
+          "op": "set",
+          "path": "$hidden.publicState.unknown.references",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "sampleContinuation",
+          "args": [
+            "${hidden}",
+            {
+              "$catalogValues": true
+            },
+            1
+          ],
+          "throws": "private dependencies"
+        },
+        {
+          "op": "bind",
+          "path": "$input",
+          "as": "stale"
+        },
+        {
+          "op": "bind",
+          "path": "$stale.observation.version",
+          "as": "staleVersion"
+        },
+        {
+          "op": "set",
+          "path": "$stale.observation.version",
+          "value": {
+            "$add": [
+              "${staleVersion}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "sampleContinuation",
+          "args": [
+            "${stale}",
+            {
+              "$catalogValues": true
+            },
+            1
+          ],
+          "throws": "private dependencies"
+        },
+        {
+          "op": "bind",
+          "path": "$input",
+          "as": "absent"
+        },
+        {
+          "op": "set",
+          "path": "$absent.publicDecks",
+          "value": {}
+        },
+        {
+          "op": "call",
+          "function": "sampleContinuation",
+          "args": [
+            "${absent}",
+            {
+              "$catalogValues": true
+            },
+            1
+          ],
+          "throws": "disclosed"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

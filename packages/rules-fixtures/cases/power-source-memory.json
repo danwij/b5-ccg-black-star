@@ -1,0 +1,171 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/power-source-memory.test.ts",
+  "tests": [
+    {
+      "name": "power source reuse and recipient boundaries > retains active, neutralized, suppressed and off-board penalty semantics",
+      "steps": [
+        { "op": "base", "base": "new/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 12 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].powerBonus", "value": 3 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].unrest", "value": 4 },
+        { "op": "expect", "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.guerillas]", "defined": true },
+        { "op": "bind", "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.guerillas].id", "as": "guerillas" },
+        { "op": "inject", "seat": "seat-human", "definition": "${guerillas}", "zone": "hand", "as": "source" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read1" },
+        { "op": "expect", "path": "$read1", "equals": 15 },
+        { "op": "set", "path": "state.instances.${source}.zone", "value": "support" },
+        { "op": "set", "path": "state.instances.${source}.faceDown", "value": false },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read2" },
+        { "op": "expect", "path": "$read2", "equals": 12 },
+        { "op": "set", "path": "state.instances.${source}.neutralized", "value": true },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read3" },
+        { "op": "expect", "path": "$read3", "equals": 12 },
+        { "op": "set", "path": "state.instances.${source}.suppressed", "value": true },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read4" },
+        { "op": "expect", "path": "$read4", "equals": 15 },
+        { "op": "set", "path": "state.instances.${source}.suppressed", "value": false },
+        { "op": "set", "path": "state.instances.${source}.zone", "value": "removed" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read5" },
+        { "op": "expect", "path": "$read5", "equals": 15 }
+      ]
+    },
+    {
+      "name": "power source reuse and recipient boundaries > refreshes agenda power after scope suspension, source entry and visibility changes",
+      "steps": [
+        { "op": "base", "base": "new/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 12 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].powerBonus", "value": 3 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].unrest", "value": 4 },
+        { "op": "set", "path": "state.babylon5Influence", "value": 10 },
+        { "op": "expect", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.peace-in-our-time]", "defined": true },
+        { "op": "bind", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.peace-in-our-time].id", "as": "peace" },
+        { "op": "inject", "seat": "seat-human", "definition": "${peace}", "zone": "agenda", "as": "source" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read1" },
+        { "op": "expect", "path": "$read1", "equals": 18 },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [{ "$ref": "state" }, { "$catalog": true }],
+          "steps": [
+            { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read2" },
+            { "op": "expect", "path": "$read2", "equals": 18 },
+            {
+              "op": "scope",
+              "function": "stats.withoutProjectionStatCache",
+              "args": [{ "$ref": "state" }],
+              "steps": [
+                { "op": "set", "path": "state.instances.${source}.faceDown", "value": true }
+              ]
+            },
+            { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read3" },
+            { "op": "expect", "path": "$read3", "equals": 15 }
+          ]
+        },
+        { "op": "set", "path": "state.instances.${source}.faceDown", "value": false },
+        { "op": "set", "path": "state.instances.${source}.neutralized", "value": true },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read4" },
+        { "op": "expect", "path": "$read4", "equals": 15 },
+        { "op": "set", "path": "state.instances.${source}.neutralized", "value": false },
+        { "op": "bind", "path": "state.instances.${source}.entryGeneration", "as": "generation" },
+        { "op": "set", "path": "state.instances.${source}.entryGeneration", "value": { "$add": ["${generation}", 1] } },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read5" },
+        { "op": "expect", "path": "$read5", "equals": 18 }
+      ]
+    },
+    {
+      "name": "power source reuse and recipient boundaries > retains neutralized duplicate agendas and live attached suppression",
+      "steps": [
+        { "op": "base", "base": "new/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 12 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].powerBonus", "value": 3 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].unrest", "value": 4 },
+        { "op": "set", "path": "state.babylon5Influence", "value": 9 },
+        { "op": "expect", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.peace-in-our-time]", "defined": true },
+        { "op": "bind", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.peace-in-our-time].id", "as": "peace" },
+        { "op": "inject", "seat": "seat-human", "definition": "${peace}", "zone": "agenda", "as": "agenda" },
+        { "op": "inject", "seat": "seat-narn", "definition": "${peace}", "zone": "agenda", "as": "duplicate" },
+        { "op": "set", "path": "state.instances.${duplicate}.neutralized", "value": true },
+        { "op": "expect", "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.zero-sum-game]", "defined": true },
+        { "op": "bind", "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.zero-sum-game].id", "as": "zeroSum" },
+        { "op": "inject", "seat": "seat-human", "definition": "${zeroSum}", "zone": "support" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read1" },
+        { "op": "expect", "path": "$read1", "equals": 15 },
+        { "op": "set", "path": "state.instances.${duplicate}.zone", "value": "hand" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read2" },
+        { "op": "expect", "path": "$read2", "equals": 18 },
+        { "op": "expect", "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.foiled-scheme]", "defined": true },
+        { "op": "bind", "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.foiled-scheme].id", "as": "foiled" },
+        { "op": "inject", "seat": "seat-narn", "definition": "${foiled}", "zone": "support", "as": "suppressor" },
+        { "op": "set", "path": "state.instances.${suppressor}.attachedTo", "value": "${agenda}" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read3" },
+        { "op": "expect", "path": "$read3", "equals": 15 },
+        { "op": "set", "path": "state.instances.${suppressor}.suppressed", "value": true },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read4" },
+        { "op": "expect", "path": "$read4", "equals": 18 }
+      ]
+    },
+    {
+      "name": "power source reuse and recipient boundaries > shares only structural reads during recursive leader matching",
+      "steps": [
+        { "op": "base", "base": "new/human-narn" },
+        { "op": "set", "path": "state.factions[seatId=seat-human].influenceRating", "value": 12 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].powerBonus", "value": 3 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].unrest", "value": 4 },
+        { "op": "set", "path": "state.factions[seatId=seat-human].powerBonus", "value": 0 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 14 },
+        { "op": "expect", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.strength-in-adversity]", "defined": true },
+        { "op": "bind", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.strength-in-adversity].id", "as": "strength" },
+        { "op": "inject", "seat": "seat-human", "definition": "${strength}", "zone": "agenda" },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }, false, { "$out": "rows" }], "as": "read1" },
+        { "op": "expect", "path": "$read1", "equals": 14 },
+        { "op": "expect", "path": "$rows.$sum:amount", "equals": 14 },
+        { "op": "set", "path": "state.factions[seatId=seat-narn].influenceRating", "value": 20 },
+        { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=seat-human]" }, { "$ref": "state" }, { "$catalog": true }], "as": "read2" },
+        { "op": "expect", "path": "$read2", "equals": 12 }
+      ]
+    },
+    {
+      "name": "power source reuse and recipient boundaries > keeps hands and unrevealed agendas private after other-seat power and projection reads",
+      "steps": [
+        { "op": "base", "base": "action/human-narn" },
+        { "op": "expect", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.peace-in-our-time]", "defined": true },
+        { "op": "bind", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.peace-in-our-time].id", "as": "peace" },
+        { "op": "inject", "seat": "seat-narn", "definition": "${peace}", "zone": "agenda", "as": "agenda" },
+        { "op": "set", "path": "state.instances.${agenda}.faceDown", "value": true },
+        { "op": "bind", "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id", "as": "narnHand" },
+        { "op": "bind", "path": "$narnHand[0]", "as": "hand" },
+        { "op": "bind", "path": "view.seat-human", "as": "beforeHuman" },
+        { "op": "bind", "path": "view.spectator", "as": "beforeSpectator" },
+        { "op": "set", "path": "state.instances.${hand}.definitionId", "value": "fixture.event.gain-one" },
+        { "op": "expect", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.hope-of-peace]", "defined": true },
+        { "op": "bind", "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.hope-of-peace].id", "as": "hope" },
+        { "op": "set", "path": "state.instances.${agenda}.definitionId", "value": "${hope}" },
+        { "op": "invoke", "method": "snapshot", "args": [], "as": "snapBefore" },
+        { "op": "bind", "path": "state.instances.${agenda}.secretKey", "as": "agendaSecret" },
+        { "op": "bind", "path": "state.factions.$map:seatId", "as": "seats" },
+        {
+          "op": "scope",
+          "function": "stats.withProjectionStatCache",
+          "args": [{ "$ref": "state" }, { "$catalog": true }],
+          "steps": [
+            {
+              "op": "for",
+              "over": { "seat": "$seats" },
+              "steps": [
+                { "op": "call", "function": "stats.powerOf", "args": [{ "$ref": "state.factions[seatId=${seat}]" }, { "$ref": "state" }, { "$catalog": true }] }
+              ]
+            },
+            { "op": "expect", "path": "view.seat-narn.hand[viewRef=${hand}].definitionId", "equals": "fixture.event.gain-one" },
+            { "op": "expect", "path": "view.seat-human", "equals": "${beforeHuman}" },
+            { "op": "expect", "path": "view.spectator", "equals": "${beforeSpectator}" },
+            { "op": "expect", "path": "view.seat-human.cards[viewRef=${agendaSecret}].definitionId", "absent": true }
+          ]
+        },
+        { "op": "invoke", "method": "snapshot", "args": [], "as": "snapAfter" },
+        { "op": "expect", "path": "$snapAfter", "equals": "${snapBefore}" }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

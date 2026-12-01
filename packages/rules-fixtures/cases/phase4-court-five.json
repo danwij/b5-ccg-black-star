@@ -1,0 +1,6346 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-court-five.test.ts",
+  "tests": [
+    {
+      "name": "Court five > Expanded type sample owner:978 respects Ur'nammu's immutable Drakh loyalty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "host-ability-five-fixtures#abilitySetup",
+          "args": [
+            "owner:978",
+            {
+              "$card": "owner:1607"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.voteRound",
+          "value": {
+            "id": "matrix-council",
+            "kind": "council",
+            "phase": "ballot",
+            "yesAmbassadors": [],
+            "noRaces": [
+              "Human"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "noteVoteResult",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$card": "owner:1607"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "noteVoteResult",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.effectCounters.councilNo",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > Expanded type sample owner:1535 respects Ur'nammu's immutable Drakh loyalty",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "host-ability-five-fixtures#abilitySetup",
+          "args": [
+            "owner:1535",
+            {
+              "$card": "owner:1607"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.loyaltyRace",
+          "equals": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${subject}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Nightwatch"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1535"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "i1"
+        },
+        {
+          "op": "expect",
+          "path": "$i1",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "strife"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "race",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "race"
+        },
+        {
+          "op": "expect",
+          "path": "$race",
+          "notEquals": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "ownBefore"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "ownAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$ownAfter",
+          "equals": {
+            "$add": [
+              "${ownBefore}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${target}"
+            },
+            "strife"
+          ],
+          "as": "targetAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$targetAfter",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > Isdrell rechecks damage neutralization immediately when a counted telepath leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:780",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Court five > Lavindra rechecks damage neutralization when the Emperor-targeted conflict ends",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Court five > Isdrell's foreign-race doubling precedes the additive Emperor discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:719"
+            },
+            null,
+            "${royal}"
+          ],
+          "as": "sc"
+        },
+        {
+          "op": "expect",
+          "path": "$sc",
+          "equals": 13
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${royal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 13
+        }
+      ]
+    },
+    {
+      "name": "Court five > Cartagia raises Centauri racial unrest even when sponsored by another race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:446"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Centauri"
+        },
+        {
+          "op": "bind",
+          "as": "own",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "bind",
+          "as": "other",
+          "path": "state.factions[seatId=seat-narn].unrest"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": "${own}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": {
+            "$add": [
+              "${other}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Court five > Isdrell's bonus counts current acquired Imperial Telepath traits and stops on their loss",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Imperial Telepath"
+              }
+            ],
+            [
+              "${peer}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.acquiredTraits",
+          "value": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Court five > Lavindra protection survives a snapshot and expires at the same native boundary",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            5
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            5
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 5
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > R2:p13:e10 Timov recognizes the actual Lord Mollari title without an invented trait grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:825",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "assignAmbassador",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${royal}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Court five > R2:p13:e10 Timov recognizes the actual Prime Minister Refa title without an invented trait grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1134",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "assignAmbassador",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${royal}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "Court five > R2:p36:e12 an independently permitted supporting Emperor can sponsor at discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "support",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.suppressed",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "hid",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.hindsight].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${hid}",
+          "zone": "hand",
+          "as": "hindsight"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${hindsight}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sp"
+        },
+        {
+          "op": "expect",
+          "path": "$sp.$map:id",
+          "contains": "${royal}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${royal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${royal}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Court five > Isdrell's sponsor menu rejects a stale Emperor permission without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-pick"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 25
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${royal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 25
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${royal}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Court five > Sponsorship source choices survive a snapshot and retain the selected Emperor cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "use",
+          "engine": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${royal}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${royal}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Court five > Lavindra's resistance composes with native event damage and its reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:26",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            5
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "bind",
+          "as": "playId",
+          "path": "state.eventPlays[sourceInstanceId=${event}].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${playId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            5
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Court five > Lavindra prevents two damage in a real native attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.psi",
+          "value": 6
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.diplomat",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.intrigue",
+          "value": 4
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:${conflict}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:719 blanking removes population and Emperor bonuses immediately",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:730 blanking removes population and Emperor bonuses immediately",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v1"
+        },
+        {
+          "op": "expect",
+          "path": "$v1",
+          "equals": 12
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "v2"
+        },
+        {
+          "op": "expect",
+          "path": "$v2",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Court five > Timov's live bonuses obey Nowhere But Down",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1023",
+          "zone": "support",
+          "as": "restriction"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${restriction}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Court five > whole printed card owner:446",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:446"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:446"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:446"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:446"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": {
+            "$add": [
+              "${b}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > whole printed card owner:719",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Imperial Telepath"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": {
+            "$add": [
+              "${b}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": {
+            "$add": [
+              "${b}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > whole printed card owner:730",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Seeress"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": {
+            "$add": [
+              "${b}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": {
+            "$add": [
+              "${b}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > whole printed card owner:774",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "b"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Wife of Londo"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": {
+            "$add": [
+              "${b}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${royal}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": {
+            "$add": [
+              "${b}",
+              9
+            ]
+          }
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > whole printed card owner:780",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ],
+          "as": "definitionOnly"
+        },
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Imperial Telepath"
+              }
+            ],
+            [
+              "${target}"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            5
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            5
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 5
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > Cartagia sponsorship discards and bans Turhan, eliminating his supplied strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:446"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:451",
+          "zone": "support",
+          "as": "prior",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${prior}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "priorGen",
+          "path": "state.instances.${prior}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": [
+            {
+              "instanceId": "${prior}",
+              "entryGeneration": "${priorGen}",
+              "seatId": "seat-narn",
+              "sideSeat": "seat-narn",
+              "role": "oppose",
+              "sourceAbility": "diplomacy",
+              "asAbility": "diplomacy"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "instanceId": "${prior}",
+              "entryGeneration": "${priorGen}",
+              "seatId": "seat-narn",
+              "sideSeat": "seat-narn",
+              "role": "oppose",
+              "sourceAbility": "diplomacy",
+              "asAbility": "diplomacy"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 9
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[0]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.bannedIdentityKeys",
+          "contains": "owner:451"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:451",
+          "zone": "hand",
+          "as": "candidate"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state.instances.${candidate}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Court five > R2:p24:e6 non-sponsored Cartagia entry discards Turhan without sponsor unrest",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:446"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:451",
+          "zone": "support",
+          "as": "prior",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].unrest"
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${prior}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.bannedIdentityKeys",
+          "contains": "owner:451"
+        }
+      ]
+    },
+    {
+      "name": "Court five > Cartagia's Turhan ban survives his departure and later entrants",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:446"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "hand",
+          "as": "prior"
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${prior}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Court five > Cartagia counts only neutralized Centauri characters in his own Inner Circle",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:446"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:446"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "own"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "foreign"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "support"
+        },
+        {
+          "op": "for",
+          "over": {
+            "c": [
+              "${own}",
+              "${foreign}",
+              "${support}"
+            ]
+          },
+          "steps": [
+            {
+              "op": "set",
+              "path": "state.instances.${c}.loyaltyRace",
+              "value": "Centauri"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${c}.neutralized",
+              "value": true
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:446"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${base}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.neutralized",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:446"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${own}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:446"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:719 real Emperor sponsor discount rotates a legally eligible sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:719"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:719"
+            },
+            null,
+            "${royal}"
+          ],
+          "as": "discount"
+        },
+        {
+          "op": "expect",
+          "path": "$discount",
+          "equals": {
+            "$add": [
+              "${before}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${royal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${royal}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${discount}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:730 real Emperor sponsor discount rotates a legally eligible sponsor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:730"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:730"
+            },
+            null,
+            "${royal}"
+          ],
+          "as": "discount"
+        },
+        {
+          "op": "expect",
+          "path": "$discount",
+          "equals": {
+            "$add": [
+              "${before}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${royal}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${royal}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${discount}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:719 supporting Emperor has no inherent sponsorship authority",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "support",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sp"
+        },
+        {
+          "op": "expect",
+          "path": "$sp.$map:id",
+          "notContains": "${royal}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:719"
+            },
+            null,
+            "${royal}"
+          ],
+          "as": "a"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:719"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${b}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:730 supporting Emperor has no inherent sponsorship authority",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "support",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sp"
+        },
+        {
+          "op": "expect",
+          "path": "$sp.$map:id",
+          "notContains": "${royal}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:730"
+            },
+            null,
+            "${royal}"
+          ],
+          "as": "a"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:730"
+            },
+            null,
+            "${host}"
+          ],
+          "as": "b"
+        },
+        {
+          "op": "expect",
+          "path": "$a",
+          "equals": "${b}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:719 discount never waives sponsor readiness or adds foreign Emperor authority",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sp1"
+        },
+        {
+          "op": "expect",
+          "path": "$sp1.$map:id",
+          "notContains": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sp2"
+        },
+        {
+          "op": "expect",
+          "path": "$sp2.$map:id",
+          "notContains": "${royal}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:730 discount never waives sponsor readiness or adds foreign Emperor authority",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sp1"
+        },
+        {
+          "op": "expect",
+          "path": "$sp1.$map:id",
+          "notContains": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorshipSponsors",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "sp2"
+        },
+        {
+          "op": "expect",
+          "path": "$sp2.$map:id",
+          "notContains": "${royal}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > Isdrell includes herself and foreign neutralized Imperial Telepaths",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d"
+        },
+        {
+          "op": "expect",
+          "path": "$d",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "i"
+        },
+        {
+          "op": "expect",
+          "path": "$i",
+          "equals": 2
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 5
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:780",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": 6
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p4"
+        },
+        {
+          "op": "expect",
+          "path": "$p4",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Court five > Jecinda counts racial Centauri Seeresses rather than an invented combined trait",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": 8
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:780",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "p3"
+        },
+        {
+          "op": "expect",
+          "path": "$p3",
+          "equals": 8
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:719 Emperor-targeted Psi uses current target and foreign initiator, once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${base}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "second-court-conflict",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "intrigue",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.intrigue",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": "${royal}",
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${subject}",
+                "seatId": "seat-human",
+                "sideSeat": "seat-human",
+                "role": "oppose",
+                "sourceAbility": "intrigue",
+                "asAbility": "intrigue"
+              }
+            ],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": {
+            "$add": [
+              "${base}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=second-court-conflict].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a4"
+        },
+        {
+          "op": "expect",
+          "path": "$a4",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a5"
+        },
+        {
+          "op": "expect",
+          "path": "$a5",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:730 Emperor-targeted Psi uses current target and foreign initiator, once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${base}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "second-court-conflict",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "intrigue",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.intrigue",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": "${royal}",
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${subject}",
+                "seatId": "seat-human",
+                "sideSeat": "seat-human",
+                "role": "oppose",
+                "sourceAbility": "intrigue",
+                "asAbility": "intrigue"
+              }
+            ],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": {
+            "$add": [
+              "${base}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=second-court-conflict].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a4"
+        },
+        {
+          "op": "expect",
+          "path": "$a4",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a5"
+        },
+        {
+          "op": "expect",
+          "path": "$a5",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:780 Emperor-targeted Psi uses current target and foreign initiator, once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:780"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "serial",
+          "as": "cs_conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs_conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${royal}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:780"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": {
+            "$add": [
+              "${base}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts",
+          "value": {
+            "id": "second-court-conflict",
+            "origin": "card",
+            "initiatorSeat": "seat-narn",
+            "type": "intrigue",
+            "cardInstanceId": null,
+            "revealedCardId": null,
+            "behaviorId": "conflict.intrigue",
+            "faceDown": false,
+            "status": "initiated",
+            "resolveFirst": false,
+            "rewardMargin": null,
+            "multiSide": false,
+            "war": false,
+            "automaticOpposition": 0,
+            "targetLocationId": null,
+            "targetFactionSeat": null,
+            "targetCardId": "${royal}",
+            "alternateParticipationAbilities": [],
+            "participantHalfDamageSeats": [],
+            "commitments": [
+              {
+                "instanceId": "${subject}",
+                "seatId": "seat-human",
+                "sideSeat": "seat-human",
+                "role": "oppose",
+                "sourceAbility": "intrigue",
+                "asAbility": "intrigue"
+              }
+            ],
+            "won": null,
+            "rewardThresholdMet": null,
+            "contested": null,
+            "support": 0,
+            "opposition": 0,
+            "sides": {},
+            "declarationOrder": 0,
+            "immediateAftermaths": [],
+            "selectedFilter": null,
+            "locationsCapturedIds": [],
+            "locationsNeutralizedIds": []
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:780"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": {
+            "$add": [
+              "${base}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=second-court-conflict].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:780"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:780"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a4"
+        },
+        {
+          "op": "expect",
+          "path": "$a4",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.loyaltyRace",
+          "value": "Centauri"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetCardId",
+          "value": "${host}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:780"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "a5"
+        },
+        {
+          "op": "expect",
+          "path": "$a5",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Court five > Timov's wife count follows controller, including herself",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:769",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 3
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d3"
+        },
+        {
+          "op": "expect",
+          "path": "$d3",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Court five > Timov reads current ambassador's Lord title",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Lord"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "next"
+        },
+        {
+          "op": "invoke",
+          "method": "assignAmbassador",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${next}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Court five > Timov reads current ambassador's Prime Minister title",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Prime Minister"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 6
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "next"
+        },
+        {
+          "op": "invoke",
+          "method": "assignAmbassador",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${next}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Court five > Timov reads current ambassador's Emperor title",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantTrait",
+                "trait": "Emperor"
+              }
+            ],
+            [
+              "${host}"
+            ]
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 10
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "innerCircle",
+          "as": "next"
+        },
+        {
+          "op": "invoke",
+          "method": "assignAmbassador",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${next}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Court five > Lavindra protects Imperial Telepaths and Centauri Emperors in every faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:719",
+          "zone": "support",
+          "as": "teep"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "ordinary"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${royal}"
+            },
+            5
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${teep}"
+            },
+            5
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${ordinary}"
+            },
+            5
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Court five > Lavindra protection is earned for exact entries, not a continuing trait aura",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:451",
+          "zone": "innerCircle",
+          "as": "royal",
+          "set": {
+            "suppressed": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.loyaltyRace",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${royal}"
+            },
+            5
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:719",
+          "zone": "support",
+          "as": "later"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${later}"
+            },
+            5
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 5
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${royal}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${royal}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${royal}"
+            },
+            5
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Court five > Lavindra resistance is not protection against nonattack damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "damage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            3,
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Court five > Lavindra cannot activate while rotated or blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:446 blanking stops live text and snapshot preserves current effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:446"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:446"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:446"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "atMost": "${base}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:719 blanking stops live text and snapshot preserves current effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:719"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:719"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "atMost": "${base}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:730 blanking stops live text and snapshot preserves current effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:730"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:730"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "atMost": "${base}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:774 blanking stops live text and snapshot preserves current effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:774"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:774"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "atMost": "${base}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    },
+    {
+      "name": "Court five > owner:780 blanking stops live text and snapshot preserves current effects",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "court-five-fixtures#courtSetup",
+          "args": [
+            "owner:780"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:780"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:780"
+            },
+            "psi",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "atMost": "${base}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-human",
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "main"
+            },
+            {
+              "op": "bind",
+              "as": "vv",
+              "path": "view.${seat}"
+            },
+            {
+              "op": "use",
+              "engine": "restored"
+            },
+            {
+              "op": "expect",
+              "path": "view.${seat}",
+              "equals": "${vv}"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

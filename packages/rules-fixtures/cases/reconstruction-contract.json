@@ -1,0 +1,401 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/reconstruction-contract.test.ts",
+  "tests": [
+    {
+      "name": "reconstruction contract > separates private knowledge, unknown cards and unavailable semantics across JSON",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-human",
+          "as": "view"
+        },
+        {
+          "op": "call",
+          "function": "captureReconstructionContract",
+          "args": [
+            {
+              "$path": "view.seat-human"
+            }
+          ],
+          "as": "captured"
+        },
+        {
+          "op": "bind",
+          "path": "$view.hand.$map:viewRef",
+          "as": "handRefs"
+        },
+        {
+          "op": "expect",
+          "path": "$captured.known.privateHand.$map:ref",
+          "equals": "${handRefs}"
+        },
+        {
+          "op": "expect",
+          "path": "$captured.known.publicCards",
+          "none": {
+            "zone": "hand"
+          }
+        },
+        {
+          "op": "call",
+          "function": "assessReconstruction",
+          "args": [
+            {
+              "$jsonCopy": "$captured"
+            },
+            "${captured.binding}"
+          ],
+          "as": "assessRound"
+        },
+        {
+          "op": "call",
+          "function": "assessReconstruction",
+          "args": [
+            "${captured}",
+            "${captured.binding}"
+          ],
+          "as": "assessLive"
+        },
+        {
+          "op": "expect",
+          "path": "$assessRound",
+          "equals": "${assessLive}"
+        },
+        {
+          "op": "expect",
+          "path": "$assessRound.executable",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "path": "$captured",
+          "as": "roundtrip"
+        },
+        {
+          "op": "set",
+          "path": "$roundtrip.known.privateHand[0].marks.destiny",
+          "value": 999
+        },
+        {
+          "op": "expect",
+          "path": "$view.hand[0].marks.destiny",
+          "notEquals": 999
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*ownerSeat=seat-narn&zone=hand][0].id",
+          "as": "hiddenId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${hiddenId}.definitionId",
+          "value": "fixture.event.power"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-narn",
+          "value": [
+            "inst-127",
+            "inst-123",
+            "inst-137",
+            "inst-153",
+            "inst-121",
+            "inst-109",
+            "inst-159",
+            "inst-141",
+            "inst-177",
+            "inst-161",
+            "inst-129",
+            "inst-169",
+            "inst-113",
+            "inst-149",
+            "inst-167",
+            "inst-163",
+            "inst-107",
+            "inst-119",
+            "inst-147",
+            "inst-95",
+            "inst-179",
+            "inst-151",
+            "inst-101",
+            "inst-117",
+            "inst-173",
+            "inst-139",
+            "inst-157",
+            "inst-175",
+            "inst-115",
+            "inst-133",
+            "inst-125",
+            "inst-143",
+            "inst-155",
+            "inst-131",
+            "inst-135",
+            "inst-145",
+            "inst-97",
+            "inst-171",
+            "inst-111",
+            "inst-103",
+            "inst-165"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "captureReconstructionContract",
+          "args": [
+            {
+              "$path": "view.seat-human"
+            }
+          ],
+          "as": "captured2"
+        },
+        {
+          "op": "expect",
+          "path": "$captured2",
+          "equals": "${captured}"
+        }
+      ]
+    },
+    {
+      "name": "reconstruction contract > rejects mismatched recipient",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "call",
+          "function": "captureReconstructionContract",
+          "args": [
+            {
+              "$path": "view.seat-human"
+            }
+          ],
+          "as": "contract"
+        },
+        {
+          "op": "bind",
+          "path": "$contract.binding",
+          "as": "expected"
+        },
+        {
+          "op": "set",
+          "path": "$expected.recipient",
+          "value": "different"
+        },
+        {
+          "op": "call",
+          "function": "assessReconstruction",
+          "args": [
+            "${contract}",
+            "${expected}"
+          ],
+          "as": "assessed"
+        },
+        {
+          "op": "expect",
+          "path": "$assessed.reasons",
+          "contains": "Reconstruction binding mismatch: recipient."
+        }
+      ]
+    },
+    {
+      "name": "reconstruction contract > rejects mismatched manifestHash",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "call",
+          "function": "captureReconstructionContract",
+          "args": [
+            {
+              "$path": "view.seat-human"
+            }
+          ],
+          "as": "contract"
+        },
+        {
+          "op": "bind",
+          "path": "$contract.binding",
+          "as": "expected"
+        },
+        {
+          "op": "set",
+          "path": "$expected.manifestHash",
+          "value": "different"
+        },
+        {
+          "op": "call",
+          "function": "assessReconstruction",
+          "args": [
+            "${contract}",
+            "${expected}"
+          ],
+          "as": "assessed"
+        },
+        {
+          "op": "expect",
+          "path": "$assessed.reasons",
+          "contains": "Reconstruction binding mismatch: manifestHash."
+        }
+      ]
+    },
+    {
+      "name": "reconstruction contract > rejects mismatched version",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "call",
+          "function": "captureReconstructionContract",
+          "args": [
+            {
+              "$path": "view.seat-human"
+            }
+          ],
+          "as": "contract"
+        },
+        {
+          "op": "bind",
+          "path": "$contract.binding",
+          "as": "expected"
+        },
+        {
+          "op": "set",
+          "path": "$expected.version",
+          "value": {
+            "$add": [
+              "${contract.binding.version}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "assessReconstruction",
+          "args": [
+            "${contract}",
+            "${expected}"
+          ],
+          "as": "assessed"
+        },
+        {
+          "op": "expect",
+          "path": "$assessed.reasons",
+          "contains": "Reconstruction binding mismatch: version."
+        }
+      ]
+    },
+    {
+      "name": "reconstruction contract > rejects mismatched decisionId",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "call",
+          "function": "captureReconstructionContract",
+          "args": [
+            {
+              "$path": "view.seat-human"
+            }
+          ],
+          "as": "contract"
+        },
+        {
+          "op": "bind",
+          "path": "$contract.binding",
+          "as": "expected"
+        },
+        {
+          "op": "set",
+          "path": "$expected.decisionId",
+          "value": "different"
+        },
+        {
+          "op": "call",
+          "function": "assessReconstruction",
+          "args": [
+            "${contract}",
+            "${expected}"
+          ],
+          "as": "assessed"
+        },
+        {
+          "op": "expect",
+          "path": "$assessed.reasons",
+          "contains": "Reconstruction binding mismatch: decisionId."
+        }
+      ]
+    },
+    {
+      "name": "reconstruction contract > never treats missing or forged evidence as complete",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "call",
+          "function": "captureReconstructionContract",
+          "args": [
+            {
+              "$path": "view.seat-human"
+            }
+          ],
+          "as": "contract"
+        },
+        {
+          "op": "bind",
+          "path": "$contract",
+          "as": "altered"
+        },
+        {
+          "op": "delete",
+          "path": "$altered.fidelity.action-lifetimes"
+        },
+        {
+          "op": "set",
+          "path": "$altered.fidelity.pending-continuation",
+          "value": {
+            "status": "complete",
+            "data": []
+          }
+        },
+        {
+          "op": "call",
+          "function": "assessReconstruction",
+          "args": [
+            "${altered}",
+            "${contract.binding}"
+          ],
+          "as": "assessed"
+        },
+        {
+          "op": "expect",
+          "path": "$assessed.executable",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "$assessed.reasons",
+          "contains": "Unrecognized reconstruction evidence: action-lifetimes."
+        },
+        {
+          "op": "expect",
+          "path": "$assessed.reasons",
+          "contains": "Unrecognized reconstruction evidence: pending-continuation."
+        }
+      ]
+    }
+  ]
+}
