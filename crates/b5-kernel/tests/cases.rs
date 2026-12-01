@@ -128,7 +128,20 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
             }
             return found.is_some_and(|value| !value.is_null() && listed.contains(&as_text(value)));
         }
-        let Some((key, wanted)) = condition.split_once('=') else { return false };
+        let Some((key, wanted)) = condition.split_once('=') else {
+            // A bare key: that field is truthy in JavaScript's sense (`find(a => a.boost)`).
+            let mut found = Some(item);
+            for part in condition.split('.') {
+                found = found.and_then(|value| value.get(part));
+            }
+            return match found {
+                None | Some(Value::Null) => false,
+                Some(Value::Bool(flag)) => *flag,
+                Some(Value::Number(number)) => number.as_f64().is_some_and(|number| number != 0.0),
+                Some(Value::String(text)) => !text.is_empty(),
+                Some(Value::Array(_) | Value::Object(_)) => true,
+            };
+        };
         let (key, contains) = match key.strip_suffix('~') {
             Some(key) => (key, true),
             None => (key, false),
@@ -426,18 +439,23 @@ impl Run<'_> {
         if value.get("$number").is_some() {
             return unsupported("non-finite numbers (`$number`)");
         }
-        for (op, unit) in [("$add", 0.0_f64), ("$mul", 1.0_f64), ("$min", f64::INFINITY), ("$max", f64::NEG_INFINITY)] {
+        for (op, unit) in [("$add", 0.0_f64), ("$mul", 1.0_f64), ("$min", f64::INFINITY), ("$max", f64::NEG_INFINITY), ("$floorDiv", f64::NAN), ("$ceilDiv", f64::NAN)] {
             if let Some(terms) = value.get(op).and_then(Value::as_array).filter(|_| value.as_object().is_some_and(|fields| fields.len() == 1)) {
-                let mut total = unit;
+                let mut numbers = Vec::with_capacity(terms.len());
                 for term in terms {
                     let Some(number) = self.substitute(term)?.as_f64() else { return failed(format!("{op} needs numbers")) };
-                    total = match op {
-                        "$add" => total + number,
-                        "$mul" => total * number,
-                        "$min" => total.min(number),
-                        _ => total.max(number),
-                    };
+                    numbers.push(number);
                 }
+                let total = match (op, numbers.as_slice()) {
+                    // `Math.floor(a / b)` / `Math.ceil(a / b)`.
+                    ("$floorDiv", [a, b]) => (a / b).floor(),
+                    ("$ceilDiv", [a, b]) => (a / b).ceil(),
+                    ("$floorDiv" | "$ceilDiv", _) => return failed(format!("{op} needs two numbers")),
+                    ("$add", _) => numbers.iter().fold(unit, |total, number| total + number),
+                    ("$mul", _) => numbers.iter().fold(unit, |total, number| total * number),
+                    ("$min", _) => numbers.iter().fold(unit, |total, number| total.min(*number)),
+                    _ => numbers.iter().fold(unit, |total, number| total.max(*number)),
+                };
                 // Whole results stay integers, as in JavaScript, so engine fields typed as integers accept them.
                 if total.fract() == 0.0 && total.abs() < 9_007_199_254_740_992.0 {
                     return Ok(json!(format!("{total:.0}").parse::<i64>()?));
@@ -924,7 +942,7 @@ impl Run<'_> {
             _ => found,
         };
         let absent = actual.get("$undefined").is_some();
-        let kinds = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey"];
+        let kinds = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey", "every", "typeOf"];
         let present: Vec<&str> = kinds.into_iter().filter(|kind| step.get(*kind).is_some()).collect();
         let [kind] = present.as_slice() else { return failed("expect needs exactly one kind") };
         let expected = self.substitute(&step.get(*kind).cloned().unwrap_or(Value::Null))?;
@@ -953,7 +971,20 @@ impl Run<'_> {
                 length.and_then(|length| u64::try_from(length).ok()).map(serde_json::Number::from).is_some_and(|length| same(&Value::Number(length), &expected))
             }
             "some" => actual.as_array().is_some_and(|items| items.iter().any(|item| partial(item, &expected))),
-            "none" => actual.as_array().is_some_and(|items| !items.iter().any(|item| partial(item, &expected))),
+            // As `(list?.some(...) ?? false)` being false: a missing list has no matching element.
+            "none" => absent || actual.as_array().is_some_and(|items| !items.iter().any(|item| partial(item, &expected))),
+            "every" => actual.as_array().is_some_and(|items| items.iter().all(|item| partial(item, &expected))),
+            // JavaScript's `typeof` of a JSON value.
+            "typeOf" => {
+                let name = match &actual {
+                    _ if absent => "undefined",
+                    Value::Bool(_) => "boolean",
+                    Value::Number(_) => "number",
+                    Value::String(_) => "string",
+                    Value::Null | Value::Array(_) | Value::Object(_) => "object",
+                };
+                expected == json!(name)
+            }
             "absent" => absent || (expected == json!("null-or-missing") && actual.is_null()),
             "defined" => !absent && !actual.is_null(),
             "closeTo" => {

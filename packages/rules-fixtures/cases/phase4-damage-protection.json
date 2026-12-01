@@ -1257,7 +1257,7 @@
         {
           "op": "bind",
           "as": "saction",
-          "path": "state.sourceActions[*sourceId=${subject}][-1].id"
+          "path": "state.sourceActions[sourceId=${subject}&boost].id"
         },
         {
           "op": "set",
@@ -2335,7 +2335,7 @@
         {
           "op": "bind",
           "as": "saId",
-          "path": "state.sourceActions[*sourceId=${subject}][-1].id"
+          "path": "state.sourceActions[sourceId=${subject}&boost].id"
         },
         {
           "op": "invoke",
@@ -7144,7 +7144,7 @@
         },
         {
           "op": "expect",
-          "path": "state.operations[*kind=damage].$sum:amount",
+          "path": "state.operations[*kind=damage&targetInstanceId in ${target},${second}].$sum:amount",
           "equals": 2
         }
       ]

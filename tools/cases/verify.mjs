@@ -3,10 +3,14 @@
 //   npm run cases:show -- <original test file> [--test <text>]...
 //       Without --test: each test's name, assertion count, engines and command count (a summary).
 //       With --test: the commands of the tests whose names contain any of the texts.
+//       `@<file>` reads test file paths from that file, one per line (a full sweep is too long for a
+//       Windows command line). Several files run CASES_JOBS at a time (default 6), each in its own process.
+//       An original's capture is reused until its test file changes; after a capture.ts change, rerun
+//       only the files it affects with CASES_FRESH=1.
 //   npm run cases:bases                                  rewrite packages/rules-fixtures/cases/bases/*.json
 // Case files live at packages/rules-fixtures/cases/<test file name without .test.ts>.json.
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -24,6 +28,7 @@ const [mode, ...rest] = process.argv[2]?.startsWith("--") ? [process.argv[2], ..
 const filters = [], inputs = [];
 for (let at = 0; at < rest.length; at += 1) {
   if (rest[at] === "--test") filters.push(rest[++at] ?? "");
+  else if (rest[at].startsWith("@")) inputs.push(...readFileSync(rest[at].slice(1), "utf8").split(/\r?\n/).filter(Boolean));
   else inputs.push(rest[at]);
 }
 
@@ -33,17 +38,43 @@ if (mode === "--bases") {
   process.exit(run.status ?? 1);
 }
 
+// Several files: each in its own child process, CASES_JOBS at a time. A file's own steps (capture,
+// bases, gates) stay in order; its lines print together once it finishes.
+const jobs = Math.max(1, Number(process.env.CASES_JOBS ?? 6));
+if (mode === "--verify" && inputs.length > 1 && jobs > 1) {
+  const queue = [...inputs];
+  let anyFailed = false;
+  const worker = async () => {
+    for (let input = queue.shift(); input !== undefined; input = queue.shift()) {
+      const child = spawn(process.execPath, [fileURLToPath(import.meta.url), input], { cwd: root, env: process.env });
+      let output = "";
+      child.stdout.on("data", chunk => { output += chunk; });
+      child.stderr.on("data", chunk => { output += chunk; });
+      const code = await new Promise(done => child.on("close", done));
+      process.stdout.write(output);
+      if (code !== 0) anyFailed = true;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(jobs, inputs.length) }, worker));
+  process.exit(anyFailed ? 1 : 0);
+}
+
 /** Run the original test with capture on; returns the capture file, or undefined after printing why. */
 function captureOriginal(input) {
   const original = resolve(input);
   const name = basename(original).replace(/\.test\.ts$/, "");
   const capture = join(work, `${name}.original.jsonl`);
   // The original test does not change while it is being translated: reuse its capture unless the
-  // test file or the capture tool is newer, or CASES_FRESH=1.
-  const newest = Math.max(statSync(original).mtimeMs, statSync(join(root, "tools/cases/capture.ts")).mtimeMs);
-  if (process.env.CASES_FRESH !== "1" && existsSync(capture) && statSync(capture).mtimeMs > newest && statSync(capture).size > 0) return { name, capture };
+  // test file is newer, or CASES_FRESH=1. A change to capture.ts does not invalidate every capture
+  // (that reruns all originals); recapture only the files it affects, with CASES_FRESH=1 on those.
+  if (process.env.CASES_FRESH !== "1" && existsSync(capture) && statSync(capture).mtimeMs > statSync(original).mtimeMs && statSync(capture).size > 0) return { name, capture };
   rmSync(capture, { force: true });
-  const run = vitest([relative(root, original).replaceAll("\\", "/")], { CASES_CAPTURE_OUT: capture });
+  // Captured under a temporary name and renamed once the run ends: a run killed midway must not leave
+  // a partial capture that later runs would reuse.
+  const partial = `${capture}.${process.pid}.tmp`;
+  rmSync(partial, { force: true });
+  const run = vitest([relative(root, original).replaceAll("\\", "/")], { CASES_CAPTURE_OUT: partial });
+  if (existsSync(partial)) renameSync(partial, capture);
   if (!existsSync(capture)) { console.log(`${name}: the original test produced no capture\n${run.stdout.slice(-2000)}${run.stderr.slice(-2000)}`); return undefined; }
   return { name, capture };
 }

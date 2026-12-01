@@ -11,6 +11,7 @@ import { feintSetup } from "../../packages/rules-fixtures/src/tactics-feint-fixt
 import { serviceSetup } from "../../packages/rules-fixtures/src/ongoing-twenty-fixtures";
 import { monitoredSetup } from "../../packages/rules-fixtures/src/monitored-deal-native-fixtures";
 import { paymentsCopySetup } from "../../packages/rules-fixtures/src/final-payments-copy-fixtures";
+import { zathrasSetup } from "../../packages/rules-fixtures/src/zathras-five-fixtures";
 import { createComputerSmokeMatch } from "../import/src/computer-player-smoke";
 
 /** What a builder hands back: the engine, plus objects whose IDs become the base's bindings. */
@@ -66,6 +67,15 @@ export const BASES: Record<string, () => Built> = {
       { seatId: "narn", factionId: "n", race: "Narn", designations: [], displayName: "Narn" },
     ], 23, { catalog: catalogMap() }),
   }),
+  // phase4-zathras-five.test.ts's mechanic lab: zathrasSetup's catalog with owner:1725 enabled, a fresh lab engine.
+  "zathras-lab/human-narn": () => {
+    const s = zathrasSetup();
+    s.catalog.set("owner:1725", { ...s.catalog.get("owner:1725")!, coverageByRuleset: { "published-original-v1": "enabled" } });
+    return { engine: new Engine("zathras-lab", s.engine.state.manifest, [
+      { seatId: HUMAN, race: "Human", factionId: "human", displayName: "Human", designations: [] },
+      { seatId: NARN, race: "Narn", factionId: "narn", displayName: "Narn", designations: [] },
+    ], 1, { catalog: s.catalog, lab: true }) };
+  },
   "monitored/owner-1128": () => bag(monitoredSetup("owner:1128", paymentsCopySetup("owner:1128")) as unknown as Record<string, unknown>),
 };
 

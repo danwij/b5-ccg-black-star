@@ -59,6 +59,13 @@ Engine.prototype.project = function (this: Engine, ...args: Parameters<Engine["p
   return originalProject.apply(this, args);
 };
 
+// A mechanic lab's install changes the state without a command, so it numbers its engine too.
+const originalInstallLab = Engine.prototype.installLab;
+Engine.prototype.installLab = function (this: Engine, ...args: Parameters<Engine["installLab"]>) {
+  if (active && depth === 0) index(this);
+  return originalInstallLab.apply(this, args);
+};
+
 /** The number the capture gives `engine` (numbering it now if it has none). */
 export function engineNumber(engine: Engine): number { return index(engine); }
 

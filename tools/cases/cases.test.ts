@@ -98,6 +98,10 @@ function splitOriginal(full: Capture, raw: Capture) {
   return { kept, setupNames, finals: full.finals.filter((_, engine) => !discardedOf.has(engine)) };
 }
 
+// The shared comparison names its sides for the kernel shadow (TypeScript left, Rust right); here
+// the left side is the original test and the right side the case run.
+const sides = (detail: string) => detail.replace(/in Rust$/, "in the case").replace(/in TypeScript$/, "in the original");
+
 function sameRun(original0: Capture, raw: Capture, comparison: Comparison): [boolean, string?] {
   const split = splitOriginal(original0, raw);
   const full: Capture = { ...original0, commands: split.kept, finals: split.finals };
@@ -148,16 +152,16 @@ function sameRun(original0: Capture, raw: Capture, comparison: Comparison): [boo
     const head = (entry: typeof left) => JSON.stringify([entry.engine, entry.actor, entry.kind, entry.args, entry.ok, entry.error ?? null]);
     if (head(left) !== head(right)) return [false, `command ${index}: original ${head(left).slice(0, 300)}, case ${head(right).slice(0, 300)}`];
     const result = comparison.first("result", JSON.parse(left.result), JSON.parse(right.result));
-    if (result) return [false, `command ${index} (${left.kind}) result differs at ${result.path}: ${result.detail}`];
+    if (result) return [false, `command ${index} (${left.kind}) result differs at ${result.path}: ${sides(result.detail)}`];
     const state = comparison.first("state", JSON.parse(left.state), JSON.parse(right.state));
-    if (state) return [false, `command ${index} (${left.kind}) after-state differs at ${state.path}: ${state.detail}`];
+    if (state) return [false, `command ${index} (${left.kind}) after-state differs at ${state.path}: ${sides(state.detail)}`];
   }
   // Both captures number engines on first use, so an engine neither run used is in neither.
   const compared = actual.finals;
   if (original.finals.length !== compared.length) return [false, `original ended with ${original.finals.length} engines, case ${compared.length}`];
   for (const [index, final] of original.finals.entries()) {
     const state = comparison.first("state", JSON.parse(final), JSON.parse(compared[index]));
-    if (state) return [false, `engine ${index} final state differs at ${state.path}: ${state.detail}`];
+    if (state) return [false, `engine ${index} final state differs at ${state.path}: ${sides(state.detail)}`];
   }
   return [true];
 }

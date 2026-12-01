@@ -96,16 +96,19 @@ const filterMatcher = (conditions: string) => {
     const among = / in (.*)$/.exec(condition);
     if (among) {
       const key = condition.slice(0, among.index), list = among[1].startsWith("[") ? (JSON.parse(among[1]) as unknown[]).map(String) : among[1].split(",");
-      return { keys: key === "@" ? [] : key.split("."), wanted: "", contains: false, list };
+      return { keys: key === "@" ? [] : key.split("."), wanted: "", contains: false, list, truthy: false };
     }
     const at = condition.indexOf("=");
+    // A bare key: that field is truthy (`find(a => a.boost)`).
+    if (at < 0) return { keys: condition.split("."), wanted: "", contains: false, list: undefined as string[] | undefined, truthy: true };
     const contains = condition[at - 1] === "~";
     const key = condition.slice(0, contains ? at - 1 : at);
-    return { keys: key === "@" ? [] : key.split("."), wanted: condition.slice(at + 1), contains, list: undefined as string[] | undefined };
+    return { keys: key === "@" ? [] : key.split("."), wanted: condition.slice(at + 1), contains, list: undefined as string[] | undefined, truthy: false };
   });
-  return (item: unknown) => item !== null && item !== undefined && parsed.every(({ keys, wanted, contains, list }) => {
+  return (item: unknown) => item !== null && item !== undefined && parsed.every(({ keys, wanted, contains, list, truthy }) => {
     let found: unknown = item;
     for (const key of keys) found = found && typeof found === "object" ? (found as Record<string, unknown>)[key] : undefined;
+    if (truthy) return Boolean(found);
     if (found === undefined || found === null) return false;
     if (list) return list.includes(String(found));
     return contains ? String(found).includes(wanted) : String(found) === wanted;
@@ -192,10 +195,12 @@ class Run {
   substitute(value: Json): unknown {
     // `{"$number": "NaN" | "Infinity" | "-Infinity"}`: numbers JSON cannot hold.
     if (value && typeof value === "object" && !Array.isArray(value) && typeof value.$number === "string" && Object.keys(value).length === 1) return Number(value.$number);
-    // `{"$add": [a, b, …]}` / `{"$mul": [a, b, …]}`: arithmetic on bound reads (`before + 2`).
-    for (const op of ["$add", "$mul", "$min", "$max"] as const) {
+    // `{"$add": [a, b, …]}` / `{"$mul": [a, b, …]}`: arithmetic on bound reads (`before + 2`);
+    // `{"$floorDiv": [a, b]}` / `{"$ceilDiv": [a, b]}`: `Math.floor(a / b)` / `Math.ceil(a / b)`.
+    for (const op of ["$add", "$mul", "$min", "$max", "$floorDiv", "$ceilDiv"] as const) {
       if (value && typeof value === "object" && !Array.isArray(value) && Array.isArray(value[op]) && Object.keys(value).length === 1) {
         const terms = (value[op] as Json[]).map(term => Number(this.substitute(term)));
+        if (op === "$floorDiv" || op === "$ceilDiv") return (op === "$floorDiv" ? Math.floor : Math.ceil)(terms[0] / terms[1]);
         return op === "$add" ? terms.reduce((a, b) => a + b, 0) : op === "$mul" ? terms.reduce((a, b) => a * b, 1) : op === "$min" ? Math.min(...terms) : Math.max(...terms);
       }
     }
@@ -221,7 +226,7 @@ class Run {
   argument(arg: Json): unknown {
     if (Array.isArray(arg)) return arg.map(item => this.argument(item));
     if (arg && typeof arg === "object" && !Array.isArray(arg)) {
-      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$out", "$fn", "$newMap"];
+      const special = ["$ref", "$path", "$jsonCopy", "$set", "$engine", "$card", "$catalog", "$catalogValues", "$invoke", "$deck", "$number", "$add", "$mul", "$min", "$max", "$floorDiv", "$ceilDiv", "$out", "$fn", "$newMap"];
       // An ordinary object: its fields are arguments too, so a `$ref` inside it stays live.
       if (!Object.keys(arg).some(key => special.includes(key))) return Object.fromEntries(Object.entries(arg).map(([key, item]) => [key, this.argument(item)]));
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
@@ -233,7 +238,7 @@ class Run {
       if (typeof arg.$path === "string") return structuredClone(this.value(arg.$path));
       // `JSON.parse(JSON.stringify(x))` in the original: functions and undefined fields drop out.
       if (typeof arg.$jsonCopy === "string") return JSON.parse(JSON.stringify(this.value(arg.$jsonCopy)) ?? "null");
-      if (Array.isArray(arg.$set)) return new Set(this.substitute(arg.$set) as unknown[]);
+      if (Array.isArray(arg.$set) || typeof arg.$set === "string") return new Set(this.substitute(arg.$set) as unknown[]);
       if (arg.$engine === true) return this.engine;
       if (typeof arg.$card === "string") {
         const card = this.catalog().get(String(this.substitute(arg.$card)));
@@ -336,12 +341,12 @@ const partial = (actual: unknown, expected: unknown): boolean => {
 const show = (value: unknown) => (JSON.stringify(value) ?? "undefined").slice(0, 200);
 
 /** The expectation kinds of an `expect` step, in the order checked. Exactly one per step. */
-export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey"] as const;
+export const EXPECTATION_KINDS = ["equals", "notEquals", "partial", "contains", "notContains", "length", "some", "none", "absent", "defined", "closeTo", "matches", "greaterThan", "lessThan", "atLeast", "atMost", "noKey", "every", "typeOf"] as const;
 
 /** True when some object at any depth of `value` has `key`. */
 const hasKeyDeep = (value: unknown, key: string): boolean => {
   if (Array.isArray(value)) return value.some(item => hasKeyDeep(item, key));
-  if (value && typeof value === "object") return Object.hasOwn(value, key) || Object.values(value).some(item => hasKeyDeep(item, key));
+  if (value && typeof value === "object") return (Object.hasOwn(value, key) && (value as Record<string, unknown>)[key] !== undefined) || Object.values(value).some(item => hasKeyDeep(item, key));
   return false;
 };
 
@@ -367,7 +372,10 @@ function check(run: Run, step: Step): string | undefined {
       return Array.isArray(actual) && !actual.some(item => deepEqual(item, expected)) ? undefined : `expected not to contain ${show(expected)}, ${got}`;
     case "length": return (actual as { length?: unknown })?.length === expected ? undefined : `expected length ${show(expected)}, ${got}`;
     case "some": return Array.isArray(actual) && actual.some(item => partial(item, expected)) ? undefined : `expected an element matching ${show(expected)}, ${got}`;
-    case "none": return Array.isArray(actual) && !actual.some(item => partial(item, expected)) ? undefined : `expected no element matching ${show(expected)}, ${got}`;
+    // As `(list?.some(...) ?? false)` being false: a missing list has no matching element.
+    case "none": return actual === undefined || Array.isArray(actual) && !actual.some(item => partial(item, expected)) ? undefined : `expected no element matching ${show(expected)}, ${got}`;
+    case "every": return Array.isArray(actual) && actual.every(item => partial(item, expected)) ? undefined : `expected every element to match ${show(expected)}, ${got}`;
+    case "typeOf": return typeof actual === expected ? undefined : `expected typeof ${show(expected)}, ${got}`;
     case "absent": return actual === undefined || (expected === "null-or-missing" && actual === null) ? undefined : `expected absent, ${got}`;
     case "defined": return actual !== undefined && actual !== null ? undefined : `expected a value, ${got}`;
     case "closeTo": {
@@ -563,6 +571,7 @@ export function mutated(test: CaseTest, n: number): CaseTest {
     const value = step[kind];
     if (kind === "none") { delete step.none; step.some = value; }
     else if (kind === "some") { delete step.some; step.none = value; }
+    else if (kind === "every") { delete step.every; step.none = value; }
     else if (kind === "absent") { delete step.absent; step.defined = true; }
     else if (kind === "defined") { delete step.defined; step.absent = true; }
     else if (kind === "matches") step.matches = "^\u0000never$";

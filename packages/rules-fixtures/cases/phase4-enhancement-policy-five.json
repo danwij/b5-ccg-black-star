@@ -1988,7 +1988,12 @@
      "equals": {
       "$add": [
        "${ow.opposition}",
-       2
+       {
+        "$ceilDiv": [
+         "${mil}",
+         5
+        ]
+       }
       ]
      }
     },
@@ -2200,7 +2205,12 @@
      "equals": {
       "$add": [
        "${ow.opposition}",
-       2
+       {
+        "$ceilDiv": [
+         "${mil}",
+         5
+        ]
+       }
       ]
      }
     },
@@ -2388,7 +2398,12 @@
      "equals": {
       "$add": [
        "${ow.opposition}",
-       2
+       {
+        "$ceilDiv": [
+         "${mil}",
+         5
+        ]
+       }
       ]
      }
     },
@@ -2527,6 +2542,31 @@
      "value": 10
     },
     {
+     "op": "bind",
+     "path": "state.instances.${fleetId}.definitionId",
+     "as": "fleetDef"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleetId}"
+      },
+      {
+       "$card": "${fleetDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "fleetMil"
+    },
+    {
      "op": "action",
      "actor": "seat-human",
      "option": "activate:${subject}",
@@ -2545,7 +2585,22 @@
     {
      "op": "expect",
      "path": "state.babylon5Influence",
-     "equals": 12
+     "equals": {
+      "$add": [
+       10,
+       {
+        "$min": [
+         9,
+         {
+          "$floorDiv": [
+           "${fleetMil}",
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "op": "invoke",
@@ -2560,7 +2615,22 @@
     {
      "op": "expect",
      "path": "state.babylon5Influence",
-     "equals": 12
+     "equals": {
+      "$add": [
+       10,
+       {
+        "$min": [
+         9,
+         {
+          "$floorDiv": [
+           "${fleetMil}",
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "op": "invoke",
@@ -2634,6 +2704,31 @@
     },
     {
      "op": "bind",
+     "path": "state.instances.${fleetId}.definitionId",
+     "as": "fleetDef"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleetId}"
+      },
+      {
+       "$card": "${fleetDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "fleetMil"
+    },
+    {
+     "op": "bind",
      "path": "state.nextSerial",
      "as": "ns"
     },
@@ -2662,7 +2757,22 @@
     {
      "op": "expect",
      "path": "state.babylon5Influence",
-     "equals": 12
+     "equals": {
+      "$add": [
+       10,
+       {
+        "$min": [
+         9,
+         {
+          "$floorDiv": [
+           "${fleetMil}",
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "op": "invoke",
@@ -2677,7 +2787,22 @@
     {
      "op": "expect",
      "path": "state.babylon5Influence",
-     "equals": 12
+     "equals": {
+      "$add": [
+       10,
+       {
+        "$min": [
+         9,
+         {
+          "$floorDiv": [
+           "${fleetMil}",
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "op": "invoke",
@@ -2727,6 +2852,31 @@
     },
     {
      "op": "bind",
+     "path": "state.instances.${fleetId}.definitionId",
+     "as": "fleetDef"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleetId}"
+      },
+      {
+       "$card": "${fleetDef}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "fleetMil"
+    },
+    {
+     "op": "bind",
      "path": "state.nextSerial",
      "as": "ns"
     },
@@ -2755,7 +2905,22 @@
     {
      "op": "expect",
      "path": "state.babylon5Influence",
-     "equals": 12
+     "equals": {
+      "$add": [
+       10,
+       {
+        "$min": [
+         9,
+         {
+          "$floorDiv": [
+           "${fleetMil}",
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "op": "invoke",
@@ -2770,7 +2935,22 @@
     {
      "op": "expect",
      "path": "state.babylon5Influence",
-     "equals": 12
+     "equals": {
+      "$add": [
+       10,
+       {
+        "$min": [
+         9,
+         {
+          "$floorDiv": [
+           "${fleetMil}",
+           5
+          ]
+         }
+        ]
+       }
+      ]
+     }
     },
     {
      "op": "invoke",
@@ -7046,6 +7226,16 @@
      "op": "expect",
      "path": "result.ok",
      "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleetId}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleetId}.controllerSeat",
+     "value": "seat-narn"
     },
     {
      "op": "action",

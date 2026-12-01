@@ -123,7 +123,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | plain JSON (with `${x}`) | as written |
 | `{"$ref": "<path>"}` | the live object at a state path, for methods that change their argument (`scoreConflict(conflict)`) |
 | `{"$path": "<path>"}` | a copy of any path's value (`{"$path": "view.seat-human"}`) |
-| `{"$set": [...]}` | a `Set` |
+| `{"$set": [...]}` or `{"$set": "${ids}"}` | a `Set` (of a literal or a bound list) |
 | `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`); `"path": "agenda.major"` reads one part of it (`behavior(x)?.agenda?.major`) |
 | `{"$fn": <argument>}` | a callback that evaluates that argument each time it is called (`() => engine.behavior(x)?.agenda?.major` is `{"$fn": {"$invoke": {…, "path": "agenda.major"}}}`) |
 | `{"$out": "rows"}` | a new empty array the callee fills (an out-parameter), bound as `rows` for later steps (`$rows.$sum:amount`) |
@@ -132,6 +132,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `{"$catalogValues": true}` | `catalog.values()` |
 | `{"$min": [a, b]}` / `{"$max": [a, b]}` | the smallest / largest: `Math.min(5, before + 1)` is `{"$min": [5, {"$add": ["${before}", 1]}]}` |
 | `{"$add": [a, b]}` / `{"$mul": [a, b]}` | the sum / product of numbers or `${name}` reads, anywhere a value goes (also `set` values and `invoke` arguments): `{"equals": {"$add": ["${before}", 2]}}` for `toBe(before + 2)`. Prefer it to a hand-computed literal. |
+| `{"$floorDiv": [a, b]}` / `{"$ceilDiv": [a, b]}` | `Math.floor(a / b)` / `Math.ceil(a / b)`: `Math.ceil(military / 5)` is `{"$ceilDiv": ["${mil}", 5]}` |
 | `{"$number": "NaN"}` | a number JSON cannot hold (`NaN`, `Infinity`, `-Infinity`), anywhere a value goes |
 | `{"$jsonCopy": "<path>"}` | `JSON.parse(JSON.stringify(value))`: a JSON copy, without functions or undefined fields |
 | `{"$engine": true}` / `{"$catalog": true}` | the engine itself / its catalog Map, for helpers that take them (`capturePublicState(engine, seat, catalog, view)`) |
@@ -148,15 +149,17 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `contains` | a string contains it, or an array has an equal element | `toContain`, `toContainEqual` |
 | `notContains` | a string does not contain it, or no array element equals it | `not.toContain`, `.includes(x)).toBe(false)` |
 | `length` | `.length` equals | `toHaveLength` |
-| `some` / `none` | an / no array element matches (partially) | `.some(...)).toBe(true/false)` |
+| `some` / `none` | an / no array element matches (partially); `none` also passes on a missing list | `.some(...)).toBe(true/false)`, `(x?.some(...) ?? false)).toBe(false)` |
+| `every` | every array element matches (partially) | `.every(...)).toBe(true)` |
+| `typeOf` | JavaScript's `typeof` of the value (`"number"`, `"undefined"`, ...) | `expect(typeof x).toBe("number")` |
 | `absent` / `defined` | `undefined` / not `undefined` or `null` | `toBeUndefined`, `toBeDefined` |
 | `closeTo` (+ `digits`, default 2) | numerically close | `toBeCloseTo` |
 | `matches` (+ `flags`) | the string matches the regex | `toMatch` |
 | `greaterThan` / `lessThan` | numeric comparison | `toBeGreaterThan` |
 | `atLeast` / `atMost` | numeric comparison including equality | `toBeGreaterThanOrEqual`, `toBeLessThanOrEqual` |
-| `noKey` | no object at any depth has this key | `expect(JSON.stringify(x).includes('"key":')).toBe(false)` |
+| `noKey` | no object at any depth has this key (a key holding `undefined` counts as absent, as in JSON) | `expect(JSON.stringify(x).includes('"key":')).toBe(false)` |
 
-Inside the expected value of `partial`, `some` and `none`, a field may be a matcher instead of a value: `{"$includes": "passes"}` (a string containing it) or `{"$matches": "<regex>"}`. For example `events.some(e => e.summary.includes("passes"))` is `{"op": "expect", "path": "state.events", "some": {"summary": {"$includes": "passes"}}}`.
+Inside the expected value of `partial`, `some`, `none` and `every`, a field may be a matcher instead of a value: `{"$includes": "passes"}` (a string containing it) or `{"$matches": "<regex>"}`. For example `events.some(e => e.summary.includes("passes"))` is `{"op": "expect", "path": "state.events", "some": {"summary": {"$includes": "passes"}}}`.
 
 An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `command` with `allowError` followed by an expectation on `result`.
 
@@ -173,7 +176,7 @@ An `expect(() => …).toThrow(/x/)` becomes `invoke` with `throws`, or a `comman
 - **Fabricated Action prompt.** `chooseAction(engine, actor, option)` is the `action` op with the helper's prefix. Other helpers that build a different pending object: `serial`, `set` `state.pending` to the same object, then `choose`.
 - **Starter decks.** `starterDeck(race)` anywhere a value goes is `{"$deck": "<race>"}` (for example in `submitDeck` args).
 - **Derived reads.** `currentAbility(engine.state, card, def, "diplomacy", catalog)` is `call` `stats.currentAbility` with args `[{"$ref": "state"}, {"$ref": "state.instances.${card}"}, {"$card": "<definition id>"}, "diplomacy", {"$catalog": true}]`.
-- **Computed values.** `$add` / `$mul` cover arithmetic on earlier reads (bind the read with `bind`, then refer to it); `$sum` sums an array field. Where the original computed a value some other way (`starterDeck`, `indexOf`), write the literal.
+- **Computed values.** `$add` / `$mul` / `$floorDiv` / `$ceilDiv` cover arithmetic on earlier reads (bind the read with `bind`, then refer to it); `$sum` sums an array field. Where the original computed a value some other way (`starterDeck`, `indexOf`), write the literal.
 - **Reading a method's result.** `invoke` or `call` with `as`, then a path into it: `$beh.aftermath` for `engine.behavior(card).aftermath`.
 - **`undefined`.** JSON has none: an argument the original leaves `undefined` is `null`; "is undefined" is `{"absent": true}`.
 - **Deck injections.** `inject` with `zone: "deck"` does not add the card to `state.deckOrder`; some fixtures' wrappers do. Follow it with `push` to `state.deckOrder.<seat>` when the original's helper does.

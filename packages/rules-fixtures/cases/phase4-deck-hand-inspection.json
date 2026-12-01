@@ -2781,6 +2781,16 @@
      "equals": false
     },
     {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
      "op": "action",
      "actor": "seat-human",
      "option": "activate:${subject}",
@@ -2818,6 +2828,16 @@
      "op": "expect",
      "path": "result.ok",
      "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
     },
     {
      "op": "action",
@@ -2859,6 +2879,16 @@
      "equals": false
     },
     {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
      "op": "action",
      "actor": "seat-human",
      "option": "activate:${subject}",
@@ -2896,6 +2926,16 @@
      "op": "expect",
      "path": "result.ok",
      "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
     },
     {
      "op": "action",

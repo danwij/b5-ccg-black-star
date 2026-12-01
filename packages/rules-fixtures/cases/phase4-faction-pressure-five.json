@@ -578,7 +578,7 @@
     {
      "op": "expect",
      "path": "$unprotected",
-     "greaterThan": "-Infinity"
+     "typeOf": "number"
     },
     {
      "op": "invoke",
@@ -2193,7 +2193,7 @@
     {
      "op": "expect",
      "path": "$unprotected",
-     "greaterThan": "-Infinity"
+     "typeOf": "number"
     },
     {
      "op": "invoke",
@@ -2388,7 +2388,7 @@
     {
      "op": "expect",
      "path": "$unprotected",
-     "greaterThan": "-Infinity"
+     "typeOf": "number"
     },
     {
      "op": "invoke",

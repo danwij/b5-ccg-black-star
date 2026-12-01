@@ -3860,6 +3860,207 @@
           }
         }
       ]
+    },
+    {
+      "name": "Zathras five (R1 personalities/owner; R2:p140:e8-e9) > the mechanic lab allows repeated spellings and rejects the thirteenth",
+      "steps": [
+        {
+          "op": "base",
+          "base": "zathras-lab/human-narn"
+        },
+        {
+          "op": "restart",
+          "as": "second"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "installLab",
+          "args": [
+            {
+              "extraInfluence": 0,
+              "note": "Zathras identity exception",
+              "placements": [
+                {
+                  "key": "z-0",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-1",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-2",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-3",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-4",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-5",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-6",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-7",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-8",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-9",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-10",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-11",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*definitionId=owner:1725]",
+          "length": 12
+        },
+        {
+          "op": "use",
+          "engine": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "installLab",
+          "args": [
+            {
+              "extraInfluence": 0,
+              "note": "Thirteenth",
+              "placements": [
+                {
+                  "key": "z-0",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-1",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-2",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-3",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-4",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-5",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-6",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-7",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-8",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-9",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-10",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                },
+                {
+                  "key": "z-11",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-narn",
+                  "zone": "play"
+                },
+                {
+                  "key": "thirteenth",
+                  "definitionId": "owner:1725",
+                  "seatId": "seat-human",
+                  "zone": "play"
+                }
+              ]
+            }
+          ],
+          "throws": "twelve"
+        }
+      ]
     }
   ]
 }
