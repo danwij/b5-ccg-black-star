@@ -1,0 +1,4620 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-ongoing-conflict-rewards-five.test.ts",
+  "tests": [
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:879 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:879"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${hostId}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "tableAgendaLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subjectId}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.master-diplomacy",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "master-diplomacy",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.master-diplomacy",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.master-diplomacy",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.effectCounters.master:diplomacy",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.master-intrigue",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "master-intrigue",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.master-intrigue",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resolve-first"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.master-intrigue",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.effectCounters.master:intrigue",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.master-military",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "master-military",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.master-military",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.military"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.master-military",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.effectCounters.master:military",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.master-psi",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "master-psi",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.master-psi",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.psi"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.master-psi",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.effectCounters.master:psi",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subjectId}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-table-agenda:${subjectId}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].multiSide",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.ongoingMajorVictories",
+          "some": {
+            "actor": "seat-human"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "some": {
+            "seatId": "seat-human",
+            "method": "agenda"
+          }
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:879 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:879"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${hostId}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${hostId}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "tableAgendaLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subjectId}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "expect",
+          "path": "$legal",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.master-diplomacy",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "master-diplomacy",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.master-diplomacy",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.diplomacy"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.master-diplomacy",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.effectCounters.master:diplomacy",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.master-intrigue",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "master-intrigue",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.master-intrigue",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.resolve-first"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.master-intrigue",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.effectCounters.master:intrigue",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.master-military",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "master-military",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.master-military",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.military"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.master-military",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.effectCounters.master:military",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.master-psi",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "master-psi",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.master-psi",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.psi"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.master-psi",
+          "zone": "hand",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${card}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "psi": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.effectCounters.master:psi",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subjectId}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-table-agenda:${subjectId}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].multiSide",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "intrigue": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.ongoingMajorVictories",
+          "some": {
+            "actor": "seat-human"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "some": {
+            "seatId": "seat-human",
+            "method": "agenda"
+          }
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:179 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:179"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.bureaucratic-diplomat",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "bureaucratic-diplomat",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.bureaucratic-diplomat",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.bureaucratic-diplomat",
+          "zone": "support",
+          "as": "peer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": "${before}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "cc"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${cc}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${before}",
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:179 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:179"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.bureaucratic-diplomat",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "bureaucratic-diplomat",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.bureaucratic-diplomat",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.bureaucratic-diplomat",
+          "zone": "support",
+          "as": "peer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": "${before}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "cc"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${cc}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "intrigue",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "pass"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].unrest",
+          "equals": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${before}",
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:1451 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1451"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.taunts-card",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "taunts-card",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.taunts-card",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.taunts-card",
+          "zone": "hand",
+          "as": "peer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${peer}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${peer}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${peer}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:1451 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1451"
+          ]
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.taunts-card",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "taunts-card",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 5
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.taunts-card",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.taunts-card",
+          "zone": "hand",
+          "as": "peer",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "as": "paid"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${peer}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${peer}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "sponsor:${peer}",
+          "prefix": "service-action",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:862 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:862"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.manifest-location",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "manifest-location",
+            "primaryType": "location",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.manifest-location",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.manifest-location",
+          "zone": "support",
+          "as": "loc",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.uncontrolledGlobal",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "power"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$power",
+          "equals": {
+            "$add": [
+              "${after}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "cc"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${cc}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "military",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetLocationId",
+          "value": "${loc}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${loc}.entryGeneration",
+          "as": "locGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetLocationGeneration",
+          "value": "${locGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.support",
+          "equals": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${c.id}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${c.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].support",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:862 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:862"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "sponsor:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.manifest-location",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "manifest-location",
+            "primaryType": "location",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 4
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.manifest-location",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.manifest-location",
+          "zone": "support",
+          "as": "loc",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${loc}.uncontrolledGlobal",
+          "value": false
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "power"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$power",
+          "equals": {
+            "$add": [
+              "${after}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${loc}"
+            },
+            "support"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "cc"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${cc}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "military",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetLocationId",
+          "value": "${loc}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${loc}.entryGeneration",
+          "as": "locGen"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${c.id}].targetLocationGeneration",
+          "value": "${locGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "conflictStrength",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${c.id}]"
+            }
+          ],
+          "as": "strength"
+        },
+        {
+          "op": "expect",
+          "path": "$strength.support",
+          "equals": 0
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${c.id}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${c.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${c.id}].support",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:938 native",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:938"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handBefore"
+        },
+        {
+          "op": "bind",
+          "path": "$handBefore.length",
+          "as": "before"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$handAfter.length",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1556",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "monopoly-windfall",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "conflict-rewards / published-original native commands and restart > owner:938 restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:938"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.reactionPresidentConflictSeat"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item.seatId}].conflictDeclared",
+          "value": false,
+          "each": "state.factions"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subjectId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.phase",
+          "equals": "action"
+        },
+        {
+          "op": "bind",
+          "path": "state.conflicts[-1].id",
+          "as": "cid"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].faceDown",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handBefore"
+        },
+        {
+          "op": "bind",
+          "path": "$handBefore.length",
+          "as": "before"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.win-${cid}",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "win-${cid}",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 100
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.win-${cid}",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.services.win-${cid}",
+          "zone": "support",
+          "as": "unit",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "support:${unit}:${cid}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${unit}:${cid}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.ongoing-pause",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "ongoing-pause",
+            "primaryType": "aftermath",
+            "subtypes": [],
+            "printedRace": "Human",
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.ongoing-pause",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fixture.services.pause-aftermath"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.ongoing-pause",
+          "zone": "hand",
+          "as": "pause",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.convertedCardType",
+          "equals": "enhancement"
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$handAfter.length",
+          "equals": {
+            "$add": [
+              "${before}",
+              4
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1556",
+          "zone": "hand",
+          "as": "event",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "as": "rating"
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "monopoly-windfall",
+            "kind": "free-trade",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${rating}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].temporaryInfluence",
+          "equals": 1
+        }
+      ]
+    }
+  ]
+}

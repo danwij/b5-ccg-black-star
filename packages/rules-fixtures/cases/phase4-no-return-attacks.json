@@ -1,0 +1,1132 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-no-return-attacks.test.ts",
+  "tests": [
+    {
+      "name": "owner:1005 / a weaker defending location takes no damage from the actual fleet attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1005"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1299",
+          "zone": "support",
+          "as": "location",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.no-return-strong-attacker",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "no-return-strong-attacker",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.no-return-strong-attacker",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.no-return-strong-attacker",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "expect",
+          "path": "$opts1",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:79",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "conflict.annex-neutral-world",
+              "type": "military",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "conflictObj"
+        },
+        {
+          "op": "bind",
+          "path": "$conflictObj.id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetLocationId",
+          "value": "${location}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${location}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetLocationGeneration",
+          "value": "${generation}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "expect",
+          "path": "$opts2",
+          "some": {
+            "id": "oppose:${location}:${conflictId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${location}:${conflictId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${location}"
+            },
+            {
+              "$card": "owner:1299"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "locMil"
+        },
+        {
+          "op": "expect",
+          "path": "$locMil",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "expect",
+          "path": "$opts3",
+          "some": {
+            "id": "attack:${fleet}:${location}:${conflictId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${fleet}:${location}:${conflictId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${subjectId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackContext",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:1005 / a weaker defending location takes no damage from the actual fleet attack after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1005"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1299",
+          "zone": "support",
+          "as": "location",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.no-return-strong-attacker",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "no-return-strong-attacker",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 8
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.no-return-strong-attacker",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.no-return-strong-attacker",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts4"
+        },
+        {
+          "op": "expect",
+          "path": "$opts4",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:79",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "conflict.annex-neutral-world",
+              "type": "military",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "conflictObj"
+        },
+        {
+          "op": "bind",
+          "path": "$conflictObj.id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetLocationId",
+          "value": "${location}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${location}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetLocationGeneration",
+          "value": "${generation}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts5"
+        },
+        {
+          "op": "expect",
+          "path": "$opts5",
+          "some": {
+            "id": "oppose:${location}:${conflictId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${location}:${conflictId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${location}"
+            },
+            {
+              "$card": "owner:1299"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "locMil"
+        },
+        {
+          "op": "expect",
+          "path": "$locMil",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts6"
+        },
+        {
+          "op": "expect",
+          "path": "$opts6",
+          "some": {
+            "id": "attack:${fleet}:${location}:${conflictId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${fleet}:${location}:${conflictId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "restart",
+          "as": "restart-1"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${subjectId}"
+        },
+        {
+          "op": "restart",
+          "as": "restart-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart",
+          "as": "restart-3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackContext",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:1005 / stronger location discards fleet and immediately discards its supporting leader",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1005"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:427",
+          "zone": "support",
+          "as": "location",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.no-return-led-attacker",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "no-return-led-attacker",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.no-return-led-attacker",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.no-return-led-attacker",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.no-return-supporting-leader",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "no-return-supporting-leader",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "leadership": 3
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.no-return-supporting-leader",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.no-return-supporting-leader",
+          "zone": "support",
+          "as": "leader",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts7"
+        },
+        {
+          "op": "expect",
+          "path": "$opts7",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts8"
+        },
+        {
+          "op": "expect",
+          "path": "$opts8",
+          "some": {
+            "id": "lead:${leader}:${fleet}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${leader}:${fleet}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.leaderOf",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:79",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "conflict.annex-neutral-world",
+              "type": "military",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "conflictObj"
+        },
+        {
+          "op": "bind",
+          "path": "$conflictObj.id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetLocationId",
+          "value": "${location}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${location}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetLocationGeneration",
+          "value": "${generation}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts9"
+        },
+        {
+          "op": "expect",
+          "path": "$opts9",
+          "some": {
+            "id": "oppose:${location}:${conflictId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${location}:${conflictId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${location}"
+            },
+            {
+              "$card": "owner:427"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "locMil"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.services.no-return-led-attacker"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetMil"
+        },
+        {
+          "op": "expect",
+          "path": "$locMil",
+          "greaterThan": "${fleetMil}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts10"
+        },
+        {
+          "op": "expect",
+          "path": "$opts10",
+          "some": {
+            "id": "attack:${fleet}:${location}:${conflictId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${fleet}:${location}:${conflictId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${subjectId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackContext",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "owner:1005 / stronger location discards fleet and neutralizes its ambassador leader with three severe",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1005"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:427",
+          "zone": "support",
+          "as": "location",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.services.no-return-led-attacker",
+          "from": "fixture.human.officer",
+          "set": {
+            "name": "no-return-led-attacker",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "military": 1
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "normalizedTraits": [],
+            "printedCost": 2,
+            "personalityKey": null,
+            "identityKey": "fixture.services.no-return-led-attacker",
+            "identityClass": "multiple",
+            "raceRestricted": false,
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.services.no-return-led-attacker",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "ambassador"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts11"
+        },
+        {
+          "op": "expect",
+          "path": "$opts11",
+          "some": {
+            "id": "place:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts12"
+        },
+        {
+          "op": "expect",
+          "path": "$opts12",
+          "some": {
+            "id": "lead:${ambassador}:${fleet}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "lead:${ambassador}:${fleet}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.leaderOf",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:79",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "conflict.annex-neutral-world",
+              "type": "military",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ],
+          "as": "conflictObj"
+        },
+        {
+          "op": "bind",
+          "path": "$conflictObj.id",
+          "as": "conflictId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetLocationId",
+          "value": "${location}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${location}.entryGeneration",
+          "as": "generation"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflictId}].targetLocationGeneration",
+          "value": "${generation}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "opts13"
+        },
+        {
+          "op": "expect",
+          "path": "$opts13",
+          "some": {
+            "id": "oppose:${location}:${conflictId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${location}:${conflictId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${location}"
+            },
+            {
+              "$card": "owner:427"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "locMil"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "fixture.services.no-return-led-attacker"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleetMil"
+        },
+        {
+          "op": "expect",
+          "path": "$locMil",
+          "greaterThan": "${fleetMil}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-narn",
+            false
+          ],
+          "as": "opts14"
+        },
+        {
+          "op": "expect",
+          "path": "$opts14",
+          "some": {
+            "id": "attack:${fleet}:${location}:${conflictId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${fleet}:${location}:${conflictId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${subjectId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackContext",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subjectId}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${location}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.severeDamage",
+          "equals": 3
+        }
+      ]
+    }
+  ]
+}

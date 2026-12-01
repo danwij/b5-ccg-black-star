@@ -1,0 +1,808 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-final-protection-exchange-prolonged-review.test.ts",
+  "tests": [
+    {
+      "name": "Prolonged Talks keeps caster separate from transferred and restored future beneficiary restart=false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1138"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "as": "conflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "$conflict.initiatorSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "actionOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$actionOpts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.prolongedTalks[conflictId=${conflict.id}].id",
+          "as": "recordId"
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].actor",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].beneficiary",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.operations[kind=prolongedTalks&ruleEffectId=${recordId}]",
+          "as": "receipt"
+        },
+        {
+          "op": "expect",
+          "path": "$receipt.seatId",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=prolongedTalks&ruleEffectId=${recordId}]"
+            },
+            "seat-human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[prolongedTransfer.operationId=${receipt.id}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].actor",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].beneficiary",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "humanCard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "narnCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.prolongedTalks[id=${recordId}].grantTurn",
+          "as": "grantTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": "${grantTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "each": "state.factions.$map:seatId",
+          "op": "set",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": true
+        },
+        {
+          "each": "state.factions.$map:seatId",
+          "op": "set",
+          "path": "state.factions[seatId=${item}].extraCardConflictUsed",
+          "value": false
+        },
+        {
+          "each": "state.factions.$map:seatId",
+          "op": "set",
+          "path": "state.factions[seatId=${item}].extraCardConflictsUsed",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${humanCard}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-narn",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare:${narnCard}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[prolongedTransfer.operationId=${receipt.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].beneficiary",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].actor",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[id=${receipt.id}].reversed",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare:${humanCard}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-narn",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${narnCard}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "declare:${narnCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "some": {
+            "cardInstanceId": "${narnCard}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].extraCardConflictsUsed",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${humanCard}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Prolonged Talks keeps caster separate from transferred and restored future beneficiary restart=true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ongoing-twenty-fixtures#serviceSetup",
+          "args": [
+            "owner:1138"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "conflictCard"
+        },
+        {
+          "op": "invoke",
+          "method": "addConflict",
+          "as": "conflict",
+          "args": [
+            {
+              "origin": "card",
+              "cardInstanceId": "${conflictCard}",
+              "behaviorId": "fixture.conflict.diplomacy",
+              "type": "diplomacy",
+              "initiatorSeat": "seat-narn",
+              "war": false,
+              "multiSide": false,
+              "automaticOpposition": 0,
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "faceDown": false
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "$conflict.initiatorSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human",
+            false
+          ],
+          "as": "actionOpts"
+        },
+        {
+          "op": "expect",
+          "path": "$actionOpts",
+          "some": {
+            "id": "play:${subjectId}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subjectId}",
+          "prefix": "service-action"
+        },
+        {
+          "op": "bind",
+          "path": "state.prolongedTalks[conflictId=${conflict.id}].id",
+          "as": "recordId"
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].actor",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].beneficiary",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.operations[kind=prolongedTalks&ruleEffectId=${recordId}]",
+          "as": "receipt"
+        },
+        {
+          "op": "expect",
+          "path": "$receipt.seatId",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=prolongedTalks&ruleEffectId=${recordId}]"
+            },
+            "seat-human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[prolongedTransfer.operationId=${receipt.id}]",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].actor",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].beneficiary",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].initiatorSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "humanCard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "narnCard"
+        },
+        {
+          "op": "bind",
+          "path": "state.prolongedTalks[id=${recordId}].grantTurn",
+          "as": "grantTurn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": "${grantTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "each": "state.factions.$map:seatId",
+          "op": "set",
+          "path": "state.factions[seatId=${item}].conflictDeclared",
+          "value": true
+        },
+        {
+          "each": "state.factions.$map:seatId",
+          "op": "set",
+          "path": "state.factions[seatId=${item}].extraCardConflictUsed",
+          "value": false
+        },
+        {
+          "each": "state.factions.$map:seatId",
+          "op": "set",
+          "path": "state.factions[seatId=${item}].extraCardConflictsUsed",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${humanCard}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-narn",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare:${narnCard}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[prolongedTransfer.operationId=${receipt.id}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].beneficiary",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.prolongedTalks[id=${recordId}].actor",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[id=${receipt.id}].reversed",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "declare:${humanCard}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "declare"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-narn",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "declare:${narnCard}"
+          }
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "declare:${narnCard}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "some": {
+            "cardInstanceId": "${narnCard}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].extraCardConflictsUsed",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${humanCard}.zone",
+          "equals": "hand"
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}
