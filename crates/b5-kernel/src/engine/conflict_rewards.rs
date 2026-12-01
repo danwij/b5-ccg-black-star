@@ -797,6 +797,7 @@ impl Engine {
                             || kind == "agendaRoundNeutralize"
                             || kind == "rescueNeutralizedFleetLeader"
                             || kind == "removeFromGame"
+                            || kind == "modifyPendingAttack"
                         }),
                     "applyOps: card targets",
                 )?;
@@ -820,6 +821,9 @@ impl Engine {
                         | "loseTurnGains"
                         | "neutralizeReversibly"
                         | "agendaRoundNeutralize"
+                        | "growingDistrust"
+                        | "drawCrusadeCards"
+                        | "reduceInfluencePerAttachedHostDestiny"
                 )
             ) {
                 self.check_shadow_war_threshold()?;
@@ -920,6 +924,143 @@ impl Engine {
             "seatId": actor,
             "amount": 1,
         }))
+    }
+
+    // ts: the growingDistrust op of Engine.applyApplicableOps
+    fn add_growing_distrust(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        targets: &[String],
+    ) -> EngineResult<()> {
+        let serial = self.state.next_serial;
+        self.state.next_serial += 1;
+        let id = format!("distrust-{serial}");
+        let mut rule = json!({
+            "id": id,
+            "kind": "growing-distrust",
+            "actorSeat": actor,
+            "sourceId": source_id,
+            "startTurn": self.state.turn,
+            "endTurn": self.state.turn,
+            "passedSeats": [],
+        });
+        if let Some((target, fields)) = targets.first().zip(rule.as_object_mut()) {
+            fields.insert("conflictId".to_owned(), Value::from(target.as_str()));
+        }
+        let rule = literal(rule)?;
+        self.state.turn_rules.get_or_insert_default().push(rule);
+        self.record_benefit(json!({
+            "kind": "turnRule",
+            "seatId": actor,
+            "amount": 1,
+            "ruleEffectId": id,
+        }))
+    }
+
+    // ts: the drawCrusadeCards op of Engine.applyApplicableOps
+    fn draw_crusade_cards(&mut self, actor: &str, amount: f64) -> EngineResult<()> {
+        if self.draws_forbidden(actor)? {
+            return Ok(());
+        }
+        let count = usize::try_from(safe_integer(amount, "a Crusade draw")?)
+            .map_err(|_| EngineError::Unsupported("drawCrusadeCards: a negative amount"))?;
+        let mut order = self
+            .state
+            .crusade_order
+            .get(actor)
+            .cloned()
+            .unwrap_or_default();
+        let rest = order.split_off(count.min(order.len()));
+        for id in order {
+            if self
+                .state
+                .instances
+                .get(&id)
+                .is_none_or(|card| card.zone != ZoneName::Crusade)
+            {
+                return Err(EngineError::Rejected("That Crusade pile changed.".to_owned()));
+            }
+            self.move_zone(&id, ZoneName::Hand)?;
+            let serial = self.state.next_serial;
+            self.state.next_serial += 1;
+            let card = self
+                .state
+                .instances
+                .get_mut(&id)
+                .ok_or(EngineError::Invariant("a Crusade card"))?;
+            card.face_down = true;
+            card.secret_key = format!("hand-{id}-{serial}");
+        }
+        self.state.crusade_order.insert(actor.to_owned(), rest)?;
+        Ok(())
+    }
+
+    // ts: the reduceInfluencePerAttachedHostDestiny op of Engine.applyApplicableOps
+    fn reduce_influence_per_host_destiny(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        let host = self
+            .state
+            .instances
+            .get(source_id)
+            .and_then(|source| source.attached_to.as_ref())
+            .and_then(|id| self.state.instances.get(id))
+            .filter(|host| self.in_play(host));
+        let Some(host) = host else {
+            return Err(EngineError::Rejected(
+                "That aftermath has no host in play.".to_owned(),
+            ));
+        };
+        let amount = self.mark_total(host, MarkName::Destiny)?;
+        let name = match op.get("pool").and_then(Value::as_str) {
+            Some("shadow") => "loseShadowInfluence",
+            Some("vorlon") => "loseVorlonInfluence",
+            _ => "loseBabylonInfluence",
+        };
+        let reduction = literal(json!({ "op": name, "amount": JsNumber(amount) }))?;
+        self.apply_ops(actor, source_id, &[reduction], &[])
+    }
+
+    // ts: the modifyPendingAttack op of Engine.applyApplicableOps
+    fn modify_pending_attack(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        let context = self
+            .state
+            .attack_context
+            .as_mut()
+            .filter(|context| {
+                context
+                    .attack_option
+                    .as_ref()
+                    .is_some_and(|option| !option.is_empty())
+            })
+            .ok_or_else(|| {
+                EngineError::Rejected("That effect needs a pending attack.".to_owned())
+            })?;
+        match op.get("effect").and_then(Value::as_str) {
+            Some("preventDamage") => context.prevent_damage = Some(true),
+            Some("improvisedWeapon") => {
+                let bonus = context.attack_bonus.map_or(0.0, |bonus| bonus.0);
+                context.attack_bonus = Some(JsNumber(bonus + 2.0));
+            }
+            Some("entrap") => context.entrap = Some(true),
+            Some("telepathicRevenge") => {
+                context.revenge = Some(true);
+                let attacker = context.attacker_id.clone();
+                let mark = literal(json!({ "op": "addMark", "mark": "doom", "amount": 1 }))?;
+                self.apply_ops(actor, source_id, &[mark], &[attacker])?;
+            }
+            _ => return Err(EngineError::Unsupported("modifyPendingAttack: another effect")),
+        }
+        Ok(())
     }
 
     // ts: Engine.applyApplicableOps, scheduleDrawObligation
@@ -1414,6 +1555,12 @@ impl Engine {
             "timeJumpWin" => self.time_jump_win(actor, source_id),
             "purgeMark" => self.purge_mark(source_id, op, targets),
             "turnRule" => self.add_turn_rule(actor, source_id, op, targets),
+            "growingDistrust" => self.add_growing_distrust(actor, source_id, targets),
+            "drawCrusadeCards" => self.draw_crusade_cards(actor, amount()?),
+            "reduceInfluencePerAttachedHostDestiny" => {
+                self.reduce_influence_per_host_destiny(actor, source_id, op)
+            }
+            "modifyPendingAttack" => self.modify_pending_attack(actor, source_id, op),
             "scheduleDrawObligation" => {
                 self.schedule_draw_obligation(actor, source_id, op, targets, amount()?)
             }

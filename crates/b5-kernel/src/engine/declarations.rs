@@ -824,6 +824,9 @@ impl Engine {
                     | "fleet-withdrawal"
                     | "character-retrieval-cost"
                     | "character-retrieval-search"
+                    | "attack-hand-discard"
+                    | "attack-mark-choice"
+                    | "final-premonition-replay"
             )
         ) {
             return unsupported(match flow {
@@ -859,6 +862,10 @@ impl Engine {
             None => actor,
         };
         self.target_consent_guard(actor, pending, option_ids)?;
+        if flow == Some("final-premonition-replay") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_premonition_replay(pending, option);
+        }
         if flow == Some("crusade-pile") {
             return self.finish_crusade_pile(actor, &pending.resume, option_ids);
         }
@@ -868,6 +875,9 @@ impl Engine {
         }
         if flow == Some("discard") {
             return self.finish_discard(actor, option_ids);
+        }
+        if matches!(flow, Some("attack-hand-discard" | "attack-mark-choice")) {
+            return self.finish_attack_reveal_choice(actor, pending, option_ids);
         }
         let option = option_ids.first().map_or("decline", String::as_str).to_owned();
         if flow == Some("location-draw-keep") {
@@ -996,8 +1006,7 @@ impl Engine {
             return self.finish_elder_location_rotate(actor, &option, &resume);
         }
         if flow == Some("response") {
-            let trigger = pending.resume.get("trigger").and_then(Value::as_str);
-            return self.resolve_response(&option, trigger);
+            return self.resolve_response(actor, &option, pending);
         }
         if flow == Some("action") {
             if option.starts_with("attack:") {

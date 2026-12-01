@@ -1,18 +1,19 @@
 //! The response window before an attack's damage: `anyContingencyMatches("preAttack")`,
-//! `openResponses` and its first prompt (gameplay spine, milestone 15). Answering the window is
-//! not translated. Neither are the continuity and response policies of a contingency, nor a
-//! reveal inside a card play window.
+//! `openResponses` and its prompts (gameplay spine, milestone 15), and the answers of that window
+//! (milestone 41). The continuity and response policies of a contingency, a captain search, a
+//! reveal in a board window and a reveal inside a card play window are not translated.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::faction,
+    helpers::{faction, safe_integer},
     sponsor_costs::tension_key,
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
-    AbilityName, CardInstance, CardType, CommitmentRole, ConflictStateStatus,
-    ContingencyBehaviorAttackFollowup, ContingencyTrigger, ContinuityCardPolicy, MarkName, ZoneName,
+    AbilityName, AttackInterruptionsContextDeferredAttackerMark, CardInstance, CardType,
+    CommitmentRole, ConflictStateStatus,
+    ContingencyBehaviorAttackFollowup, ContingencyTrigger, ContinuityCardPolicy, MarkName, PendingChoice, ZoneName,
 };
 use serde_json::{Map, Value, json};
 
@@ -46,6 +47,12 @@ impl Engine {
         for card in self.state.instances.values() {
             if self.in_play(card)
                 && !self.host_text_blanked(card)?
+                && !self
+                    .state
+                    .attack_context
+                    .as_ref()
+                    .and_then(|context| context.captain_searched.as_ref())
+                    .is_some_and(|searched| searched.contains(&card.id))
                 && self.behavior(card)?.is_some_and(|b| {
                     b.character
                         .as_ref()
@@ -106,6 +113,25 @@ impl Engine {
             return Ok(false);
         };
         if card.attached_to.as_deref() != Some(host) || !self.reveal_affordable(card)? {
+            return Ok(false);
+        }
+        // The follow-ups also need the attack's own entries.
+        if contingency.attack_followup.is_some()
+            && self.state.attack_context.as_ref().is_some_and(|context| {
+                context.attacker_id == attack.attacker
+                    && [
+                        (attack.attacker, context.attacker_generation),
+                        (attack.target, context.target_generation),
+                    ]
+                    .iter()
+                    .any(|(id, generation)| {
+                        self.state
+                            .instances
+                            .get(*id)
+                            .is_none_or(|card| Some(card.entry_generation) != *generation)
+                    })
+            })
+        {
             return Ok(false);
         }
         let missing = EngineError::Invariant("contingencyMatchesTrigger: an attack card");
@@ -176,7 +202,7 @@ impl Engine {
     }
 
     // ts: Engine.doubleCrossLegal
-    /// The context was just written from these cards, so their entry generations match it.
+    /// The caller checks the attack context's entry generations.
     fn double_cross_legal(
         &self,
         card: &CardInstance,
@@ -298,36 +324,62 @@ impl Engine {
     }
 
     // ts: Engine.openResponses with Engine.promptResponse, for `preAttack`
-    pub(crate) fn open_pre_attack_responses(
-        &mut self,
-        attack: &AboutToAttack<'_>,
-    ) -> EngineResult<()> {
+    pub(crate) fn open_pre_attack_responses(&mut self) -> EngineResult<()> {
         self.state.trigger_serial += 1;
         self.state.revealed_this_trigger = Vec::new();
         self.state.response_queue = self.turn_order();
         self.state.response_index = 0;
-        let Some(seat_id) = self.state.response_queue.first().cloned() else {
-            return unsupported("finishResponseWindow: preAttack");
+        self.prompt_pre_attack_response()
+    }
+
+    // ts: Engine.promptResponse with Engine.finishResponseWindow, for `preAttack`
+    fn prompt_pre_attack_response(&mut self) -> EngineResult<()> {
+        let index = usize::try_from(self.state.response_index)
+            .map_err(|_| EngineError::Invariant("promptResponse: a negative index"))?;
+        let Some(seat_id) = self.state.response_queue.get(index).cloned() else {
+            return self.finish_pre_attack_responses();
         };
+        let context = self.state.attack_context.clone();
         let mut options = vec![json!({ "id": "decline", "label": "Decline to reveal" })];
-        for card in self.captain_search_sources(attack)? {
-            if card.controller_seat == seat_id {
-                options.push(json!({
-                    "id": format!("captain-search:{}", card.id),
-                    "label": "Search and immediately reveal the first eligible contingency",
-                }));
-            }
-        }
         let mut entries = Map::new();
         let mut revealable = Vec::new();
-        for card in self.pre_attack_reveals(Some(&seat_id), attack)? {
-            options.push(json!({
-                "id": format!("reveal:{}", card.id),
-                "label": format!("Reveal {}", self.def(card)?.name),
-            }));
-            entries.insert(card.id.clone(), Value::from(card.entry_generation));
-            revealable.push(card.id.clone());
+        if let Some(context) = context.as_ref() {
+            let attack = AboutToAttack {
+                attacker: &context.attacker_id,
+                target: &context.target_id,
+                conflict: &context.conflict_id,
+            };
+            for card in self.captain_search_sources(&attack)? {
+                if card.controller_seat == seat_id {
+                    options.push(json!({
+                        "id": format!("captain-search:{}", card.id),
+                        "label": "Search and immediately reveal the first eligible contingency",
+                    }));
+                }
+            }
+            for card in self.pre_attack_reveals(Some(&seat_id), &attack)? {
+                if self.state.revealed_this_trigger.contains(&card.definition_id) {
+                    continue;
+                }
+                options.push(json!({
+                    "id": format!("reveal:{}", card.id),
+                    "label": format!("Reveal {}", self.def(card)?.name),
+                }));
+                entries.insert(card.id.clone(), Value::from(card.entry_generation));
+                revealable.push(card.id.clone());
+            }
         }
+        self.prompt_response_choice(&seat_id, "preAttack", options, entries, &revealable)
+    }
+
+    fn prompt_response_choice(
+        &mut self,
+        seat_id: &str,
+        trigger: &str,
+        mut options: Vec<Value>,
+        entries: Map<String, Value>,
+        revealable: &[String],
+    ) -> EngineResult<()> {
         let several = options.len() > 1;
         if !several {
             options = vec![json!({ "id": "decline", "label": "Continue" })];
@@ -344,18 +396,34 @@ impl Engine {
             "max": 1,
         });
         // ts: Engine.singleQuestionSource
-        if let [source] = revealable.as_slice()
+        if let [source] = revealable
             && let Some(fields) = partial.as_object_mut()
         {
             fields.insert("questionSourceId".to_owned(), Value::from(source.as_str()));
         }
         let mut resume = Map::new();
         resume.insert("flow".to_owned(), Value::from("response"));
-        resume.insert("trigger".to_owned(), Value::from("preAttack"));
+        resume.insert("trigger".to_owned(), Value::from(trigger));
         resume.insert("entries".to_owned(), Value::Object(entries));
         let choice = self.choice(partial, resume)?;
         self.prompt(choice);
         Ok(())
+    }
+
+    // ts: Engine.finishResponseWindow, for `preAttack`
+    fn finish_pre_attack_responses(&mut self) -> EngineResult<()> {
+        self.state.response_queue = Vec::new();
+        let Some(context) = self.state.attack_context.as_ref() else {
+            return Ok(());
+        };
+        if context.force_half_on_target == Some(true) {
+            return unsupported("finishResponseWindow: a halved target");
+        }
+        let (Some(actor), Some(option)) = (context.actor.clone(), context.attack_option.clone())
+        else {
+            return Err(EngineError::Invariant("a pending attack without its option"));
+        };
+        self.resume_attack_damage(&actor, &option)
     }
 
     // ts: Engine.contingencyMatchesTrigger, for `characterSponsored` and `discardRetrieve`
@@ -419,23 +487,381 @@ impl Engine {
         self.prompt_board_response(ContingencyTrigger::DiscardRetrieve)
     }
 
-    // ts: Engine.resolveResponse, declining in the translated board windows
-    /// A reveal, and every other window's answer, is not translated.
+    // ts: Engine.resolveResponse
+    /// Reveals are translated for `preAttack` only, and every other window's answer is not.
     pub(crate) fn resolve_response(
         &mut self,
+        actor: &str,
         option: &str,
-        trigger: Option<&str>,
+        pending: &PendingChoice,
     ) -> EngineResult<()> {
-        let trigger = match trigger {
-            Some("characterSponsored") => ContingencyTrigger::CharacterSponsored,
-            Some("discardRetrieve") => ContingencyTrigger::DiscardRetrieve,
+        let trigger = match pending.resume.get("trigger").and_then(Value::as_str) {
+            Some("preAttack") => None,
+            Some("characterSponsored") => Some(ContingencyTrigger::CharacterSponsored),
+            Some("discardRetrieve") => Some(ContingencyTrigger::DiscardRetrieve),
             _ => return unsupported("resolveOptionNative: response"),
         };
-        if option != "decline" {
-            return unsupported("resolveResponse: a reveal");
+        if option.starts_with("captain-search:") {
+            return unsupported("resolveResponse: a captain search");
+        }
+        if let Some(card_id) = option.strip_prefix("reveal:") {
+            if trigger.is_some() {
+                return unsupported("resolveResponse: a reveal");
+            }
+            let entries = pending.resume.get("entries");
+            return self.reveal_pre_attack(actor, card_id, entries);
         }
         self.state.response_index += 1;
-        self.prompt_board_response(trigger)
+        match trigger {
+            Some(trigger) => self.prompt_board_response(trigger),
+            None => self.prompt_pre_attack_response(),
+        }
+    }
+
+    // ts: the reveal of Engine.resolveResponse, with Engine.contingencyRevealTargets
+    fn reveal_pre_attack(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        entries: Option<&Value>,
+    ) -> EngineResult<()> {
+        let rejected = |message: &str| EngineError::Rejected(message.to_owned());
+        let card = self
+            .state
+            .instances
+            .get(card_id)
+            .filter(|card| {
+                card.controller_seat == actor
+                    && entries.is_none_or(|entries| {
+                        entries.get(card_id).and_then(Value::as_i64) == Some(card.entry_generation)
+                    })
+            })
+            .ok_or_else(|| rejected("That contingency cannot be revealed."))?;
+        let context = self.state.attack_context.as_ref();
+        let matches = match context {
+            Some(context) => self.matches_pre_attack(
+                card,
+                &AboutToAttack {
+                    attacker: &context.attacker_id,
+                    target: &context.target_id,
+                    conflict: &context.conflict_id,
+                },
+            )?,
+            None => false,
+        };
+        if !matches {
+            return Err(rejected("That contingency cannot be revealed now."));
+        }
+        if self.state.revealed_this_trigger.contains(&card.definition_id) {
+            return Err(rejected("That contingency already answered this occurrence."));
+        }
+        let definition_id = card.definition_id.clone();
+        let behavior = self.behavior(card)?;
+        let contingency = behavior.as_ref().and_then(|b| b.contingency.as_ref());
+        let host = card.attached_to.clone();
+        self.state.revealed_this_trigger.push(definition_id);
+        self.agenda_round_reveal(card_id, actor)?;
+        self.instance_mut(card_id)?.face_down = false;
+        self.move_zone(card_id, ZoneName::Discard)?;
+        self.instance_mut(card_id)?.attached_to = None;
+        // No pre-attack trigger is `hostNeutralizesAttackTarget`, so the host is the target.
+        let targets: Vec<String> = host.into_iter().collect();
+        if let Some(contingency) = contingency {
+            self.apply_ops(actor, card_id, &contingency.ops, &targets)?;
+        }
+        if self.pending_flow() == Some("continuity-card") {
+            return Ok(());
+        }
+        let name = self.def(self.instance(card_id)?)?.name.clone();
+        let summary = format!("{} reveals {name}.", self.name(actor));
+        self.log("public", &summary, None)?;
+        let followup = contingency.and_then(|c| c.attack_followup);
+        if let Some(followup) = followup
+            && self.continue_attack_followup(actor, card_id, followup)?
+        {
+            return Ok(());
+        }
+        self.prompt_pre_attack_response()
+    }
+
+    // ts: Engine.continueAttackFollowup
+    /// Whether a prompt is now open.
+    fn continue_attack_followup(
+        &mut self,
+        actor: &str,
+        card_id: &str,
+        followup: ContingencyBehaviorAttackFollowup,
+    ) -> EngineResult<bool> {
+        let context = self
+            .state
+            .attack_context
+            .clone()
+            .ok_or_else(|| EngineError::Rejected("That attack changed.".to_owned()))?;
+        let mut resume = json!({
+            "flow": "attack-hand-discard",
+            "trigger": "preAttack",
+            "sourceId": card_id,
+        });
+        let fields = resume
+            .as_object_mut()
+            .ok_or(EngineError::Invariant("a resume record"))?;
+        // TypeScript's key order; an absent value is an absent key.
+        for (name, value) in [
+            ("historyId", context.history_id.as_ref().map(|id| json!(id))),
+            ("conflictId", Some(json!(context.conflict_id))),
+            ("targetId", Some(json!(context.target_id))),
+            ("targetGeneration", context.target_generation.map(|n| json!(n))),
+            ("attackerId", Some(json!(context.attacker_id))),
+            ("attackerGeneration", context.attacker_generation.map(|n| json!(n))),
+        ] {
+            if let Some(value) = value {
+                fields.insert(name.to_owned(), value);
+            }
+        }
+        let live = |id: &str, generation: Option<i64>| {
+            self.state
+                .instances
+                .get(id)
+                .filter(|card| Some(card.entry_generation) == generation)
+        };
+        match followup {
+            ContingencyBehaviorAttackFollowup::DiscardSupportingAttacker => {
+                let attacker = live(&context.attacker_id, context.attacker_generation);
+                let target = live(&context.target_id, context.target_generation);
+                let judged = match (attacker, target) {
+                    (Some(attacker), Some(target)) => self.judgement_attacker(attacker, target)?,
+                    _ => false,
+                };
+                if !judged {
+                    return Err(EngineError::Rejected(
+                        "That supporting character changed.".to_owned(),
+                    ));
+                }
+                if let Some(current) = self.state.attack_context.as_mut() {
+                    current.discard_attacker_after_attack = Some(true);
+                }
+                Ok(false)
+            }
+            ContingencyBehaviorAttackFollowup::HalfDamageMark => {
+                if let Some(current) = self.state.attack_context.as_mut() {
+                    current.halve_attacker_damage = Some(true);
+                }
+                let attacker = self.instance(&context.attacker_id)?;
+                let controller = attacker.controller_seat.clone();
+                let seat = faction(&self.state, &controller)?;
+                let mut options = Vec::new();
+                for (mark, id, label) in [
+                    (MarkName::Conspiracy, "conspiracy", "Conspiracy"),
+                    (MarkName::Strife, "strife", "Strife"),
+                    (MarkName::Destiny, "destiny", "Destiny"),
+                ] {
+                    // None of these three is the Shadow or Vorlon exclusion of `markCompatible`.
+                    if self.mark_gain_allowed(attacker, mark)?
+                        && !self.faction_mark_gain_blocked(&seat.seat_id, mark)?
+                    {
+                        options.push(json!({ "id": id, "label": label }));
+                    }
+                }
+                if options.is_empty() {
+                    return Ok(false);
+                }
+                fields.insert("flow".to_owned(), json!("attack-mark-choice"));
+                let public = format!("{} is choosing a mark.", self.name(actor));
+                let partial = json!({
+                    "questionSourceId": card_id,
+                    "chooserSeat": actor,
+                    "kind": "list",
+                    "optional": false,
+                    "visibility": "public",
+                    "prompt": "Choose the mark your attacker gains.",
+                    "publicPrompt": public,
+                    "options": options,
+                    "min": 1,
+                    "max": 1,
+                });
+                let resume = std::mem::take(fields);
+                let choice = self.choice(partial, resume)?;
+                self.prompt(choice);
+                Ok(true)
+            }
+            ContingencyBehaviorAttackFollowup::DestinyDiscard => {
+                let (Some(host), Some(attacker)) = (
+                    live(&context.target_id, context.target_generation),
+                    live(&context.attacker_id, context.attacker_generation),
+                ) else {
+                    return Err(EngineError::Rejected("That attack changed.".to_owned()));
+                };
+                let controller = attacker.controller_seat.clone();
+                let destiny = self.mark_total(host, MarkName::Destiny)?;
+                let hand: Vec<String> = self
+                    .hand(&controller)?
+                    .iter()
+                    .map(|card| card.id.clone())
+                    .collect();
+                let amount = destiny.min(hand.len() as f64);
+                if amount <= 0.0 {
+                    return Ok(false);
+                }
+                if amount >= hand.len() as f64 {
+                    self.discard_attacker_hand(&controller, &hand)?;
+                    return Ok(false);
+                }
+                let amount = safe_integer(amount, "an attack discard")?;
+                let mut options = Vec::new();
+                let mut entries = Vec::new();
+                for id in &hand {
+                    let card = self.instance(id)?;
+                    options.push(json!({ "id": id, "label": self.def(card)?.name }));
+                    entries.push(json!({
+                        "id": id,
+                        "generation": card.entry_generation,
+                        "key": card.secret_key,
+                    }));
+                }
+                fields.insert("controller".to_owned(), json!(controller));
+                fields.insert("amount".to_owned(), json!(amount));
+                fields.insert("entries".to_owned(), Value::Array(entries));
+                let public = format!("{} is discarding cards.", self.name(&controller));
+                let partial = json!({
+                    "questionSourceId": card_id,
+                    "chooserSeat": controller,
+                    "kind": "list",
+                    "optional": false,
+                    "visibility": "chooser",
+                    "prompt": format!("Discard {amount} cards."),
+                    "publicPrompt": public,
+                    "options": options,
+                    "min": amount,
+                    "max": amount,
+                });
+                let resume = std::mem::take(fields);
+                let choice = self.choice(partial, resume)?;
+                self.prompt(choice);
+                Ok(true)
+            }
+        }
+    }
+
+    // ts: Engine.finishAttackRevealChoice
+    pub(crate) fn finish_attack_reveal_choice(
+        &mut self,
+        actor: &str,
+        pending: &PendingChoice,
+        option_ids: &[String],
+    ) -> EngineResult<()> {
+        let rejected = |message: &str| Err(EngineError::Rejected(message.to_owned()));
+        let text = |name: &str| pending.resume.get(name).and_then(Value::as_str);
+        let number = |name: &str| pending.resume.get(name).and_then(Value::as_i64);
+        let current = self.state.attack_context.as_ref().filter(|context| {
+            context.history_id.as_deref() == text("historyId")
+                && Some(context.conflict_id.as_str()) == text("conflictId")
+                && Some(context.attacker_id.as_str()) == text("attackerId")
+                && context.attacker_generation == number("attackerGeneration")
+                && Some(context.target_id.as_str()) == text("targetId")
+                && context.target_generation == number("targetGeneration")
+        });
+        let Some(context) = current else {
+            return rejected("That attack changed.");
+        };
+        if text("trigger") != Some("preAttack") {
+            return unsupported("finishAttackRevealChoice: another window");
+        }
+        if text("flow") == Some("attack-mark-choice") {
+            let mark = match option_ids {
+                [mark] if actor == pending.chooser_seat => match mark.as_str() {
+                    "conspiracy" => Some((
+                        MarkName::Conspiracy,
+                        AttackInterruptionsContextDeferredAttackerMark::Conspiracy,
+                    )),
+                    "strife" => Some((
+                        MarkName::Strife,
+                        AttackInterruptionsContextDeferredAttackerMark::Strife,
+                    )),
+                    "destiny" => Some((
+                        MarkName::Destiny,
+                        AttackInterruptionsContextDeferredAttackerMark::Destiny,
+                    )),
+                    _ => None,
+                },
+                _ => None,
+            };
+            let Some((mark, deferred)) = mark else {
+                return rejected("Choose one mark.");
+            };
+            let attacker = self.state.instances.get(&context.attacker_id);
+            let target = self.state.instances.get(&context.target_id);
+            let valid = match (attacker, target) {
+                (Some(attacker), Some(target)) => {
+                    self.in_play(attacker)
+                        && self.in_play(target)
+                        && Some(target.entry_generation) == context.target_generation
+                        && Some(attacker.entry_generation) == context.attacker_generation
+                        && self.mark_gain_allowed(attacker, mark)?
+                        && !self.faction_mark_gain_blocked(&attacker.controller_seat, mark)?
+                }
+                _ => false,
+            };
+            if !valid {
+                return rejected("That attacker or mark changed.");
+            }
+            let source = text("sourceId").map(str::to_owned);
+            if let Some(context) = self.state.attack_context.as_mut() {
+                context.deferred_attacker_mark = Some(deferred);
+                context.deferred_attacker_mark_source = source;
+                context.deferred_attacker_mark_actor = Some(actor.to_owned());
+            }
+            return self.prompt_pre_attack_response();
+        }
+        let controller = text("controller").unwrap_or_default().to_owned();
+        let distinct = option_ids
+            .iter()
+            .enumerate()
+            .all(|(index, id)| !option_ids.iter().take(index).any(|other| other == id));
+        if actor != controller
+            || i64::try_from(option_ids.len()).ok() != number("amount")
+            || !distinct
+        {
+            return rejected("Discard the required cards.");
+        }
+        let entries = pending.resume.get("entries").and_then(Value::as_array);
+        for id in option_ids {
+            let saved = entries
+                .and_then(|all| all.iter().find(|entry| entry.get("id") == Some(&json!(id))));
+            let held = match (self.state.instances.get(id), saved) {
+                (Some(card), Some(saved)) => {
+                    card.zone == ZoneName::Hand
+                        && self.zone_seat(card) == controller
+                        && saved.get("generation").and_then(Value::as_i64)
+                            == Some(card.entry_generation)
+                        && saved.get("key").and_then(Value::as_str)
+                            == Some(card.secret_key.as_str())
+                }
+                _ => false,
+            };
+            if !held {
+                return rejected("That hand changed.");
+            }
+        }
+        self.discard_attacker_hand(&controller, option_ids)?;
+        self.prompt_pre_attack_response()
+    }
+
+    // ts: Engine.discardAttackerHand
+    fn discard_attacker_hand(&mut self, controller: &str, ids: &[String]) -> EngineResult<()> {
+        self.with_discard_batch(|engine| {
+            for id in ids {
+                engine.remove_instance(id, ZoneName::Discard)?;
+                engine.instance_mut(id)?.face_down = false;
+            }
+            Ok(())
+        })?;
+        let plural = if ids.len() == 1 { "" } else { "s" };
+        let summary = format!(
+            "{} discards {} card{plural}.",
+            self.name(controller),
+            ids.len()
+        );
+        self.log("public", &summary, None)
     }
 
     // ts: Engine.finishResponseWindow, for `discardRetrieve`
@@ -518,39 +944,12 @@ impl Engine {
             entries.insert(card.id.clone(), Value::from(card.entry_generation));
             revealable.push(card.id.clone());
         }
-        let several = options.len() > 1;
-        if !several {
-            options = vec![json!({ "id": "decline", "label": "Continue" })];
-        }
-        let mut partial = json!({
-            "chooserSeat": seat_id,
-            "kind": "response",
-            "optional": true,
-            "visibility": if several { "chooser" } else { "public" },
-            "prompt": "You may reveal a contingency.",
-            "publicPrompt": "A response window is open.",
-            "options": options,
-            "min": 1,
-            "max": 1,
-        });
-        // ts: Engine.singleQuestionSource
-        if let [source] = revealable.as_slice()
-            && let Some(fields) = partial.as_object_mut()
-        {
-            fields.insert("questionSourceId".to_owned(), Value::from(source.as_str()));
-        }
-        let mut resume = Map::new();
-        resume.insert("flow".to_owned(), Value::from("response"));
         let name = if sponsored {
             "characterSponsored"
         } else {
             "discardRetrieve"
         };
-        resume.insert("trigger".to_owned(), Value::from(name));
-        resume.insert("entries".to_owned(), Value::Object(entries));
-        let choice = self.choice(partial, resume)?;
-        self.prompt(choice);
-        Ok(())
+        self.prompt_response_choice(&seat_id, name, options, entries, &revealable)
     }
 
     /// The probe `anyContingencyMatches`: the window's test for an attack of one card on another

@@ -1,16 +1,19 @@
 //! The card play negation window of an event (gameplay spine, milestone 39): the offers, the
-//! prompt, a declined response and the resumed play. A negation itself is not translated.
+//! prompt, a declined response and the resumed play, and (milestone 41) the negations: declared
+//! costs, the settlement, the Masters confirmation and the Premonition replay offer. Playing the
+//! stored copy is not translated.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
-    helpers::{controlled, faction},
+    helpers::{controlled, faction, literal},
     payments::apply_influence,
     play_command::{PlayChoices, StrengthChoice},
 };
 use crate::model::{
     CardInstance, CardPlayWindow, CardPlayWindowEntry, CardPlayWindowMarkCost, CardPlayWindowKind, CardType,
     CharacterBehaviorEventNegation, CoincidenceOrPremonition, ContinuityCardPolicy,
+    MarkName, MonitoredEntryRef, MonitoredOpening, PremonitionReplays, PremonitionReplaysResumeStackType, ZoneName,
     ContingencyBehaviorCardPlayNegation, EventBehavior, EventBehaviorTarget, IdGeneration, JsNumber,
     JsRecord, PendingChoice, ResponseCardPolicy, SupportOrOppose,
 };
@@ -422,18 +425,10 @@ impl Engine {
         if frame.actor == source.controller_seat {
             return Ok(false);
         }
-        // ts: Engine.premonitionStoredEvent
-        let stored = self.state.instances.values().find(|card| {
-            card.premonition_stored.as_ref().is_some_and(|stored| {
-                stored.generation == card.entry_generation
-                    && stored.source_id == source.id
-                    && stored.source_generation == source.entry_generation
-            }) && card.attached_to.as_deref() == Some(source.id.as_str())
-                && card.face_down
-                && self.in_play(card)
-        });
-        let (Some(stored), Some(event)) = (stored, self.state.instances.get(&frame.source_id))
-        else {
+        let (Some(stored), Some(event)) = (
+            self.premonition_stored_event(source),
+            self.state.instances.get(&frame.source_id),
+        ) else {
             return Ok(false);
         };
         let key = |definition_id: &str| {
@@ -497,14 +492,11 @@ impl Engine {
         pending: &PendingChoice,
         option: &str,
     ) -> EngineResult<()> {
-        let Some(frame) = self.state.card_play_window.as_ref() else {
+        let Some(frame) = self.state.card_play_window.clone() else {
             return rejected("That declared play is no longer pending.");
         };
         let zone = self.state.instances.get(&frame.source_id).map(|card| card.zone);
-        if !matches!(
-            zone,
-            Some(crate::model::ZoneName::Hand | crate::model::ZoneName::Submitted)
-        ) {
+        if !matches!(zone, Some(ZoneName::Hand | ZoneName::Submitted)) {
             return rejected("That declared card left its pending zone.");
         }
         for (id, generation) in frame.references.iter() {
@@ -517,15 +509,532 @@ impl Engine {
                 return rejected("A declared play entry changed.");
             }
         }
-        guard(
-            pending.resume.get("stage").and_then(Value::as_str) == Some("confirm"),
-            "finishCardPlayNegation: a confirmation",
-        )?;
-        guard(option != "decline", "finishCardPlayNegation: a negation")?;
-        if let Some(frame) = self.state.card_play_window.as_mut() {
-            frame.declined.push(actor.to_owned());
+        if pending.resume.get("stage").and_then(Value::as_str) == Some("confirm") {
+            return self.finish_negation_confirmation(actor, &frame, option);
         }
-        self.prompt_card_play_negation()
+        if option == "decline" {
+            if let Some(frame) = self.state.card_play_window.as_mut() {
+                frame.declined.push(actor.to_owned());
+            }
+            return self.prompt_card_play_negation();
+        }
+        // The Rumors and Observers offers of an aftermath window are not translated.
+        guard(
+            frame.kind != CardPlayWindowKind::Event,
+            "finishCardPlayNegation: an aftermath window",
+        )?;
+        let quoted = pending
+            .resume
+            .get("offers")
+            .and_then(Value::as_array)
+            .and_then(|offers| {
+                offers
+                    .iter()
+                    .find(|offer| offer.get("id").and_then(Value::as_str) == Some(option))
+            })
+            .and_then(|offer| offer.get("generation").and_then(Value::as_i64));
+        let offer = self
+            .play_negation_offers(&frame, actor)?
+            .into_iter()
+            .find(|offer| offer.id == option)
+            .filter(|offer| quoted == Some(offer.generation));
+        let Some(offer) = offer else {
+            return rejected("That negation source changed.");
+        };
+        let source = offer.source_id.as_str();
+        match offer.kind {
+            "premonition" => self.negate_with_premonition(actor, source),
+            "protected" => {
+                self.reveal_negation_source(actor, source)?;
+                self.remove_instance(source, ZoneName::Discard)?;
+                self.commit_declared_costs()?;
+                self.settle_negated_play()
+            }
+            "masters" => {
+                self.reveal_negation_source(actor, source)?;
+                let name = self.def(self.instance(source)?)?.name.clone();
+                let summary = format!("{} reveals {name}.", self.name(actor));
+                self.log("public", &summary, None)?;
+                let generation = self.instance(source)?.entry_generation;
+                let frame = self
+                    .state
+                    .card_play_window
+                    .as_mut()
+                    .ok_or(EngineError::Invariant("no declared play"))?;
+                frame.confirmed = Some(IdGeneration {
+                    id: source.to_owned(),
+                    generation,
+                });
+                let needed = frame.marks + 2;
+                let mut options = vec![json!({ "id": "decline", "label": "Do not negate" })];
+                if self.conspiracy_marks(actor)? >= needed as f64 {
+                    options.push(json!({
+                        "id": "negate",
+                        "label": format!(
+                            "Negate the event ({needed} Conspiracy Marks required)"
+                        ),
+                    }));
+                }
+                let public = format!("{} may negate the event.", self.name(actor));
+                let partial = json!({
+                    "questionSourceId": source,
+                    "chooserSeat": actor,
+                    "kind": "list",
+                    "optional": true,
+                    "visibility": "public",
+                    "prompt": "Negate the declared event?",
+                    "publicPrompt": public,
+                    "options": options,
+                    "min": 1,
+                    "max": 1,
+                });
+                let mut resume = serde_json::Map::new();
+                resume.insert("flow".to_owned(), Value::from("card-play-negation"));
+                resume.insert("stage".to_owned(), Value::from("confirm"));
+                let choice = self.choice(partial, resume)?;
+                self.prompt(choice);
+                Ok(())
+            }
+            kind @ ("jadoc" | "sharrukin") => {
+                self.commit_declared_costs()?;
+                if kind == "jadoc" {
+                    // ts: Engine.entryPromotionJaDocNegation
+                    let event = self.instance(&frame.source_id)?;
+                    guard(
+                        event.entry_promotion_choice.is_some(),
+                        "entryPromotionJaDocNegation",
+                    )?;
+                }
+                self.remove_instance(source, ZoneName::Discard)?;
+                self.settle_negated_play()
+            }
+            _ => Err(EngineError::Unsupported(
+                "finishCardPlayNegation: another offer",
+            )),
+        }
+    }
+
+    fn conspiracy_marks(&self, actor: &str) -> EngineResult<f64> {
+        self.faction_mark_total(faction(&self.state, actor)?, MarkName::Conspiracy)
+    }
+
+    /// The reveal a face-down negation source makes before it answers.
+    fn reveal_negation_source(&mut self, actor: &str, source: &str) -> EngineResult<()> {
+        let controller = self.instance(source)?.controller_seat.clone();
+        self.agenda_round_reveal(source, &controller)?;
+        self.instance_mut(source)?.face_down = false;
+        let used = format!("{actor}|{}", self.def(self.instance(source)?)?.name);
+        if let Some(frame) = self.state.card_play_window.as_mut() {
+            frame.used_names.push(used);
+        }
+        Ok(())
+    }
+
+    // ts: the `confirm` stage of Engine.finishCardPlayNegation
+    fn finish_negation_confirmation(
+        &mut self,
+        actor: &str,
+        frame: &CardPlayWindow,
+        option: &str,
+    ) -> EngineResult<()> {
+        let confirmed = frame
+            .confirmed
+            .as_ref()
+            .ok_or(EngineError::Invariant("a confirmation without its source"))?;
+        let ambassador = faction(&self.state, actor)?.ambassador_instance_id.clone();
+        let valid = match self.state.instances.get(&confirmed.id) {
+            Some(source) => {
+                source.entry_generation == confirmed.generation
+                    && source.controller_seat == actor
+                    && self.in_play(source)
+                    && !self.host_text_blanked(source)?
+                    && self.contingency_host_live(source).map(|host| host.id.as_str())
+                        == ambassador.as_deref()
+            }
+            None => false,
+        };
+        if !valid {
+            return rejected("That revealed contingency changed.");
+        }
+        let enough = self.conspiracy_marks(actor)? >= (frame.marks + 2) as f64;
+        if option == "negate" && !enough {
+            return rejected("Not enough Conspiracy Marks.");
+        }
+        if !matches!(option, "negate" | "decline") {
+            return rejected("Choose whether to negate.");
+        }
+        self.remove_instance(&confirmed.id, ZoneName::Discard)?;
+        let controller = self.instance(&confirmed.id)?.controller_seat.clone();
+        self.agenda_round_reveal(&confirmed.id, &controller)?;
+        self.instance_mut(&confirmed.id)?.face_down = false;
+        if let Some(frame) = self.state.card_play_window.as_mut() {
+            frame.confirmed = None;
+        }
+        if option == "negate" {
+            self.commit_declared_costs()?;
+            self.settle_negated_play()
+        } else {
+            self.prompt_card_play_negation()
+        }
+    }
+
+    // ts: Engine.commitDeclaredCosts and Engine.commitDeclaredCostsNative, for an event
+    fn commit_declared_costs(&mut self) -> EngineResult<()> {
+        let frame = self
+            .state
+            .card_play_window
+            .clone()
+            .ok_or(EngineError::Invariant("no declared play"))?;
+        guard(
+            frame.kind != CardPlayWindowKind::Event,
+            "commitDeclaredCosts: an aftermath",
+        )?;
+        let target = frame.targets.first().map(String::as_str);
+        self.with_event_payment_source(&frame.actor, &frame.source_id, target, |engine| {
+            engine.commit_declared_costs_native(&frame)
+        })
+    }
+
+    fn commit_declared_costs_native(&mut self, frame: &CardPlayWindow) -> EngineResult<()> {
+        if frame.costs_paid == Some(true) {
+            return Ok(());
+        }
+        let behavior = self.behavior(self.instance(&frame.source_id)?)?;
+        let event = behavior.as_ref().and_then(|b| b.event.as_ref());
+        // `payEntryEconomyDiscards`
+        guard(
+            event.is_some_and(|event| {
+                super::sponsor_costs::js_name(&event.entry_economy).as_deref() == Some("business")
+            }),
+            "payEntryEconomyDiscards",
+        )?;
+        let amount = frame
+            .native_application_influence
+            .map_or(frame.influence as f64, |amount| amount.0);
+        if let Some(error) = self.reaction_card_payment(&frame.actor, &frame.source_id, amount)? {
+            return Err(EngineError::Rejected(error));
+        }
+        for rotation in &frame.rotations {
+            let card = self.state.instances.get(&rotation.id);
+            if card.is_none_or(|card| card.entry_generation != rotation.generation) {
+                return rejected("A declared cost entry changed.");
+            }
+            if event.is_some_and(|event| event.monitored_deal.is_some()) {
+                self.rotate_monitored_cost(&frame.actor, &frame.source_id, &rotation.id)?;
+            } else {
+                self.rotate_for_cost(&rotation.id, &frame.actor)?;
+            }
+        }
+        guard(frame.mark_cost.is_some(), "commitDeclaredCosts: a mark cost")?;
+        // `combatSearchCommitCosts`
+        guard(
+            self.instance(&frame.source_id)?.combat_search_plan.is_some(),
+            "combatSearchCommitCosts",
+        )?;
+        if let Some(frame) = self.state.card_play_window.as_mut() {
+            frame.costs_paid = Some(true);
+        }
+        Ok(())
+    }
+
+    // ts: Engine.rotateMonitoredCost
+    fn rotate_monitored_cost(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        monitor_id: &str,
+    ) -> EngineResult<()> {
+        let source_generation = self.instance(source_id)?.entry_generation;
+        let monitor = self.instance(monitor_id)?;
+        let (generation, before) = (monitor.entry_generation, monitor.rotation_sequence);
+        let action = self
+            .latest_card_action(monitor_id, generation)
+            .map(|action| action.id.clone());
+        self.rotate_for_cost(monitor_id, actor)?;
+        let Some(sequence) = self
+            .instance(monitor_id)?
+            .rotation_sequence
+            .filter(|sequence| Some(*sequence) != before)
+        else {
+            return rejected("Monitored Deal requires a fresh paid character rotation.");
+        };
+        self.state.monitored_opening = Some(MonitoredOpening {
+            actor: actor.to_owned(),
+            source_id: source_id.to_owned(),
+            source_generation,
+            monitor: MonitoredEntryRef {
+                id: monitor_id.to_owned(),
+                generation,
+            },
+            rotation_sequence: sequence,
+            rotation_action_id: action,
+            operation_ids: Vec::new(),
+        });
+        // `queueMonitoredPsi`
+        for card in self.state.instances.values() {
+            guard(
+                self.in_play(card)
+                    && self.behavior(card)?.is_some_and(|b| {
+                        b.group
+                            .as_ref()
+                            .is_some_and(|g| g.psi_arbitrators == Some(true))
+                    }),
+                "queueMonitoredPsi",
+            )?;
+        }
+        Ok(())
+    }
+
+    // ts: Engine.settleNegatedPlay, for an event
+    fn settle_negated_play(&mut self) -> EngineResult<()> {
+        let frame = self
+            .state
+            .card_play_window
+            .clone()
+            .ok_or(EngineError::Invariant("no declared play"))?;
+        guard(
+            frame.kind != CardPlayWindowKind::Event,
+            "settleNegatedPlay: an aftermath",
+        )?;
+        let id = frame.source_id.as_str();
+        let source = self.instance_mut(id)?;
+        source.directed_event_plan = None;
+        source.entry_promotion_choice = None;
+        source.combat_search_plan = None;
+        source.response_selection = None;
+        source.assembly_choice = None;
+        source.chrysalis_choice = None;
+        source.entry_event_choice = None;
+        source.event_treatment_targets = None;
+        source.political_event_choice = None;
+        source.event_conflict_order = None;
+        source.racial_event_choice = None;
+        source.inspection_rotation_costs = None;
+        source.casualty_selection = None;
+        source.aftermath_development = None;
+        if self
+            .state
+            .monitored_opening
+            .as_ref()
+            .is_some_and(|opening| opening.source_id == id)
+        {
+            self.state.monitored_opening = None;
+        }
+        self.move_zone(id, ZoneName::Discard)?;
+        self.instance_mut(id)?.face_down = false;
+        let name = self.def(self.instance(id)?)?.name.clone();
+        self.log("public", &format!("{name} is negated."), None)?;
+        self.state.card_play_window = None;
+        guard(
+            self.state
+                .round_sneak
+                .as_ref()
+                .is_some_and(|sneak| sneak.event_id.as_deref() == Some(id)),
+            "continueRoundSneak",
+        )?;
+        if self
+            .state
+            .discard_event_play
+            .as_ref()
+            .is_some_and(|play| play.event_id == id)
+        {
+            self.state.discard_event_play = None;
+        }
+        self.note_chance(&frame.actor, true)?;
+        self.defer(&frame.actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
+        Ok(())
+    }
+
+    // ts: Engine.negateWithPremonition
+    fn negate_with_premonition(&mut self, actor: &str, source_id: &str) -> EngineResult<()> {
+        let frame = self
+            .state
+            .card_play_window
+            .clone()
+            .ok_or(EngineError::Invariant("no declared play"))?;
+        let source = self.instance(source_id)?;
+        let stored = self.premonition_stored_event(source).map(|card| card.id.clone());
+        let Some(stored) = stored else {
+            return rejected("The stored event no longer matches.");
+        };
+        if !self.premonition_matches(source, &frame)? {
+            return rejected("The stored event no longer matches.");
+        }
+        self.commit_declared_costs()?;
+        let original = self.instance(&frame.source_id)?;
+        let amount = original
+            .event_application_actual
+            .as_ref()
+            .map_or(frame.influence, |actual| actual.amount);
+        let mut context = match original.event_application_draft.as_ref() {
+            Some(draft) => serde_json::to_value(draft).map_err(|error| {
+                EngineError::Unrepresentable(format!("an application context: {error}"))
+            })?,
+            None => json!({}),
+        };
+        let fields = context
+            .as_object_mut()
+            .ok_or(EngineError::Invariant("an application context"))?;
+        fields.insert("amount".to_owned(), json!(amount));
+        if frame.entry == CardPlayWindowEntry::Event
+            && let Some(variable) = frame.args.get(8).filter(|value| value.is_number())
+        {
+            fields.insert("variableAmount".to_owned(), variable.clone());
+        }
+        let card = self.instance_mut(&stored)?;
+        card.attached_to = None;
+        card.premonition_stored = None;
+        card.converted_card_type = None;
+        card.converted_subtypes = None;
+        self.move_zone(&stored, ZoneName::Submitted)?;
+        self.instance_mut(&stored)?.face_down = true;
+        self.remove_instance(source_id, ZoneName::Discard)?;
+        self.settle_negated_play()?;
+        let generation = self.instance(&stored)?.entry_generation;
+        let mut saved = json!({
+            "actor": actor,
+            "eventId": stored,
+            "generation": generation,
+            "sequence": self.state.sequence,
+            "pending": self.state.pending,
+            "resumeStack": self.state.resume_stack,
+            "phase": self.state.phase,
+            "substep": self.state.substep,
+            "cursor": self.state.cursor,
+            "activeSeat": self.state.active_seat,
+        });
+        if let Some(seat) = &self.state.action_opportunity_seat
+            && let Some(fields) = saved.as_object_mut()
+        {
+            fields.insert("actionOpportunitySeat".to_owned(), json!(seat));
+        }
+        let mut options = vec![json!({ "id": "discard", "label": "Discard the stored event" })];
+        if self.premonition_replay_legal(actor, &stored, amount, &context)? {
+            options.push(json!({ "id": "play", "label": "Play it with new legal choices" }));
+        }
+        let public = format!("{} may play the stored event.", self.name(actor));
+        let partial = json!({
+            "questionSourceId": source_id,
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": true,
+            "visibility": "chooser",
+            "prompt": "Play your stored copy using the original application?",
+            "publicPrompt": public,
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let resume = json!({
+            "flow": "final-premonition-replay",
+            "sourceId": source_id,
+            "eventId": stored,
+            "eventGeneration": generation,
+            "amount": amount,
+            "context": context,
+            "saved": saved,
+        });
+        let Value::Object(resume) = resume else {
+            return Err(EngineError::Invariant("a resume record"));
+        };
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: Engine.premonitionReplayLegal
+    /// Asked of a copy of the match.
+    fn premonition_replay_legal(
+        &self,
+        actor: &str,
+        card_id: &str,
+        amount: i64,
+        context: &Value,
+    ) -> EngineResult<bool> {
+        let mut trial = self.clone();
+        trial.context.event_payment_source = None;
+        trial.context.character_payment_context = None;
+        trial.context.native_character_actor = None;
+        trial.context.command_checkpoint = None;
+        let legal = (|| {
+            trial.move_zone(card_id, ZoneName::Hand)?;
+            let card = trial.instance_mut(card_id)?;
+            card.controller_seat = actor.to_owned();
+            let generation = card.entry_generation;
+            trial.state.private_zone_custody.get_or_insert_default().insert(
+                card_id.to_owned(),
+                literal(json!({ "generation": generation, "seatId": actor }))?,
+            )?;
+            trial.instance_mut(card_id)?.copied_application = Some(literal(json!({
+                "generation": generation,
+                "actor": actor,
+                "kind": "premonition",
+                "amount": amount,
+                "remaining": amount,
+                "context": context,
+            }))?);
+            trial.with_event_payment_source(actor, card_id, None, |engine| {
+                engine.event_action_legal(actor, engine.instance(card_id)?)
+            })
+        })();
+        match legal {
+            Err(EngineError::Rejected(_)) => Ok(false),
+            other => other,
+        }
+    }
+
+    // ts: the `final-premonition-replay` answer of Engine.finishFinalEventChoice
+    /// Playing the stored copy is not translated.
+    pub(crate) fn finish_premonition_replay(
+        &mut self,
+        pending: &PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        let id = resume.get("eventId").and_then(Value::as_str).unwrap_or_default();
+        let generation = resume.get("eventGeneration").and_then(Value::as_i64);
+        let current = self.state.instances.get(id).is_some_and(|card| {
+            Some(card.entry_generation) == generation && card.zone == ZoneName::Submitted
+        });
+        if !current {
+            return rejected("The stored event entry changed.");
+        }
+        if option == "play" {
+            return Err(EngineError::Unsupported(
+                "finishFinalEventChoice: play the stored copy",
+            ));
+        }
+        if option != "discard" {
+            return rejected("Choose whether to play the stored copy.");
+        }
+        let saved = resume
+            .get("saved")
+            .cloned()
+            .ok_or(EngineError::Invariant("a replay without its saved frame"))?;
+        let saved: PremonitionReplays = literal(saved)?;
+        self.move_zone(id, ZoneName::Discard)?;
+        self.instance_mut(id)?.face_down = false;
+        self.state.pending = saved.pending;
+        self.state.resume_stack = saved.resume_stack;
+        self.state.phase = saved.phase;
+        self.state.substep = saved.substep;
+        self.state.cursor = saved.cursor;
+        self.state.active_seat = saved.active_seat;
+        self.state.action_opportunity_seat = saved.action_opportunity_seat;
+        Ok(())
+    }
+
+    // ts: Engine.premonitionStoredEvent
+    fn premonition_stored_event(&self, source: &CardInstance) -> Option<&CardInstance> {
+        self.state.instances.values().find(|card| {
+            card.premonition_stored.as_ref().is_some_and(|stored| {
+                stored.generation == card.entry_generation
+                    && stored.source_id == source.id
+                    && stored.source_generation == source.entry_generation
+            }) && card.attached_to.as_deref() == Some(source.id.as_str())
+                && card.face_down
+                && self.in_play(card)
+        })
     }
 
     // ts: Engine.resumeDeclaredPlay

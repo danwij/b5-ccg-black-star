@@ -175,7 +175,7 @@ impl Engine {
                 conflict: &context.conflict_id,
             };
             if self.any_pre_attack_response(&about)? {
-                return self.open_pre_attack_responses(&about);
+                return self.open_pre_attack_responses();
             }
             let option = context
                 .attack_option

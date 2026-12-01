@@ -139,6 +139,39 @@ impl Engine {
         Ok(presence)
     }
 
+    // ts: Engine.restoreFreeCharacterEntry
+    fn restore_free_character_entry(&mut self) -> EngineResult<()> {
+        let frame = self
+            .state
+            .free_character_entries
+            .as_mut()
+            .and_then(Vec::pop)
+            .ok_or(EngineError::Invariant("Missing free entry continuation."))?;
+        self.state.pending = frame.pending;
+        self.state.active_seat = frame.active_seat;
+        self.state.response_queue = frame.response_queue;
+        self.state.response_index = frame.response_index;
+        self.state.revealed_this_trigger = frame.revealed_this_trigger;
+        self.state.acolyte_uses = frame.acolyte_uses;
+        if self
+            .state
+            .free_character_entries
+            .as_ref()
+            .is_some_and(Vec::is_empty)
+        {
+            self.state.free_character_entries = None;
+        }
+        if frame.combat_search_valen == Some(true) {
+            return self.advance_aftermath_round();
+        }
+        if let Some(id) = frame.after_conflict_id.as_deref()
+            && self.state.conflicts.iter().any(|conflict| conflict.id == id)
+        {
+            self.continue_resolved_conflict(id)?;
+        }
+        Ok(())
+    }
+
     // ts: Engine.withDiscardBatch
     /// Collect the discards `operation` makes and settle them together. A board with
     /// discard-response sources needs the discard service.
@@ -1328,7 +1361,7 @@ impl Engine {
         if let Some(next) = self.state.resume_stack.pop() {
             match next.r#type {
                 crate::model::PremonitionReplaysResumeStackType::AfterFreeEntry => {
-                    return unsupported("restoreFreeCharacterEntry");
+                    self.restore_free_character_entry()?;
                 }
                 crate::model::PremonitionReplaysResumeStackType::AfterMercenary => {
                     self.after_mercenary()?;

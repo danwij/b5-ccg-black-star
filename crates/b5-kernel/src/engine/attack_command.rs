@@ -659,7 +659,7 @@ impl Engine {
             conflict: &attack.conflict,
         };
         if self.any_pre_attack_response(&about)? {
-            return self.open_pre_attack_responses(&about);
+            return self.open_pre_attack_responses();
         }
         self.resolve_attack_damage(attack, AttackStage::Initial)
     }
@@ -1443,12 +1443,9 @@ impl Engine {
         } else {
             attack.conflict.clone()
         };
-        guard(
-            context.deferred_attacker_mark.is_some()
-                || context.discard_attacker_after_attack == Some(true),
-            "resolveAttackDamage: a deferred attacker effect",
-        )?;
         self.state.attack_context = Some(context);
+        self.apply_deferred_attacker_mark()?;
+        self.apply_deferred_attacker_discard()?;
         // `anyContingencyMatches` for `postAttack`
         guard(
             self.face_down_contingency(),
@@ -1636,6 +1633,54 @@ impl Engine {
             });
         }
         self.start_damage_batch(attack, next, proposals)
+    }
+
+    // ts: Engine.applyDeferredAttackerMark
+    fn apply_deferred_attacker_mark(&mut self) -> EngineResult<()> {
+        let Some(context) = self.state.attack_context.as_mut() else {
+            return Ok(());
+        };
+        let Some(mark) = context.deferred_attacker_mark.take() else {
+            return Ok(());
+        };
+        let source = context
+            .deferred_attacker_mark_source
+            .take()
+            .unwrap_or_else(|| context.attacker_id.clone());
+        let actor = context.deferred_attacker_mark_actor.take();
+        let (attacker, generation) = (context.attacker_id.clone(), context.attacker_generation);
+        let (Some(card), true) = (
+            self.state.instances.get(&attacker),
+            self.state.instances.contains_key(&source),
+        ) else {
+            return Ok(());
+        };
+        if Some(card.entry_generation) != generation || !self.in_play(card) {
+            return Ok(());
+        }
+        let actor = actor.unwrap_or_else(|| card.controller_seat.clone());
+        let op = super::helpers::literal(json!({ "op": "addMark", "mark": text(mark)?, "amount": 1 }))?;
+        self.apply_ops(&actor, &source, &[op], &[attacker])
+    }
+
+    // ts: Engine.applyDeferredAttackerDiscard
+    fn apply_deferred_attacker_discard(&mut self) -> EngineResult<()> {
+        let Some(context) = self.state.attack_context.as_mut() else {
+            return Ok(());
+        };
+        if context.discard_attacker_after_attack.take() != Some(true) {
+            return Ok(());
+        }
+        let (id, generation) = (context.attacker_id.clone(), context.attacker_generation);
+        let Some(attacker) = self.state.instances.get(&id) else {
+            return Ok(());
+        };
+        if Some(attacker.entry_generation) != generation || !self.in_play(attacker) {
+            return Ok(());
+        }
+        self.remove_instance(&id, ZoneName::Discard)?;
+        let summary = format!("{} is discarded.", self.def(self.attack_card(&id)?)?.name);
+        self.log("public", &summary, None)
     }
 
     // ts: Engine.appliesFirstStrike

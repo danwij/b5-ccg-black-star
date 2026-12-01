@@ -71,7 +71,7 @@ const COMMAND_KEYS: [&str; 38] = [
 ];
 
 /// The effect ops `apply_ops` runs for an ability.
-const COMMAND_OPS: [&str; 19] = [
+const COMMAND_OPS: [&str; 22] = [
     "addConstructionToken",
     "addMark",
     "continuityCard",
@@ -91,6 +91,9 @@ const COMMAND_OPS: [&str; 19] = [
     "removeDamage",
     "reverseLastTensionChange",
     "reverseLastUnrestChange",
+    "continuousAbility",
+    "drawCrusadeCards",
+    "reduceInfluencePerAttachedHostDestiny",
 ];
 
 fn guard(condition: bool, path: &'static str) -> EngineResult<()> {
