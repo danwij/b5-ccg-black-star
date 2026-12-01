@@ -1,0 +1,31 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-power-basis-foundation.test.ts",
+ "tests": [],
+ "outOfScope": [
+  {
+   "name": "power composition — R1 Victory / C47 / R2:p137:e4 > retains all ordinary power components",
+   "reason": "Builds no engine: it calls the pure function composePower (engine-kernel power-basis) on a plain parts object and checks the returned number, with no match state or commands."
+  },
+  {
+   "name": "power composition — R1 Victory / C47 / R2:p137:e4 > ignores banked, agenda and negative non-influence contributions together",
+   "reason": "Builds no engine: it calls the pure function composePower with the influence-only mode on a plain parts object, with no match state or commands."
+  },
+  {
+   "name": "power composition — R1 Victory / C47 / R2:p137:e4 > retains effective influence bonuses, rather than the printed/base rating",
+   "reason": "Builds no engine: it calls the pure function composePower with the influence-only mode on a plain parts object, with no match state or commands."
+  },
+  {
+   "name": "power composition — R1 Victory / C47 / R2:p137:e4 > does not clamp ordinary negative power",
+   "reason": "Builds no engine: it calls the pure function composePower on a plain parts object with a negative banked component, with no match state or commands."
+  },
+  {
+   "name": "power composition — R1 Victory / C47 / R2:p137:e4 > suppresses negative banked power as well as positive power",
+   "reason": "Builds no engine: it calls the pure function composePower with the influence-only mode on a plain parts object with negative banked power, with no match state or commands."
+  },
+  {
+   "name": "power composition — R1 Victory / C47 / R2:p137:e4 > does not mutate persistent power: ending a restriction restores every component",
+   "reason": "Builds no engine: it calls the pure function composePower three times on a frozen plain parts object, with no match state or commands."
+  }
+ ]
+}

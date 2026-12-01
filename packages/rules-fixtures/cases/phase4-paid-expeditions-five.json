@@ -1,0 +1,7154 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-paid-expeditions-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:49 full printed legal path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "permanentElder",
+          "args": [
+            "shadow"
+          ],
+          "as": "pe"
+        },
+        {
+          "op": "expect",
+          "path": "$pe",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:50 full printed legal path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "permanentElder",
+          "args": [
+            "vorlon"
+          ],
+          "as": "pe"
+        },
+        {
+          "op": "expect",
+          "path": "$pe",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:480 full printed legal path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "def"
+        },
+        {
+          "op": "bind",
+          "as": "mil",
+          "path": "$def.printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${mil}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$floorDiv": [
+                  "${mil}",
+                  5
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:644 full printed legal path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:644",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:644",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "doom"
+          ],
+          "as": "doom"
+        },
+        {
+          "op": "expect",
+          "path": "$doom",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "nd",
+          "path": "state.instances.${fleet}.normalDamage",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "sd",
+          "path": "state.instances.${fleet}.severeDamage",
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "total",
+          "value": {
+            "$add": [
+              "${nd}",
+              "${sd}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$total",
+          "atLeast": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1054 full printed legal path and snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1054",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1054",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 19
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:49 rejects missing required mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before.factions}"
+        }
+      ]
+    },
+    {
+      "name": "owner:50 rejects missing required mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions",
+          "equals": "${before.factions}"
+        }
+      ]
+    },
+    {
+      "name": "owner:49 rounds down, expires, and cannot combine with Over the Brink [R2:p6:e4-e5]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 18
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "brinkPaymentLegal",
+          "args": [
+            4
+          ],
+          "as": "legal4"
+        },
+        {
+          "op": "expect",
+          "path": "$legal4",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "brinkPaymentLegal",
+          "args": [
+            8
+          ],
+          "as": "legal8"
+        },
+        {
+          "op": "expect",
+          "path": "$legal8",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 18
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 18
+        }
+      ]
+    },
+    {
+      "name": "owner:50 rounds down, expires, and cannot combine with Over the Brink [R2:p6:e4-e5]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 18
+        },
+        {
+          "op": "set",
+          "path": "state.vorlonInfluence",
+          "value": 18
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "brinkPaymentLegal",
+          "args": [
+            4
+          ],
+          "as": "legal4"
+        },
+        {
+          "op": "expect",
+          "path": "$legal4",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "brinkPaymentLegal",
+          "args": [
+            8
+          ],
+          "as": "legal8"
+        },
+        {
+          "op": "expect",
+          "path": "$legal8",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 18
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 18
+        }
+      ]
+    },
+    {
+      "name": "owner:49 reversal removes only its temporary gain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "permanentElder",
+          "args": [
+            "shadow"
+          ],
+          "as": "pe"
+        },
+        {
+          "op": "expect",
+          "path": "$pe",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=shadowInfluence]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "owner:50 reversal removes only its temporary gain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "permanentElder",
+          "args": [
+            "vorlon"
+          ],
+          "as": "pe"
+        },
+        {
+          "op": "expect",
+          "path": "$pe",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=vorlonInfluence]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "Over the Brink offers only payments that reach the actual war threshold",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1054",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 19
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "3"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "4"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "pend",
+          "path": "state.pending"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${pend}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Exploration rejects foreign fleet without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${f}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            "${beh.event}",
+            {
+              "$ref": "state.instances.${f}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${f}"
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "bind",
+          "as": "applied",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "pair",
+          "value": [
+            {
+              "legal": "${legal}",
+              "slack": {
+                "$add": [
+                  50,
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied}"
+                    ]
+                  },
+                  {
+                    "$mul": [
+                      -1,
+                      "${cost}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$pair[*legal=true&slack>-1]",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Exploration rejects rotated fleet without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${f}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            "${beh.event}",
+            {
+              "$ref": "state.instances.${f}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${f}"
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "bind",
+          "as": "applied",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "pair",
+          "value": [
+            {
+              "legal": "${legal}",
+              "slack": {
+                "$add": [
+                  50,
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied}"
+                    ]
+                  },
+                  {
+                    "$mul": [
+                      -1,
+                      "${cost}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$pair[*legal=true&slack>-1]",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Exploration rejects neutralized fleet without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${f}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            "${beh.event}",
+            {
+              "$ref": "state.instances.${f}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${f}"
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "bind",
+          "as": "applied",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "pair",
+          "value": [
+            {
+              "legal": "${legal}",
+              "slack": {
+                "$add": [
+                  50,
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied}"
+                    ]
+                  },
+                  {
+                    "$mul": [
+                      -1,
+                      "${cost}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$pair[*legal=true&slack>-1]",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Exploration rejects unaffordable fleet without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 50
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "eventAdditionalTargetLegal",
+          "args": [
+            "seat-human",
+            "${beh.event}",
+            {
+              "$ref": "state.instances.${f}"
+            }
+          ],
+          "as": "legal"
+        },
+        {
+          "op": "invoke",
+          "method": "eventInfluenceCost",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${f}"
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "bind",
+          "as": "applied",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "bind",
+          "as": "pair",
+          "value": [
+            {
+              "legal": "${legal}",
+              "slack": {
+                "$add": [
+                  50,
+                  {
+                    "$mul": [
+                      -1,
+                      "${applied}"
+                    ]
+                  },
+                  {
+                    "$mul": [
+                      -1,
+                      "${cost}"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$pair[*legal=true&slack>-1]",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Exploration uses printed Military and reversibly returns the sacrificed fleet [R2 Exploration]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${f}"
+            }
+          ],
+          "as": "def"
+        },
+        {
+          "op": "bind",
+          "as": "mil",
+          "path": "$def.printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${f}.continuous",
+          "value": {
+            "ability": "military",
+            "amount": 12,
+            "until": "endOfTurn",
+            "sourceId": "${host}",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${mil}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$floorDiv": [
+                  "${mil}",
+                  5
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=eventZoneChange]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${f}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Hire Raiders caps the payment by current Intrigue and snapshots before payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:644",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-chosen-influence"
+        },
+        {
+          "op": "invoke",
+          "method": "restingAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "intrigue"
+          ],
+          "as": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id[*@>${intrigue}]",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=${intrigue}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "next",
+          "value": {
+            "$add": [
+              "${intrigue}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${next}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "owner:49 reversal after expiration cannot remove permanent influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "permanentElder",
+          "args": [
+            "shadow"
+          ],
+          "as": "pe"
+        },
+        {
+          "op": "expect",
+          "path": "$pe",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[temporaryElder=true]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "owner:50 reversal after expiration cannot remove permanent influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "7"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "permanentElder",
+          "args": [
+            "vorlon"
+          ],
+          "as": "pe"
+        },
+        {
+          "op": "expect",
+          "path": "$pe",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[temporaryElder=true]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "owner:49 a locked elder cannot receive even temporary influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowVorlonInfluenceLocked",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "6"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.temporaryElderInfluence",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "owner:50 a locked elder cannot receive even temporary influence",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowVorlonInfluenceLocked",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "6"
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.temporaryElderInfluence",
+          "length": 0,
+          "default": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 6
+        }
+      ]
+    },
+    {
+      "name": "owner:49 zero influence remains a legal chosen amount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "owner:50 zero influence remains a legal chosen amount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "owner:49 snapshot resumes exact chosen payment through native commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5",
+          "commandId": "paid-replay"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "replayed"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5",
+          "commandId": "paid-replay"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "direct"
+        },
+        {
+          "op": "expect",
+          "path": "$replayed",
+          "equals": "${direct}"
+        }
+      ]
+    },
+    {
+      "name": "owner:50 snapshot resumes exact chosen payment through native commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        },
+        {
+          "op": "use",
+          "engine": "snap"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5",
+          "commandId": "paid-replay"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "replayed"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "5",
+          "commandId": "paid-replay"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "direct"
+        },
+        {
+          "op": "expect",
+          "path": "$replayed",
+          "equals": "${direct}"
+        }
+      ]
+    },
+    {
+      "name": "Exploration honors a permanent change to printed Military rather than an ordinary bonus",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "invoke",
+          "method": "def",
+          "args": [
+            {
+              "$ref": "state.instances.${f}"
+            }
+          ],
+          "as": "def"
+        },
+        {
+          "op": "bind",
+          "as": "mil",
+          "path": "$def.printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${f}.printedDelta.military",
+          "value": 5
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${mil}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$floorDiv": [
+                  {
+                    "$add": [
+                      "${mil}",
+                      5
+                    ]
+                  },
+                  5
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:49 Not Meant To Be reverses direct effects without refunding printed costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:49",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:50 Not Meant To Be reverses direct effects without refunding printed costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:480 Not Meant To Be reverses direct effects without refunding printed costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:480",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "influence",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${influence}"
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:644 Not Meant To Be reverses direct effects without refunding printed costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:644",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.intrigue",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.doom",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1054 Not Meant To Be reverses direct effects without refunding printed costs",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1054",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 19
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "4"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowInfluence",
+          "equals": 19
+        },
+        {
+          "op": "expect",
+          "path": "state.vorlonInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.shadowWar",
+          "equals": true
+        },
+        {
+          "op": "bind",
+          "as": "vH",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "vN",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "vS",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "snap"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${vH}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${vN}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${vS}"
+        }
+      ]
+    },
+    {
+      "name": "Over the Brink cannot use protected temporary elder influence to lower the minimum payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1054",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 21
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.temporaryElderInfluence",
+          "value": [
+            {
+              "elder": "shadow",
+              "amount": 3,
+              "turn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[0].id",
+          "equals": "8"
+        }
+      ]
+    },
+    {
+      "name": "Hire Raiders deals real non-attack damage and grants Doom even for zero payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:644",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.intrigue",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${f}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.doom",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:644",
+            "hand"
+          ],
+          "as": "second"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "f"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.intrigue",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${f}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.doom",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1329 marked Aiding occurrence is observed only after the chosen payment commits",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1329",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-chosen-influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].marksRequired",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "owner:1454 marked Aiding occurrence is observed only after the chosen payment commits",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:50",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:49",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-shadows"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:50",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.aiding-vorlons"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:480",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.exploration"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:644",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.hire-raiders"
+            }
+          }
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1054",
+          "set": {
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            },
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.over-brink"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1454",
+          "zone": "support",
+          "as": "body"
+        },
+        {
+          "op": "bind",
+          "as": "narnAmb",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${narnAmb}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "event-chosen-influence"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${body}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[sourceInstanceId=${subject}].marksRequired",
+          "equals": 1
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

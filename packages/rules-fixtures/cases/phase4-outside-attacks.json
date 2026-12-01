@@ -1,0 +1,5291 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-outside-attacks.test.ts",
+ "tests": [
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: sponsorship, special permission and simultaneous exchange",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "none": {
+      "sourceId": "${attacker}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": "${definition.printedAbilities.military}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: generated action menu exposes the special attack without any conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${actor}"
+     ],
+     "as": "menu"
+    },
+    {
+     "op": "expect",
+     "path": "$menu",
+     "some": {
+      "id": "attack:${attacker}:${target}:outside"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: ready status required before declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: neutralized attacker cannot use the permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: unneutralized-this-turn attacker still cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: neutralized target remains protected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: own faction cannot be attacked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "${actor}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: a character cannot substitute for the target fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].race",
+     "as": "otherRace"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "${otherRace}",
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 20,
+       "psi": 20,
+       "leadership": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n}",
+     "zone": "support",
+     "as": "sub"
+    },
+    {
+     "op": "bind",
+     "value": "${sub}",
+     "as": "target"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: explicit cannot-attack and cannot-be-attacked still apply",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": [
+      {
+       "id": "ban",
+       "kind": "no-attack",
+       "generation": "${gen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: saved before declaration reproduces settled state and all views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "saved-outside",
+      "chooserSeat": "${actor}",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "attack:${attacker}:${target}:outside",
+        "label": "Attack"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${sp1}"
+     },
+     "as": "run1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${sp2}"
+     },
+     "as": "run2"
+    },
+    {
+     "op": "expect",
+     "path": "$run2",
+     "equals": "${run1}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: no conflict or aftermath eligibility is invented",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.participationHistory.$size",
+     "default": 0,
+     "as": "n"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "default": [],
+     "length": "${n}"
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions",
+     "some": {
+      "sourceId": "${attacker}",
+      "key": "attack"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: sponsorship, special permission and simultaneous exchange",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "none": {
+      "sourceId": "${attacker}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": "${definition.printedAbilities.military}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: generated action menu exposes the special attack without any conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${actor}"
+     ],
+     "as": "menu"
+    },
+    {
+     "op": "expect",
+     "path": "$menu",
+     "some": {
+      "id": "attack:${attacker}:${target}:outside"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: ready status required before declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: neutralized attacker cannot use the permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: unneutralized-this-turn attacker still cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: neutralized target remains protected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: own faction cannot be attacked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "${actor}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: a character cannot substitute for the target fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].race",
+     "as": "otherRace"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "${otherRace}",
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 20,
+       "psi": 20,
+       "leadership": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n}",
+     "zone": "support",
+     "as": "sub"
+    },
+    {
+     "op": "bind",
+     "value": "${sub}",
+     "as": "target"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: explicit cannot-attack and cannot-be-attacked still apply",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": [
+      {
+       "id": "ban",
+       "kind": "no-attack",
+       "generation": "${gen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: saved before declaration reproduces settled state and all views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "saved-outside",
+      "chooserSeat": "${actor}",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "attack:${attacker}:${target}:outside",
+        "label": "Attack"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${sp1}"
+     },
+     "as": "run1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${sp2}"
+     },
+     "as": "run2"
+    },
+    {
+     "op": "expect",
+     "path": "$run2",
+     "equals": "${run1}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: no conflict or aftermath eligibility is invented",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.participationHistory.$size",
+     "default": 0,
+     "as": "n"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "default": [],
+     "length": "${n}"
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions",
+     "some": {
+      "sourceId": "${attacker}",
+      "key": "attack"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: sponsorship, special permission and simultaneous exchange",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "none": {
+      "sourceId": "${attacker}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": "${definition.printedAbilities.military}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: generated action menu exposes the special attack without any conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${actor}"
+     ],
+     "as": "menu"
+    },
+    {
+     "op": "expect",
+     "path": "$menu",
+     "some": {
+      "id": "attack:${attacker}:${target}:outside"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: ready status required before declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: neutralized attacker cannot use the permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: unneutralized-this-turn attacker still cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: neutralized target remains protected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: own faction cannot be attacked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "${actor}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: a character cannot substitute for the target fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].race",
+     "as": "otherRace"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "${otherRace}",
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 20,
+       "psi": 20,
+       "leadership": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n}",
+     "zone": "support",
+     "as": "sub"
+    },
+    {
+     "op": "bind",
+     "value": "${sub}",
+     "as": "target"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: explicit cannot-attack and cannot-be-attacked still apply",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": [
+      {
+       "id": "ban",
+       "kind": "no-attack",
+       "generation": "${gen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: saved before declaration reproduces settled state and all views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "saved-outside",
+      "chooserSeat": "${actor}",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "attack:${attacker}:${target}:outside",
+        "label": "Attack"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${sp1}"
+     },
+     "as": "run1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${sp2}"
+     },
+     "as": "run2"
+    },
+    {
+     "op": "expect",
+     "path": "$run2",
+     "equals": "${run1}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: no conflict or aftermath eligibility is invented",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.participationHistory.$size",
+     "default": 0,
+     "as": "n"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "default": [],
+     "length": "${n}"
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions",
+     "some": {
+      "sourceId": "${attacker}",
+      "key": "attack"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: sponsorship, special permission and simultaneous exchange",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "none": {
+      "sourceId": "${attacker}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": "${definition.printedAbilities.military}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: generated action menu exposes the special attack without any conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${actor}"
+     ],
+     "as": "menu"
+    },
+    {
+     "op": "expect",
+     "path": "$menu",
+     "some": {
+      "id": "attack:${attacker}:${target}:outside"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: ready status required before declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: neutralized attacker cannot use the permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: unneutralized-this-turn attacker still cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: neutralized target remains protected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: own faction cannot be attacked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "${actor}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: a character cannot substitute for the target fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].race",
+     "as": "otherRace"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "${otherRace}",
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 20,
+       "psi": 20,
+       "leadership": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n}",
+     "zone": "support",
+     "as": "sub"
+    },
+    {
+     "op": "bind",
+     "value": "${sub}",
+     "as": "target"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: explicit cannot-attack and cannot-be-attacked still apply",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": [
+      {
+       "id": "ban",
+       "kind": "no-attack",
+       "generation": "${gen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: saved before declaration reproduces settled state and all views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "saved-outside",
+      "chooserSeat": "${actor}",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "attack:${attacker}:${target}:outside",
+        "label": "Attack"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${sp1}"
+     },
+     "as": "run1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${sp2}"
+     },
+     "as": "run2"
+    },
+    {
+     "op": "expect",
+     "path": "$run2",
+     "equals": "${run1}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: no conflict or aftermath eligibility is invented",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.participationHistory.$size",
+     "default": 0,
+     "as": "n"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "default": [],
+     "length": "${n}"
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions",
+     "some": {
+      "sourceId": "${attacker}",
+      "key": "attack"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: sponsorship, special permission and simultaneous exchange",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "none": {
+      "sourceId": "${attacker}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 25
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: generated action menu exposes the special attack without any conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "${actor}"
+     ],
+     "as": "menu"
+    },
+    {
+     "op": "expect",
+     "path": "$menu",
+     "some": {
+      "id": "attack:${attacker}:${target}:outside"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: ready status required before declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: neutralized attacker cannot use the permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: unneutralized-this-turn attacker still cannot act",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: neutralized target remains protected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: own faction cannot be attacked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "${actor}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: a character cannot substitute for the target fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].race",
+     "as": "otherRace"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "${otherRace}",
+      "printedAbilities": {
+       "diplomacy": 20,
+       "intrigue": 20,
+       "psi": 20,
+       "leadership": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${n}",
+     "zone": "support",
+     "as": "sub"
+    },
+    {
+     "op": "bind",
+     "value": "${sub}",
+     "as": "target"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: explicit cannot-attack and cannot-be-attacked still apply",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": [
+      {
+       "id": "ban",
+       "kind": "no-attack",
+       "generation": "${gen}",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.combatRestrictions",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.cannotBeAttackedUntilEot",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: saved before declaration reproduces settled state and all views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "saved-outside",
+      "chooserSeat": "${actor}",
+      "kind": "action",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Action",
+      "publicPrompt": "Action",
+      "options": [
+       {
+        "id": "attack:${attacker}:${target}:outside",
+        "label": "Attack"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "action"
+      }
+     }
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${sp1}"
+     },
+     "as": "run1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "${actor}",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "saved-outside",
+      "optionIds": [
+       "attack:${attacker}:${target}:outside"
+      ]
+     },
+     "commandId": "fixed-outside-command"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${sp2}"
+     },
+     "as": "run2"
+    },
+    {
+     "op": "expect",
+     "path": "$run2",
+     "equals": "${run1}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:732: no conflict or aftermath eligibility is invented",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.participationHistory.$size",
+     "default": 0,
+     "as": "n"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "default": [],
+     "length": "${n}"
+    },
+    {
+     "op": "expect",
+     "path": "state.sourceActions",
+     "some": {
+      "sourceId": "${attacker}",
+      "key": "attack"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: tension four grants no attack and tension in the opposite direction does not substitute",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Centauri->Narn",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Centauri",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: blanking or removing Expeditionary Fleet removes its text permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: corresponding-race fleet may counterattack with its own low tension",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "${target}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${subject}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Centauri",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets.$map:id",
+     "contains": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:472: reciprocal permission follows fleet loyalty rather than its controller's race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:472"
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "${attacker}",
+     "as": "oldAttacker"
+    },
+    {
+     "op": "bind",
+     "value": "${target}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${oldAttacker}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.definitionId",
+     "as": "attackerDef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${attackerDef}",
+     "set": {
+      "printedRace": "Neutral"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: tension four grants no attack and tension in the opposite direction does not substitute",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: blanking or removing Expeditionary Fleet removes its text permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: corresponding-race fleet may counterattack with its own low tension",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "${target}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${subject}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets.$map:id",
+     "contains": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:473: reciprocal permission follows fleet loyalty rather than its controller's race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "${attacker}",
+     "as": "oldAttacker"
+    },
+    {
+     "op": "bind",
+     "value": "${target}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${oldAttacker}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.definitionId",
+     "as": "attackerDef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${attackerDef}",
+     "set": {
+      "printedRace": "Neutral"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: tension four grants no attack and tension in the opposite direction does not substitute",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Minbari->Narn",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Minbari",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: blanking or removing Expeditionary Fleet removes its text permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: corresponding-race fleet may counterattack with its own low tension",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "${target}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${subject}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Minbari",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets.$map:id",
+     "contains": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:474: reciprocal permission follows fleet loyalty rather than its controller's race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:474"
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "${attacker}",
+     "as": "oldAttacker"
+    },
+    {
+     "op": "bind",
+     "value": "${target}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${oldAttacker}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.definitionId",
+     "as": "attackerDef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${attackerDef}",
+     "set": {
+      "printedRace": "Neutral"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: tension four grants no attack and tension in the opposite direction does not substitute",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Human",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 5
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: blanking or removing Expeditionary Fleet removes its text permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: corresponding-race fleet may counterattack with its own low tension",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "${target}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${subject}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Human->Narn",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets.$map:id",
+     "contains": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > owner:475: reciprocal permission follows fleet loyalty rather than its controller's race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:475"
+     ]
+    },
+    {
+     "op": "bind",
+     "value": "${attacker}",
+     "as": "oldAttacker"
+    },
+    {
+     "op": "bind",
+     "value": "${target}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${oldAttacker}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.definitionId",
+     "as": "attackerDef"
+    },
+    {
+     "op": "patchCard",
+     "id": "${attackerDef}",
+     "set": {
+      "printedRace": "Neutral"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > R2:p39:e7: Homeworld Fleet's at-war participation restriction does not block a reciprocal attack",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:243",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].race",
+     "as": "otherRace"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:243",
+     "zone": "support",
+     "as": "home"
+    },
+    {
+     "op": "bind",
+     "value": "${home}",
+     "as": "attacker"
+    },
+    {
+     "op": "bind",
+     "value": "${subject}",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "value": "seat-narn",
+     "as": "actor"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:243",
+     "set": {
+      "printedRace": "${otherRace}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.relations",
+     "none": {
+      "kind": "war"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Jha'Dur: blanked, removed or no-longer-leading source grants no attack",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.leaderOf",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Jha'Dur: leadership contributes to return damage without adding participant leaders",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "none": {
+      "sourceId": "${attacker}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 25
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 25
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "none": {
+      "sourceId": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Jha'Dur: same-race non-aggression still forbids fleet attacks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "${seatRace}"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.human-faction->narn-faction",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Jha'Dur: neutralizing the leader removes the permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "damage",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      5,
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Ordinary fleets cannot attack a ready nonparticipant without a printed permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].race",
+     "as": "seatRace"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "n"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "${seatRace}",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n}",
+     "zone": "support",
+     "as": "att"
+    },
+    {
+     "op": "bind",
+     "value": "${att}",
+     "as": "attacker"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "attack",
+     "args": [
+      "${actor}",
+      "attack:${attacker}:${target}:outside"
+     ],
+     "throws": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Optional Narn half damage uses the standard exchange and a real player choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:569",
+     "zone": "support",
+     "as": "half"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "optional-half-fleet"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "half:${half}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${half}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Optional damage protection snapshot reproduces the chosen outcome and all views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:569",
+     "zone": "support",
+     "as": "half"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "decId"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${decId}",
+      "optionIds": [
+       "decline"
+      ]
+     },
+     "commandId": "outside-half-decline"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h1"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n1"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp1"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s1}",
+      "human": "${h1}",
+      "narn": "${n1}",
+      "spectator": "${sp1}"
+     },
+     "as": "run1"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${decId}",
+      "optionIds": [
+       "decline"
+      ]
+     },
+     "commandId": "outside-half-decline"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "s2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "h2"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "n2"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "sp2"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "state": "${s2}",
+      "human": "${h2}",
+      "narn": "${n2}",
+      "spectator": "${sp2}"
+     },
+     "as": "run2"
+    },
+    {
+     "op": "expect",
+     "path": "$run2",
+     "equals": "${run1}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Reentered target invalidates the pending half-damage attack before rotation or damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:569",
+     "zone": "support",
+     "as": "half"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "g"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${g}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "half:${half}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "as": "after"
+    },
+    {
+     "op": "delete",
+     "path": "$before.receipts"
+    },
+    {
+     "op": "delete",
+     "path": "$after.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${half}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Pre-attack fleet contingency reveals and modifies outside damage without a conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:457",
+     "zone": "support",
+     "as": "trap"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${trap}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${trap}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-narn.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${attacker}.continuous",
+     "value": {
+      "sourceId": "${attacker}",
+      "ability": "military",
+      "amount": 4,
+      "until": "permanent",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "reveal:${trap}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "reveal:${trap}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Pre-attack departure or entry-generation change ends the exchange without hitting a new entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:457",
+     "zone": "support",
+     "as": "trap"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${trap}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${trap}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-narn.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "g"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${g}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.attackContext",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Pending optional protection rejects reentry before paying rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:569",
+     "zone": "support",
+     "as": "half"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${half}.entryGeneration",
+     "as": "hg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${half}.entryGeneration",
+     "value": {
+      "$add": [
+       "${hg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "half:${half}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${half}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Pending optional protection rejects blanking before paying rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:569",
+     "zone": "support",
+     "as": "half"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${half}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "half:${half}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${half}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Removing the granting source after damage does not reverse completed attack results",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:732"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "outsideAttackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.participationHistory",
+     "none": {
+      "sourceId": "${attacker}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 25
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.normalDamage",
+     "as": "ndB"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.neutralized",
+     "as": "neB"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "attacker": "${ndB}",
+      "target": "${neB}"
+     },
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${attacker}.normalDamage",
+     "as": "ndA"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.neutralized",
+     "as": "neA"
+    },
+    {
+     "op": "bind",
+     "value": {
+      "attacker": "${ndA}",
+      "target": "${neA}"
+     },
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Special fleet attacks outside conflicts / R1 p.21, R2:p39:e7 > Actual target departure during pre-attack responses ends the direct exchange",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "outside-attack-fixtures#outsideAttackSetup",
+     "args": [
+      "owner:473"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:457",
+     "zone": "support",
+     "as": "trap"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${trap}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${trap}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-narn.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "${actor}",
+     "option": "attack:${attacker}:${target}:outside"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attacker}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.attackContext",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "equals": []
+    }
+   ]
+  }
+ ]
+}

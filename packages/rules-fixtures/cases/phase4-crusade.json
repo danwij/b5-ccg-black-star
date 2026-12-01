@@ -1,0 +1,1853 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-crusade.test.ts",
+  "tests": [
+    {
+      "name": "D04 Crusade setup resolution > CRU04 opening with A Crusade enforces 20 pile and 70 remaining deck (D04)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "crusade/human-narn-seed-19"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Human",
+              "cards": [
+                {
+                  "definitionId": "fixture.human.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.diplomat",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.cruiser",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.officer",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.veteran",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.zero-cost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.ability-four",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.outpost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.ministry",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.aide",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.training",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.lose-two",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.transfer-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage-five",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.double",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.reverse-gain",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.reverse-build",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.shadow-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.trade",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.isa",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.civil-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.end-civil-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.force-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.replace",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 2
+                },
+                {
+                  "definitionId": "published.a-crusade",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.search",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.crusade.asset",
+                  "count": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Narn",
+              "cards": [
+                {
+                  "definitionId": "fixture.narn.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.narn.diplomat",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.narn.cruiser",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.search",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.join-isa",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.immediate",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "makeInstance",
+              "args": [
+                "seat-human",
+                "fixture.crusade.asset",
+                "submitted"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "ambassador"
+        },
+        {
+          "op": "find",
+          "definition": "published.a-crusade",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "crusade"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "character"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "fleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "event"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${ambassador}",
+            "otherIds": [
+              "${character}",
+              "${fleet}",
+              "${event}"
+            ],
+            "crusadeId": "${crusade}",
+            "pileIds": [
+              "inst-201",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329",
+              "inst-331"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human.length",
+          "atLeast": 20
+        },
+        {
+          "op": "expect",
+          "path": "state.deckOrder.seat-human.length",
+          "atLeast": 70
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeHostId.seat-human",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "hostId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${character}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "D04 Crusade setup resolution > CRU04 rejects a deck that cannot leave 70 after extraction",
+      "steps": [
+        {
+          "op": "base",
+          "base": "crusade/human-narn-seed-19"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Human",
+              "cards": [
+                {
+                  "definitionId": "fixture.human.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.diplomat",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.cruiser",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.officer",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.veteran",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.zero-cost",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.ability-four",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.outpost",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.ministry",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.aide",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.training",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.lose-two",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.transfer-one",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage-five",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.double",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.reverse-gain",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.reverse-build",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.shadow-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.trade",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.isa",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.civil-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.end-civil-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.force-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.replace",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 1
+                },
+                {
+                  "definitionId": "published.a-crusade",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.search",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.crusade.asset",
+                  "count": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Narn",
+              "cards": [
+                {
+                  "definitionId": "fixture.narn.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.narn.diplomat",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.narn.cruiser",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.search",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.join-isa",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.immediate",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "makeInstance",
+              "args": [
+                "seat-human",
+                "fixture.crusade.asset",
+                "submitted"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "ambassador"
+        },
+        {
+          "op": "find",
+          "definition": "published.a-crusade",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "crusade"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "character"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "fleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "event"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${ambassador}",
+            "otherIds": [
+              "${character}",
+              "${fleet}",
+              "${event}"
+            ],
+            "crusadeId": "${crusade}",
+            "pileIds": [
+              "inst-101",
+              "inst-193",
+              "inst-195",
+              "inst-197",
+              "inst-199",
+              "inst-201",
+              "inst-203",
+              "inst-205",
+              "inst-207",
+              "inst-209",
+              "inst-211",
+              "inst-213",
+              "inst-215",
+              "inst-217",
+              "inst-219",
+              "inst-221",
+              "inst-223",
+              "inst-225",
+              "inst-227",
+              "inst-229",
+              "inst-231"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "result.error.message",
+          "matches": "70"
+        }
+      ]
+    },
+    {
+      "name": "D04 Crusade setup resolution > CRU01 generic search uses the main deck, not the Crusade pile",
+      "steps": [
+        {
+          "op": "base",
+          "base": "crusade/human-narn-seed-19"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Human",
+              "cards": [
+                {
+                  "definitionId": "fixture.human.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.diplomat",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.cruiser",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.officer",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.veteran",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.zero-cost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.ability-four",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.outpost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.ministry",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.aide",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.training",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.lose-two",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.transfer-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage-five",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.double",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.reverse-gain",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.reverse-build",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.shadow-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.trade",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.isa",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.civil-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.end-civil-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.force-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.replace",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 2
+                },
+                {
+                  "definitionId": "published.a-crusade",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.search",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.crusade.asset",
+                  "count": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Narn",
+              "cards": [
+                {
+                  "definitionId": "fixture.narn.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.narn.diplomat",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.narn.cruiser",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.search",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.join-isa",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.immediate",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "makeInstance",
+              "args": [
+                "seat-human",
+                "fixture.crusade.asset",
+                "submitted"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "ambassador"
+        },
+        {
+          "op": "find",
+          "definition": "published.a-crusade",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "crusade"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "character"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "fleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "event"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${ambassador}",
+            "otherIds": [
+              "${character}",
+              "${fleet}",
+              "${event}"
+            ],
+            "crusadeId": "${crusade}",
+            "pileIds": [
+              "inst-201",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329",
+              "inst-331"
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "zone": "submitted",
+          "as": "nAmb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "zone": "submitted",
+          "as": "nChar"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "zone": "submitted",
+          "as": "nFleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-narn",
+          "zone": "submitted",
+          "as": "nEvent"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${nAmb}",
+            "otherIds": [
+              "${nChar}",
+              "${nFleet}",
+              "${nEvent}"
+            ]
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.search",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "searchDeck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${searchDeck}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${searchDeck}.faceDown",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeOrder.seat-human",
+          "as": "beforePile",
+          "default": []
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.search",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "search"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "play:${search}",
+            "label": "search"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${search}"
+        },
+        {
+          "op": "expect",
+          "path": "state.crusadeOrder.seat-human",
+          "equals": "${beforePile}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances[*zone=crusade].$map:id",
+          "as": "crusadeZone",
+          "default": []
+        },
+        {
+          "op": "for",
+          "over": {
+            "id": "$crusadeZone"
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "$beforePile",
+              "contains": "${id}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "D04 Crusade setup resolution > CRU03 empty Crusade pile draw does not forfeit as deck exhaustion",
+      "steps": [
+        {
+          "op": "base",
+          "base": "crusade/human-narn-seed-19"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Human",
+              "cards": [
+                {
+                  "definitionId": "fixture.human.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.diplomat",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.cruiser",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.officer",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.veteran",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.zero-cost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.ability-four",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.outpost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.ministry",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.aide",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.human.training",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.lose-two",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.transfer-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage-five",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.double",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.reverse-gain",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.reverse-build",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.shadow-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.trade",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.isa",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.civil-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.end-civil-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.force-war",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.replace",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 2
+                },
+                {
+                  "definitionId": "published.a-crusade",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.search",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.crusade.asset",
+                  "count": 1
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Narn",
+              "cards": [
+                {
+                  "definitionId": "fixture.narn.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.narn.diplomat",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.narn.cruiser",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.search",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.event.join-isa",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 3
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.aftermath.immediate",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 2
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          },
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "makeInstance",
+              "args": [
+                "seat-human",
+                "fixture.crusade.asset",
+                "submitted"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "ambassador"
+        },
+        {
+          "op": "find",
+          "definition": "published.a-crusade",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "crusade"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.diplomat",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "character"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "fleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-human",
+          "zone": "submitted",
+          "as": "event"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${ambassador}",
+            "otherIds": [
+              "${character}",
+              "${fleet}",
+              "${event}"
+            ],
+            "crusadeId": "${crusade}",
+            "pileIds": [
+              "inst-201",
+              "inst-293",
+              "inst-295",
+              "inst-297",
+              "inst-299",
+              "inst-301",
+              "inst-303",
+              "inst-305",
+              "inst-307",
+              "inst-309",
+              "inst-311",
+              "inst-313",
+              "inst-315",
+              "inst-317",
+              "inst-319",
+              "inst-321",
+              "inst-323",
+              "inst-325",
+              "inst-327",
+              "inst-329",
+              "inst-331"
+            ]
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "zone": "submitted",
+          "as": "nAmb"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "zone": "submitted",
+          "as": "nChar"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "zone": "submitted",
+          "as": "nFleet"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.gain-one",
+          "seat": "seat-narn",
+          "zone": "submitted",
+          "as": "nEvent"
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${nAmb}",
+            "otherIds": [
+              "${nChar}",
+              "${nFleet}",
+              "${nEvent}"
+            ]
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-narn",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.search",
+          "seat": "seat-human",
+          "zone": "deck",
+          "as": "searchDeck"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${searchDeck}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${searchDeck}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.crusadeOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "bind",
+          "path": "state.crusadeHostId.seat-human",
+          "as": "hostId"
+        },
+        {
+          "op": "push",
+          "path": "state.pending.options",
+          "value": {
+            "id": "crusade-draw:${hostId}",
+            "label": "draw"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "crusade-draw:${hostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "notEquals": "finished"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${hostId}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.events",
+          "some": {
+            "summary": {
+              "$includes": "empty"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "D04 Crusade setup resolution > resolves D04 and reviews the crusade-expansion package",
+      "reason": "Builds no engine; checks the D04 decision record, the crusade-expansion release status, the enabled coverage of published.a-crusade and the resolved package manifest only."
+    },
+    {
+      "name": "D04 Crusade setup resolution > CRU02 Techno-mage without Legacy boldface is not Crusade-pile eligible",
+      "reason": "Builds no engine; checks the bold traits of a catalog definition (fixture.techno.mage) only."
+    }
+  ]
+}
