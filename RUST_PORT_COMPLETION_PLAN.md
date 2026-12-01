@@ -1058,6 +1058,37 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
 - **Probing every 50th state in milestone runs: kept.** The 54-file sample took 292 to 312 s at 50 against 605 to 680 s at 10, and one file run at both settings took 32 s against 69 s. Every planted error was still reported at 50, one of them by a single probe call, so the merge gate stays at every 10th.
 - **Test file selection** (`tools/kernel-parity/select-shadow-files.mjs`): maps a kernel diff through the `// ts: Engine.<method>` locators (and the callers of helpers without one) to the test files whose footprints enter those methods. Every milestone edits dispatchers that almost every file enters (`collectActionOptions` 760 of 761 files, `resolveOptionNative` 759, `applyOps` 598), so it selects nearly everything unless `--max-files` leaves those methods to the merge gate. With `--max-files 100` on the 2026-11-25 footprints it picks 10 of the 54 sample files for milestone 37 and 18 for milestone 38 (124 and 170 across the suite). The run then costs about the same as a hand-picked targeted run, so it is for choosing targeted files, not for speed.
 
+**Phase 2 gameplay spine, milestone 39 (conscription, op field types, card play negation and event modes), done (2026-12-01):** built on `bc73d117`, in parallel with milestone 40. Code commit `c86b47f0`.
+
+- **Translated, play negation** (new `engine/play_negation.rs`): `offerCardPlayNegation` for a played event, with the declared play window, `playNegationOffers` (premonition, J'Dan's `jadoc`, a ready Sharrukin, protected and masters contingencies), `roundNegationRemaining` (declared rotations and the round sneak reservation), the response prompt, a declined response and `resumeDeclaredPlay` of an event with the `negationBypass` context.
+- **Translated, event modes:** `eventModes` (legality and the prompt of `beginPlay`), the `event-mode` answer, and the `targetNeutralTeepWithFactionTrait` target test that mode needs.
+- **Translated, op field type:** it was Who Do You Serve?: `discardTopOfDeck` by `shadowPlusVorlon`, then `endShadowWar` (`resolveEndShadowWar`).
+- **Translated, conscription** (new `engine/conscription.rs`): `conscriptionEligible`, `beginConscription`, the `conscript-entry` answer, `commitConscriptEntry`, `shuffleOwnedDeck`, and `enterPlay` by `putIntoPlay` (`EntryMethod::PutIntoPlay`). The `kulan` fleet answer shares that entry but also needs its lease reconcile and was not done.
+- **Guarded, by name:** every negation itself (`finishCardPlayNegation: a negation` and `: a confirmation`); `playNegationOffers: a rotated Sharrukin`, `senator` and `zog`; `offerCardPlayNegation: a conditionally irrevocable event`; `resumeDeclaredPlay: another entry` and `: an untranslated argument`; `offerCardPlayNegation` still guards aftermaths and the sponsorship action events; `nightwatchMajority` in a mode; `applyOps: takeSupportingControl` (the recruit answer stops earlier, at `applyOps: card targets`); `conscriptPlacementPreview` (a host prompt on a board without face-down cards); `giveMarks` after conscription.
+- **Result** (`.b5-experiments/spine-20261125/spine39-20261130/wide2` in the main checkout's experiments folder, the same 54 files and default flows, pinned to the performance cores, every 50th state probed):
+  - setup 9,351 of 9,351; match starts 1,831 of 1,833; gameplay **7,112 of 7,376** (was 7,081); 0 command divergences, projections included; no probe diverged and no Rust error; 2,118 of 2,118 tests passed;
+  - against `merge37-38-20261130/wide1`, command by command (7,376 paired): 31 moved to match and none stopped matching;
+  - of the 33 stops targeted: field type 11 of 11 match (7 `action play`, 4 discard orders), negation 7 of 7, event modes 6 of 6, conscription 7 of 9; the other 2 now stop at `conscriptPlacementPreview` and `enterPlay: a limited fleet footing`.
+  - `wide1` in the same folder inherited the targeted run's extra flows by a run script error (7,171 of 7,457, 0 divergences); it is not the sample result.
+- **Targeted.** The selector (`--max-files 100`, exit 0) returned 571 of the 761 files, 211 even at `--max-files 25`: the diff changes shared items (`CommandContext`, `EntryMethod`, the visibility of `contingency_host_live`), which map to 465 engine methods. The targeted list is instead the files whose 2026-11-25 footprints enter `beginConscription`, `finishConscriptEntry`, `resolveEndShadowWar`, `eventModes`, `finishCardPlayNegation` or `resumeDeclaredPlay`, plus the six files with the stops: 70 files (`targeted-files.txt` in the run folder). The 8 card-matrix files did not finish under the shadow and were left out of the rerun: **62 files** (`targeted-files-no-matrix.txt`). `targeted2`, with the `target`, `card-play-negation`, `event-mode` and `conscript-entry` flows added: 1,519 tests passed, gameplay 5,360 of 6,927, 0 command or probe divergences.
+- **Run times** (probe build; vitest wall time pinned to threads 0-15):
+
+  | Run | Files | Build | Tests |
+  | --- | --- | --- | --- |
+  | targeted1 | 70 | 1,003 s (first build of the worktree) | stopped by hand after about 40 min, 62 files done, 0 divergences |
+  | mutation1 | 6 | 670 s | 98 s |
+  | targeted2 | 62 | 484 s | 532 s |
+  | wide1 | 54 | none | 395 s |
+  | wide2 | 54 | none | **347 s** |
+
+- **Validation** (`mutation1`, four planted errors in one build, six files), all reported by command comparisons: no public declaration key on a declared card (8 commands), the mode options reversed (3), the last eligible card conscripted instead of the first (1) and Shadow influence left after the war ends (4). The sources were restored with `git checkout`, touched, and rebuilt for `targeted2` and the wide runs. `cargo check --features node`, clippy (plain and `--all-targets`, `-D warnings`) and `cargo test` (154) pass on the committed code.
+- **Unverified:** `card-play-negation`, `event-mode` and `conscript-entry` are not in the harness's default flows, so the 54-file sample compares none of those answers. In `targeted2` only 13 of 148 declined responses and 1 of 48 mode answers match; the rest stop at guards. No planted error covers a response answer, the resumed play or a mode answer. No run is known to reach a conscripted faction enhancement, the creation of the host prompt (only its answer matched), the `masters`, `jadoc` or Sharrukin offers, the declared rotation or mark cost fields of the window, or the removal and ban branches of `endShadowWar`. No probe was added. Rejection messages were not compared. No full gate ran, and `--all-features -D warnings` was not run.
+- **Overlaps expected with milestone 40:** `declarations.rs` (three more answered flows), `engine/mod.rs`, `entry.rs`, `events.rs`, `play_command.rs`, `reward_ops.rs`, `conflict_rewards.rs` (`reward_op_path` only), `minor_actions.rs` (`contingency_host_live` is now `pub(crate)`) and this file.
+- **Proposed next parts:**
+  1. The negation answers: `commitDeclaredCosts`, `settleNegatedPlay` and the premonition replay (the largest stop of the negation tests).
+  2. `takeSupportingControl` with its card target, `searchCostCharacterReady`, and the three new flows in the default flow list.
+  3. `conscriptPlacementPreview`, the limited fleet footing and the `kulan` fleet answer.
+
 
 Step 1 implemented this design:
 
