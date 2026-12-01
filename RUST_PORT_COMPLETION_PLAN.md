@@ -1120,6 +1120,38 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   - The added flows: 248 of 313 match. `response` 175 of 200, `target` 57 of 67, `activate-choice` 9 of 25, `fleet-withdrawal` 5 of 5, `conscript-entry` 2 of 2, `card-play-negation` 0 of 9, `event-mode` 0 of 3, `continuity-card` 0 of 2. No sample command answers `response-card`, `special-attack-ability` or a retrieval prompt.
 - **Still open:** the three differences milestone 40 found outside the sample (`Found, not ours` above); the `card-matrix` files are too slow under the shadow and should stay out of targeted selections.
 
+**Phase 2 gameplay spine, milestone 41 (pre-attack responses, play negation settlement, free entry restore and activate-choice ops), done (2026-12-01):** built on `1999a1f6`, in parallel with milestone 42 (play costs, legality and participation choices). Code commit `d7a5a73b`.
+
+- **Translated, pre-attack response window** (`response_window.rs`): the answers of the `preAttack` window (decline and reveal), the later prompts of the queue, `finishResponseWindow` into attack damage, `continueAttackFollowup` (Double-cross, How Dare You?, Judgement), the `attack-mark-choice` and `attack-hand-discard` answers, and in attack damage the deferred attacker mark and discard.
+- **Translated, play negation** (`play_negation.rs`): the premonition, protected, jadoc, ready sharrukin and masters offers, the Masters confirmation, `commitDeclaredCosts` (influence, rotations, `rotateMonitoredCost`), `settleNegatedPlay`, `negateWithPremonition` with its `final-premonition-replay` prompt (legality asked of a copy of the match) and the discard answer.
+- **Translated, other:** `restoreFreeCharacterEntry`; the `growingDistrust`, `modifyPendingAttack`, `drawCrusadeCards` and `reduceInfluencePerAttachedHostDestiny` ops; `continuousAbility` as an activated ability op.
+- **Harness.** `attack-mark-choice`, `attack-hand-discard` and `final-premonition-replay` are in the default `B5_KERNEL_SHADOW_STRUCTURAL_GAMEPLAY`.
+- **Guarded, by name:** `finishFinalEventChoice: play the stored copy`; `resolveResponse: a captain search` and `: a reveal` (the two board windows); every other response window stays `resolveOptionNative: response`; `finishCardPlayNegation: an aftermath window` (Rumors, Observers) and `: another offer`; `playNegationOffers: a rotated Sharrukin`, `senator` and `zog`; `commitDeclaredCosts: a mark cost` and `: an aftermath`; `settleNegatedPlay: an aftermath`; `payEntryEconomyDiscards`; `combatSearchCommitCosts`; `queueMonitoredPsi`; `entryPromotionJaDocNegation`; `continueRoundSneak`; `finishResponseWindow: a halved target`; `finishAttackRevealChoice: another window`.
+- **Result** (`.b5-experiments/spine-20261125/spine41-20261201/wide1` in the main checkout's experiments folder, the same 54 files and default flows, pinned to the performance cores, every 50th state probed):
+  - setup 9,351 of 9,351; match starts 1,831 of 1,833; gameplay **7,447 of 7,698** (the three added flows compare 9 more commands); on the previous flows **7,440 of 7,689** (was 7,389); 0 command divergences, projections included; no probe diverged; 2,118 of 2,118 tests passed;
+  - against `merge39-40-20261201/wide1`, 51 commands moved to match and none stopped matching (7,638 rows paired by key; the other 51 old rows are accounted for by the totals);
+  - the target stops of this sample all match: response answers and their attacks 23, `restoreFreeCharacterEntry` 4, activate ops 16, the reward op 3, premonition negations 2.
+- **Targeted.** `select-shadow-files.mjs` (`--base spine-41-42-base --max-files 50`) chose 83 files; without `card-matrix` and with the six files holding the stops, **76 files** (`targeted-files.txt`). `targeted1` found two faults of ours, both fixed before the code commit: the follow-up resume records had another key order (19 commands), and an aftermath window's Rumors and Observers answers were rejected instead of refused (7). `targeted2` on the committed code: 2,054 tests passed, 0 command or probe divergences, 1 Rust error (`missing field seatId`, `phase4-mobilization-review`, listed by milestone 40 as not ours).
+- **Run times** (probe build; vitest wall time pinned to threads 0-15):
+
+  | Run | Files | Build | Tests |
+  | --- | --- | --- | --- |
+  | targeted1 | 76 | 571 s (first build of the worktree) | 462 s |
+  | fix1 | 4 | 343 s | 57 s |
+  | mutation1 | 6 | 561 s | 135 s |
+  | mutation2 | 2 | 884 s | 65 s |
+  | wide1 | 54 | 114 s | **382 s** |
+  | mutation3 | 2 | 533 s | 129 s |
+  | targeted2 | 76 | 127 s | 496 s |
+
+- **Validation.** Planted errors, reported by command comparisons: the mark options reversed, the deferred attacker mark skipped, the premonition `play` option inverted, one Crusade card too few, the wrong influence pool for Vorlon, Growing Distrust lasting a turn longer and the restored response index off by one (`mutation1`), and the negated play not deferring the action (`mutation3`). `mutation2` planted the settlement leaving the card face down and nothing reported it: moving to the discard pile already turns it face up, so that line changes nothing. The sources were restored with `git checkout`, touched and rebuilt. `cargo check --features node`, clippy (plain and `--all-targets`, `-D warnings`) and `cargo test` (155) pass on the committed code.
+- **Unverified.** The sample has no Masters confirmation, protected, jadoc or sharrukin negation and no attack follow-up beyond the `phase4-attack-reveal` cases; the first four were compared only in the targeted runs. No planted error covers the discard follow-ups (Judgement, How Dare You?), `modifyPendingAttack`, the Masters confirmation or `rotateMonitoredCost`. Of `modifyPendingAttack` only `preventDamage` is known to be reached. No probe was added. Rejection messages were not compared. No full gate ran, and `--all-features -D warnings` was not run.
+- **Overlaps expected with milestone 42:** `declarations.rs` (three more answered flows), `conflict_rewards.rs` (`apply_ops` op lists), `activation_command.rs` (`COMMAND_OPS` and its length), `shadow.setup.ts` (the default flows) and this file.
+- **Proposed next parts:**
+  1. The other response windows (123 targeted reveals stop at `resolveOptionNative: response`).
+  2. The aftermath negation window (Rumors, Observers, its settlement) and the senator, zog and rotated Sharrukin offers.
+  3. Playing the stored Premonition copy, with `finishPlay` for a copied event.
+
 
 Step 1 implemented this design:
 
