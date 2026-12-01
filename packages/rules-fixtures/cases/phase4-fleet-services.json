@@ -1,0 +1,5577 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-fleet-services.test.ts",
+ "tests": [
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:408 full printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:527 full printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1047 full printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1189 full printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1189"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1189"
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "as": "gaimPeerSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${gaimPeerSer}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${gaimPeerSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${gaimPeerSer}",
+     "zone": "support",
+     "as": "gaimPeer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${gaimPeer}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "gaimPeerDef",
+     "path": "state.instances.${gaimPeer}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${gaimPeerDef}.species",
+     "value": [
+      "Gaim"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "drazPeerSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${drazPeerSer}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${drazPeerSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${drazPeerSer}",
+     "zone": "support",
+     "as": "drazPeer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${drazPeer}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "drazPeerDef",
+     "path": "state.instances.${drazPeer}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${drazPeerDef}.species",
+     "value": [
+      "Drazi"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1189"
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before}",
+         -1
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1064 full printed behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "doomNow"
+    },
+    {
+     "op": "expect",
+     "path": "$doomNow",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:408 next action survives JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap1"
+    },
+    {
+     "op": "bind",
+     "as": "expected",
+     "path": "$snap1"
+    },
+    {
+     "op": "delete",
+     "path": "$expected.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap2"
+    },
+    {
+     "op": "bind",
+     "as": "got",
+     "path": "$snap2"
+    },
+    {
+     "op": "delete",
+     "path": "$got.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:527 next action survives JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap1"
+    },
+    {
+     "op": "bind",
+     "as": "expected",
+     "path": "$snap1"
+    },
+    {
+     "op": "delete",
+     "path": "$expected.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap2"
+    },
+    {
+     "op": "bind",
+     "as": "got",
+     "path": "$snap2"
+    },
+    {
+     "op": "delete",
+     "path": "$got.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1047 next action survives JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap1"
+    },
+    {
+     "op": "bind",
+     "as": "expected",
+     "path": "$snap1"
+    },
+    {
+     "op": "delete",
+     "path": "$expected.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap2"
+    },
+    {
+     "op": "bind",
+     "as": "got",
+     "path": "$snap2"
+    },
+    {
+     "op": "delete",
+     "path": "$got.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1189 next action survives JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1189"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1189"
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "bind",
+     "as": "gaimPeerSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${gaimPeerSer}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${gaimPeerSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${gaimPeerSer}",
+     "zone": "support",
+     "as": "gaimPeer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${gaimPeer}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "gaimPeerDef",
+     "path": "state.instances.${gaimPeer}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${gaimPeerDef}.species",
+     "value": [
+      "Gaim"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "drazPeerSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${drazPeerSer}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${drazPeerSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${drazPeerSer}",
+     "zone": "support",
+     "as": "drazPeer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${drazPeer}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "drazPeerDef",
+     "path": "state.instances.${drazPeer}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${drazPeerDef}.species",
+     "value": [
+      "Drazi"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1189"
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap1"
+    },
+    {
+     "op": "bind",
+     "as": "expected",
+     "path": "$snap1"
+    },
+    {
+     "op": "delete",
+     "path": "$expected.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap2"
+    },
+    {
+     "op": "bind",
+     "as": "got",
+     "path": "$snap2"
+    },
+    {
+     "op": "delete",
+     "path": "$got.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1064 next action survives JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "doomNow"
+    },
+    {
+     "op": "expect",
+     "path": "$doomNow",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 1
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap1"
+    },
+    {
+     "op": "bind",
+     "as": "expected",
+     "path": "$snap1"
+    },
+    {
+     "op": "delete",
+     "path": "$expected.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "snap2"
+    },
+    {
+     "op": "bind",
+     "as": "got",
+     "path": "$snap2"
+    },
+    {
+     "op": "delete",
+     "path": "$got.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$got",
+     "equals": "${expected}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:408 rejects a rotated actor without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:527 rejects a rotated actor without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1047 rejects a rotated actor without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Drakh Raiders rejects equal fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Drakh Raiders rejects higher fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Drakh Raiders rejects rotated fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Drakh Raiders rejects neutralized fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Drakh Raiders rejects own fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Raiders compares current Military after damage and bonuses, not printed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${subject}.continuous",
+     "value": {
+      "sourceId": "${subject}",
+      "ability": "military",
+      "amount": 3,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Raiders damage is not an attack and creates no participant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.attackDamageResistUntilEot",
+     "value": 9
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.attackContext",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Raiders pending target rechecks source",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "otherSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${otherSer}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${otherSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${otherSer}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-target"
+    },
+    {
+     "op": "bind",
+     "as": "subEg",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${subEg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Raiders pending target rechecks target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "otherSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${otherSer}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${otherSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${otherSer}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-target"
+    },
+    {
+     "op": "bind",
+     "as": "tgtEg",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${tgtEg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Raiders pending target rechecks lower",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "otherSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${otherSer}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${otherSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${otherSer}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": 2
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Raiders pending target rechecks ready",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "otherSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${otherSer}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${otherSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${otherSer}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Raiders pending target rechecks control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:408"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "otherSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${otherSer}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${otherSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 2
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${otherSer}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Flying Fortress stops offering repair when damaged",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Flying Fortress stops offering repair when severe",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.severeDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Flying Fortress stops offering repair when blank",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Flying Fortress stops offering repair when departed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Flying Fortress stops offering repair when neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Flying Fortress stops offering repair when foreign",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Fortress may be rotated; printed threshold ignores current bonuses",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${target}.continuous",
+     "value": {
+      "sourceId": "${target}",
+      "ability": "military",
+      "amount": 8,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Fortress repair rejects printed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Fortress repair rejects race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "targetDef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${targetDef}.printedRace",
+     "value": "Shadow"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Fortress repair rejects neutralized-this-turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic repair uses complete base Military groups without rotating recipient",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 7
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${target}.continuous",
+     "value": {
+      "sourceId": "${target}",
+      "ability": "military",
+      "amount": 3,
+      "until": "endOfTurn",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic rejects Human fleets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "targetDef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${targetDef}.printedRace",
+     "value": "Human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic rejects Narn fleets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "targetDef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${targetDef}.printedRace",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic rejects Neutral fleets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "targetDef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${targetDef}.printedRace",
+     "value": "Neutral"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic accepts Shadow fleets, ready or rotated, but not foreign ones",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "targetDef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${targetDef}.printedRace",
+     "value": "Shadow"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ],
+     "as": "t"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:527 obeys Dwindling Resources repair prohibition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:424",
+     "zone": "support",
+     "as": "lock"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${lock}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1047 obeys Dwindling Resources repair prohibition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:424",
+     "zone": "support",
+     "as": "lock"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${lock}.enhancedFactionSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Rag-Tag counts distinct species in the Inner Circle, including neutralized, not supporting duplicates",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1189"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "base",
+     "path": "catalog.owner:1189.printedCost"
+    },
+    {
+     "op": "bind",
+     "as": "rag0Ser",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${rag0Ser}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${rag0Ser}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${rag0Ser}",
+     "zone": "support",
+     "as": "rag0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag0}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag0}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "rag0Def",
+     "path": "state.instances.${rag0}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${rag0Def}.species",
+     "value": [
+      "Drazi"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rag1Ser",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${rag1Ser}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${rag1Ser}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${rag1Ser}",
+     "zone": "support",
+     "as": "rag1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag1}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag1}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "rag1Def",
+     "path": "state.instances.${rag1}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${rag1Def}.species",
+     "value": [
+      "Drazi"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rag2Ser",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${rag2Ser}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${rag2Ser}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${rag2Ser}",
+     "zone": "support",
+     "as": "rag2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag2}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag2}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "rag2Def",
+     "path": "state.instances.${rag2}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${rag2Def}.species",
+     "value": [
+      "Gaim"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rag3Ser",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${rag3Ser}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${rag3Ser}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${rag3Ser}",
+     "zone": "support",
+     "as": "rag3"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag3}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag3}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "rag3Def",
+     "path": "state.instances.${rag3}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${rag3Def}.species",
+     "value": [
+      "Brakiri"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "owner:1189"
+      }
+     ],
+     "as": "cost"
+    },
+    {
+     "op": "expect",
+     "path": "$cost",
+     "equals": {
+      "$add": [
+       "${base}",
+       -1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Rag-Tag offers the actual discounted sponsorship payment and never a promotion discount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1189"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "base",
+     "path": "catalog.owner:1189.printedCost"
+    },
+    {
+     "op": "bind",
+     "as": "rag0Ser",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${rag0Ser}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${rag0Ser}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${rag0Ser}",
+     "zone": "support",
+     "as": "rag0"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag0}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "rag0Def",
+     "path": "state.instances.${rag0}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${rag0Def}.species",
+     "value": [
+      "Drazi"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rag1Ser",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${rag1Ser}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${rag1Ser}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${rag1Ser}",
+     "zone": "support",
+     "as": "rag1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag1}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "rag1Def",
+     "path": "state.instances.${rag1}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${rag1Def}.species",
+     "value": [
+      "Gaim"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rag2Ser",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${rag2Ser}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${rag2Ser}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${rag2Ser}",
+     "zone": "support",
+     "as": "rag2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag2}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "rag2Def",
+     "path": "state.instances.${rag2}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${rag2Def}.species",
+     "value": [
+      "Vree"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rag3Ser",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${rag3Ser}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${rag3Ser}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 10,
+       "intrigue": 10,
+       "psi": 10,
+       "leadership": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${rag3Ser}",
+     "zone": "support",
+     "as": "rag3"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${rag3}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "rag3Def",
+     "path": "state.instances.${rag3}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${rag3Def}.species",
+     "value": [
+      "Brakiri"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${base}",
+       -2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Paparazzi grants and removes its source-bestowed Doom and Intrigue",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v1"
+    },
+    {
+     "op": "expect",
+     "path": "$v1",
+     "equals": 11
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "${hostDef}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "v2"
+    },
+    {
+     "op": "expect",
+     "path": "$v2",
+     "equals": 10
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "d2"
+    },
+    {
+     "op": "expect",
+     "path": "$d2",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "d3"
+    },
+    {
+     "op": "expect",
+     "path": "$d3",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Paparazzi only attaches to Media and its allowance belongs to the host faction / R1 You Your",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${host}"
+    },
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ],
+     "as": "t"
+    },
+    {
+     "op": "bind",
+     "as": "hostDef",
+     "path": "state.instances.${host}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "catalog.${hostDef}.boldTraits",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Unused Paparazzi allowance suspends under blanking and resumes without duplication",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Spent Paparazzi allowance cannot be refreshed by blank/unblank or control transfer",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "call",
+     "function": "stats.applyInfluence",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      1
+     ],
+     "as": "applied"
+    },
+    {
+     "op": "expect",
+     "path": "$applied",
+     "equals": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Paparazzi transfers only its remaining allowance and refreshes once next turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "turn0",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Real Glitch reversal restores Paparazzi's live effects and unused allowance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:590",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "rev"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${rev}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "d2"
+    },
+    {
+     "op": "expect",
+     "path": "$d2",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:527 observes Catastrophic Damage's shared repair limit and never heals severe",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:527"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:208",
+     "zone": "support",
+     "as": "cap"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${cap}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "free-repair:${target}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamageRemovedThisTurn",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > owner:1047 observes Catastrophic Damage's shared repair limit and never heals severe",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.severeDamage",
+     "value": 1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:208",
+     "zone": "support",
+     "as": "cap"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${cap}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamageRemovedThisTurn",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Paparazzi's Doom purge persists, with the established blank/unblank bestowed-mark reset",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "doom",
+        "amount": 1
+       }
+      ],
+      [
+       "${host}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileAttachedMarkPurges",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "d2"
+    },
+    {
+     "op": "expect",
+     "path": "$d2",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Paparazzi allowance does not change influence rating, power or initiative",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "calculateInitiative",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": "${rating}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions[seatId=seat-human].power",
+     "equals": "${rating}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Paparazzi's allowance and bestowal survive a neutralized host",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.normalDamage",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${host}"
+      },
+      "doom"
+     ],
+     "as": "d1"
+    },
+    {
+     "op": "expect",
+     "path": "$d1",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Paparazzi source control does not move the foreign host's allowance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1064"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "reconcileSourceAllowances",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic target choice serializes and rejects a new target generation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "as": "otherSer",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${otherSer}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${otherSer}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Drakh",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${otherSer}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.normalDamage",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "bind",
+     "as": "tgtEg",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${tgtEg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic requires a Drakh sponsor and only enhances Drakh factions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ],
+     "as": "t"
+    },
+    {
+     "op": "invoke",
+     "method": "legalFactionEnhancementTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "equals": [
+      "seat-human"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic can enhance another Drakh faction and repairs that faction's controlled fleets",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Drakh"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.enhancedFactionSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.controllerSeat",
+     "equals": "seat-human"
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic duplicate guard is per enhanced faction rather than global",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1047",
+     "zone": "hand",
+     "as": "copy"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].race",
+     "value": "Drakh"
+    },
+    {
+     "op": "invoke",
+     "method": "legalFactionEnhancementTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${copy}"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "equals": [
+      "seat-narn"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic base Military includes attached bonuses while ignoring damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.military",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.normalDamage",
+     "value": 7
+    },
+    {
+     "op": "bind",
+     "as": "squadronDef",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.third-squadron].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${squadronDef}",
+     "zone": "support",
+     "as": "squadron"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${squadron}.attachedTo",
+     "value": "${target}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Fleet services and source allowances / R1 abilities, repair, species and enhancement text > Organic base Military excludes bonuses requiring a source to remain rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "fleet-service-fixtures#serviceSetup",
+     "args": [
+      "owner:1047"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.activeSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.passMarks",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "hostGen",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${target}.continuous",
+     "value": {
+      "sourceId": "${host}",
+      "sourceGeneration": "${hostGen}",
+      "ability": "military",
+      "amount": 8,
+      "until": "whileSourceRotated",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "repairBaseMilitary",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "baseMil"
+    },
+    {
+     "op": "expect",
+     "path": "$baseMil",
+     "equals": 12
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

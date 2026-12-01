@@ -17,9 +17,9 @@ If `packages/rules-fixtures/cases/<name>.json` already exists, an earlier agent 
 1. Read the test file and every fixture helper it calls (follow the imports).
 2. `npm run cases:show -- <test file>`: each test's exact name, assertion count, engines and command count. Then, one test (or a few) at a time, `npm run cases:show -- <test file> --test "<part of the name>"` for its concrete commands. Never print every test's commands at once: large files print tens of thousands of lines.
    Work test by test in large files: translate one test (or one generated group), verify, then the next.
-3. Write `packages/rules-fixtures/cases/<test file name without .test.ts>.json`. For repetitive files, generate it with a script in your own scratchpad subfolder named after the file (other agents share the scratchpad); the case file itself is plain JSON.
+3. Write `packages/rules-fixtures/cases/<test file name without .test.ts>.json`. For repetitive files, generate it with a script in your own scratchpad subfolder named exactly `<test file name without .test.ts>` (other agents share the scratchpad; never use a shorter name); the case file itself is plain JSON.
 4. `npm run cases:verify -- <test file>` until it prints PASS. Each failure names the step or the first differing state path.
-5. A file whose tests are not engine tests at all (they never build an engine, or they test a computer player) lists them under `outOfScope` with the reason. So does a test that replaces or wraps an engine method to observe or change it (`vi.spyOn`, `engine.x = …`, a recording wrapper): its assertions are about the stub, not the engine. So does a test of a JavaScript implementation detail rather than game behaviour: object identity (`toBe` on returned objects), copy-on-read or in-place mutation of a returned array, prototype-built objects, or a property counter installed with a getter. A Rust-kernel difference is never such a reason.
+5. A file whose tests are not engine tests at all (they never build an engine, or they test a computer player, including tests that pair an engine read with a `HeuristicAgent` score, rank or decision; request no agent op for them) lists them under `outOfScope` with the reason. So does a test that replaces or wraps an engine method to observe or change it (`vi.spyOn`, `engine.x = …`, a recording wrapper): its assertions are about the stub, not the engine. So does a test of a JavaScript implementation detail rather than game behaviour: object identity (`toBe` on returned objects), copy-on-read or in-place mutation of a returned array, prototype-built objects, or a property counter installed with a getter. A Rust-kernel difference is never such a reason.
 
 ## Rules
 
@@ -38,7 +38,8 @@ If `packages/rules-fixtures/cases/<name>.json` already exists, an earlier agent 
 - A modified copy (`{...x, f: v}`) is `bind` a copy, `set` on `$copy.f`, pass `"${copy}"` (see VOCABULARY.md).
 - Start from the same setup helper the original uses. Keep the original's order of choices and commands exactly, including reads such as `view` that run before a command. When the original's helper adds a deck card to the deck order, follow `inject` with that `push`.
 - Writes the original makes to objects a rejected command already replaced never reach the engine, so leave them out.
-- Assert exactly what the original asserts: a sum stays a sum, an `a || b` stays a disjunction, a whole-object `toEqual` stays one `equals`. Never a stricter or weaker check.
+- Assert exactly what the original asserts: a sum stays a sum, an `a || b` stays a disjunction, a whole-object `toEqual` stays one `equals`. Never a stricter or weaker check. A `toEqual` over an object built from several reads (`{ state, view }`) is one `bind` with a `value` object of `${...}` refs, then one `equals`, never one `equals` per part.
+- Never give up on a whole file because its helpers are complex. A helper that builds or replaces state (for example `conflictFor` replacing `state.conflicts`) is written as the `set` of the state it produces; read the concrete values with `cases:show`. Translate test by test and request only what truly cannot be expressed.
 - If a test builds its own engine with no matching base (including a setup the original runs at module load), request a named base in requests.md.
 
 ## Before you report

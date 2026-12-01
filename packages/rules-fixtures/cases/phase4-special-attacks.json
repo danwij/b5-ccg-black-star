@@ -1,0 +1,5271 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-special-attacks.test.ts",
+  "tests": [
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: legal entry, choice and full exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            true
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "bind",
+          "as": "attackerDef",
+          "path": "state.instances.${attacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "${attackerDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${attacker}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$mul": [
+                  2,
+                  "${strife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: actual menu exposes a distinct special declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:special"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: rotated attacker",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: neutralized target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: own faction cannot be attacked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: attacker departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: fleet is not a character target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "serialfleet",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialfleet}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialfleet}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialfleet}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${fleet}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: declaration snapshot resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "special-saved-menu",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:special",
+                "label": "Special attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "bind",
+          "as": "after1",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${after1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n1}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: legal entry, choice and full exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            true
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "bind",
+          "as": "attackerDef",
+          "path": "state.instances.${attacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "${attackerDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${attacker}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$mul": [
+                  2,
+                  "${strife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: actual menu exposes a distinct special declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:special"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: rotated attacker",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: neutralized target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: own faction cannot be attacked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: attacker departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: fleet is not a character target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "serialfleet",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialfleet}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialfleet}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialfleet}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${fleet}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: declaration snapshot resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "special-saved-menu",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:special",
+                "label": "Special attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "bind",
+          "as": "after1",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${after1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n1}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: legal entry, choice and full exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            true
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "bind",
+          "as": "attackerDef",
+          "path": "state.instances.${attacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "${attackerDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${attacker}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$mul": [
+                  2,
+                  "${strife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: actual menu exposes a distinct special declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:special"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: rotated attacker",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: neutralized target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: own faction cannot be attacked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: attacker departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: fleet is not a character target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "serialfleet",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialfleet}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialfleet}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialfleet}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${fleet}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:779: declaration snapshot resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "special-saved-menu",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:special",
+                "label": "Special attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy",
+          "commandId": "special-replay-dec-14-281"
+        },
+        {
+          "op": "bind",
+          "as": "after1",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy",
+          "commandId": "special-replay-dec-14-281"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${after1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n1}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: legal entry, choice and full exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            true
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "bind",
+          "as": "attackerDef",
+          "path": "state.instances.${attacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "${attackerDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${attacker}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$mul": [
+                  2,
+                  "${strife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: actual menu exposes a distinct special declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:special"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: rotated attacker",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: neutralized target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: own faction cannot be attacked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: attacker departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: fleet is not a character target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "serialfleet",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialfleet}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialfleet}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialfleet}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${fleet}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:836: declaration snapshot resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "special-saved-menu",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:special",
+                "label": "Special attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "bind",
+          "as": "after1",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${after1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n1}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: legal entry, choice and full exchange",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            true
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "bind",
+          "as": "attackerDef",
+          "path": "state.instances.${attacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "${attackerDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${attacker}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$mul": [
+                  2,
+                  "${strife}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: actual menu exposes a distinct special declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${attacker}:${target}:special"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: rotated attacker",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: neutralized target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: own faction cannot be attacked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: attacker departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: target departure",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: fleet is not a character target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "serialfleet",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialfleet}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialfleet}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialfleet}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${fleet}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: declaration snapshot resumes identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "special-saved-menu",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:special",
+                "label": "Special attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "commandId": "special-replay-dec-13-275"
+        },
+        {
+          "op": "bind",
+          "as": "after1",
+          "path": "state"
+        },
+        {
+          "op": "bind",
+          "as": "h1",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "n1",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special",
+          "commandId": "special-replay-special-saved-menu"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "commandId": "special-replay-dec-13-275"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${after1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${n1}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: inadequate influence does not rotate or spend",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 49
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: source blanking removes its printed permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: inadequate influence does not rotate or spend",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 49
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: source blanking removes its printed permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Bloodhound: Human mundane is ineligible",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 20
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Bloodhound: Centauri teep is ineligible",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedRace": "Centauri"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Bloodhound: Psi Corps prohibition also bars normal participant attacks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "boldTraits": [
+              "Psi Corps"
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        },
+        {
+          "op": "invoke",
+          "method": "cannotBeAttacked",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            }
+          ],
+          "as": "cba"
+        },
+        {
+          "op": "expect",
+          "path": "$cba",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Gyor: Doom is required",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {}
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Gyor: resistance applies to return attack damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            true
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "bind",
+          "as": "attackerDef",
+          "path": "state.instances.${attacker}.definitionId"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "${attackerDef}"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$path": "state.instances.${attacker}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$mul": [
+                  2,
+                  "${strife}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.severeDamage",
+          "equals": 16
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > TuPari: defender may choose an unusable tied ability without payment or rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 6,
+              "psi": 6
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "psi"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > TuPari: target ability selection survives serialized pending choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 6,
+              "diplomacy": 6
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "commandId": "tupari-snapshot"
+        },
+        {
+          "op": "bind",
+          "as": "after1",
+          "path": "state"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "commandId": "tupari-snapshot"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${after1}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > TuPari: zero current chosen ability cannot attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "psi": 20
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: completed declaration permits same-ability retaliation by the relevant faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "psi": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "some": {
+            "id": "${attacker}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${attacker}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: re-entry does not inherit retaliation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "psi": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.entryGeneration",
+          "value": {
+            "$add": [
+              "${entryGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${attacker}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: completed declaration permits same-ability retaliation by the relevant faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "some": {
+            "id": "${attacker}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${attacker}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: re-entry does not inherit retaliation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.entryGeneration",
+          "value": {
+            "$add": [
+              "${entryGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${attacker}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: completed declaration permits same-ability retaliation by the relevant faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Centauri",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "some": {
+            "id": "${attacker}"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${attacker}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: re-entry does not inherit retaliation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.entryGeneration",
+          "value": {
+            "$add": [
+              "${entryGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${attacker}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Laurel: ambassador is excluded from actual activation targets",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "notContains": "${sponsor}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Laurel: grant survives source removal, but expires this turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            true
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "some": {
+            "id": "${target}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Laurel: recipient re-entry loses grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${attacker}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.entryGeneration",
+          "value": {
+            "$add": [
+              "${entryGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Lovell: ordinary participant attack is not his discard ability / R2 p66 e10",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:836"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${conflictSerial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.intrigue",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "intrigue",
+                  "asAbility": "intrigue"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Bloodhound: Danger Sense prevents damage after the paid declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "dangerId",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=contingency.danger-sense].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${dangerId}",
+          "zone": "support",
+          "as": "danger"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${danger}.attachedTo",
+          "value": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${danger}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${danger}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: retaliation is limited to the declared faction except Gyor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "psi": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "otherCopy",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.seatId",
+          "value": "seat-third"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.factionId",
+          "value": "third"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.ambassadorInstanceId",
+          "value": null
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${otherCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-third"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${attacker}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:151: ordinary retaliation has no second printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "psi": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${attacker}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: retaliation is limited to the declared faction except Gyor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "otherCopy",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.seatId",
+          "value": "seat-third"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.factionId",
+          "value": "third"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.ambassadorInstanceId",
+          "value": null
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${otherCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-third"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "some": {
+            "id": "${attacker}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:614: ordinary retaliation has no second printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${attacker}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: retaliation is limited to the declared faction except Gyor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "otherCopy",
+          "path": "state.factions[seatId=seat-narn]"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.seatId",
+          "value": "seat-third"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.factionId",
+          "value": "third"
+        },
+        {
+          "op": "set",
+          "path": "$otherCopy.ambassadorInstanceId",
+          "value": null
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${otherCopy}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.controllerSeat",
+          "value": "seat-third"
+        },
+        {
+          "op": "invoke",
+          "method": "outsideAttackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets",
+          "none": {
+            "id": "${attacker}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > owner:1568: ordinary retaliation has no second printed payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 5,
+              "intrigue": 5,
+              "psi": 5,
+              "leadership": 5
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${attacker}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > TuPari: retaliation uses the original ability, not the retaliator's highest",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 1
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "serialpeer",
+          "path": "state.nextSerial"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.faction-stat-${serialpeer}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.faction-stat-${serialpeer}",
+            "personalityKey": null,
+            "printedCost": 3,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 20,
+              "psi": 20,
+              "leadership": 20
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.faction-stat-${serialpeer}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "path": "state.instances.${peer}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${peerDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 20,
+              "intrigue": 2
+            }
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${attacker}:outside"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > TuPari: replaced target invalidates a pending highest-ability decision without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "bind",
+          "as": "entryGen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${entryGen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "intrigue",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > TuPari: current damage-reduced highest ability determines the attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "intrigue": 12,
+              "psi": 10
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.severeDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Laurel: a completed grant survives recipient text blanking",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Laurel: the real end-of-turn boundary removes its grant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Bloodhound: zero current Psi cannot declare even with Strife",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:151"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.strife",
+          "value": 3
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Gyor: blanking removes printed resistance as well as its direct permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:614"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "snap",
+          "path": "state"
+        },
+        {
+          "op": "invoke",
+          "method": "attack",
+          "args": [
+            "seat-human",
+            "attack:${attacker}:${target}:special"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${snap}"
+        },
+        {
+          "op": "invoke",
+          "method": "resist",
+          "args": [
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            5,
+            "diplomacy",
+            false,
+            {
+              "$ref": "state.instances.${target}"
+            },
+            true
+          ],
+          "as": "resisted"
+        },
+        {
+          "op": "expect",
+          "path": "$resisted",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > TuPari: nested source conversion retains the defender's selected effective ability",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:1568"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "targetDef",
+          "path": "state.instances.${target}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${targetDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 6
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            [
+              {
+                "op": "grantAbilityConversion",
+                "conversion": {
+                  "source": "intrigue",
+                  "as": "diplomacy"
+                }
+              }
+            ],
+            [
+              "${attacker}"
+            ]
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:special"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "character-ability-use"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Special character declarations / R1 p21; R2 p127 e6-e9 > Laurel: a recipient retains its printed special attack as a separate optional declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "special-attack-fixtures#specialSetup",
+          "args": [
+            "owner:779"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:614",
+          "zone": "support",
+          "as": "gyor"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "grantSpecialAttack",
+                "spec": {
+                  "ability": "target-highest",
+                  "discardAfterAttack": true
+                }
+              }
+            ],
+            [
+              "${gyor}"
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${gyor}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.$map:id",
+          "contains": "attack:${gyor}:${target}:granted"
+        },
+        {
+          "op": "save",
+          "name": "saved"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${gyor}:${target}:special"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${gyor}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "restore",
+          "name": "saved"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${gyor}:${target}:granted"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "diplomacy"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${gyor}.zone",
+          "equals": "discard"
+        }
+      ]
+    }
+  ]
+}

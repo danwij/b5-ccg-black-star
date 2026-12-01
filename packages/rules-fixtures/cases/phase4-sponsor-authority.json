@@ -1,0 +1,5628 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-sponsor-authority.test.ts",
+ "tests": [
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:175: complete command path and distinguishing behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {
+      "destiny": 2
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "as": "ai",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${ai}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.marks",
+     "equals": {
+      "destiny": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:175: insufficient payment cannot enter or rotate a sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:175: serialized authoritative command repeats identically with both seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:175"
+    },
+    {
+     "op": "bind",
+     "as": "rs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "rh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "rn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "res",
+     "value": {
+      "state": "${rs}",
+      "views": [
+       "${rh}",
+       "${rn}"
+      ]
+     }
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:175"
+    },
+    {
+     "op": "bind",
+     "as": "cs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ch",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "cn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "cur",
+     "value": {
+      "state": "${cs}",
+      "views": [
+       "${ch}",
+       "${cn}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$cur",
+     "equals": "${res}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:175: blank suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:175: remove suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1292: complete command path and distinguishing behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "msd",
+     "path": "state.instances.${matchSponsor}.definitionId"
+    },
+    {
+     "op": "patchCard",
+     "id": "${msd}",
+     "set": {
+      "printedRace": "Minbari"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": "illegal"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": 8
+    },
+    {
+     "op": "bind",
+     "as": "ai",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${ai}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1292: insufficient payment cannot enter or rotate a sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1292: serialized authoritative command repeats identically with both seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:1292"
+    },
+    {
+     "op": "bind",
+     "as": "rs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "rh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "rn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "res",
+     "value": {
+      "state": "${rs}",
+      "views": [
+       "${rh}",
+       "${rn}"
+      ]
+     }
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:1292"
+    },
+    {
+     "op": "bind",
+     "as": "cs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ch",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "cn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "cur",
+     "value": {
+      "state": "${cs}",
+      "views": [
+       "${ch}",
+       "${cn}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$cur",
+     "equals": "${res}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1292: blank suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1292: remove suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1703: complete command path and distinguishing behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${sponsor}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.chosenSponsorshipRace",
+     "equals": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "own"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "other"
+    },
+    {
+     "op": "expect",
+     "path": "$own",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${other}",
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "ai",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${ai}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1703: insufficient payment cannot enter or rotate a sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1703: serialized authoritative command repeats identically with both seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:1703"
+    },
+    {
+     "op": "bind",
+     "as": "rs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "rh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "rn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "res",
+     "value": {
+      "state": "${rs}",
+      "views": [
+       "${rh}",
+       "${rn}"
+      ]
+     }
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:1703"
+    },
+    {
+     "op": "bind",
+     "as": "cs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ch",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "cn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "cur",
+     "value": {
+      "state": "${cs}",
+      "views": [
+       "${ch}",
+       "${cn}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$cur",
+     "equals": "${res}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1703: blank suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1703: remove suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1461: complete command path and distinguishing behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "legalSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "build"
+     ],
+     "as": "lb"
+    },
+    {
+     "op": "expect",
+     "path": "$lb",
+     "none": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "promote"
+     ],
+     "as": "lp"
+    },
+    {
+     "op": "expect",
+     "path": "$lp",
+     "some": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "ai",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${ai}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1461: insufficient payment cannot enter or rotate a sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1461: serialized authoritative command repeats identically with both seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:1461"
+    },
+    {
+     "op": "bind",
+     "as": "rs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "rh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "rn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "res",
+     "value": {
+      "state": "${rs}",
+      "views": [
+       "${rh}",
+       "${rn}"
+      ]
+     }
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:1461"
+    },
+    {
+     "op": "bind",
+     "as": "cs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ch",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "cn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "cur",
+     "value": {
+      "state": "${cs}",
+      "views": [
+       "${ch}",
+       "${cn}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$cur",
+     "equals": "${res}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1461: blank suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "bL"
+    },
+    {
+     "op": "bind",
+     "as": "b",
+     "path": "$bL[*id=${subject}].length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "aL"
+    },
+    {
+     "op": "bind",
+     "as": "a",
+     "path": "$aL[*id=${subject}].length"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "fL"
+    },
+    {
+     "op": "bind",
+     "as": "f",
+     "path": "$fL[*id=${subject}].length"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1461: remove suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "bL"
+    },
+    {
+     "op": "bind",
+     "as": "b",
+     "path": "$bL[*id=${subject}].length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "aL"
+    },
+    {
+     "op": "bind",
+     "as": "a",
+     "path": "$aL[*id=${subject}].length"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "fL"
+    },
+    {
+     "op": "bind",
+     "as": "f",
+     "path": "$fL[*id=${subject}].length"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:750: complete command path and distinguishing behavior",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 51
+    },
+    {
+     "op": "invoke",
+     "method": "canPromote",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cp"
+    },
+    {
+     "op": "expect",
+     "path": "$cp",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${before}",
+         -2
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:750: insufficient payment cannot enter or rotate a sponsor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:750: serialized authoritative command repeats identically with both seat views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:750"
+    },
+    {
+     "op": "bind",
+     "as": "rs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "rh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "rn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "res",
+     "value": {
+      "state": "${rs}",
+      "views": [
+       "${rh}",
+       "${rn}"
+      ]
+     }
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}",
+     "commandId": "authority-replay-owner:750"
+    },
+    {
+     "op": "bind",
+     "as": "cs",
+     "path": "state"
+    },
+    {
+     "op": "bind",
+     "as": "ch",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "cn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "cur",
+     "value": {
+      "state": "${cs}",
+      "views": [
+       "${ch}",
+       "${cn}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$cur",
+     "equals": "${res}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:750: blank suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "bind",
+     "as": "b",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "bind",
+     "as": "a",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "bind",
+     "as": "f",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:750: remove suspends the source-dependent authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "bind",
+     "as": "b",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "bind",
+     "as": "a",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "notEquals": "${b}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "bind",
+     "as": "f",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:175: reversing source removal restores the exact live authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "bind",
+     "as": "ev",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.eliminate-threats].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${ev}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "rec",
+     "path": "state.eventPlays[sourceInstanceId=${event}].id"
+    },
+    {
+     "op": "bind",
+     "as": "nm",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${nm}",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${rec}].reversed",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1292: reversing source removal restores the exact live authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "b"
+    },
+    {
+     "op": "bind",
+     "as": "ev",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.eliminate-threats].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${ev}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "rec",
+     "path": "state.eventPlays[sourceInstanceId=${event}].id"
+    },
+    {
+     "op": "bind",
+     "as": "nm",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${nm}",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${rec}].reversed",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1703: reversing source removal restores the exact live authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "b"
+    },
+    {
+     "op": "bind",
+     "as": "ev",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.eliminate-threats].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${ev}",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "rec",
+     "path": "state.eventPlays[sourceInstanceId=${event}].id"
+    },
+    {
+     "op": "bind",
+     "as": "nm",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${nm}",
+     "zone": "hand",
+     "as": "counter"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${counter}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[id=${rec}].reversed",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "f"
+    },
+    {
+     "op": "expect",
+     "path": "$f",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Build Bridges: Destiny and Conspiracy are cumulative, are not consumed, and never become actual Conspiracy [R2:p14:e11]",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {
+      "conspiracy": 1,
+      "destiny": 1
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.corps-authority-character",
+     "zone": "support",
+     "as": "first"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "ai",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${ai}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.marks",
+     "equals": {
+      "conspiracy": 1,
+      "destiny": 1
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "factionMarkTotal",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "conspiracy"
+     ],
+     "as": "fm"
+    },
+    {
+     "op": "expect",
+     "path": "$fm",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${first}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.corps-authority-character",
+     "zone": "hand",
+     "as": "next"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${next}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Build Bridges: equal admission count rejects the next Psi Corps card; removing a Corp card restores admission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {
+      "destiny": 1
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.corps-authority-character",
+     "zone": "support",
+     "as": "owned"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${owned}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Build Bridges: a Psi Corps faction cannot use Destiny to admit non-Corps racial cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {
+      "destiny": 8
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "non_n",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${non_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${non_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${non_n}",
+     "zone": "support",
+     "as": "non"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${non}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "as": "nd",
+     "path": "state.instances.${non}.definitionId"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${nd}"
+      }
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${non}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Psi Corps minority admission counts real Conspiracy anywhere in the faction, and never substituted Destiny",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {
+      "destiny": 20
+     }
+    },
+    {
+     "op": "bind",
+     "as": "holder_n",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${holder_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${holder_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${holder_n}",
+     "zone": "support",
+     "as": "holder"
+    },
+    {
+     "op": "bind",
+     "as": "non_n",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${non_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${non_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${non_n}",
+     "zone": "support",
+     "as": "non"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${non}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "restrictedCount",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "rc"
+    },
+    {
+     "op": "bind",
+     "as": "needed",
+     "value": {
+      "$add": [
+       "${rc}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${non}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${holder}.marks.conspiracy",
+     "value": "${needed}"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${non}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${non}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${non}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Build Bridges: Alfred Bester remains a replacement, not a sponsorship [R2:p14:e10]",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 20
+    },
+    {
+     "op": "bind",
+     "as": "bester",
+     "path": "catalog[name=Alfred Bester].id"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.${bester}",
+     "defined": true
+    },
+    {
+     "op": "expect",
+     "path": "catalog.${bester}.coverageByRuleset.published-original-v1",
+     "equals": "enabled"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.${bester}.behaviorRefsByRuleset.published-original-v1",
+     "equals": "character.alfred-bester"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${bester}",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${card}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Build Bridges: non-Human Psi Corps characters still pay foreign-character cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {
+      "destiny": 1
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       6
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Build Bridges: a non-Corps Conspiracy requirement is not paid with Destiny",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {
+      "destiny": 10
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "drake",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.administrator-drake].id"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.noncorps-conspiracy-requirement",
+     "from": "${drake}",
+     "set": {
+      "identityKey": "fixture.noncorps-conspiracy-requirement",
+      "boldTraits": [],
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.noncorps-conspiracy-requirement",
+     "zone": "hand",
+     "as": "target2"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target2}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Build Bridges: additional Corps mark requirements use the same cumulative admission count",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "drake",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.administrator-drake].id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {
+      "conspiracy": 1,
+      "destiny": 3
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${drake}",
+     "zone": "hand",
+     "as": "target3"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target3}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target3}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Secondary Control: only the matching racial character appears as sponsor; double cost is paid",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       8
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Secondary Control: no matching sponsor or not enough for doubled cost rejects without entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ],
+     "as": "noSponsor"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ],
+     "as": "lowCost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 43
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Secondary Control: self-only faction target and same-race groups retain ordinary costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "legalFactionEnhancementTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "lf"
+    },
+    {
+     "op": "expect",
+     "path": "$lf",
+     "equals": [
+      "seat-human"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.same-authority-group",
+     "from": "fixture.foreign-authority-group",
+     "set": {
+      "identityKey": "fixture.same-authority-group",
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.same-authority-group"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Secondary Control: Recruiters acts as an Inner Circle sponsor of its own race, without granting that role to ordinary groups",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1461",
+     "zone": "support",
+     "as": "group"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.foreign-authority-group",
+     "set": {
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.foreign-authority-group"
+      },
+      {
+       "$undefined": true
+      },
+      "${group}"
+     ],
+     "as": "sc"
+    },
+    {
+     "op": "expect",
+     "path": "$sc",
+     "equals": 8
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${group}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.foreign-authority-group"
+      },
+      {
+       "$undefined": true
+      },
+      "${group}"
+     ],
+     "as": "sc2"
+    },
+    {
+     "op": "expect",
+     "path": "$sc2",
+     "equals": "illegal"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Secondary Control and Recruiters: a foreign Human group is sponsored through the explicit as-if authority and pays double",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1461",
+     "zone": "support",
+     "as": "group"
+    },
+    {
+     "op": "patchCard",
+     "id": "fixture.foreign-authority-group",
+     "set": {
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${group}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       8
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Recruiters: its actual Human race can sponsor a Human enhancement in a foreign faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": true
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.human-authority-enhancement",
+     "from": "owner:1703",
+     "set": {
+      "identityKey": "fixture.human-authority-enhancement",
+      "printedRace": "Human",
+      "raceRestricted": true,
+      "printedCost": 2,
+      "behaviorRefsByRuleset": {},
+      "subtypes": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human-authority-enhancement",
+     "zone": "hand",
+     "as": "target2"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target2}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Working Relationship: other races, other sponsors and promotion receive no discount",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${sponsor}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.chosenSponsorshipRace",
+     "equals": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "own"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "other"
+    },
+    {
+     "op": "expect",
+     "path": "$own",
+     "equals": {
+      "$max": [
+       0,
+       {
+        "$add": [
+         "${other}",
+         -2
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "ai",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${ai}"
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "promo"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "promotionCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "promo2"
+    },
+    {
+     "op": "expect",
+     "path": "$promo2",
+     "equals": "${promo}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.working-foreign-minbari",
+     "from": "${tdef}",
+     "set": {
+      "identityKey": "fixture.working-foreign-minbari",
+      "printedRace": "Minbari"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "fixture.working-foreign-minbari"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "fc"
+    },
+    {
+     "op": "expect",
+     "path": "$fc",
+     "equals": 6
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Working Relationship: one live copy per chosen foreign race; copies for different races remain meaningful",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1703",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${second}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Minbari"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.chosenSponsorshipRace",
+     "equals": "Minbari"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1703",
+     "zone": "hand",
+     "as": "third"
+    },
+    {
+     "op": "invoke",
+     "method": "workingRaceChoices",
+     "args": [
+      {
+       "$ref": "state.instances.${third}"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      }
+     ],
+     "as": "choices"
+    },
+    {
+     "op": "expect",
+     "path": "$choices",
+     "notContains": "Human"
+    },
+    {
+     "op": "expect",
+     "path": "$choices",
+     "notContains": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "$choices",
+     "notContains": "Minbari"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Working Relationship: race choice rejects changed host generations and resumes identically from snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sponsorship-race"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${sponsor}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.chosenSponsorshipRace",
+     "equals": "Narn"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Working Relationship: host departure tears down attachment and a replacement entry does not inherit it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${sponsor}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "workingSponsorDiscount",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      "${sponsor}"
+     ],
+     "as": "wd"
+    },
+    {
+     "op": "expect",
+     "path": "$wd",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Working Relationship: a faction-sponsored entry cannot borrow the ambassador-only quote",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "bind",
+     "as": "agenda",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=agenda.build-infrastructure].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${agenda}",
+     "zone": "agenda",
+     "as": "agendaCard"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 46
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "faction"
+     ],
+     "as": "fc"
+    },
+    {
+     "op": "expect",
+     "path": "$fc",
+     "equals": 6
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:175: changing source control preserves the original faction/host target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:175"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.destiny",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipConspiracy",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1292: changing source control preserves the original faction/host target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1292"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${matchSponsor}"
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > owner:1703: changing source control preserves the original faction/host target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1703"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "b"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${tdef}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "a"
+    },
+    {
+     "op": "expect",
+     "path": "$a",
+     "equals": "${b}"
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Telepath Recruiters: group rotates to promote a character and cannot build influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${matchSponsor}.rotated",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "support"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "promote:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       5
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 8
+    },
+    {
+     "op": "invoke",
+     "method": "canBuild",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "cb"
+    },
+    {
+     "op": "expect",
+     "path": "$cb",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Telepath Recruiters: a second action cannot reuse the rotated group",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${before}"
+    },
+    {
+     "op": "bind",
+     "as": "next_n",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${next_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${next_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${next_n}",
+     "zone": "support",
+     "as": "next"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${next}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${next}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Telepath Recruiters: rotated group supplies no sponsor or promotion authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "ss"
+    },
+    {
+     "op": "expect",
+     "path": "$ss",
+     "none": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "promote"
+     ],
+     "as": "lp"
+    },
+    {
+     "op": "expect",
+     "path": "$lp",
+     "none": {
+      "id": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Telepath Recruiters: neutralized group supplies no sponsor or promotion authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "ss"
+    },
+    {
+     "op": "expect",
+     "path": "$ss",
+     "none": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "promote"
+     ],
+     "as": "lp"
+    },
+    {
+     "op": "expect",
+     "path": "$lp",
+     "none": {
+      "id": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Telepath Recruiters: suppressed group supplies no sponsor or promotion authority",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorshipSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      }
+     ],
+     "as": "ss"
+    },
+    {
+     "op": "expect",
+     "path": "$ss",
+     "none": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "promote"
+     ],
+     "as": "lp"
+    },
+    {
+     "op": "expect",
+     "path": "$lp",
+     "none": {
+      "id": "${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Kha'Mak: actual rating, available influence and power increase without a gain operation [R2:p30:e8,p50:e6]",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "ops",
+     "path": "state.operations.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 51
+    },
+    {
+     "op": "call",
+     "function": "stats.spendable",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "sp"
+    },
+    {
+     "op": "expect",
+     "path": "$sp",
+     "equals": 40
+    },
+    {
+     "op": "call",
+     "function": "stats.powerOf",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state"
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "pw"
+    },
+    {
+     "op": "expect",
+     "path": "$pw",
+     "equals": 51
+    },
+    {
+     "op": "expect",
+     "path": "state.operations.$from:${ops}[*kind=gainInfluence||kind=loseInfluence]",
+     "length": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 51
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 50
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Kha'Mak: direct rating follows control, is idempotent, respects the floor and never leaves over-applied counters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "b0",
+     "path": "state.factions[seatId=seat-narn].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 50
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Kha'Mak: the real rating participates in build eligibility and spent capacity is bounded on source loss",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canBuild",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "cb1"
+    },
+    {
+     "op": "expect",
+     "path": "$cb1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 10
+    },
+    {
+     "op": "invoke",
+     "method": "canBuild",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "cb2"
+    },
+    {
+     "op": "expect",
+     "path": "$cb2",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 10
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "equals": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 9
+    },
+    {
+     "op": "call",
+     "function": "stats.spendable",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      }
+     ],
+     "as": "sp"
+    },
+    {
+     "op": "expect",
+     "path": "$sp",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Kha'Mak: foreign/non-character sponsorship and failed payments preserve the Narn bank",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "other_n",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${other_n}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${other_n}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Neutral",
+      "printedAbilities": {
+       "diplomacy": 3,
+       "intrigue": 3,
+       "psi": 3,
+       "leadership": 3
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${other_n}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${other}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts",
+     "length": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Kha'Mak: the bank survives source loss, is used only by a Narn character sponsorship, and expires at turn end",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:750"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "setPreference",
+     "args": {
+      "autoDeclineOptional": true
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts",
+     "equals": []
+    },
+    {
+     "op": "bind",
+     "as": "turn",
+     "path": "state.turn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts",
+     "value": [
+      {
+       "race": "Narn",
+       "amount": 2,
+       "turn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].typedSponsorshipDiscounts",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Sponsorship authority / R1 sponsorship, Psi Corps; R2 Build Bridges and direct rating > Telepath Recruiters sponsors Seat of Power with its required legal location link",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "sponsor-authority-fixtures#authoritySetup",
+     "args": [
+      "owner:1461",
+      {
+       "$card": "owner:1284"
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "tdef",
+     "path": "state.instances.${target}.definitionId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${definition.printedCost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "legalSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "build"
+     ],
+     "as": "lb"
+    },
+    {
+     "op": "expect",
+     "path": "$lb",
+     "none": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "legalSponsors",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "promote"
+     ],
+     "as": "lp"
+    },
+    {
+     "op": "expect",
+     "path": "$lp",
+     "some": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "ai",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "atLeast": "${ai}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "bind",
+     "as": "attached",
+     "path": "state.instances.${target}.attachedTo"
+    },
+    {
+     "op": "bind",
+     "as": "msd",
+     "path": "state.instances.${matchSponsor}.definitionId"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${attached}.definitionId",
+     "equals": "${msd}"
+    },
+    {
+     "op": "bind",
+     "as": "linked",
+     "path": "state.instances.${target}.linkedInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "ldef",
+     "path": "state.instances.${linked}.definitionId"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.${ldef}.primaryType",
+     "equals": "location"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${linked}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${linked}.zone",
+     "equals": "support"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}
