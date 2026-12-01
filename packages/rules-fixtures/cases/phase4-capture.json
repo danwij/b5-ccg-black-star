@@ -1,0 +1,596 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-capture.test.ts",
+ "tests": [
+  {
+   "name": "Capture / control (CAP) > CAP01 Captured Fleet gains permanent control of a Mil-1 participant fleet of your race",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "helpers#startAction",
+     "args": [
+      {
+       "humanThird": "fixture.event.gain-one"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"owner:201\"].coverageByRuleset[\"published-original-v1\"]",
+     "equals": "enabled"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "aftermath.captured-fleet"
+     ],
+     "as": "beh"
+    },
+    {
+     "op": "expect",
+     "path": "$beh.aftermath.ops[0]",
+     "partial": {
+      "op": "takeControl"
+     }
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.cruiser",
+     "seat": "seat-human",
+     "as": "ownFleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownFleet}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownFleet}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+     "as": "cruiserMil",
+     "default": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "prey"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prey}.printedDelta.military",
+     "value": {
+      "$add": [
+       1,
+       {
+        "$mul": [
+         "${cruiserMil}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "revealedCardId": null,
+       "id": "cap01-conflict",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${ownFleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${prey}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": true,
+       "support": 5,
+       "opposition": 3,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "cap01-conflict"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:201",
+     "zone": "hand",
+     "as": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "cap01-aft",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Play aftermath",
+      "publicPrompt": "aftermath",
+      "options": [
+       {
+        "id": "pass",
+        "label": "Pass"
+       },
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Captured Fleet"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prey}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prey}.ownerSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prey}.captureMethod",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Capture / control (CAP) > CAP02 Captured Fleet is illegal without a non-neutralized participant fleet of yours",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "helpers#startAction",
+     "args": [
+      {
+       "humanThird": "fixture.event.gain-one"
+      }
+     ]
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.cruiser",
+     "seat": "seat-human",
+     "as": "ownFleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownFleet}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownFleet}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ownFleet}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+     "as": "cruiserMil",
+     "default": 3
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.human.cruiser",
+     "zone": "support",
+     "set": {
+      "faceDown": false
+     },
+     "as": "prey"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${prey}.printedDelta.military",
+     "value": {
+      "$add": [
+       1,
+       {
+        "$mul": [
+         "${cruiserMil}",
+         -1
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "revealedCardId": null,
+       "id": "cap02-conflict",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "resolved",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${ownFleet}",
+         "seatId": "seat-human",
+         "sideSeat": "seat-human",
+         "role": "support",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        },
+        {
+         "instanceId": "${prey}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": true,
+       "rewardThresholdMet": true,
+       "contested": true,
+       "support": 5,
+       "opposition": 3,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "cap02-conflict"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:201",
+     "zone": "hand",
+     "as": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "cap02-aft",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Play aftermath",
+      "publicPrompt": "aftermath",
+      "options": [
+       {
+        "id": "pass",
+        "label": "Pass"
+       },
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Captured Fleet"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${prey}.controllerSeat",
+     "equals": "seat-narn"
+    }
+   ]
+  },
+  {
+   "name": "Capture / control (CAP) > POL04 contested war win still captures the targeted location (R1 p. 25)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "helpers#startAction",
+     "args": [
+      {
+       "humanThird": "fixture.event.war"
+      }
+     ]
+    },
+    {
+     "op": "find",
+     "definition": "fixture.event.war",
+     "seat": "seat-human",
+     "zone": "hand",
+     "as": "war"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play:${war}"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.outpost",
+     "seat": "seat-human",
+     "as": "outpost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${outpost}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${outpost}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${outpost}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-war"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[id=war-loc:${outpost}]",
+     "defined": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "war-loc:${outpost}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[war=true&targetLocationId=${outpost}]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[war=true&targetLocationId=${outpost}].id",
+     "as": "warId"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.cruiser",
+     "seat": "seat-human",
+     "as": "humanFleet"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.cruiser",
+     "seat": "seat-narn",
+     "as": "narnFleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${humanFleet}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${humanFleet}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${humanFleet}.printedDelta.military",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnFleet}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnFleet}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${warId}].commitments",
+     "value": [
+      {
+       "instanceId": "${humanFleet}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      },
+      {
+       "instanceId": "${narnFleet}",
+       "seatId": "seat-narn",
+       "sideSeat": "seat-narn",
+       "role": "oppose",
+       "sourceAbility": "military",
+       "asAbility": "military"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "scoreConflict",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${warId}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${warId}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${warId}].contested",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${outpost}.controllerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${outpost}.capturedFromSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${outpost}.captureMethod",
+     "equals": "war"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

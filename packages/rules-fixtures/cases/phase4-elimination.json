@@ -1,0 +1,338 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-elimination.test.ts",
+  "tests": [
+    {
+      "name": "D05 elimination paths > END07 required draw fails with only ambassador — forfeit, ambassador stays, not surrender",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*ownerSeat=seat-human&zone=deck]",
+          "length": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "cleanup"
+        },
+        {
+          "op": "bind",
+          "as": "humanTurn",
+          "path": "state.initiative.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${humanTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "end07-discard",
+            "chooserSeat": "seat-human",
+            "kind": "discard",
+            "optional": true,
+            "visibility": "chooser",
+            "prompt": "discard",
+            "publicPrompt": "discard",
+            "options": [
+              {
+                "id": "none",
+                "label": "none"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "discard"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "none"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].forfeitCause",
+          "equals": "deck-exhaustion"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].eliminated",
+          "equals": true
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "ambassador"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${ambassador}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "none": {
+            "method": "last-survivor-surrender"
+          }
+        }
+      ],
+      "notes": [
+        "The original's loop also moves each human innerCircle card other than the ambassador to support. In this base the ambassador (inst-1) is the only human innerCircle card, so that branch moves nothing and is not repeated; the final state is the same."
+      ]
+    },
+    {
+      "name": "D05 elimination paths > END08 last remaining player after all others surrendered scores Major Victory",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#startAction",
+          "args": [
+            {
+              "humanThird": "fixture.event.war"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.event.war",
+          "seat": "seat-human",
+          "zone": "hand",
+          "as": "war"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "play:${war}"
+        },
+        {
+          "op": "expect",
+          "path": "state.relations",
+          "some": {
+            "kind": "war"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "humanBefore",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "cleanup"
+        },
+        {
+          "op": "bind",
+          "as": "narnTurn",
+          "path": "state.initiative.$indexOf:seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${narnTurn}"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "end08-surrender",
+            "chooserSeat": "seat-narn",
+            "kind": "discard",
+            "optional": true,
+            "visibility": "chooser",
+            "prompt": "surrender",
+            "publicPrompt": "surrender",
+            "options": [
+              {
+                "id": "surrender:seat-human",
+                "label": "Surrender"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "discard"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "surrender:seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].forfeitCause",
+          "equals": "surrender"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${humanBefore}",
+              3
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "equals": "finished"
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "equals": [
+            {
+              "seatId": "seat-human",
+              "method": "last-survivor-surrender"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "D05 elimination paths > END09 sole survivor after deck-exhaustion forfeit does not get last-survivor Major Victory",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].forfeitCause",
+          "value": "deck-exhaustion"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[*eliminated=false].$map:seatId",
+          "equals": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[*eliminated=false]",
+          "none": {
+            "forfeitCause": {
+              "$matches": "."
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "draw"
+        },
+        {
+          "op": "bind",
+          "as": "lastTurn",
+          "path": "state.initiative.length"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": {
+            "$add": [
+              "${lastTurn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "end09-check",
+            "chooserSeat": "seat-human",
+            "kind": "buy",
+            "optional": true,
+            "visibility": "public",
+            "prompt": "buy",
+            "publicPrompt": "buy",
+            "options": [
+              {
+                "id": "decline",
+                "label": "Decline"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "buy"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "none": {
+            "method": "last-survivor-surrender"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.status",
+          "notEquals": "finished"
+        }
+      ],
+      "notes": [
+        "The second expectation on state.factions[*eliminated=false] carries the original filter's !forfeitCause clause, which the eliminated filter alone does not express. The forfeit list check runs before the decline, as in the original."
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "D05 elimination paths > records D05 as resolved distinct-elimination-paths with END fixtures",
+      "reason": "builds no engine: it reads the decision register (DECISIONS from @b5/rules-original) and checks D05's status, selected interpretation, test IDs and blocked coverage"
+    }
+  ]
+}

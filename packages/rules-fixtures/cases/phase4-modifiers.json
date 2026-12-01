@@ -1,0 +1,420 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-modifiers.test.ts",
+ "tests": [
+  {
+   "name": "D01 ability modifier layers > MOD01 generic Psi bonus does not create Psi on a printed-zero mundane",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.mundane",
+     "zone": "support",
+     "as": "mundane"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${mundane}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${mundane}.zone",
+     "value": "support"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${mundane}.continuous",
+     "value": {
+      "ability": "psi",
+      "amount": 1,
+      "until": "endOfTurn",
+      "sourceId": "${mundane}",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[\"fixture.human.mundane\"].printedAbilities.psi",
+     "default": 0,
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${mundane}"
+      },
+      {
+       "$card": "fixture.human.mundane"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "psi"
+    },
+    {
+     "op": "expect",
+     "path": "$psi",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "D01 ability modifier layers > MOD04 resolution-only doubling does not apply to Action Round attacks (C15)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "helpers#startAction",
+     "args": [
+      {
+       "humanCharacter": "fixture.human.ability-four",
+       "humanThird": "fixture.event.double",
+       "declareHuman": true
+      }
+     ]
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ability-four",
+     "seat": "seat-human",
+     "zone": "hand",
+     "as": "envoy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${envoy}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.event.double",
+     "seat": "seat-human",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${envoy}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${envoy}.resolutionDouble",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${envoy}"
+      },
+      {
+       "$card": "fixture.human.ability-four"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "undoubled"
+    },
+    {
+     "op": "expect",
+     "path": "$undoubled",
+     "equals": 4
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "support"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta.diplomacy",
+     "value": 8
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "revealedCardId": null,
+       "id": "mod04-attack",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "diplomacy",
+       "cardInstanceId": null,
+       "behaviorId": "conflict.diplomacy",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "seat-narn",
+         "sideSeat": "seat-narn",
+         "role": "oppose",
+         "sourceAbility": "diplomacy",
+         "asAbility": "diplomacy"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 1,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${envoy}.rotated",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.normalDamage",
+     "default": 0,
+     "as": "before"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "attack:${envoy}:${target}:mod04-attack"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": {
+      "$add": [
+       "${before}",
+       "${undoubled}"
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "notEquals": {
+      "$add": [
+       "${before}",
+       {
+        "$mul": [
+         "${undoubled}",
+         2
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "D01 ability modifier layers > MOD05 printed 4 + continuous +2 − damage 1, doubled at resolution → contribution 10",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "helpers#startAction",
+     "args": [
+      {
+       "humanCharacter": "fixture.human.ability-four",
+       "humanThird": "fixture.conflict.diplomacy",
+       "narnThird": "fixture.event.gain-one",
+       "declareHuman": true
+      }
+     ]
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ability-four",
+     "seat": "seat-human",
+     "zone": "hand",
+     "as": "envoy"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sponsor:${envoy}"
+    },
+    {
+     "op": "push",
+     "path": "state.instances.${envoy}.continuous",
+     "value": {
+      "ability": "diplomacy",
+      "amount": 2,
+      "until": "endOfTurn",
+      "sourceId": "${envoy}",
+      "createsPsi": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${envoy}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${envoy}.resolutionDouble",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${envoy}"
+      },
+      {
+       "$card": "fixture.human.ability-four"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "ability"
+    },
+    {
+     "op": "expect",
+     "path": "$ability",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[status=initiated]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[status=initiated].id",
+     "as": "conflictId"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].commitments",
+     "value": [
+      {
+       "instanceId": "${envoy}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "diplomacy",
+       "asAbility": "diplomacy"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflictId}].automaticOpposition",
+     "value": 0
+    },
+    {
+     "op": "for",
+     "over": {
+      "pass": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18
+      ]
+     },
+     "steps": [
+      {
+       "op": "choose",
+       "option": "pass"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].support",
+     "equals": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${conflictId}].won",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": [
+  {
+   "name": "D01 ability modifier layers > records D01 as resolved staged-contextual with MOD fixtures",
+   "reason": "reads the decision register (DECISIONS from @b5/rules-original) and builds no engine; it checks documentation metadata, not engine behavior"
+  }
+ ]
+}

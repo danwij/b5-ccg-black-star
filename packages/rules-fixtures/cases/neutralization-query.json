@@ -1,0 +1,241 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/neutralization-query.test.ts",
+ "tests": [
+  {
+   "name": "neutralization query fast path > settles medical treatment even without normal damage",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${amb}",
+     "as": "ambassador"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${amb}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.recovering-character",
+     "value": "${ambassador}"
+    },
+    {
+     "op": "merge",
+     "path": "state.instances.recovering-character",
+     "value": {
+      "id": "recovering-character",
+      "medicalTreatment": {
+       "generation": "${generation}"
+      },
+      "faceDown": true,
+      "normalDamage": 0,
+      "severeDamage": 2,
+      "neutralized": false,
+      "zeroed": true
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.recovering-character"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.recovering-character.medicalTreatment",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.recovering-character.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.recovering-character.faceDown",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.recovering-character.neutralized",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.recovering-character.severeDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "neutralization query fast path > still neutralizes positive normal damage at a zero threshold and refreshes after changes",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "as": "amb"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "neutralizationThreshold",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      }
+     ],
+     "as": "threshold"
+    },
+    {
+     "op": "invoke",
+     "method": "calculateNeutralizationThreshold",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      }
+     ],
+     "as": "calculated"
+    },
+    {
+     "op": "expect",
+     "path": "$threshold",
+     "equals": "${calculated}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.zeroed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "neutralizationThreshold",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      }
+     ],
+     "as": "threshold"
+    },
+    {
+     "op": "invoke",
+     "method": "calculateNeutralizationThreshold",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      }
+     ],
+     "as": "calculated"
+    },
+    {
+     "op": "expect",
+     "path": "$threshold",
+     "equals": "${calculated}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.normalDamage",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.severeDamage",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${amb}.neutralized",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${amb}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${amb}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${amb}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${amb}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${amb}.severeDamage",
+     "equals": 1
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

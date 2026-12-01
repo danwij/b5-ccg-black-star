@@ -1,0 +1,1232 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-discard-recovery-foundation.test.ts",
+ "tests": [
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > does not turn a failed top-card type condition into a search",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "top",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "topResult"
+    },
+    {
+     "op": "expect",
+     "path": "$topResult",
+     "absent": true
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "firstResult"
+    },
+    {
+     "op": "expect",
+     "path": "$firstResult.instanceId",
+     "equals": "${newer}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > selects the first matching card, not the oldest match",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "expect",
+     "path": "$plan.instanceId",
+     "equals": "${newer}"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "validated"
+    },
+    {
+     "op": "expect",
+     "path": "$validated.id",
+     "equals": "${newer}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > combines exact name and type predicates",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${newer}.definitionId",
+     "as": "newerDef"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[id=${newerDef}].name",
+     "as": "name"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ],
+       "names": [
+        "${name}"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "byName"
+    },
+    {
+     "op": "expect",
+     "path": "$byName.instanceId",
+     "equals": "${newer}"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "event"
+       ],
+       "names": [
+        "${name}"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "wrongType"
+    },
+    {
+     "op": "expect",
+     "path": "$wrongType",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > retains original ownership despite a former foreign controller",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${newer}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "expect",
+     "path": "$plan.ownerSeat",
+     "equals": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-narn",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "narnPlan"
+    },
+    {
+     "op": "expect",
+     "path": "$narnPlan",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > rejects a changed generation before any hand move",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${newer}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${newer}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > rejects a changed zone before any hand move",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${newer}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > rejects a changed owner before any hand move",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${newer}.ownerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > rejects a changed definition before any hand move",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${top}.definitionId",
+     "as": "topDef"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${newer}.definitionId",
+     "value": "${topDef}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > rejects a changed new-match before any hand move",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "extra"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > allows a new nonmatching top card above a still-first matching character",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "newTop"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "validated"
+    },
+    {
+     "op": "expect",
+     "path": "$validated.id",
+     "equals": "${newer}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > rejects a new actual top even when it has the same eligible type",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "top",
+       "types": [
+        "event"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "newTop"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": "changed"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > fails closed for unavailable legacy chronology",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "set",
+     "path": "state.discardOrder",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "state.discardUnknown",
+     "value": {
+      "seat-human": [
+       "${top}",
+       "${newer}",
+       "${older}"
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": "history"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > does not retain caller-owned filter arrays",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "character"
+     ],
+     "as": "types"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": {
+        "$ref": "$types"
+       }
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "plan"
+    },
+    {
+     "op": "set",
+     "path": "$types[0]",
+     "value": "event"
+    },
+    {
+     "op": "expect",
+     "path": "$plan.query.types",
+     "equals": [
+      "character"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > serializes selection receipts through a fresh Engine without changing any zone",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "receipt"
+    },
+    {
+     "op": "bind",
+     "path": "$receipt",
+     "as": "plan"
+    },
+    {
+     "op": "restart",
+     "as": "clone"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.validateDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "${plan}",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "validated"
+    },
+    {
+     "op": "expect",
+     "path": "$validated.id",
+     "equals": "${newer}"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > rejects an empty filter rather than broadening it",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-human",
+      {
+       "selection": "top",
+       "types": []
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "throws": "empty"
+    }
+   ]
+  },
+  {
+   "name": "discard recovery selection receipts / R1 Discarding and Owner > does not recover from an empty pile",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "older"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "newer"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "discard",
+     "as": "top"
+    },
+    {
+     "op": "call",
+     "function": "discard-recovery.prepareDiscardRecovery",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      "seat-narn",
+      {
+       "selection": "first-matching",
+       "types": [
+        "character"
+       ]
+      },
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "emptyPile"
+    },
+    {
+     "op": "expect",
+     "path": "$emptyPile",
+     "absent": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

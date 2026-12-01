@@ -1,0 +1,1968 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-discard-order-foundation.test.ts",
+  "tests": [
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > reads an empty pile without manufacturing historical order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "order"
+        },
+        {
+          "op": "expect",
+          "path": "$order",
+          "equals": []
+        },
+        {
+          "op": "call",
+          "function": "discard-order.discardEdge",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            "bottom"
+          ],
+          "as": "edge"
+        },
+        {
+          "op": "expect",
+          "path": "$edge",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > requires the owner's order for simultaneous cards rather than instance insertion order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {}
+          ],
+          "throws": "exact order"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder",
+          "absent": true
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-human": [
+                "${b}",
+                "${a}"
+              ]
+            }
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.discardEdge",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            "top"
+          ],
+          "as": "top"
+        },
+        {
+          "op": "expect",
+          "path": "$top.id",
+          "equals": "${b}"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.discardEdge",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            "bottom"
+          ],
+          "as": "bottom"
+        },
+        {
+          "op": "expect",
+          "path": "$bottom.id",
+          "equals": "${a}"
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > prepends new discards without reversing the existing bottom",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "old"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${old}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${old}"
+            ]
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${p1}",
+            {}
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${p2}",
+            {
+              "seat-human": [
+                "${a}",
+                "${b}"
+              ]
+            }
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "order"
+        },
+        {
+          "op": "expect",
+          "path": "$order",
+          "equals": [
+            "${a}",
+            "${b}",
+            "${old}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > uses original owners, including cards controlled by another faction",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "h"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${h}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "n1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${n1}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "n2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${n2}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${n1}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${n1}",
+              "${h}",
+              "${n2}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "expect",
+          "path": "$batch.owners.$map:ownerSeat",
+          "equals": [
+            "seat-narn",
+            "seat-human"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-narn": [
+                "${n2}",
+                "${n1}"
+              ]
+            }
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "oh"
+        },
+        {
+          "op": "expect",
+          "path": "$oh",
+          "equals": [
+            "${h}"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-narn"
+          ],
+          "as": "on"
+        },
+        {
+          "op": "expect",
+          "path": "$on",
+          "equals": [
+            "${n2}",
+            "${n1}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > validates all owners before changing any pile",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "h"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${h}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "n1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${n1}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "n2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${n2}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${h}",
+              "${n1}",
+              "${n2}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-narn": [
+                "${n1}"
+              ]
+            }
+          ],
+          "throws": "exact order"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rejects a duplicate ordering answer without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-human": [
+                "${a}",
+                "${a}"
+              ]
+            }
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rejects a missing ordering answer without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-human": [
+                "${a}"
+              ]
+            }
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rejects a foreign ordering answer without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-human": [
+                "${a}",
+                "unknown"
+              ]
+            }
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rejects a extra-owner ordering answer without mutation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-human": [
+                "${a}",
+                "${b}"
+              ],
+              "seat-narn": []
+            }
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rechecks generation after saving ordering work",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {}
+          ],
+          "throws": "entry changed"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rechecks owner after saving ordering work",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.ownerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {}
+          ],
+          "throws": "entry changed"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rechecks zone after saving ordering work",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {}
+          ],
+          "throws": "entry changed"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rechecks missing after saving ordering work",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${a}"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {}
+          ],
+          "throws": "entry changed"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rejects an intervening reorder of the old pile",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${p1}",
+            {
+              "seat-human": [
+                "${a}",
+                "${b}"
+              ]
+            }
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "c"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${c}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${c}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "set",
+          "path": "state.discardOrder.seat-human",
+          "value": [
+            "${b}",
+            "${a}"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {}
+          ],
+          "throws": "pile changed"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "equals": [
+            "${b}",
+            "${a}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > removes a retrieved card, then records a fresh discard at the top",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${p1}",
+            {
+              "seat-human": [
+                "${a}",
+                "${b}"
+              ]
+            }
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.removeDiscardOrderEntry",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${b}"
+          ],
+          "as": "removed"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "first"
+        },
+        {
+          "op": "expect",
+          "path": "$first",
+          "equals": [
+            "${a}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${b}"
+            ]
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${p2}",
+            {}
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "second"
+        },
+        {
+          "op": "expect",
+          "path": "$second",
+          "equals": [
+            "${b}",
+            "${a}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > distinguishes top character from top card when an event covers the character",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "character"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${event}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${character}",
+              "${event}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-human": [
+                "${event}",
+                "${character}"
+              ]
+            }
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.discardEdge",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            "top"
+          ],
+          "as": "top"
+        },
+        {
+          "op": "expect",
+          "path": "$top.id",
+          "equals": "${event}"
+        },
+        {
+          "op": "bind",
+          "path": "catalog[*primaryType=character].$map:id",
+          "as": "characterIds"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.firstMatchingDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human",
+            {
+              "$fn": {
+                "$in": [
+                  "${card.definitionId}",
+                  "${characterIds}"
+                ]
+              },
+              "param": "card"
+            }
+          ],
+          "as": "match"
+        },
+        {
+          "op": "expect",
+          "path": "$match.id",
+          "equals": "${character}"
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > fails closed on legacy or unrecorded discards and cannot append over unknown history",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "legacy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${legacy}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "throws": "history is unavailable"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "incoming"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${incoming}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${incoming}"
+            ]
+          ],
+          "throws": "history is unavailable"
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > rejects duplicate placement and stale zone entries",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${a}"
+            ]
+          ],
+          "throws": "repeats"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}"
+            ]
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${p1}",
+            {}
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}"
+            ]
+          ],
+          "throws": "current owner and zone"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "throws": "current owner and zone"
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > returns a copy of order so an inspection cannot reorder the pile",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}"
+            ]
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${p1}",
+            {}
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "copy",
+          "live": true
+        },
+        {
+          "op": "set",
+          "path": "$copy.length",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "order"
+        },
+        {
+          "op": "expect",
+          "path": "$order",
+          "equals": [
+            "${a}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > serializes pending ordering work and settled order through a fresh Engine",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances",
+          "value": {}
+        },
+        {
+          "op": "delete",
+          "path": "state.discardOrder"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "a"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "b"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${b}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.prepareDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            [
+              "${a}",
+              "${b}"
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "set",
+          "path": "state.discardOrder",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "saved"
+        },
+        {
+          "op": "restart",
+          "state": "${saved}",
+          "as": "clone"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-human": [
+                "${b}",
+                "${a}"
+              ]
+            }
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "cloneSnap"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.finishDiscardOrder",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${batch}",
+            {
+              "seat-human": [
+                "${b}",
+                "${a}"
+              ]
+            }
+          ],
+          "as": "finished"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "as": "mainSnap"
+        },
+        {
+          "op": "expect",
+          "path": "$cloneSnap",
+          "equals": "${mainSnap}"
+        },
+        {
+          "op": "restart",
+          "state": "${cloneSnap}",
+          "as": "restored"
+        },
+        {
+          "op": "call",
+          "function": "discard-order.orderedDiscard",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "seat-human"
+          ],
+          "as": "order"
+        },
+        {
+          "op": "expect",
+          "path": "$order",
+          "equals": [
+            "${b}",
+            "${a}"
+          ]
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Ordered-discard foundation / R1 p26 Discarding > enables exactly the five reviewed ordered-discard printings",
+      "reason": "builds no engine: it reads the owner pool's published-original-v1 coverage (OWNER_POOL), not engine behavior"
+    }
+  ]
+}

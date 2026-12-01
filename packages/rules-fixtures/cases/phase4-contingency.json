@@ -1,0 +1,4792 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-contingency.test.ts",
+  "tests": [
+    {
+      "name": "Contingencies (HID / CTG) > HID03 only one copy of a contingency may answer one trigger occurrence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "host"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.contingency.a",
+          "zone": "hand",
+          "as": "first",
+          "set": {
+            "zone": "support",
+            "faceDown": true,
+            "attachedTo": "${host}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.contingency.a",
+          "zone": "hand",
+          "as": "second",
+          "set": {
+            "zone": "support",
+            "faceDown": true,
+            "attachedTo": "${host}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "openResponses",
+          "args": [
+            "characterSponsored"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": {
+              "$matches": "^reveal:"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${first}"
+        }
+      ]
+    },
+    {
+      "name": "Contingencies (HID / CTG) > HID04 two different contingencies can both answer one occurrence",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "humanHost"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "narnHost"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.contingency.a",
+          "zone": "hand",
+          "as": "a",
+          "set": {
+            "zone": "support",
+            "faceDown": true,
+            "attachedTo": "${humanHost}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.contingency.b",
+          "zone": "hand",
+          "as": "b",
+          "set": {
+            "zone": "support",
+            "faceDown": true,
+            "attachedTo": "${narnHost}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "humanBefore",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "narnBefore",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "threshold",
+          "value": {
+            "$add": [
+              {
+                "$add": [
+                  "${humanBefore}",
+                  "${narnBefore}"
+                ]
+              },
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "openResponses",
+          "args": [
+            "characterSponsored"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${a}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${b}"
+        },
+        {
+          "op": "bind",
+          "as": "humanAfter",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "narnAfter",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "afterTotal",
+          "value": {
+            "$add": [
+              "${humanAfter}",
+              "${narnAfter}"
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$afterTotal",
+          "atLeast": "${threshold}"
+        }
+      ]
+    },
+    {
+      "name": "Contingencies (HID / CTG) > CTG01 Hard Lessons: after host attacked and neutralized, gains a Strife mark",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:618\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "call",
+          "function": "card-behaviors.getBehavior",
+          "args": [
+            "contingency.hard-lessons"
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "expect",
+          "path": "$beh.contingency.trigger",
+          "equals": "hostAttackedAndNeutralized"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "narnDip",
+          "path": "catalog[\"fixture.narn.ambassador\"].printedAbilities.diplomacy",
+          "default": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": {
+            "$mul": [
+              -1,
+              {
+                "$add": [
+                  "${narnDip}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.leadership",
+          "value": -100
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:618",
+          "zone": "hand",
+          "as": "contingency",
+          "set": {
+            "zone": "support",
+            "faceDown": true,
+            "attachedTo": "${host}",
+            "controllerSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "ctg01-conflict",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "ctg01-act",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "action",
+            "options": [
+              {
+                "id": "pass",
+                "label": "Pass"
+              },
+              {
+                "id": "attack:${attacker}:${host}:ctg01-conflict",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${host}:ctg01-conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.strife",
+          "atLeast": 1,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Contingencies (HID / CTG) > CTG02 Vicious Blow: when host neutralizes its attack target, target takes +2 severe",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:1621\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "narnDip",
+          "path": "catalog[\"fixture.narn.ambassador\"].printedAbilities.diplomacy",
+          "default": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": {
+            "$mul": [
+              -1,
+              {
+                "$add": [
+                  "${narnDip}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.leadership",
+          "value": -100
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1621",
+          "zone": "hand",
+          "as": "contingency",
+          "set": {
+            "zone": "support",
+            "faceDown": true,
+            "attachedTo": "${host}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "ctg02-conflict",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "ctg02-act",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "action",
+            "options": [
+              {
+                "id": "pass",
+                "label": "Pass"
+              },
+              {
+                "id": "attack:${host}:${target}:ctg02-conflict",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "severeBefore",
+          "path": "state.instances.${target}.severeDamage"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${host}:${target}:ctg02-conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.severeDamage",
+          "equals": {
+            "$add": [
+              "${severeBefore}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contingencies (HID / CTG) > CTG03 placing a Character contingency on a fleet is illegal",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.cruiser",
+          "seat": "seat-human",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=support].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.faceDown",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:618",
+          "zone": "hand",
+          "as": "contingency"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "ctg03-act",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "action",
+            "options": [
+              {
+                "id": "pass",
+                "label": "Pass"
+              },
+              {
+                "id": "place:${contingency}",
+                "label": "Place"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "place:${contingency}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Contingencies (HID / CTG) > CTG04 Front Man: after host is attacked, other participating characters cannot be attacked",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:555\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": false
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.diplomat",
+          "seat": "seat-narn",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.faceDown",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:555",
+          "zone": "hand",
+          "as": "contingency",
+          "set": {
+            "zone": "support",
+            "faceDown": true,
+            "attachedTo": "${host}",
+            "controllerSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "ctg04-conflict",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=ctg04-conflict].commitments",
+          "value": {
+            "instanceId": "${peer}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "ctg04-act",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "action",
+            "options": [
+              {
+                "id": "pass",
+                "label": "Pass"
+              },
+              {
+                "id": "attack:${attacker}:${host}:ctg04-conflict",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${host}:ctg04-conflict"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.cannotBeAttackedUntilEot",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.cannotBeAttackedUntilEot",
+          "notEquals": true
+        }
+      ]
+    },
+    {
+      "name": "Contingencies (HID / CTG) > CTG05 Revenge is Sweet: neutralized host neutralizes its un-neutralized attacker",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "expect",
+          "path": "catalog[\"owner:1247\"].coverageByRuleset.published-original-v1",
+          "equals": "enabled"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "host"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.faceDown",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "narnDip",
+          "path": "catalog[\"fixture.narn.ambassador\"].printedAbilities.diplomacy",
+          "default": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.diplomacy",
+          "value": {
+            "$mul": [
+              -1,
+              {
+                "$add": [
+                  "${narnDip}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.leadership",
+          "value": -100
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1247",
+          "zone": "hand",
+          "as": "contingency",
+          "set": {
+            "zone": "support",
+            "faceDown": true,
+            "attachedTo": "${host}",
+            "controllerSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 20,
+            "intrigue": 20,
+            "leadership": 20
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "ctg05-conflict",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${host}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "ctg05-act",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "action",
+            "options": [
+              {
+                "id": "pass",
+                "label": "Pass"
+              },
+              {
+                "id": "attack:${attacker}:${host}:ctg05-conflict",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${host}:ctg05-conflict"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Danger Sense prevents both halves but preserves rotation and participation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:309",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.trigger",
+          "equals": "preAttack"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=pre-attack-test].commitments[*instanceId=${attacker}&role=attack]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackContext",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Why Are You Hitting Me? prevents both halves but preserves rotation and participation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1690",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.trigger",
+          "equals": "preAttack"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=pre-attack-test].commitments[*instanceId=${attacker}&role=attack]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackContext",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Danger Sense may be declined, leaving the contingency face down and applying simultaneous damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:309",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Improvised Weapon adds two only to this attack and composes with Strife",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:683",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${attacker}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "leadership": 30
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.attackOutgoingBonusUntilEot",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Improvised Weapon cannot reveal when a Weapon enhancement is attached",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:683",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${attacker}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:94",
+          "zone": "support",
+          "as": "weapon",
+          "set": {
+            "attachedTo": "${attacker}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Telepathic Revenge rounds half current Psi up and adds Doom before damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1463",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.marks.doom",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Telepathic Revenge cannot reveal during a Psi attack",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1463",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.marks.doom",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Why Are You Hitting Me? checks directed attacker-race tension",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1690",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 3
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Entrap replaces attack bonuses with printed Military minus normal damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:457",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "military": 8
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.marks.strife",
+          "value": 2
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "military": 30
+          }
+        },
+        {
+          "op": "bind",
+          "as": "printed",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": {
+            "$add": [
+              "${printed}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > different contingencies may reveal on the same host, but duplicate copies may not (C28)",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:309",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:309",
+          "zone": "support",
+          "as": "duplicate",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1463",
+          "zone": "support",
+          "as": "revenge",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${revenge}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${duplicate}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${revenge}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.marks.doom",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > attack bonuses pass through half damage and resistance",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:683",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${attacker}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.halfDamageWhenAttackedUntilEot",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 1
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Telepathic Revenge extra return damage is resisted as attack damage",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1463",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.attackDamageResistUntilEot",
+          "value": 2
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Danger Sense rejects an illegal host without altering the contingency",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:309",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "illegal"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "illegal-host-action",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Place",
+            "publicPrompt": "Place",
+            "options": [
+              {
+                "id": "place:${contingency}",
+                "label": "Place"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "place:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "attach-contingency"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${illegal}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${illegal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Telepathic Revenge rejects an illegal host without altering the contingency",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1463",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "illegal"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "illegal-host-action",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Place",
+            "publicPrompt": "Place",
+            "options": [
+              {
+                "id": "place:${contingency}",
+                "label": "Place"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "place:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "attach-contingency"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${illegal}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${illegal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Why Are You Hitting Me? rejects an illegal host without altering the contingency",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1690",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "illegal"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "illegal-host-action",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Place",
+            "publicPrompt": "Place",
+            "options": [
+              {
+                "id": "place:${contingency}",
+                "label": "Place"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "place:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "attach-contingency"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${illegal}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${illegal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Improvised Weapon rejects an illegal host without altering the contingency",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:683",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${attacker}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "illegal"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "illegal-host-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Place",
+            "publicPrompt": "Place",
+            "options": [
+              {
+                "id": "place:${contingency}",
+                "label": "Place"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "place:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "attach-contingency"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${illegal}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${illegal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > Entrap rejects an illegal host without altering the contingency",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:457",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": null
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "illegal"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.cruiser",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "illegal-host-action",
+            "chooserSeat": "seat-narn",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Place",
+            "publicPrompt": "Place",
+            "options": [
+              {
+                "id": "place:${contingency}",
+                "label": "Place"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "place:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "attach-contingency"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${illegal}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${illegal}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${contingency}.attachedTo",
+          "equals": null
+        }
+      ]
+    },
+    {
+      "name": "Pre-damage attack contingencies (R1 / C28 / C48) > pending attack reactions survive snapshot/restore",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "attacker"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.minbari.ambassador",
+          "zone": "innerCircle",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.faceDown",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.rotated",
+          "value": false
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${attacker}.printedDelta",
+          "value": {
+            "diplomacy": 3,
+            "psi": 4,
+            "leadership": 30
+          }
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${target}.printedDelta",
+          "value": {
+            "psi": 4
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:309",
+          "zone": "support",
+          "as": "contingency",
+          "set": {
+            "faceDown": true,
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "pre-attack-test",
+              "revealedCardId": null,
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                },
+                {
+                  "instanceId": "${attacker}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "support",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "pre-attack-action",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "options": [
+              {
+                "id": "attack:${attacker}:${target}:pre-attack-test",
+                "label": "Attack"
+              }
+            ],
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            }
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "attack:${attacker}:${target}:pre-attack-test"
+        },
+        {
+          "op": "save",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "bind",
+          "as": "expAttacker",
+          "path": "state.instances.${attacker}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "expTarget",
+          "path": "state.instances.${target}.normalDamage"
+        },
+        {
+          "op": "restore",
+          "name": "snapshot"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "notEquals": "response"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attacker}.normalDamage",
+          "equals": "${expAttacker}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": "${expTarget}"
+        },
+        {
+          "op": "expect",
+          "path": "state.attackContext",
+          "equals": null
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

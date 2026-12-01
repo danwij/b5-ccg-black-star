@@ -1,0 +1,236 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/naparishu-promotion.test.ts",
+  "tests": [
+    {
+      "name": "R1 p14: Napar'ishu discounts La'shan's sponsorship, not Rimush's promotion",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "ambassador",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${ambassador}.definitionId",
+          "value": "owner:286"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:967",
+          "zone": "support",
+          "as": "assistant"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1252",
+          "zone": "support",
+          "as": "rimush"
+        },
+        {
+          "op": "for",
+          "over": {
+            "i": [0, 1]
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.human.officer",
+              "zone": "innerCircle",
+              "set": {
+                "rotated": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "$order.$indexOf:seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [false]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options[id=assist:${assistant}:discount]",
+          "defined": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "assist:${assistant}:discount"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [false]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].assistantDiscounts",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1252"
+            },
+            null,
+            "${ambassador}"
+          ],
+          "as": "sponsorCost"
+        },
+        {
+          "op": "expect",
+          "path": "$sponsorCost",
+          "equals": 7
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${rimush}"
+            },
+            "${ambassador}"
+          ],
+          "as": "promotionCost"
+        },
+        {
+          "op": "expect",
+          "path": "$promotionCost",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "none": {
+            "id": "promote:${rimush}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 11
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [false]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.legalActions",
+          "some": {
+            "id": "promote:${rimush}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "promote:${rimush}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${rimush}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 11
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].assistantDiscounts",
+          "length": 1
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}
