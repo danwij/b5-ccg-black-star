@@ -817,6 +817,9 @@ impl Engine {
                     | "foreign-character-action"
                     | "response-card"
                     | "continuity-card"
+                    | "card-play-negation"
+                    | "conscript-entry"
+                    | "event-mode"
             )
         ) {
             return unsupported(match flow {
@@ -825,6 +828,18 @@ impl Engine {
                 Some("chaos") => "resolveOptionNative: chaos",
                 _ => "resolveOptionNative: an untranslated flow",
             });
+        }
+        if flow == Some("card-play-negation") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_card_play_negation(actor, pending, option);
+        }
+        if flow == Some("conscript-entry") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_conscript_entry(actor, pending, option);
+        }
+        if flow == Some("event-mode") {
+            let option = option_ids.first().map_or("", String::as_str);
+            return self.finish_event_mode(actor, pending, option);
         }
         if flow == Some("foreign-character-action") {
             let option = option_ids.first().map_or("", String::as_str);

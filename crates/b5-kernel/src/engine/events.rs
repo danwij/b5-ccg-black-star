@@ -18,7 +18,7 @@ use crate::model::{
     CharacterBehaviorLeadersWorldCharacter, CharacterBehaviorRoundCharacter,
     CoincidenceOrPremonition, CombatSearchPolicy, ConflictStateStatus, EventBehavior,
     EventBehaviorChooseInfluence, EventBehaviorConditionEvent, EventBehaviorEffectTextCost,
-    EventBehaviorEntryEconomy, EventBehaviorParticipationEvent, EventBehaviorPoliticalIntervention,
+    EventBehaviorEntryEconomy, EventBehaviorModes, EventBehaviorParticipationEvent, EventBehaviorPoliticalIntervention,
     EventBehaviorRacialChoice, EventBehaviorRecoveryService, EventBehaviorRoundEvent,
     EventBehaviorSelection, EventBehaviorSponsorAction, EventBehaviorTarget, FactionEventKind,
     CardInstanceSponsorActionMode, FactionState, IdentityClass, MarkName, OngoingCardPolicy, ParticipationPolicyKind, PhaseName,
@@ -1103,6 +1103,42 @@ impl Engine {
         self.event_play_legal_with_budget_quote(actor, card)
     }
 
+    // ts: Engine.eventModes
+    /// Each mode of the printed event is quoted on a copy of the card that has chosen it.
+    pub(crate) fn event_modes(
+        &self,
+        actor: &str,
+        card: &CardInstance,
+    ) -> EngineResult<Vec<EventBehaviorModes>> {
+        let definition = self.def(card)?;
+        let reference = definition
+            .behavior_refs_by_ruleset
+            .get(&self.state.manifest.ruleset_id)
+            .map(String::as_str);
+        let modes = super::content::get_behavior(reference)?
+            .and_then(|behavior| behavior.event.as_ref()?.modes.clone());
+        let mut legal = Vec::new();
+        for mode in modes.into_iter().flatten() {
+            let mut chosen = card.clone();
+            chosen.event_mode = Some(mode.id.clone());
+            if !self.event_play_legal(actor, &chosen)? {
+                continue;
+            }
+            if mode.event.condition_event == Some(EventBehaviorConditionEvent::NightwatchPurge) {
+                return Err(EngineError::Unsupported("nightwatchMajority"));
+            }
+            let name = super::monitored_contracts::wire(&mode.event.target)?;
+            if name != "none" {
+                let targets = self.targets_for(actor, &name)?;
+                if !self.some_additional_target(actor, &mode.event, &targets)? {
+                    continue;
+                }
+            }
+            legal.push(mode);
+        }
+        Ok(legal)
+    }
+
     // ts: Engine.eventActionLegal
     /// Shared live and recovery action quote; recovery never recursively quotes itself.
     pub(crate) fn event_action_legal(
@@ -1490,7 +1526,7 @@ impl Engine {
             }
         }
         if behavior.modes.is_some() {
-            return unsupported("eventModes");
+            return Ok(!self.event_modes(actor, card)?.is_empty());
         }
         // Use the same effective cost as payment, retaining affordable target discounts.
         // Reversals quote their recorded event play rather than a card instance.

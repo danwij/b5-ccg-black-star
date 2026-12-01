@@ -38,6 +38,7 @@ pub mod content;
 mod continuity;
 mod conflict_rewards;
 mod conflict_scoring;
+mod conscription;
 mod combat_events;
 mod conflict_initiation;
 mod continuity_reconcile;
@@ -72,6 +73,7 @@ mod payments;
 mod play_answers;
 mod play_command;
 mod play_fees;
+mod play_negation;
 mod play_rotation;
 mod post_dispatch;
 mod promotion;
@@ -190,6 +192,8 @@ pub(crate) struct CommandContext {
     pub(crate) discard_batch_serial: i64,
     /// ts: Engine.eventPaymentSource: the event whose influence is being paid.
     pub(crate) event_payment_source: Option<EventPaymentSource>,
+    /// ts: Engine.negationBypass: the declared card being resumed past its response window.
+    pub(crate) negation_bypass: Option<crate::model::IdGeneration>,
     /// ts: Engine.copiedPaymentBypass: the payment is recorded by its caller.
     pub(crate) copied_payment_bypass: bool,
     /// ts: Engine.nativeCharacterActor: the native character action being paid for.

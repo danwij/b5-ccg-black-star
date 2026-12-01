@@ -10,7 +10,8 @@ use super::{
 };
 use crate::model::{
     AbilityName, CardType, CommitmentRole, ConflictState, ConflictStateStatus, DrawRecordKind,
-    EffectOp, MarkName, OperationKind, TurnRuleKind, ZoneName, js,
+    EffectOp, EffectOpObject335, EffectOpObject335FleetDestination, MarkName,
+    OperationKind, TurnRuleKind, ZoneName, js,
 };
 use serde_json::{Value, json};
 
@@ -132,7 +133,9 @@ impl Engine {
                 self.rescue_fleet_leader(actor, source_id, targets)?;
             }
             "removeFromGame" => self.remove_from_game(targets)?,
-            "discardTopOfDeck" => self.discard_top_of_deck(actor, op)?,
+            "discardTopOfDeck" => self.discard_top_of_deck(actor, source_id, op)?,
+            "endShadowWar" => self.end_shadow_war(op)?,
+            "conscriptFirstOwnRace" => self.begin_conscription(actor, source_id)?,
             _ => return Ok(false),
         }
         Ok(true)
@@ -686,8 +689,18 @@ impl Engine {
     }
 
     // ts: the discardTopOfDeck op
-    fn discard_top_of_deck(&mut self, actor: &str, op: &Value) -> EngineResult<()> {
-        let amount = number(op, "amount")?;
+    fn discard_top_of_deck(
+        &mut self,
+        actor: &str,
+        source_id: &str,
+        op: &Value,
+    ) -> EngineResult<()> {
+        let amount = if op.get("amount").and_then(Value::as_str) == Some("shadowPlusVorlon") {
+            let source = self.instance(source_id)?;
+            self.play_shadow_influence(source)? + self.play_vorlon_influence(source)?
+        } else {
+            number(op, "amount")?
+        };
         let order = self.state.deck_order.get(actor).cloned().unwrap_or_default();
         let take = usize::try_from(safe_integer(
             js::max(0.0, js::min(amount, order.len() as f64)),
@@ -708,6 +721,114 @@ impl Engine {
         self.log(
             "public",
             &format!("{seat} discards {take} card(s) from the top of the deck."),
+            None,
+        )
+    }
+
+    // ts: Engine.resolveEndShadowWar
+    fn end_shadow_war(&mut self, op: &Value) -> EngineResult<()> {
+        let op: EffectOpObject335 = literal(op.clone())?;
+        let lower = |names: Option<&Vec<String>>| -> Vec<String> {
+            names
+                .into_iter()
+                .flatten()
+                .map(|name| name.to_lowercase())
+                .collect()
+        };
+        let named = match op.include_named.as_ref() {
+            Some(names) => lower(Some(names)),
+            None => vec!["kosh naranek".to_owned(), "ambassador kosh".to_owned()],
+        };
+        let excluded = lower(op.exclude_named.as_ref());
+        let parts = lower(op.include_name_includes.as_ref());
+        let characters = op.remove_shadow_vorlon_characters != Some(false);
+        let locations = op.remove_shadow_vorlon_locations != Some(false);
+        let fleets = match op.fleet_destination {
+            Some(EffectOpObject335FleetDestination::Removed) => ZoneName::Removed,
+            _ => ZoneName::Discard,
+        };
+        let ban = op.ban_removed_from_reentry == Some(true);
+
+        let ids: Vec<String> = self.state.instances.keys().cloned().collect();
+        for id in &ids {
+            let Some(card) = self.state.instances.get(id) else {
+                continue;
+            };
+            if matches!(
+                card.zone,
+                ZoneName::Deck | ZoneName::Hand | ZoneName::Discard | ZoneName::Removed
+            ) {
+                continue;
+            }
+            let definition = self.def(card)?;
+            let (primary, identity) = (definition.primary_type, definition.identity_key.clone());
+            let name = definition.name.to_lowercase();
+            if excluded.contains(&name) {
+                continue;
+            }
+            let race = self.race(card)?;
+            let zone = if named.contains(&name) || parts.iter().any(|part| name.contains(part)) {
+                ZoneName::Removed
+            } else if !matches!(race.as_deref(), Some("Shadow" | "Vorlon"))
+                || primary == CardType::Character
+                    && self
+                        .state
+                        .factions
+                        .iter()
+                        .any(|seat| seat.ambassador_instance_id.as_deref() == Some(id.as_str()))
+            {
+                continue;
+            } else if primary == CardType::Character && characters
+                || primary == CardType::Location && locations
+            {
+                ZoneName::Removed
+            } else if primary == CardType::Fleet {
+                fleets
+            } else {
+                continue;
+            };
+            self.remove_instance(id, zone)?;
+            if ban && !self.state.banned_identity_keys.contains(&identity) {
+                self.state.banned_identity_keys.push(identity);
+            }
+        }
+        for id in &ids {
+            let Some(card) = self.state.instances.get(id) else {
+                continue;
+            };
+            if !matches!(
+                card.zone,
+                ZoneName::Support | ZoneName::InnerCircle | ZoneName::Agenda
+            ) {
+                continue;
+            }
+            let drakh = self.loyal_to(card, Some("Drakh"))?;
+            let kept = op.purge_marks_except_drakh == Some(true) && drakh;
+            let shadow = !kept && !self.purge_mark_blocked(MarkName::Shadow)?;
+            let vorlon = !kept && !self.purge_mark_blocked(MarkName::Vorlon)?;
+            let card = self.instance_mut(id)?;
+            if shadow && card.marks.shadow.is_some_and(|marks| marks > 0) {
+                card.marks.shadow = Some(0);
+            }
+            if vorlon && card.marks.vorlon.is_some_and(|marks| marks > 0) {
+                card.marks.vorlon = Some(0);
+            }
+            if drakh
+                && let Some(chaos) = op.chaos_on_drakh
+                && js::truthy_number(chaos.0)
+            {
+                card.chaos += safe_integer(chaos.0, "chaosOnDrakh")?;
+            }
+        }
+        self.state.shadow_influence = 0;
+        self.state.vorlon_influence = 0;
+        self.state.shadow_war_has_begun =
+            Some(self.state.shadow_war_has_begun == Some(true) || self.state.shadow_war);
+        self.state.shadow_war = false;
+        self.state.shadow_vorlon_influence_locked = true;
+        self.log(
+            "public",
+            "The Shadow War is over. Shadow and Vorlon influence cannot increase.",
             None,
         )
     }

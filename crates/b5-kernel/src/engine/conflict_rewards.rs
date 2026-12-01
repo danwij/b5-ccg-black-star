@@ -105,7 +105,7 @@ fn reward_op_path(op: &str) -> &'static str {
         "conflictBenefit" => "applyOps: conflictBenefit",
         "dealDamageEqualToWinMargin" => "applyOps: dealDamageEqualToWinMargin",
         "purgeFactionMark" => "applyOps: purgeFactionMark",
-        "conscriptFirstOwnRace" => "applyOps: conscriptFirstOwnRace",
+        "takeSupportingControl" => "applyOps: takeSupportingControl",
         "callVote" => "applyOps: callVote",
         "stealInitiatorNonInfluenceBenefits" => "applyOps: stealInitiatorNonInfluenceBenefits",
         "spotlightReplayAftermaths" => "applyOps: spotlightReplayAftermaths",

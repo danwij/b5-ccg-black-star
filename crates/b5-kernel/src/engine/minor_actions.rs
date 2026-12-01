@@ -1195,7 +1195,7 @@ impl Engine {
     }
 
     // ts: Engine.contingencyHostLive
-    fn contingency_host_live(&self, card: &CardInstance) -> Option<&CardInstance> {
+    pub(crate) fn contingency_host_live(&self, card: &CardInstance) -> Option<&CardInstance> {
         let host = self.state.instances.get(card.attached_to.as_deref()?)?;
         (self.in_play(card)
             && self.in_play(host)

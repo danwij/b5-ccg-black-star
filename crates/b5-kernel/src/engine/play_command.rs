@@ -5,10 +5,11 @@
 //! may refuse more than TypeScript would act on, never less.
 
 use super::{
+    play_negation::Declaration,
     Engine,
     error::{EngineError, EngineResult},
     events::target_name,
-    helpers::{active_factions, faction, literal},
+    helpers::{active_factions, controlled, faction, literal},
     stat_reads::leaders_for_fleet,
 };
 use crate::model::{
@@ -250,7 +251,10 @@ impl Engine {
             event.recovery_service.is_some() && card.event_mode.as_deref() == Some("damage"),
             "prepareRetributive",
         )?;
-        guard(event.modes.is_some(), "eventModes")?;
+        if event.modes.is_some() {
+            let card_id = card.id.clone();
+            return self.prompt_event_mode(actor, &card_id);
+        }
         guard(set(event.find_focus), "findFocusLegal")?;
         guard(
             event
@@ -1461,7 +1465,29 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(event.target_neutral_teep_with_faction_trait.is_some(), "isTeep")?;
+        if let Some(wanted) = event
+            .target_neutral_teep_with_faction_trait
+            .as_deref()
+            .filter(|wanted| !wanted.is_empty())
+        {
+            let mut legal = false;
+            if !self
+                .state
+                .factions
+                .iter()
+                .any(|seat| seat.ambassador_instance_id.as_deref() == Some(target.id.as_str()))
+                && self.loyal_to(target, Some("Neutral"))?
+                && self.is_teep(target)?
+            {
+                for card in controlled(&self.state.instances, &target.controller_seat) {
+                    legal |= self.in_play(card)
+                        && self.has_character_trait(Some(card), &*self.def(card)?, wanted)?;
+                }
+            }
+            if !legal {
+                return Ok(false);
+            }
+        }
         if event
             .target_turn_gain_cost
             .is_some_and(|m| js::truthy_number(m.0))
@@ -1944,7 +1970,40 @@ impl Engine {
                     || event.ops.iter().any(|op| op.op() == "conflictStrength")),
             "monitoredOpposition",
         )?;
-        self.card_play_negation_guard(card_id, event)?;
+        let mut rotations = Vec::new();
+        if let Some(rotation) = choices.rotation_cost_id.as_deref().filter(|id| !id.is_empty())
+            && !set(event.rotation_selection_only)
+        {
+            rotations.push(rotation.to_owned());
+        }
+        if event
+            .rotate_ambassador_and_trait
+            .as_deref()
+            .is_some_and(|trait_name| !trait_name.is_empty())
+            && let Some(ambassador) = faction(&self.state, actor)?.ambassador_instance_id.clone()
+        {
+            rotations.push(ambassador);
+        }
+        if event
+            .rotation_inspection_trait
+            .as_deref()
+            .is_some_and(|trait_name| !trait_name.is_empty())
+        {
+            let costs = self.instance(card_id)?.inspection_rotation_costs.iter();
+            rotations.extend(costs.flatten().map(|cost| cost.id.clone()));
+        }
+        let declared = Declaration {
+            actor,
+            card_id,
+            target_id,
+            choices,
+            influence,
+            rotations,
+            marks: marks_required,
+        };
+        if self.offer_card_play_negation(declared, event)? {
+            return Ok(());
+        }
         let seat = faction(&self.state, actor)?;
         let spendable = self.payment_spendable(seat)?;
         let quoted = seat
@@ -2498,6 +2557,76 @@ impl Engine {
             }
         }
         Ok(())
+    }
+
+    // ts: the event mode prompt of Engine.beginPlayWithBudgetQuote
+    fn prompt_event_mode(&mut self, actor: &str, card_id: &str) -> EngineResult<()> {
+        let card = self.instance(card_id)?;
+        let modes = self.event_modes(actor, card)?;
+        if modes.is_empty() {
+            return rejected("No legal mode is available.");
+        }
+        let generation = card.entry_generation;
+        let options: Vec<Value> = modes
+            .iter()
+            .map(|mode| json!({ "id": mode.id, "label": mode.label }))
+            .collect();
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose how to play this event.",
+            "publicPrompt": format!("{} is choosing an event mode.", self.name(actor)),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let resume = Map::from_iter([
+            ("flow".to_owned(), json!("event-mode")),
+            ("instanceId".to_owned(), json!(card_id)),
+            ("generation".to_owned(), json!(generation)),
+        ]);
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    // ts: the "event-mode" flow of Engine.resolveOptionNative
+    pub(crate) fn finish_event_mode(
+        &mut self,
+        actor: &str,
+        pending: &crate::model::PendingChoice,
+        option: &str,
+    ) -> EngineResult<()> {
+        let id = pending
+            .resume
+            .get("instanceId")
+            .and_then(Value::as_str)
+            .ok_or(EngineError::Invariant("an event mode without its card"))?;
+        let card = self.must_control_hand(actor, id)?;
+        if pending.resume.get("generation").and_then(Value::as_i64) != Some(card.entry_generation)
+            || !self
+                .event_modes(actor, card)?
+                .iter()
+                .any(|mode| mode.id == option)
+        {
+            return rejected("That event mode changed.");
+        }
+        self.instance_mut(id)?.event_mode = Some(option.to_owned());
+        let card = self.instance(id)?;
+        let draw = self
+            .behavior(card)?
+            .and_then(|b| b.event.as_ref().and_then(|e| e.rotate_ambassador_cost))
+            == Some(true);
+        let chosen = if draw { "the ambassador draw" } else { option };
+        let line = format!(
+            "{} chooses {chosen} for {}.",
+            self.name(actor),
+            self.def(card)?.name
+        );
+        self.log("public", &line, None)?;
+        self.begin_play(actor, id)
     }
 
     /// `effectiveRequiredMarks` of `finishPlayWithBudgetQuote`.

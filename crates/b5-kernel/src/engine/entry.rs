@@ -1,5 +1,5 @@
 //! A card entering play from a hand: `enterPlay` for the methods `sponsor` (gameplay spine,
-//! milestone 21) and `replace` (milestone 26). A clause only particular cards reach is
+//! milestone 21), `replace` (milestone 26) and `putIntoPlay` (milestone 39). A clause only particular cards reach is
 //! `Unsupported`.
 //!
 //! The other entry methods are not translated.
@@ -39,6 +39,7 @@ pub(crate) enum EntryMethod<'a> {
     Sponsor { sponsor_id: Option<&'a str> },
     /// `explicit` is TypeScript's `explicitNamedEntry`: a free replacement.
     Replace { explicit: bool },
+    PutIntoPlay,
 }
 
 impl EntryMethod<'_> {
@@ -215,14 +216,21 @@ impl Engine {
             character.is_some_and(|c| yes(c.chrysalis_required)),
             "enterPlay: Chrysalis",
         )?;
-        if method.sponsored() && character.is_some_and(|c| yes(c.replace_entry_only)) {
+        let replace = matches!(method, EntryMethod::Replace { .. });
+        if !replace && character.is_some_and(|c| yes(c.replace_entry_only)) {
             return rejected("This character may enter only through replacement.");
         }
-        if method.sponsored()
+        if !replace
             && let Some(need) = character.and_then(|c| c.entry_faction_marks_required.as_ref())
         {
-            guard(need.mark == MarkName::Conspiracy, "sponsorshipConspiracy")?;
-            if !self.entry_mark_requirement_met(controller, need, None)? {
+            let met = if method.sponsored() {
+                guard(need.mark == MarkName::Conspiracy, "sponsorshipConspiracy")?;
+                self.entry_mark_requirement_met(controller, need, None)?
+            } else {
+                self.faction_mark_total(faction(&self.state, controller)?, need.mark)?
+                    >= self.required_play_marks(need, 0.0)?
+            };
+            if !met {
                 return rejected("Required entry marks are missing.");
             }
         }
@@ -517,10 +525,10 @@ impl Engine {
         card.loyalty_race = None;
         card.printed_delta = printed_delta;
         card.zeroed = false;
-        card.last_entry_method = Some(if method.sponsored() {
-            CardInstanceLastEntryMethod::Sponsor
-        } else {
-            CardInstanceLastEntryMethod::Replace
+        card.last_entry_method = Some(match method {
+            EntryMethod::Sponsor { .. } => CardInstanceLastEntryMethod::Sponsor,
+            EntryMethod::Replace { .. } => CardInstanceLastEntryMethod::Replace,
+            EntryMethod::PutIntoPlay => CardInstanceLastEntryMethod::PutIntoPlay,
         });
         Ok(())
     }
@@ -539,7 +547,7 @@ impl Engine {
         let sponsored = method.sponsored();
         let sponsor_id = match method {
             EntryMethod::Sponsor { sponsor_id } => sponsor_id,
-            EntryMethod::Replace { .. } => None,
+            EntryMethod::Replace { .. } | EntryMethod::PutIntoPlay => None,
         };
         let primary = definition.primary_type;
         let character = b.and_then(|b| b.character.as_ref());
