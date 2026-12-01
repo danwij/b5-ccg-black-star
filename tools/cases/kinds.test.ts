@@ -28,7 +28,10 @@ it("new expectation kinds pass and their mutations fail", async () => {
     // A dotted reference inside a path segment is not split at its dot.
     { op: "bind", path: "state.instances[zone=deck]", as: "card" },
     { op: "expect", path: "state.instances.${card.id}.zone", equals: "deck" },
-  ] } as unknown as CaseTest, 7);
+    // Number comparisons in filters.
+    { op: "expect", path: "state.factions[*appliedInfluence>-1]", length: 2 },
+    { op: "expect", path: "state.factions[*appliedInfluence<-1]", length: 0 },
+  ] } as unknown as CaseTest, 9);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {

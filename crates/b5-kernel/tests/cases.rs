@@ -138,6 +138,22 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
             }
             return found.is_some_and(|value| !value.is_null() && listed.contains(&as_text(value)));
         }
+        // `key>n` / `key<n`: a number field compared with a number (`row.sequence > accepted`).
+        if !condition.contains('=') {
+            if let Some(at) = condition.find(['>', '<']) {
+                let (key, rest) = condition.split_at(at);
+                let wanted = rest[1..].parse::<f64>().ok();
+                let mut found = Some(item);
+                for part in key.split('.') {
+                    found = found.and_then(|value| value.get(part));
+                }
+                let number = found.and_then(Value::as_f64);
+                return match (number, wanted) {
+                    (Some(number), Some(wanted)) => if rest.starts_with('>') { number > wanted } else { number < wanted },
+                    _ => false,
+                };
+            }
+        }
         let Some((key, wanted)) = condition.split_once('=') else {
             // A bare key: that field is truthy in JavaScript's sense (`find(a => a.boost)`).
             let mut found = Some(item);

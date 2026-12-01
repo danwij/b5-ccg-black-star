@@ -39,7 +39,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x["a.b"]` | an object key containing dots, written whole: `state.instances["matrix-fixture.fleet-result-1-267"].zone` |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
-| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring, `^=` a prefix (`options[*id^=support:]`), `$=` a suffix; `@` is the element itself (arrays of strings): `delete` `state.deckOrder.seat-human[@=${id}]` removes that ID. With `[*…]` and `length`, a filtered count |
+| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring, `^=` a prefix (`options[*id^=support:]`), `$=` a suffix; `key>n` / `key<n` compare a number field (`commitmentSequences[*actor=seat-human&sequence>${accepted}]` with `length` and `greaterThan: 0` for `some(row => row.sequence > accepted)`); `@` is the element itself (arrays of strings): `delete` `state.deckOrder.seat-human[@=${id}]` removes that ID. With `[*…]` and `length`, a filtered count |
 | `state.operations[*id in ${ids}]` | `in`: the key equals one of a bound list's values (`ids.includes(x.id)`), for "the entries this play lists by ID" |
 | `x[*a=1][-1]` | the last matching element (`filter(…).at(-1)`) |
 | `state.instances[*ownerSeat=seat-human&zone=hand]` | on an object (a record), filters search its values: with `length`, a count of instances |
@@ -62,7 +62,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | Op | Fields | Does |
 |---|---|---|
 | `base` | `fixture` + `args?`, or `base`; `as?` | Starts an engine from a base board and makes it current. Binds the base's names. `as` names the engine (default `main`). |
-| `use` | `engine` | Makes a named engine current: a `base` / `restart` `as` name, or `$name` for an engine a `call` with `live: true` returned (`sampleContinuation(...)`), so its `invoke`, `view` and `state` paths read it without the extra engine a `restart` would add. |
+| `use` | `engine` | Makes a named engine current: a `base` / `restart` `as` name, or `$name` for an engine a `call` with `live: true` returned (`sampleContinuation(...)`), so its `invoke`, `view` and `state` paths read it without the extra engine a `restart` would add. `"engine": "${e}"` inside `for` over engine names applies the same steps to each (`for (const e of [s.engine, restored])`). |
 | `restart` | `as?`, `state?` | A new engine from a JSON copy of the current one's snapshot (or of a bound `state`), sharing its catalog (as `restart()` / `serviceRestart()` in the fixtures). It becomes current. Without `as` it takes the name `main`; give it its own `as` when a later `use` must still reach the engine it was restarted from. |
 | `save` / `restore` | `name` | `engine.snapshot()` / `engine.restore()`. |
 

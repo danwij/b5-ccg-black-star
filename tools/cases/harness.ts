@@ -100,6 +100,9 @@ const filterMatcher = (conditions: string) => {
       return { keys: key === "@" ? [] : key.split("."), wanted: "", contains: "", list, truthy: false };
     }
     const at = condition.indexOf("=");
+    // `key>n` / `key<n`: a number field compared with a number (`row.sequence > accepted`).
+    const compared = at < 0 ? /^([^<>]+)([<>])(.+)$/.exec(condition) : null;
+    if (compared) return { keys: compared[1].split("."), wanted: compared[3], contains: compared[2], list: undefined as string[] | undefined, truthy: false };
     // A bare key: that field is truthy (`find(a => a.boost)`).
     if (at < 0) return { keys: condition.split("."), wanted: "", contains: "", list: undefined as string[] | undefined, truthy: true };
     // `~=` contains, `^=` starts with, `$=` ends with (`options[*id^=support:]`).
@@ -113,6 +116,7 @@ const filterMatcher = (conditions: string) => {
     if (truthy) return Boolean(found);
     if (found === undefined || found === null) return false;
     if (list) return list.includes(String(found));
+    if (contains === ">" || contains === "<") return typeof found === "number" && (contains === ">" ? found > Number(wanted) : found < Number(wanted));
     const text = String(found);
     return contains === "~" ? text.includes(wanted) : contains === "^" ? text.startsWith(wanted) : contains === "$" ? text.endsWith(wanted) : text === wanted;
   });
@@ -433,7 +437,8 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
         case "base": { const ref = baseRef(step), base = readBase(ref); setEngine(newEngineFromBase(run, ref), typeof step.as === "string" ? step.as : "main", base.skipCommands, undefined, base.discardedEngines ?? 0); break; }
         case "use": {
           // A name from `base`/`restart` `as`, or `$name`: an engine a `call` with `live: true` returned (`sampleContinuation`).
-          const name = str(step.engine, "engine");
+          // `${e}` lets a `for` visit several engines (`for (const e of [s.engine, restored])`).
+          const name = String(run.substitute(str(step.engine, "engine")));
           const engine = name.startsWith("$") ? run.bindings.get(name.slice(1)) : run.engines.get(name);
           if (!(engine instanceof Engine)) fail(`no engine ${name}`);
           run.engine = engine as Engine;
