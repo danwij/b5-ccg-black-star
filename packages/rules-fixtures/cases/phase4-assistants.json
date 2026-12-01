@@ -1,0 +1,7688 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-assistants.test.ts",
+ "tests": [
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:496: legal assistance gives D/I/L, never Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def1"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def1}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def2"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def2}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def3"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def3}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def4"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def4}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def5"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def5}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def6"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def6}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def7"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def7}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def8"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def8}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": {
+      "$add": [
+       "${b1}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": {
+      "$add": [
+       "${b2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "equals": {
+      "$add": [
+       "${b3}",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:496: repeat rotation is rejected without a second bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def9"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def9}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def10"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def10}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def11"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def11}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def12"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def12}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:496: wrong beneficiary race is rejected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Vorlon"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:496: neutralization and same-turn neutralization bar assistance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n0"
+    },
+    {
+     "op": "expect",
+     "path": "$n0",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n1"
+    },
+    {
+     "op": "expect",
+     "path": "$n1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:496: leaving the source ends the bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def13"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def13}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def14"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def14}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:496: discount applies only to that ambassador's next sponsorship this turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial15"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial15}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial15}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Non-Aligned",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial15}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.definitionId",
+     "as": "pd"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": {
+      "$add": [
+       "${c0}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "faction"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "${c0}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:496: scoped cancellation and reversal restore only the ongoing assist",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def16"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def16}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def17"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def17}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "$receipt"
+      }
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def18"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def18}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:496: snapshot and sustain replay preserve state and recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sustain"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r1state"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "r1human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "r1narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "r1spectator"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${r1state}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${r1human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${r1narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${r1spectator}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: legal assistance gives D/I/L, never Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def19"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def19}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def20"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def20}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def21"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def21}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def22"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def22}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def23"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def23}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def24"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def24}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def25"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def25}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def26"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def26}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": {
+      "$add": [
+       "${b1}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": {
+      "$add": [
+       "${b2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "equals": {
+      "$add": [
+       "${b3}",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: repeat rotation is rejected without a second bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def27"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def27}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def28"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def28}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def29"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def29}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def30"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def30}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: the beneficiary may use its assistant in another faction (R1 p16)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def31"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def31}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def32"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def32}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: wrong beneficiary race is rejected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Vorlon"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: neutralization and same-turn neutralization bar assistance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n0"
+    },
+    {
+     "op": "expect",
+     "path": "$n0",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n1"
+    },
+    {
+     "op": "expect",
+     "path": "$n1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: leaving the source ends the bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def33"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def33}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def34"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def34}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: discount applies only to that ambassador's next sponsorship this turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial35"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial35}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial35}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial35}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.definitionId",
+     "as": "pd"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": {
+      "$add": [
+       "${c0}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "faction"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "${c0}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: scoped cancellation and reversal restore only the ongoing assist",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def36"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def36}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def37"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def37}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "$receipt"
+      }
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def38"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def38}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: snapshot and sustain replay preserve state and recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sustain"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r1state"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "r1human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "r1narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "r1spectator"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${r1state}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${r1human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${r1narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${r1spectator}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: legal assistance gives D/I/L, never Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def39"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def39}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def40"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def40}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def41"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def41}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def42"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def42}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def43"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def43}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def44"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def44}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def45"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def45}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def46"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def46}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": {
+      "$add": [
+       "${b1}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": {
+      "$add": [
+       "${b2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "equals": {
+      "$add": [
+       "${b3}",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: repeat rotation is rejected without a second bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def47"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def47}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def48"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def48}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def49"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def49}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def50"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def50}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: the beneficiary may use its assistant in another faction (R1 p16)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def51"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def51}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def52"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def52}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: wrong beneficiary race is rejected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Vorlon"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: neutralization and same-turn neutralization bar assistance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n0"
+    },
+    {
+     "op": "expect",
+     "path": "$n0",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n1"
+    },
+    {
+     "op": "expect",
+     "path": "$n1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: leaving the source ends the bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def53"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def53}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def54"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def54}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: discount applies only to that ambassador's next sponsorship this turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial55"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial55}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial55}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial55}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.definitionId",
+     "as": "pd"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": {
+      "$add": [
+       "${c0}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "faction"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "${c0}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: scoped cancellation and reversal restore only the ongoing assist",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def56"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def56}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def57"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def57}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "$receipt"
+      }
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def58"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def58}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: snapshot and sustain replay preserve state and recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sustain"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r1state"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "r1human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "r1narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "r1spectator"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${r1state}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${r1human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${r1narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${r1spectator}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: legal assistance gives D/I/L, never Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def59"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def59}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def60"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def60}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def61"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def61}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def62"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def62}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def63"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def63}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def64"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def64}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def65"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def65}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def66"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def66}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": {
+      "$add": [
+       "${b1}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": {
+      "$add": [
+       "${b2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "equals": {
+      "$add": [
+       "${b3}",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: repeat rotation is rejected without a second bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def67"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def67}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def68"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def68}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def69"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def69}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def70"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def70}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: the beneficiary may use its assistant in another faction (R1 p16)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def71"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def71}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def72"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def72}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: wrong beneficiary race is rejected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Vorlon"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].drakh",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: neutralization and same-turn neutralization bar assistance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n0"
+    },
+    {
+     "op": "expect",
+     "path": "$n0",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n1"
+    },
+    {
+     "op": "expect",
+     "path": "$n1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: leaving the source ends the bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def73"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def73}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def74"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def74}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: discount applies only to that ambassador's next sponsorship this turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial75"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial75}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial75}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Drakh",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial75}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.definitionId",
+     "as": "pd"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": {
+      "$add": [
+       "${c0}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "faction"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "${c0}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${sponsor}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: scoped cancellation and reversal restore only the ongoing assist",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def76"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def76}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def77"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def77}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "$receipt"
+      }
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def78"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def78}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:967: snapshot and sustain replay preserve state and recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sustain"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r1state"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "r1human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "r1narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "r1spectator"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${r1state}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${r1human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${r1narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${r1spectator}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: legal assistance gives D/I/L, never Psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def79"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def79}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def80"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def80}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def81"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def81}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def82"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def82}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def83"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def83}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def84"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def84}"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a1"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def85"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def85}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def86"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def86}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a3"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a1",
+     "equals": {
+      "$add": [
+       "${b1}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a2",
+     "equals": {
+      "$add": [
+       "${b2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$a3",
+     "equals": {
+      "$add": [
+       "${b3}",
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: repeat rotation is rejected without a second bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def87"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def87}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def88"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def88}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "a0"
+    },
+    {
+     "op": "expect",
+     "path": "$a0",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def89"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def89}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def90"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def90}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: the beneficiary may use its assistant in another faction (R1 p16)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def91"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def91}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def92"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def92}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: wrong beneficiary race is rejected",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Vorlon"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: neutralization and same-turn neutralization bar assistance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n0"
+    },
+    {
+     "op": "expect",
+     "path": "$n0",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralizedAtTurn",
+     "value": "${turn}"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "n1"
+    },
+    {
+     "op": "expect",
+     "path": "$n1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: leaving the source ends the bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def93"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def93}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def94"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def94}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: discount applies only to that ambassador's next sponsorship this turn",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial95"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial95}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial95}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial95}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.definitionId",
+     "as": "pd"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": {
+      "$add": [
+       "${c0}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "faction"
+     ],
+     "as": "c2"
+    },
+    {
+     "op": "expect",
+     "path": "$c2",
+     "equals": "${c0}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c3"
+    },
+    {
+     "op": "expect",
+     "path": "$c3",
+     "equals": "${c0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: scoped cancellation and reversal restore only the ongoing assist",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def96"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def96}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.setActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      false
+     ],
+     "as": "receipt",
+     "live": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def97"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def97}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    },
+    {
+     "op": "call",
+     "function": "action-lifetime.reverseActionDisposition",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "$receipt"
+      }
+     ],
+     "as": "rev"
+    },
+    {
+     "op": "expect",
+     "path": "$rev",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def98"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def98}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "greaterThan": "${b0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:251: snapshot and sustain replay preserve state and recipient views",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "sustain"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "r1state"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "r1human"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "r1narn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "r1spectator"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:${subject}",
+     "commandId": "assistant-fixed-sustain"
+    },
+    {
+     "op": "expect",
+     "path": "state",
+     "equals": "${r1state}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${r1human}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${r1narn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${r1spectator}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Fashar cannot provide abilities from another faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts[*id^=assist:${subject}:]",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances",
+     "as": "beforeInstances"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions",
+     "as": "beforeFactions"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances",
+     "equals": "${beforeInstances}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions",
+     "equals": "${beforeFactions}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Fashar cannot provide discount from another faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts[*id^=assist:${subject}:]",
+     "length": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances",
+     "as": "beforeInstances"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions",
+     "as": "beforeFactions"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances",
+     "equals": "${beforeInstances}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions",
+     "equals": "${beforeFactions}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Fashar cannot attack; blanking leaves the normal boldface assist bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:496"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "cannotDeclareAttack",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cda"
+    },
+    {
+     "op": "expect",
+     "path": "$cda",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def99"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def99}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def100"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def100}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Napar'ishu rotates for a Chaos token on himself",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.chaos",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.chaos",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Napar'ishu cannot assist a Drakh title holder outside ambassador position",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial101"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial101}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial101}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial101}",
+     "zone": "support",
+     "as": "original"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${original}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "value": "${original}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ca"
+    },
+    {
+     "op": "expect",
+     "path": "$ca",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: optionally replaces Ko'Dath free, preserving row without transferring marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:761",
+     "zone": "innerCircle",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.doom",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: optionally replaces Ko'Dath free, preserving row without transferring marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:761",
+     "zone": "innerCircle",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${old}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.doom",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Na'Toth's Strife is bestowed on the led fleet, ending with leadership or blanking",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial102"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial102}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial102}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 10
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial102}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m1"
+    },
+    {
+     "op": "expect",
+     "path": "$m1",
+     "equals": {
+      "$add": [
+       "${m0}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      "strife"
+     ],
+     "as": "m2"
+    },
+    {
+     "op": "expect",
+     "path": "$m2",
+     "equals": "${m0}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Commander Ivanova must replace Susan and transfers enhancements/aftermaths, not marks or ability tokens",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "cs"
+    },
+    {
+     "op": "expect",
+     "path": "$cs",
+     "equals": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "innerCircle",
+     "as": "old"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.marks.doom",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${old}.printedDelta.intrigue",
+     "value": 4
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:6",
+     "zone": "support",
+     "as": "att1"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${att1}.attachedTo",
+     "value": "${old}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:2",
+     "zone": "support",
+     "as": "att2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${att2}.attachedTo",
+     "value": "${old}"
+    },
+    {
+     "op": "bind",
+     "value": [
+      "${att1}",
+      "${att2}"
+     ],
+     "as": "atts"
+    },
+    {
+     "op": "set",
+     "path": "state.removedPersonalities",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.marks.doom",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.printedDelta.intrigue",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${atts}]",
+     "every": {
+      "attachedTo": "${subject}",
+      "zone": "support"
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Commander Ivanova grants Leadership to any Human character, including another faction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial103"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial103}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial103}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${serial103}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "def104"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${def104}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.definitionId",
+     "as": "def105"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${target}"
+      },
+      {
+       "$card": "${def105}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:748: previously enabled assistant receives the standard action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:748",
+     "zone": "support",
+     "as": "ns"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def106"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def106}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts[id=assist:${ns}:abilities]",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${ns}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def107"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def107}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:761: previously enabled assistant receives the standard action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:761",
+     "zone": "support",
+     "as": "ns"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def108"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def108}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts[id=assist:${ns}:abilities]",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${ns}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def109"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def109}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:1437: previously enabled assistant receives the standard action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "ns"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def110"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def110}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts[id=assist:${ns}:abilities]",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${ns}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def111"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def111}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:1625: previously enabled assistant receives the standard action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1625",
+     "zone": "support",
+     "as": "ns"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Centauri"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def112"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def112}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts[id=assist:${ns}:abilities]",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${ns}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def113"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def113}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Ko'Dath and Na'Toth stack their assistance without replacing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:761",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def114"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def114}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${other}:abilities"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def115"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def115}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": {
+      "$add": [
+       "${b0}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > multiple assistants stack discounts and exact-funds sponsorship stays legal and quoted",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:761",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial116"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial116}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial116}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial116}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.definitionId",
+     "as": "pd"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${other}:discount"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c"
+    },
+    {
+     "op": "expect",
+     "path": "$c",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "actionOptions",
+     "args": [
+      "seat-human"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts[id=sponsor:${peer}].label",
+     "contains": "for 1 influence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > assistant status follows its title rather than changed racial loyalty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.loyaltyRace",
+     "value": "Shadow"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "expect",
+     "path": "$c0",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].homeFaction",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > the discount expires this turn and cannot follow an ambassador's new entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial117"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial117}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial117}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial117}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.definitionId",
+     "as": "pd"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:discount"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.entryGeneration",
+     "as": "eg"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.entryGeneration",
+     "value": {
+      "$add": [
+       "${eg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "expect",
+     "path": "$c0",
+     "equals": 3
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.entryGeneration",
+     "value": "${eg}"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "sponsorCost",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$card": "${pd}"
+      },
+      {
+       "$undefined": true
+      },
+      "${sponsor}"
+     ],
+     "as": "c1"
+    },
+    {
+     "op": "expect",
+     "path": "$c1",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Interference cancels an ongoing assist; reversing the event restores it",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def118"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def118}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:701",
+     "zone": "hand",
+     "as": "ev"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${ev}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def119"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def119}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    },
+    {
+     "op": "bind",
+     "path": "state.eventPlays[definitionId=owner:701].id",
+     "as": "epid"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseEventPlay",
+     "args": [
+      "seat-human",
+      "${epid}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def120"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def120}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": {
+      "$add": [
+       "${b0}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > declining sustain removes the assist and readies the assistant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def121"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def121}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "assist:${subject}:abilities"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "beginReady",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "sustain:none"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${sponsor}.definitionId",
+     "as": "def122"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${sponsor}"
+      },
+      {
+       "$card": "${def122}"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": "${b0}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Commander Ivanova rejects a non-Human Leadership recipient",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial123"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial123}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial123}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${serial123}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[id=${peer}]",
+     "absent": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${peer}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > transferred Latent Telepath reads Commander's printed Psi, not Susan's prior granted Psi (R2:p19:e11)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.removedPersonalities",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "old"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:778",
+     "zone": "support",
+     "as": "latent"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${latent}.attachedTo",
+     "value": "${old}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${old}.definitionId",
+     "as": "def124"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${old}"
+      },
+      {
+       "$card": "${def124}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "b0"
+    },
+    {
+     "op": "expect",
+     "path": "$b0",
+     "equals": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.definitionId",
+     "as": "def125"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${def125}"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "expect",
+     "path": "$c0",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${latent}.attachedTo",
+     "equals": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > transferred chosen-ability enhancements retain their choice for the new host generation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:251"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.removedPersonalities",
+     "value": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "old"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1387",
+     "zone": "support",
+     "as": "spoo"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${spoo}.attachedTo",
+     "value": "${old}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${old}.entryGeneration",
+     "as": "og"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${spoo}.hostAbilitySelection",
+     "value": {
+      "ability": "leadership",
+      "hostGeneration": "${og}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${old}:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "sg"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${spoo}.hostAbilitySelection",
+     "equals": {
+      "ability": "leadership",
+      "hostGeneration": "${sg}"
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.definitionId",
+     "as": "def126"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "${def126}"
+      },
+      "leadership",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "c0"
+    },
+    {
+     "op": "expect",
+     "path": "$c0",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Na'Toth's led fleet Strife enters simultaneous attack damage before leader neutralization",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial127"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial127}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial127}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 12
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial127}",
+     "zone": "support",
+     "as": "fleet"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial128"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial128}",
+     "from": "fixture.human.cruiser",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial128}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "military": 20
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.faction-stat-${serial128}",
+     "zone": "support",
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "lead:${subject}:${fleet}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${fleet}.definitionId",
+     "as": "def129"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${fleet}"
+      },
+      {
+       "$card": "${def129}"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "m"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.controllerSeat",
+     "as": "tc"
+    },
+    {
+     "op": "serial",
+     "as": "cn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cn}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "military",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.military",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${target}",
+         "seatId": "${tc}",
+         "sideSeat": "${tc}",
+         "role": "oppose",
+         "sourceAbility": "military",
+         "asAbility": "military"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${fleet}:${target}:wave-conflict-${cn}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": {
+      "$add": [
+       "${m}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${fleet}.neutralized",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:964: replacing another named character is illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:964"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial130"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial130}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial130}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial130}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${peer}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > owner:965: replacing another named character is illegal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:965"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial131"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial131}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial131}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Narn",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial131}",
+     "zone": "support",
+     "as": "peer"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "as": "cost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "replace:${peer}:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Napar'ishu cannot repeat a paid rotation to gain a second Chaos token",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.chaos",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "R1 p16 assistants / R2 p8, p19, p77 replacement batch > Napar'ishu requires the faction ambassador himself to be Drakh (R2:p77:e4)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "assistant-fixtures#assistantSetup",
+     "args": [
+      "owner:967"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "serial132"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${serial132}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${serial132}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": []
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${serial132}",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${other}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+     "value": "${other}"
+    },
+    {
+     "op": "invoke",
+     "method": "canAssist",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "ca"
+    },
+    {
+     "op": "expect",
+     "path": "$ca",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

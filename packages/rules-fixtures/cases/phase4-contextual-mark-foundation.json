@@ -1,0 +1,2588 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-contextual-mark-foundation.test.ts",
+ "tests": [
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > shares possessed mark totals between engine, stats and faction accounting",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife"
+     ],
+     "as": "mt"
+    },
+    {
+     "op": "expect",
+     "path": "$mt",
+     "equals": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.characterMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "cm"
+    },
+    {
+     "op": "expect",
+     "path": "$cm",
+     "equals": 1
+    },
+    {
+     "op": "call",
+     "function": "stats.factionMarkCount",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      "strife",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "fm"
+    },
+    {
+     "op": "expect",
+     "path": "$fm",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > cannot refresh a purged entry receipt by running the hook again",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.purgeContextualMarks",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      1,
+      {
+       "$fn": true
+      }
+     ],
+     "as": "deltas"
+    },
+    {
+     "op": "expect",
+     "path": "$deltas",
+     "equals": [
+      {
+       "id": "entry-mark",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ],
+     "as": "regranted"
+    },
+    {
+     "op": "expect",
+     "path": "$regranted",
+     "equals": false
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > uses the authoritative purge operation and does not create attachment purge debt",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "strife",
+        "amount": 1
+       }
+      ],
+      [
+       "${recipient}"
+      ]
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.purgedAttachedMarks.strife",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "independent-grant",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > does not spend a purge on an inactive grant",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.purgeContextualMarks",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      1,
+      {
+       "$fn": true
+      }
+     ],
+     "as": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "$removed",
+     "equals": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants[0].purged",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > source departure and a new source generation cannot revive an old grant",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.zone",
+     "value": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.entryGeneration",
+     "value": {
+      "$add": [
+       "${srcGen2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > blanking suspends an unpurged grant without issuing another receipt",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > recipient departure or replacement generation cannot carry an old receipt",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.zone",
+     "value": "support"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${recipient}.entryGeneration",
+     "as": "recGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.entryGeneration",
+     "value": {
+      "$add": [
+       "${recGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ],
+     "as": "granted"
+    },
+    {
+     "op": "expect",
+     "path": "$granted",
+     "equals": true
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > participation marks do not mistake numeric strength for participation",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.controllerSeat",
+     "as": "srcSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${source}",
+         "seatId": "${srcSeat}",
+         "sideSeat": "${srcSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${recipient}.entryGeneration",
+     "as": "recEntryGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "conflict-mark",
+       "mark": "strife",
+       "amount": 1,
+       "participatingIn": "wave-conflict-${cs}"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=wave-conflict-${cs}].commitments",
+     "value": {
+      "instanceId": "${recipient}",
+      "entryGeneration": "${recEntryGen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "intrigue",
+      "asAbility": "intrigue"
+     }
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=wave-conflict-${cs}].status",
+     "value": "canceled"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > an attacking-player mark applies only on outgoing attacks against that player",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "oath",
+       "mark": "strife",
+       "amount": 1,
+       "attacking": {
+        "kind": "seat",
+        "seatId": "seat-narn"
+       }
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${source}",
+      "targetId": "${recipient}",
+      "conflictId": "attack"
+     }
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${recipient}",
+      "targetId": "${source}",
+      "conflictId": "attack"
+     }
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > an attacker-entry predicate distinguishes the same printing returning to play",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "vendetta",
+       "mark": "strife",
+       "amount": 1,
+       "attacking": {
+        "kind": "card",
+        "entry": {
+         "id": "${source}",
+         "generation": "${srcGen}"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.attackContext",
+     "value": {
+      "attackerId": "${recipient}",
+      "targetId": "${source}",
+      "conflictId": "attack"
+     }
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen2"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.entryGeneration",
+     "value": {
+      "$add": [
+       "${srcGen2}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > turn grants expire independently of other grant scopes",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn0"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "turn",
+       "mark": "strife",
+       "amount": 1,
+       "untilTurn": "${turn0}"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn1"
+    },
+    {
+     "op": "set",
+     "path": "state.turn",
+     "value": {
+      "$add": [
+       "${turn1}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > snapshot restore preserves depletion and produces the same future total",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "save",
+     "name": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${source}"
+      },
+      [
+       {
+        "op": "purgeMark",
+        "mark": "strife",
+        "amount": 1
+       }
+      ],
+      [
+       "${recipient}"
+      ]
+     ]
+    },
+    {
+     "op": "save",
+     "name": "depleted"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    },
+    {
+     "op": "restore",
+     "name": "before"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    },
+    {
+     "op": "restore",
+     "name": "depleted"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > reversal restores only the original depleted recipient entry (new entry: false)",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.purgeContextualMarks",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      1,
+      {
+       "$fn": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${recipient}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "id": "purge",
+       "kind": "contextualMarkPurge",
+       "seatId": "seat-human",
+       "amount": 1,
+       "reversible": true,
+       "reversed": false,
+       "targetInstanceId": "${recipient}",
+       "targetEntryGeneration": "${generation}",
+       "combatRestrictionId": "entry-mark"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants[0].purged",
+     "equals": 0
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > reversal restores only the original depleted recipient entry (new entry: true)",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.purgeContextualMarks",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      1,
+      {
+       "$fn": true
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${recipient}.entryGeneration",
+     "as": "generation"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.entryGeneration",
+     "value": {
+      "$add": [
+       "${generation}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "id": "purge",
+       "kind": "contextualMarkPurge",
+       "seatId": "seat-human",
+       "amount": 1,
+       "reversible": true,
+       "reversed": false,
+       "targetInstanceId": "${recipient}",
+       "targetEntryGeneration": "${generation}",
+       "combatRestrictionId": "entry-mark"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants[0].purged",
+     "equals": 1
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > a native entry clears the prior recipient's contextual grants",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.entryGeneration",
+     "as": "srcGen"
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "entry-mark",
+       "mark": "strife",
+       "amount": 1,
+       "source": {
+        "id": "${source}",
+        "generation": "${srcGen}"
+       }
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants",
+     "equals": []
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.contextualMarkTotal",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      "strife",
+      {
+       "$fn": {
+        "$not": {
+         "$invoke": {
+          "method": "hostTextBlanked",
+          "args": [
+           "${card}"
+          ]
+         }
+        }
+       },
+       "param": "card"
+      }
+     ],
+     "as": "total"
+    },
+    {
+     "op": "expect",
+     "path": "$total",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > a player-scoped Strife grant adds two outgoing attack damage through the real attack command",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "serial",
+     "as": "cs"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.controllerSeat",
+     "as": "srcSeat"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts",
+     "value": [
+      {
+       "id": "wave-conflict-${cs}",
+       "origin": "card",
+       "initiatorSeat": "seat-human",
+       "type": "intrigue",
+       "cardInstanceId": null,
+       "revealedCardId": null,
+       "behaviorId": "conflict.intrigue",
+       "faceDown": false,
+       "status": "initiated",
+       "resolveFirst": false,
+       "rewardMargin": null,
+       "multiSide": false,
+       "war": false,
+       "automaticOpposition": 0,
+       "targetLocationId": null,
+       "targetFactionSeat": null,
+       "targetCardId": null,
+       "alternateParticipationAbilities": [],
+       "participantHalfDamageSeats": [],
+       "commitments": [
+        {
+         "instanceId": "${source}",
+         "seatId": "${srcSeat}",
+         "sideSeat": "${srcSeat}",
+         "role": "oppose",
+         "sourceAbility": "intrigue",
+         "asAbility": "intrigue"
+        }
+       ],
+       "won": null,
+       "rewardThresholdMet": null,
+       "contested": null,
+       "support": 0,
+       "opposition": 0,
+       "sides": {},
+       "declarationOrder": 0,
+       "immediateAftermaths": [],
+       "selectedFilter": null,
+       "locationsCapturedIds": [],
+       "locationsNeutralizedIds": []
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.printedDelta.intrigue",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.printedDelta.intrigue",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.printedDelta.leadership",
+     "value": 100
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${source}.printedDelta.leadership",
+     "value": 100
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "oath",
+       "mark": "strife",
+       "amount": 1,
+       "attacking": {
+        "kind": "seat",
+        "seatId": "seat-narn"
+       }
+      }
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${recipient}:${source}:wave-conflict-${cs}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.normalDamage",
+     "as": "grantedDamage"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.contextualMarkGrants",
+     "value": []
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${recipient}:${source}:wave-conflict-${cs}"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${source}.normalDamage",
+     "as": "plainDamage"
+    },
+    {
+     "op": "expect",
+     "path": "$grantedDamage",
+     "equals": {
+      "$add": [
+       "${plainDamage}",
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > rejects invalid grant amount 0 without adding a receipt",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "invalid",
+       "mark": "strife",
+       "amount": 0
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > rejects invalid grant amount -1 without adding a receipt",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "invalid",
+       "mark": "strife",
+       "amount": -1
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > rejects invalid grant amount 0.5 without adding a receipt",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "invalid",
+       "mark": "strife",
+       "amount": 0.5
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "contextual mark receipt foundation / R2:p124:e2-e4 > rejects invalid grant amount Infinity without adding a receipt",
+   "steps": [
+    {
+     "op": "base",
+     "base": "action/human-narn"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.human.ambassador",
+     "seat": "seat-human",
+     "as": "recipient"
+    },
+    {
+     "op": "find",
+     "definition": "fixture.narn.ambassador",
+     "seat": "seat-narn",
+     "as": "source"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${recipient}.marks",
+     "value": {}
+    },
+    {
+     "op": "call",
+     "function": "contextual-marks.addContextualMark",
+     "args": [
+      {
+       "$ref": "state.instances.${recipient}"
+      },
+      {
+       "id": "invalid",
+       "mark": "strife",
+       "amount": {
+        "$number": "Infinity"
+       }
+      }
+     ],
+     "throws": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${recipient}.contextualMarkGrants",
+     "equals": [],
+     "default": []
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

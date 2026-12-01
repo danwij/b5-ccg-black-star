@@ -1,0 +1,6960 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-command-support-five.test.ts",
+  "tests": [
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 completes actual paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:733.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 completes actual paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:734.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "diplomacy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:755 completes actual paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:755"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:755.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.conflicts[id=${conflict}].opposition"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 completes actual paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:882.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:882"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:882"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -9
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 completes actual paid sponsorship and printed mechanism",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cost",
+          "path": "catalog.owner:883.printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": "${cost}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:883"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:883"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -9
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 refuses an unaffordable sponsorship without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 refuses an unaffordable sponsorship without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:755 refuses an unaffordable sponsorship without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:755",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 refuses an unaffordable sponsorship without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 refuses an unaffordable sponsorship without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 supports all four legitimate ability choices on a foreign Crusade character",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership"
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "command-support-five-fixtures#commandSupportSetup",
+              "args": [
+                "owner:733"
+              ]
+            },
+            {
+              "op": "serial",
+              "as": "peerSerial"
+            },
+            {
+              "op": "serial",
+              "as": "peerKey"
+            },
+            {
+              "op": "defineCard",
+              "id": "fixture.command-${peerSerial}",
+              "from": "fixture.human.diplomat",
+              "set": {
+                "identityKey": "fixture.command-${peerKey}",
+                "personalityKey": null,
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "diplomacy": 6,
+                  "intrigue": 5,
+                  "psi": 4,
+                  "leadership": 3
+                },
+                "boldTraits": [
+                  "Crusade"
+                ]
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-narn",
+              "definition": "fixture.command-${peerSerial}",
+              "zone": "support",
+              "as": "peer"
+            },
+            {
+              "op": "bind",
+              "as": "peerDef",
+              "value": "fixture.command-${peerSerial}"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${peer}"
+                },
+                {
+                  "$card": "${peerDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "before"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${ability}"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${peer}"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${peer}"
+                },
+                {
+                  "$card": "${peerDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "after"
+            },
+            {
+              "op": "expect",
+              "path": "$after",
+              "equals": {
+                "$add": [
+                  "${before}",
+                  2
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.rotated",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 supports all four legitimate ability choices on a foreign Crusade character",
+      "steps": [
+        {
+          "op": "for",
+          "over": {
+            "ability": [
+              "diplomacy",
+              "intrigue",
+              "psi",
+              "leadership"
+            ]
+          },
+          "steps": [
+            {
+              "op": "base",
+              "fixture": "command-support-five-fixtures#commandSupportSetup",
+              "args": [
+                "owner:734"
+              ]
+            },
+            {
+              "op": "serial",
+              "as": "peerSerial"
+            },
+            {
+              "op": "serial",
+              "as": "peerKey"
+            },
+            {
+              "op": "defineCard",
+              "id": "fixture.command-${peerSerial}",
+              "from": "fixture.human.diplomat",
+              "set": {
+                "identityKey": "fixture.command-${peerKey}",
+                "personalityKey": null,
+                "printedRace": "Human",
+                "printedAbilities": {
+                  "diplomacy": 6,
+                  "intrigue": 5,
+                  "psi": 4,
+                  "leadership": 3
+                },
+                "boldTraits": [
+                  "Crusade"
+                ]
+              }
+            },
+            {
+              "op": "inject",
+              "seat": "seat-narn",
+              "definition": "fixture.command-${peerSerial}",
+              "zone": "support",
+              "as": "peer"
+            },
+            {
+              "op": "bind",
+              "as": "peerDef",
+              "value": "fixture.command-${peerSerial}"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${peer}"
+                },
+                {
+                  "$card": "${peerDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "before"
+            },
+            {
+              "op": "action",
+              "actor": "seat-human",
+              "option": "activate:${subject}"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${ability}"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${peer}"
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${peer}"
+                },
+                {
+                  "$card": "${peerDef}"
+                },
+                "${ability}",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "after"
+            },
+            {
+              "op": "expect",
+              "path": "$after",
+              "equals": {
+                "$add": [
+                  "${before}",
+                  2
+                ]
+              }
+            },
+            {
+              "op": "expect",
+              "path": "state.instances.${subject}.rotated",
+              "equals": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 chooses normal healing before rotation, without healing severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "heal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "normal-heal-amount"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 chooses normal healing before rotation, without healing severe damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.severeDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "heal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "normal-heal-amount"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.severeDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 rejects a non-Crusade target and cannot create Psi from zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "nopeSerial"
+        },
+        {
+          "op": "serial",
+          "as": "nopeKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${nopeSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${nopeKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${nopeSerial}",
+          "zone": "support",
+          "as": "nope"
+        },
+        {
+          "op": "bind",
+          "as": "nopeDef",
+          "value": "fixture.command-${nopeSerial}"
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "choices"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[choiceId=diplomacy]"
+            },
+            {
+              "$ref": "state.instances.${nope}"
+            }
+          ],
+          "as": "legal1"
+        },
+        {
+          "op": "expect",
+          "path": "$legal1",
+          "equals": false
+        },
+        {
+          "op": "serial",
+          "as": "crusadeSerial"
+        },
+        {
+          "op": "serial",
+          "as": "crusadeKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${crusadeSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${crusadeKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${crusadeSerial}",
+          "zone": "support",
+          "as": "crusade"
+        },
+        {
+          "op": "bind",
+          "as": "crusadeDef",
+          "value": "fixture.command-${crusadeSerial}"
+        },
+        {
+          "op": "patchCard",
+          "id": "${crusadeDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "choices2"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices2[choiceId=psi]"
+            },
+            {
+              "$ref": "state.instances.${crusade}"
+            }
+          ],
+          "as": "legal2"
+        },
+        {
+          "op": "expect",
+          "path": "$legal2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 rejects a non-Crusade target and cannot create Psi from zero",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "nopeSerial"
+        },
+        {
+          "op": "serial",
+          "as": "nopeKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${nopeSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${nopeKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${nopeSerial}",
+          "zone": "support",
+          "as": "nope"
+        },
+        {
+          "op": "bind",
+          "as": "nopeDef",
+          "value": "fixture.command-${nopeSerial}"
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "choices"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices[choiceId=diplomacy]"
+            },
+            {
+              "$ref": "state.instances.${nope}"
+            }
+          ],
+          "as": "legal1"
+        },
+        {
+          "op": "expect",
+          "path": "$legal1",
+          "equals": false
+        },
+        {
+          "op": "serial",
+          "as": "crusadeSerial"
+        },
+        {
+          "op": "serial",
+          "as": "crusadeKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${crusadeSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${crusadeKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${crusadeSerial}",
+          "zone": "support",
+          "as": "crusade"
+        },
+        {
+          "op": "bind",
+          "as": "crusadeDef",
+          "value": "fixture.command-${crusadeSerial}"
+        },
+        {
+          "op": "patchCard",
+          "id": "${crusadeDef}",
+          "set": {
+            "printedAbilities": {
+              "diplomacy": 4
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "activationChoices",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "choices2"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$path": "$choices2[choiceId=psi]"
+            },
+            {
+              "$ref": "state.instances.${crusade}"
+            }
+          ],
+          "as": "legal2"
+        },
+        {
+          "op": "expect",
+          "path": "$legal2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 heal amount survives serialization and rejects changed source or target entries",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "heal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 heal amount survives serialization and rejects changed source or target entries",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "heal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "eg",
+          "path": "state.instances.${peer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${eg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snap"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 sustain retains the selected ability rather than the first menu mode",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 sustain retains the selected ability rather than the first menu mode",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "setPreference",
+          "args": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:${subject}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "beginReady",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "sustain:none"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 cancellation and scoped reversal affect the boost without undoing later damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "leadership"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$receipt"
+            }
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 cancellation and scoped reversal affect the boost without undoing later damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "leadership"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt",
+          "live": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after1"
+        },
+        {
+          "op": "expect",
+          "path": "$after1",
+          "equals": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "$receipt"
+            }
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "expect",
+          "path": "$rev",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after2"
+        },
+        {
+          "op": "expect",
+          "path": "$after2",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 doubles only resolution opposition in a targeted Psi conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "k1"
+        },
+        {
+          "op": "expect",
+          "path": "$k1",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "k2"
+        },
+        {
+          "op": "expect",
+          "path": "$k2",
+          "equals": 14
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "k3"
+        },
+        {
+          "op": "expect",
+          "path": "$k3",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}].role",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "k4"
+        },
+        {
+          "op": "expect",
+          "path": "$k4",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 doubles only resolution opposition in a targeted Psi conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "psi",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.psi",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "psi",
+                  "asAbility": "psi"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${conflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "k1"
+        },
+        {
+          "op": "expect",
+          "path": "$k1",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "k2"
+        },
+        {
+          "op": "expect",
+          "path": "$k2",
+          "equals": 14
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "k3"
+        },
+        {
+          "op": "expect",
+          "path": "$k3",
+          "equals": 7
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}].role",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}].commitments[instanceId=${subject}]"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ],
+          "as": "k4"
+        },
+        {
+          "op": "expect",
+          "path": "$k4",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 controlled Human fleets discount sponsorship even while neutralized, but Corps fleets prevent it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:882"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "corpsSerial"
+        },
+        {
+          "op": "serial",
+          "as": "corpsKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${corpsSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${corpsKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": [
+              "Psi Corps"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${corpsSerial}",
+          "zone": "support",
+          "as": "corps"
+        },
+        {
+          "op": "bind",
+          "as": "corpsDef",
+          "value": "fixture.command-${corpsSerial}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:882"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${corps}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 controlled Human fleets discount sponsorship even while neutralized, but Corps fleets prevent it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883",
+            false
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:883"
+            }
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 0
+        },
+        {
+          "op": "serial",
+          "as": "corpsSerial"
+        },
+        {
+          "op": "serial",
+          "as": "corpsKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${corpsSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${corpsKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": [
+              "Psi Corps"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${corpsSerial}",
+          "zone": "support",
+          "as": "corps"
+        },
+        {
+          "op": "bind",
+          "as": "corpsDef",
+          "value": "fixture.command-${corpsSerial}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:883"
+            }
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 9
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${corps}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 subtracts nine after the normal foreign-race price",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:882"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 subtracts nine after the normal foreign-race price",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883",
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:883"
+            }
+          ],
+          "as": "c"
+        },
+        {
+          "op": "expect",
+          "path": "$c",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 Box attachment discounts promotion without erasing the Inner Circle surcharge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "boxId",
+          "path": "catalog[name=Apocalypse Box].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${boxId}",
+          "zone": "support",
+          "as": "box"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${box}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -9
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${box}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 Box attachment discounts promotion without erasing the Inner Circle surcharge",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "boxId",
+          "path": "catalog[name=Apocalypse Box].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${boxId}",
+          "zone": "support",
+          "as": "box"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${box}.attachedTo",
+          "value": "${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "p1"
+        },
+        {
+          "op": "expect",
+          "path": "$p1",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -9
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${box}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "promotionCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "p2"
+        },
+        {
+          "op": "expect",
+          "path": "$p2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 cannot normally ready a leader whose damaged fleet needs his Leadership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": false
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": true
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "contains": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 cannot normally ready a leader whose damaged fleet needs his Leadership",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": false
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": true
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "contains": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 source blanking removes the ready restriction while another leader can make normal readying safe",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": false
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "otherSerial"
+        },
+        {
+          "op": "serial",
+          "as": "otherKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${otherSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${otherKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${otherSerial}",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "otherDef",
+          "value": "fixture.command-${otherSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": false
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 source blanking removes the ready restriction while another leader can make normal readying safe",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": false
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "serial",
+          "as": "otherSerial"
+        },
+        {
+          "op": "serial",
+          "as": "otherKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${otherSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${otherKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${otherSerial}",
+          "zone": "support",
+          "as": "other"
+        },
+        {
+          "op": "bind",
+          "as": "otherDef",
+          "value": "fixture.command-${otherSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "readyTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "preserve": false
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > Kirrin assists only a Hyach ambassador in his Non-Aligned faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:755"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "assistantFor",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "sponsorDef",
+          "path": "state.instances.${sponsor}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${sponsorDef}",
+          "set": {
+            "boldTraits": [
+              "Hyach Ambassador"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "assistantFor",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Human"
+        },
+        {
+          "op": "invoke",
+          "method": "assistantFor",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > Kirrin's passive automatic opposition is not participation and survives neutralization",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:755"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].contested",
+          "notEquals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 source departure, neutralization and recipient re-entry tear down a sustained boost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "support",
+            "seat-narn",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 source departure, neutralization and recipient re-entry tear down a sustained boost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            "support",
+            "seat-narn",
+            "putIntoPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "canSustainAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${peer}"
+            },
+            {
+              "$card": "${peerDef}"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:733 heals only available damage and rejects an unaffordable new source state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:733"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "heal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:734 heals only available damage and rejects an unaffordable new source state",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:734"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "heal"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "0",
+            "1",
+            "2"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 a preserving ready action keeps the necessary leadership and fleet alive",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "beginReadyAction",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${sponsor}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "preserve": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "contains": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 a preserving ready action keeps the necessary leadership and fleet alive",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "beginReadyAction",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${sponsor}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "preserve": true
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "contains": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 illegal normal readying and a snapshot preserve the original leading action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap0"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReadyAction",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${sponsor}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "preserve": false
+            }
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "$snap1",
+          "equals": "${snap0}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            },
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "contains": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 illegal normal readying and a snapshot preserve the original leading action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap0"
+        },
+        {
+          "op": "invoke",
+          "method": "beginReadyAction",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${sponsor}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "preserve": false
+            }
+          ],
+          "throws": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap1"
+        },
+        {
+          "op": "expect",
+          "path": "$snap1",
+          "equals": "${snap0}"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "ready"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            },
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "contains": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > Kirrin uses the native assistant action and native sustained ability bookkeeping",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:755"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "sponsorDef",
+          "path": "state.instances.${sponsor}.definitionId"
+        },
+        {
+          "op": "patchCard",
+          "id": "${sponsorDef}",
+          "set": {
+            "boldTraits": [
+              "Hyach Ambassador"
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${sponsor}"
+            },
+            {
+              "$card": "${sponsorDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "assist:${subject}:abilities"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${sponsor}"
+            },
+            {
+              "$card": "${sponsorDef}"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sustainedAbility.spec.assistant",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > Kirrin's automatic opposition follows control and departure without creating commitments",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:755"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "peerSerial"
+        },
+        {
+          "op": "serial",
+          "as": "peerKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${peerSerial}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.command-${peerKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 5,
+              "psi": 4,
+              "leadership": 3
+            },
+            "boldTraits": [
+              "Crusade"
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.command-${peerSerial}",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "bind",
+          "as": "peerDef",
+          "value": "fixture.command-${peerSerial}"
+        },
+        {
+          "op": "serial",
+          "as": "conflictSerial"
+        },
+        {
+          "op": "bind",
+          "as": "conflict",
+          "value": "wave-conflict-${conflictSerial}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "${conflict}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].targetFactionSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].initiatorSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${conflict}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].opposition",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict}].commitments",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 accounts for another fleet's ending sustained aid before normal Ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1427",
+          "zone": "support",
+          "as": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${support}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 7
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            },
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "contains": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 accounts for another fleet's ending sustained aid before normal Ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1427",
+          "zone": "support",
+          "as": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${support}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 7
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": []
+            },
+            {
+              "$set": []
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.ledFleetIds",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "led"
+        },
+        {
+          "op": "expect",
+          "path": "$led",
+          "contains": "${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:882 may normally ready when the other supporting action is sustained",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:882"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1427",
+          "zone": "support",
+          "as": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${support}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 7
+        },
+        {
+          "op": "bind",
+          "as": "boostAction",
+          "path": "state.sourceActions[sourceId=${support}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": [
+                "${support}"
+              ]
+            },
+            {
+              "$set": [
+                "${boostAction}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Command support five / R1 abilities, assistants, leadership and normal damage > owner:883 may normally ready when the other supporting action is sustained",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "command-support-five-fixtures#commandSupportSetup",
+          "args": [
+            "owner:883"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "fleetSerial"
+        },
+        {
+          "op": "serial",
+          "as": "fleetKey"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.command-${fleetSerial}",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "fixture.command-${fleetKey}",
+            "personalityKey": null,
+            "printedRace": "Human",
+            "printedAbilities": {
+              "military": 6
+            },
+            "boldTraits": []
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.command-${fleetSerial}",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "bind",
+          "as": "fleetDef",
+          "value": "fixture.command-${fleetSerial}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1427",
+          "zone": "support",
+          "as": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${support}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 7
+        },
+        {
+          "op": "bind",
+          "as": "boostAction",
+          "path": "state.sourceActions[sourceId=${support}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "finishReady",
+          "args": [
+            {
+              "$set": [
+                "${support}"
+              ]
+            },
+            {
+              "$set": [
+                "${boostAction}"
+              ]
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            {
+              "$card": "${fleetDef}"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": 1
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

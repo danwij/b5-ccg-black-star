@@ -1,0 +1,2268 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-attack-traits.test.ts",
+ "tests": [
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:33 sponsors and executes its complete combat text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      {
+       "$card": "fixture.narn.diplomat"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "peerRating"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.marks.strife",
+     "as": "placed",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.narn.diplomat\"].printedMarks.strife",
+     "as": "printed",
+     "default": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:33"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:33"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${before}",
+         {
+          "$mul": [
+           -1,
+           {
+            "$add": [
+             "${peerRating}",
+             {
+              "$mul": [
+               2,
+               {
+                "$add": [
+                 "${placed}",
+                 "${printed}"
+                ]
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:360 sponsors and executes its complete combat text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.intrigue",
+     "value": 100
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.narn.diplomat\"].printedAbilities.intrigue",
+     "as": "pa",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.narn.diplomat\"].printedMarks.strife",
+     "as": "ps",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:360\"].printedAbilities.intrigue",
+     "as": "ta",
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${pa}",
+         {
+          "$add": [
+           100,
+           {
+            "$mul": [
+             2,
+             "${ps}"
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "$add": [
+         {
+          "$mul": [
+           -1,
+           {
+            "$add": [
+             "${ta}",
+             20
+            ]
+           }
+          ]
+         },
+         1
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:746 sponsors and executes its complete combat text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:746"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": {
+      "$min": [
+       5,
+       {
+        "$add": [
+         "${unrest}",
+         1
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:884 sponsors and executes its complete combat text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:852 sponsors and executes its complete combat text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${peer}"
+      },
+      {
+       "$card": "fixture.narn.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "peerRating"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${peer}.marks.strife",
+     "as": "placed",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.narn.cruiser\"].printedMarks.strife",
+     "as": "printed",
+     "default": 0
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:852"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.narn.ambassador\"].printedMarks.destiny",
+     "as": "dest",
+     "default": 0
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.narn.ambassador\"].printedMarks.vorlon",
+     "as": "vor",
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         {
+          "$add": [
+           "${peerRating}",
+           {
+            "$mul": [
+             2,
+             {
+              "$add": [
+               "${placed}",
+               "${printed}"
+              ]
+             }
+            ]
+           }
+          ]
+         },
+         3
+        ]
+       },
+       {
+        "$add": [
+         "${dest}",
+         "${vor}"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:33 rejects an attack against a nonparticipant without side effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": "${unrest}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:360 rejects an attack against a nonparticipant without side effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": "${unrest}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:746 rejects an attack against a nonparticipant without side effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:746"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": "${unrest}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:884 rejects an attack against a nonparticipant without side effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": "${unrest}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:852 rejects an attack against a nonparticipant without side effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments",
+     "value": []
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "unrest"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": "${unrest}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:33 cannot attack or be attacked after leaving play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:360 cannot attack or be attacked after leaving play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:746 cannot attack or be attacked after leaving play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:746"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:884 cannot attack or be attacked after leaving play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > owner:852 cannot attack or be attacked after leaving play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.rotated",
+     "equals": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Adira gains after her own attack and keeps the permanent bonus when blanked and across turns",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].instanceId",
+     "value": "${peer}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].seatId",
+     "value": "seat-narn"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:33"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${peer}:${conflict.id}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:33"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after1"
+    },
+    {
+     "op": "expect",
+     "path": "$after1",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${before}",
+         -2
+        ]
+       },
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous[0].until",
+     "equals": "permanent"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:33"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after2"
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${before}",
+         -2
+        ]
+       },
+       1
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:33"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after3"
+    },
+    {
+     "op": "expect",
+     "path": "$after3",
+     "equals": {
+      "$add": [
+       {
+        "$add": [
+         "${before}",
+         -2
+        ]
+       },
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Adira's new Intrigue cannot prevent neutralization or inflate simultaneous return damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.printedDelta.intrigue",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.intrigue",
+     "value": 100
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "catalog.owner:33.printedAbilities.intrigue",
+     "as": "pI"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "length": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.normalDamage",
+     "equals": "${pI}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > blanked Adira gains no new bonus",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Dhaliri adds exactly one severe damage at equality and does not retrigger while neutralized",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:360"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rating"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.narn.diplomat\"].printedAbilities.intrigue",
+     "as": "pa",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.intrigue",
+     "value": {
+      "$add": [
+       {
+        "$add": [
+         "${rating}",
+         0
+        ]
+       },
+       {
+        "$mul": [
+         -1,
+         "${pa}"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > blanked Dhaliri takes ordinary excess damage only",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$card": "owner:360"
+      },
+      "intrigue",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rating"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.narn.diplomat\"].printedAbilities.intrigue",
+     "as": "pa",
+     "default": 0
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.intrigue",
+     "value": {
+      "$add": [
+       {
+        "$add": [
+         "${rating}",
+         3
+        ]
+       },
+       {
+        "$mul": [
+         -1,
+         "${pa}"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Dhaliri also triggers when a led fleet is neutralized, once per transition",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.cruiser",
+     "as": "fleet"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.leaderOf",
+     "value": "${fleet}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${fleet}.normalDamage",
+     "value": 100
+    },
+    {
+     "op": "invoke",
+     "method": "checkNeutralization",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "neutralizeFleetLeaders",
+     "args": [
+      {
+       "$ref": "state.instances.${fleet}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Kalika increases only the attacking controller's unrest and respects the cap",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:746"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 5
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > blanked Kalika does not increase unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:746"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Kalika does not trigger when she initiates an attack",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:746"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].instanceId",
+     "value": "${peer}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].seatId",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${peer}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Matthew caps non-Psi damage only: psi",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "psi"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].asAbility",
+     "value": "psi"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].sourceAbility",
+     "value": "psi"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.psi",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.printedDelta.psi",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Matthew caps non-Psi damage only: intrigue",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].type",
+     "value": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].asAbility",
+     "value": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].sourceAbility",
+     "value": "intrigue"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.printedDelta.intrigue",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.printedDelta.intrigue",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Matthew's cap does not reduce return damage when he initiates",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].instanceId",
+     "value": "${peer}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].seatId",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${peer}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Matthew's cap composes with Strife and resistance without manufacturing damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.strife",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attackDamageResistUntilEot",
+     "value": 20
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > blanked Matthew has no cap",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Main Battlefleet counts the attacker's leader marks, not fleet or defender marks, before resistance",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.marks.destiny",
+     "value": 7
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.marks.vorlon",
+     "value": 9
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.halfDamageWhenAttackedUntilEot",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.attackDamageResistUntilEot",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Main Battlefleet ignores inactive dependencies: departed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Main Battlefleet ignores inactive dependencies: unlinked",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${leader}.leaderOf",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Main Battlefleet ignores inactive dependencies: blanked-fleet",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Main Battlefleet takes no leader-mark penalty when it initiates",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].instanceId",
+     "value": "${peer}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${conflict.id}].commitments[0].seatId",
+     "value": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "attack:${subject}:${peer}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Nowhere But Down prevents Adira's otherwise mandatory increase",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1023",
+     "as": "aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${aftermath}.attachedTo",
+     "value": "${subject}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.continuous",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > C24 non-attack damage bypasses Matthew's attack cap",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.direct-damage",
+     "as": "event",
+     "zone": "hand"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${event}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Dhaliri's forced neutralization trigger is independent of excess normal damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markNeutralized",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.severeDamage",
+     "equals": 1
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.neutralizedAtTurn",
+     "equals": "${turn}"
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > Kalika's declaration trigger survives snapshot/resume and damage prevention without firing twice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:746"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1690",
+     "as": "contingency"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${contingency}.faceDown",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${contingency}.attachedTo",
+     "value": "${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.tensions.Narn->Non-Aligned",
+     "value": 2
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.kind",
+     "equals": "response"
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "reveal:${contingency}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "reveal:${contingency}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Attack traits: R1 resolving attacks, damage and neutralization > attack snapshots replay identically with permanent gains and neutralization triggers",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:33"
+     ],
+     "as": "e0"
+    },
+    {
+     "op": "save",
+     "name": "start0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "settled0"
+    },
+    {
+     "op": "delete",
+     "path": "$settled0.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "start0"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "replay0"
+    },
+    {
+     "op": "delete",
+     "path": "$replay0.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$replay0",
+     "equals": "${settled0}"
+    },
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:360"
+     ],
+     "as": "e1"
+    },
+    {
+     "op": "save",
+     "name": "start1"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "settled1"
+    },
+    {
+     "op": "delete",
+     "path": "$settled1.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "start1"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "replay1"
+    },
+    {
+     "op": "delete",
+     "path": "$replay1.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$replay1",
+     "equals": "${settled1}"
+    },
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:746"
+     ],
+     "as": "e2"
+    },
+    {
+     "op": "save",
+     "name": "start2"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "settled2"
+    },
+    {
+     "op": "delete",
+     "path": "$settled2.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "start2"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "replay2"
+    },
+    {
+     "op": "delete",
+     "path": "$replay2.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$replay2",
+     "equals": "${settled2}"
+    },
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:884"
+     ],
+     "as": "e3"
+    },
+    {
+     "op": "save",
+     "name": "start3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "settled3"
+    },
+    {
+     "op": "delete",
+     "path": "$settled3.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "start3"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "replay3"
+    },
+    {
+     "op": "delete",
+     "path": "$replay3.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$replay3",
+     "equals": "${settled3}"
+    },
+    {
+     "op": "base",
+     "fixture": "attack-trait-fixtures#attackTraitSetup",
+     "args": [
+      "owner:852"
+     ],
+     "as": "e4"
+    },
+    {
+     "op": "save",
+     "name": "start4"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "settled4"
+    },
+    {
+     "op": "delete",
+     "path": "$settled4.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "start4"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "attack:${peer}:${subject}:${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "replay4"
+    },
+    {
+     "op": "delete",
+     "path": "$replay4.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$replay4",
+     "equals": "${settled4}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

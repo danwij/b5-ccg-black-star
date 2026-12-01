@@ -1,0 +1,5386 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-deck-cycles.test.ts",
+ "tests": [
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:228 full printed behavior through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand1"
+    },
+    {
+     "op": "expect",
+     "path": "$hand1",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hand2"
+    },
+    {
+     "op": "expect",
+     "path": "$hand2",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.secretKey",
+     "notEquals": "${key}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:361 full printed behavior through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand3"
+    },
+    {
+     "op": "expect",
+     "path": "$hand3",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck4"
+    },
+    {
+     "op": "expect",
+     "path": "$deck4",
+     "length": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:534 full printed behavior through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand5"
+    },
+    {
+     "op": "expect",
+     "path": "$hand5",
+     "length": 1
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck6"
+    },
+    {
+     "op": "expect",
+     "path": "$deck6",
+     "length": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1282 full printed behavior through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1282"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${d1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1715 full printed behavior through commands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1715"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[0]",
+     "equals": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[1]",
+     "equals": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[2]",
+     "equals": "${before[2]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[3]",
+     "equals": "${before[3]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[4]",
+     "equals": "${before[4]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[5]",
+     "equals": "${before[5]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[6]",
+     "equals": "${before[6]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[7]",
+     "equals": "${before[7]}"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck7"
+    },
+    {
+     "op": "expect",
+     "path": "$deck7",
+     "length": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${discardIds}&zone=deck]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:228 stable next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand8"
+    },
+    {
+     "op": "expect",
+     "path": "$hand8",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hand9"
+    },
+    {
+     "op": "expect",
+     "path": "$hand9",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.secretKey",
+     "notEquals": "${key}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$expState.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "actState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$actState.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$actState",
+     "equals": "${expState}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:361 stable next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand10"
+    },
+    {
+     "op": "expect",
+     "path": "$hand10",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck11"
+    },
+    {
+     "op": "expect",
+     "path": "$deck11",
+     "length": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$expState.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "actState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$actState.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$actState",
+     "equals": "${expState}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:534 stable next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand12"
+    },
+    {
+     "op": "expect",
+     "path": "$hand12",
+     "length": 1
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck13"
+    },
+    {
+     "op": "expect",
+     "path": "$deck13",
+     "length": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$expState.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "actState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$actState.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$actState",
+     "equals": "${expState}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1282 stable next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1282"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${d1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$expState.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "actState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$actState.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$actState",
+     "equals": "${expState}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1715 stable next action after JSON snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1715"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[0]",
+     "equals": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[1]",
+     "equals": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[2]",
+     "equals": "${before[2]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[3]",
+     "equals": "${before[3]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[4]",
+     "equals": "${before[4]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[5]",
+     "equals": "${before[5]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[6]",
+     "equals": "${before[6]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[7]",
+     "equals": "${before[7]}"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck14"
+    },
+    {
+     "op": "expect",
+     "path": "$deck14",
+     "length": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${discardIds}&zone=deck]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$expState.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "pass"
+    },
+    {
+     "op": "bind",
+     "as": "actState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$actState.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$actState",
+     "equals": "${expState}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:228 cannot be reversed with a real Not Meant To Be",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand15"
+    },
+    {
+     "op": "expect",
+     "path": "$hand15",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hand16"
+    },
+    {
+     "op": "expect",
+     "path": "$hand16",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.secretKey",
+     "notEquals": "${key}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${reversal}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:361 cannot be reversed with a real Not Meant To Be",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand17"
+    },
+    {
+     "op": "expect",
+     "path": "$hand17",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck18"
+    },
+    {
+     "op": "expect",
+     "path": "$deck18",
+     "length": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${reversal}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:534 cannot be reversed with a real Not Meant To Be",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand19"
+    },
+    {
+     "op": "expect",
+     "path": "$hand19",
+     "length": 1
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck20"
+    },
+    {
+     "op": "expect",
+     "path": "$deck20",
+     "length": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${reversal}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1282 cannot be reversed with a real Not Meant To Be",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1282"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${d1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${reversal}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1715 cannot be reversed with a real Not Meant To Be",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1715"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[0]",
+     "equals": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[1]",
+     "equals": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[2]",
+     "equals": "${before[2]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[3]",
+     "equals": "${before[3]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[4]",
+     "equals": "${before[4]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[5]",
+     "equals": "${before[5]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[6]",
+     "equals": "${before[6]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[7]",
+     "equals": "${before[7]}"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck21"
+    },
+    {
+     "op": "expect",
+     "path": "$deck21",
+     "length": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${discardIds}&zone=deck]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 50
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-narn",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "play:${reversal}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${reversal}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:361 serialized amount selection rechecks source and funds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "bind",
+     "as": "g",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${g}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:534 serialized amount selection rechecks source and funds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "bind",
+     "as": "g",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${g}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1282 serialized amount selection rechecks source and funds",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1282"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "bind",
+     "as": "g",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${g}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Different Perspectives is restricted to Non-Aligned factions / R2 14 May 2000",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Different Perspectives draws before returning and preserves deck size / R2 3 July 2000",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "3"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand1"
+    },
+    {
+     "op": "expect",
+     "path": "$hand1",
+     "length": 5
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck1"
+    },
+    {
+     "op": "expect",
+     "path": "$deck1",
+     "length": 5
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.min",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${subject}"
+     }
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${d0}",
+       "${d1}",
+       "${d2}"
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck2"
+    },
+    {
+     "op": "expect",
+     "path": "$deck2",
+     "length": 8
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand2"
+    },
+    {
+     "op": "expect",
+     "path": "$hand2",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ],
+   "notes": [
+    "hand length 5: the original counts hand cards other than the played subject; the subject has left hand by then (the original's expectation holds, so the filter removes nothing), so the hand length is checked directly."
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Draw count cannot exceed the current deck and is rechecked after amount prompt",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "9"
+     }
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "state.deckOrder.seat-human[0]"
+    },
+    {
+     "op": "set",
+     "path": "state.deckOrder.seat-human",
+     "value": [
+      "${d0}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:361 hand choice is chooser-only and restartable",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "cycle-hand-return"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision.options",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "bind",
+     "as": "peerKey",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.$json",
+     "notContains": "${peerKey}"
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "bind",
+     "as": "pOpts",
+     "path": "state.pending.options.$map:id"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${pOpts[0]}",
+       "${pOpts[1]}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:534 hand choice is chooser-only and restartable",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "cycle-hand-return"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision.options",
+     "length": 0,
+     "default": []
+    },
+    {
+     "op": "bind",
+     "as": "peerKey",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.$json",
+     "notContains": "${peerKey}"
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "bind",
+     "as": "pOpts",
+     "path": "state.pending.options.$map:id"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${pOpts[0]}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Private return choice rejects changed zone without moving other cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${peer}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Private return choice rejects changed generation without moving other cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "bind",
+     "as": "g",
+     "path": "state.instances.${peer}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.entryGeneration",
+     "value": {
+      "$add": [
+       "${g}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${peer}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Private return choice rejects changed key without moving other cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${peer}.secretKey",
+     "value": "changed"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${peer}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > For the Future only offers even payments with enough hand cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "0",
+      "2",
+      "4"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "3",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > For the Future pays twice the chosen count and excludes its own event",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "4"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.min",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand22"
+    },
+    {
+     "op": "expect",
+     "path": "$hand22",
+     "length": 0
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck23"
+    },
+    {
+     "op": "expect",
+     "path": "$deck23",
+     "length": 10
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:361 permits explicit zero and still resolves its shuffle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "keys",
+     "path": "$deck.$map:secretKey"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "0"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck24"
+    },
+    {
+     "op": "expect",
+     "path": "$deck24",
+     "length": 8
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "shuffled"
+    },
+    {
+     "op": "expect",
+     "path": "$shuffled.$map:secretKey",
+     "notEquals": "${keys}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:534 permits explicit zero and still resolves its shuffle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "keys",
+     "path": "$deck.$map:secretKey"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "0"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck25"
+    },
+    {
+     "op": "expect",
+     "path": "$deck25",
+     "length": 8
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "shuffled"
+    },
+    {
+     "op": "expect",
+     "path": "$shuffled.$map:secretKey",
+     "notEquals": "${keys}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1282 permits explicit zero and still resolves its shuffle",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1282"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "keys",
+     "path": "$deck.$map:secretKey"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "0"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck26"
+    },
+    {
+     "op": "expect",
+     "path": "$deck26",
+     "length": 8
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "shuffled"
+    },
+    {
+     "op": "expect",
+     "path": "$shuffled.$map:secretKey",
+     "notEquals": "${keys}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Search for Direction publicly reveals all examined cards and takes only agendas",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1282"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "bind",
+     "as": "cardName",
+     "path": "catalog.owner:176.name"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "3"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${d0}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${d1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${d2}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "for",
+     "over": {
+      "viewer": [
+       "seat-human",
+       "seat-narn"
+      ]
+     },
+     "steps": [
+      {
+       "op": "expect",
+       "path": "view.${viewer}.log.$json",
+       "contains": "reveals:"
+      },
+      {
+       "op": "expect",
+       "path": "view.${viewer}.log.$json",
+       "contains": "${cardName}"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.hand",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Search for Direction neither sponsors agendas nor triggers their on-reveal text",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1282"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.babylon5Influence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${d1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.babylon5Influence",
+     "equals": "${before}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "handNow"
+    },
+    {
+     "op": "expect",
+     "path": "$handNow[id=${d1}]",
+     "defined": true
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Chaos Reigns excludes the event, requires two Shadow marks and costs one influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ],
+     "as": "t"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.shadow",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Chaos Reigns offers other marked factions a meaningful decline without affecting their hands",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "enemyKey",
+     "path": "state.instances.${enemy}.secretKey"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.secretKey",
+     "equals": "${enemyKey}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Chaos Reigns uses each faction's own possessed mark count",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks.shadow",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand27"
+    },
+    {
+     "op": "expect",
+     "path": "$hand27",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hand28"
+    },
+    {
+     "op": "expect",
+     "path": "$hand28",
+     "length": 3
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Chaos Reigns skips unmarked factions",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "shadow-refresh-offer",
+     "default": "none"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${enemy}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Chaos optional choice survives JSON restart and rejects the wrong player",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "accept"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hand29"
+    },
+    {
+     "op": "expect",
+     "path": "$hand29",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Chaos accepts a mark loss only by rejecting the stale optional use",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${narnAmb}.marks",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Failed Chaos draw uses an Inner Circle sacrifice without discarding the ambassador",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.shadow",
+     "value": 20
+    },
+    {
+     "op": "bind",
+     "as": "n1",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n1}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n1}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": [],
+      "id": "fixture.faction-stat-${n1}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n1}",
+     "zone": "support",
+     "as": "first"
+    },
+    {
+     "op": "bind",
+     "as": "n2",
+     "path": "state.nextSerial"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.faction-stat-${n2}",
+     "from": "fixture.human.diplomat",
+     "set": {
+      "identityKey": "fixture.faction-stat-${n2}",
+      "personalityKey": null,
+      "printedCost": 3,
+      "printedRace": "Human",
+      "printedAbilities": {
+       "diplomacy": 5,
+       "intrigue": 5,
+       "psi": 5,
+       "leadership": 5
+      },
+      "boldTraits": [],
+      "id": "fixture.faction-stat-${n2}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.faction-stat-${n2}",
+     "zone": "support",
+     "as": "second"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${first}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${second}.zone",
+     "value": "innerCircle"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "shadow-refresh-exhaustion"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${first}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${first}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${sponsor}.zone",
+     "equals": "innerCircle"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].eliminated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Failed Chaos draw without a sacrifice forfeits rather than recycling discards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks.shadow",
+     "value": 20
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].eliminated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].forfeitCause",
+     "equals": "deck-exhaustion"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${discardIds}]",
+     "every": {
+      "zone": "discard"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > You Do Not Understand requires a Vorlon mark and two discard candidates",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1715"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${sponsor}.marks",
+     "value": {}
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "disc0",
+     "path": "$discards[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "disc1",
+     "path": "$discards[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "disc2",
+     "path": "$discards[2].id"
+    },
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1715"
+     ],
+     "as": "t"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${disc0}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${disc1}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${disc2}.zone",
+     "value": "removed"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Blind discard selection appends two cards, preserves deck prefix and exposes no selected names",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1715"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[0]",
+     "equals": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[1]",
+     "equals": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[2]",
+     "equals": "${before[2]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[3]",
+     "equals": "${before[3]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[4]",
+     "equals": "${before[4]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[5]",
+     "equals": "${before[5]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[6]",
+     "equals": "${before[6]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[7]",
+     "equals": "${before[7]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "length": 10
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.log.$json",
+     "contains": "without looking"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.log.$json",
+     "notContains": "reveals:"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Blind discard random selection and full remaining-pile order replay deterministically",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1715"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "expDeck",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "expDiscard",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard].$map:id"
+    },
+    {
+     "op": "restore",
+     "name": "snap"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "actDeck",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "actDiscard",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "$actDeck",
+     "equals": "${expDeck}"
+    },
+    {
+     "op": "expect",
+     "path": "$actDiscard",
+     "equals": "${expDiscard}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:361 pending choice replays to identical settled state",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$expState.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "actState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$actState.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$actState",
+     "equals": "${expState}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:534 pending choice replays to identical settled state",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$expState.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "actState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$actState.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$actState",
+     "equals": "${expState}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:228 pending choice replays to identical settled state",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "bind",
+     "as": "expState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$expState.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "saved"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "bind",
+     "as": "actState",
+     "path": "state"
+    },
+    {
+     "op": "delete",
+     "path": "$actState.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$actState",
+     "equals": "${expState}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Private hand identities do not change another seat's pending observation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361",
+      {
+       "$card": "fixture.human.diplomat"
+      }
+     ],
+     "as": "a"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361",
+      {
+       "$card": "fixture.human.cruiser"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "use",
+     "engine": "a"
+    },
+    {
+     "op": "bind",
+     "as": "viewA",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "use",
+     "engine": "b"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewA}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Private return requires the exact quantity and rejects duplicate cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "bind",
+     "as": "pDec",
+     "path": "state.pending.decisionId"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${peer}",
+       "${peer}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "command",
+     "actor": "seat-human",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${pDec}",
+      "optionIds": [
+       "${peer}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > Spectator observations and public replay omit private hand-return references and deck order",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "exportReplay",
+     "args": [
+      "public"
+     ],
+     "as": "replay"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${peer}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${other}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${other}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${d0}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${d0}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${d1}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${d1}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${d2}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${d2}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${d3}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${d3}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${d4}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${d4}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${d5}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${d5}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${d6}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${d6}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.$json",
+     "notContains": "${d7}"
+    },
+    {
+     "op": "expect",
+     "path": "$replay.$json",
+     "notContains": "${d7}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.hand",
+     "length": 0
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:228 becomes the newest event discard after resolving",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:228"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "accept"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand30"
+    },
+    {
+     "op": "expect",
+     "path": "$hand30",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hand31"
+    },
+    {
+     "op": "expect",
+     "path": "$hand31",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.secretKey",
+     "notEquals": "${key}"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "bind",
+     "as": "events",
+     "path": "catalog[*primaryType=event].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard&definitionId in ${events}][-1].id",
+     "equals": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:361 becomes the newest event discard after resolving",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:361"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}",
+      "${other}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand32"
+    },
+    {
+     "op": "expect",
+     "path": "$hand32",
+     "length": 2
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck33"
+    },
+    {
+     "op": "expect",
+     "path": "$deck33",
+     "length": 8
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "bind",
+     "as": "events",
+     "path": "catalog[*primaryType=event].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard&definitionId in ${events}][-1].id",
+     "equals": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:534 becomes the newest event discard after resolving",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:534"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "options": [
+      "${peer}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${peer}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-human"
+     ],
+     "as": "hand34"
+    },
+    {
+     "op": "expect",
+     "path": "$hand34",
+     "length": 1
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck35"
+    },
+    {
+     "op": "expect",
+     "path": "$deck35",
+     "length": 9
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "bind",
+     "as": "events",
+     "path": "catalog[*primaryType=event].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard&definitionId in ${events}][-1].id",
+     "equals": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1282 becomes the newest event discard after resolving",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1282"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "2"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${d1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "bind",
+     "as": "events",
+     "path": "catalog[*primaryType=event].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard&definitionId in ${events}][-1].id",
+     "equals": "${subject}"
+    }
+   ]
+  },
+  {
+   "name": "Deck cycling / R1 hidden zones, R2 Different Perspectives and You Do Not Understand > owner:1715 becomes the newest event discard after resolving",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "deck-cycle-fixtures#cycleSetup",
+     "args": [
+      "owner:1715"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${peer}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.deckOrder.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "d0",
+     "path": "$deck[0].id"
+    },
+    {
+     "op": "bind",
+     "as": "d1",
+     "path": "$deck[1].id"
+    },
+    {
+     "op": "bind",
+     "as": "d2",
+     "path": "$deck[2].id"
+    },
+    {
+     "op": "bind",
+     "as": "d3",
+     "path": "$deck[3].id"
+    },
+    {
+     "op": "bind",
+     "as": "d4",
+     "path": "$deck[4].id"
+    },
+    {
+     "op": "bind",
+     "as": "d5",
+     "path": "$deck[5].id"
+    },
+    {
+     "op": "bind",
+     "as": "d6",
+     "path": "$deck[6].id"
+    },
+    {
+     "op": "bind",
+     "as": "d7",
+     "path": "$deck[7].id"
+    },
+    {
+     "op": "bind",
+     "as": "discardIds",
+     "path": "$discards.$map:id"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human",
+     "notContains": "${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[0]",
+     "equals": "${before[0]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[1]",
+     "equals": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[2]",
+     "equals": "${before[2]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[3]",
+     "equals": "${before[3]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[4]",
+     "equals": "${before[4]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[5]",
+     "equals": "${before[5]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[6]",
+     "equals": "${before[6]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-human[7]",
+     "equals": "${before[7]}"
+    },
+    {
+     "op": "invoke",
+     "method": "deck",
+     "args": [
+      "seat-human"
+     ],
+     "as": "deck36"
+    },
+    {
+     "op": "expect",
+     "path": "$deck36",
+     "length": 10
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${discardIds}&zone=deck]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[sourceInstanceId=${subject}].irreversibleReason",
+     "matches": "."
+    },
+    {
+     "op": "bind",
+     "as": "events",
+     "path": "catalog[*primaryType=event].$map:id"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&zone=discard&definitionId in ${events}][-1].id",
+     "equals": "${subject}"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}
