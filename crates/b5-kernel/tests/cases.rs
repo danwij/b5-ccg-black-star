@@ -153,7 +153,8 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
                         found = found.and_then(|value| value.get(part));
                     }
                 }
-                let number = found.and_then(Value::as_f64);
+                // Numeric text (option IDs such as "3") compares as its number.
+                let number = found.and_then(|value| value.as_f64().or_else(|| value.as_str().and_then(|text| text.trim().parse::<f64>().ok())));
                 return match (number, wanted) {
                     (Some(number), Some(wanted)) => if rest.starts_with('>') { number > wanted } else { number < wanted },
                     _ => false,

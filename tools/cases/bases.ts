@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { catalogMap } from "@b5/card-catalog";
 import { Engine } from "@b5/engine-kernel";
 import type { DeckList, FactionSetup } from "@b5/rules-api";
-import { DEFAULT_SELECTION, PHASE3_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
+import { DEFAULT_SELECTION, PHASE3_SELECTION, PHASE4_SELECTION, PRODUCT_REGISTRY, resolvePackages } from "@b5/rules-original";
 import { HUMAN, LEAGUE, NARN, newEngine, newPhase3Engine, startAction } from "../../packages/rules-fixtures/src/helpers";
 import { feintSetup } from "../../packages/rules-fixtures/src/tactics-feint-fixtures";
 import { serviceSetup } from "../../packages/rules-fixtures/src/ongoing-twenty-fixtures";
@@ -70,6 +70,15 @@ export const BASES: Record<string, () => Built> = {
   "near-ready-decks/reverse": () => deckOpening("near-ready-decks", ["narn-home-peace", "non-aligned-coalition"], true),
   "narn-final-deck-opening/forward": () => deckOpening("narn-final-deck-opening", ["narn-war", "human-diplomacy"], false),
   "narn-final-deck-opening/reverse": () => deckOpening("narn-final-deck-opening", ["narn-war", "human-diplomacy"], true),
+  "war-deck-opening/forward": () => deckOpening("war-deck-opening", ["minbari-fleets", "human-diplomacy"], false),
+  "war-deck-opening/reverse": () => deckOpening("war-deck-opening", ["minbari-fleets", "human-diplomacy"], true),
+  // phase4-crusade.test.ts's crusadeEngine(): PHASE4_SELECTION, Human and Narn seats, seed 19, no decks submitted yet.
+  "crusade/human-narn-seed-19": () => ({
+    engine: new Engine("crusade-match", resolvePackages(PHASE4_SELECTION, PRODUCT_REGISTRY, { cardSemanticsHash: "sample-enabled" }), [
+      { seatId: HUMAN, race: "Human", factionId: "human-faction", designations: [], displayName: "Human" },
+      { seatId: NARN, race: "Narn", factionId: "narn-faction", designations: [], displayName: "Narn" },
+    ], 19, { catalog: catalogMap() }),
+  }),
   // conflict-declaration-marks.test.ts: the multiplayer match builder, seed 1103.
   "multiplayer/human-diplomacy-centauri-shadows-1103": () => ({ engine: createMultiplayerMatch({ seed: 1103, decks: ["human-diplomacy", "centauri-shadows"], rotation: 0 }) }),
   // lab-install.test.ts: PHASE3_SELECTION, seats seat-1 (Human) and seat-2 (Narn), seed 11, the lab off or on.

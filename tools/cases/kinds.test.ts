@@ -37,7 +37,10 @@ it("new expectation kinds pass and their mutations fail", async () => {
     { op: "set", path: "state.caseRecord", value: { a: 1, b: 3 } },
     { op: "expect", path: "state.caseRecord.$values[*@<2]", length: 1 },
     { op: "expect", path: "state.caseRecord.$keys[*@^=b]", length: 1 },
-  ] } as unknown as CaseTest, 12);
+    // Numeric text compares as a number.
+    { op: "set", path: "state.caseIds", value: ["1", "2", "10"] },
+    { op: "expect", path: "state.caseIds[*@>2]", length: 1 },
+  ] } as unknown as CaseTest, 13);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {

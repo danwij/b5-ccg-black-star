@@ -121,7 +121,11 @@ const filterMatcher = (conditions: string): ((item: unknown) => boolean) => {
     if (truthy) return Boolean(found);
     if (found === undefined || found === null) return false;
     if (list) return list.includes(String(found));
-    if (contains === ">" || contains === "<") return typeof found === "number" && (contains === ">" ? found > Number(wanted) : found < Number(wanted));
+    if (contains === ">" || contains === "<") {
+      // Numeric text (option IDs such as "3") compares as its number.
+      const number = typeof found === "number" ? found : typeof found === "string" && found.trim() !== "" && !Number.isNaN(Number(found)) ? Number(found) : undefined;
+      return number !== undefined && (contains === ">" ? number > Number(wanted) : number < Number(wanted));
+    }
     const text = String(found);
     return contains === "~" ? text.includes(wanted) : contains === "^" ? text.startsWith(wanted) : contains === "$" ? text.endsWith(wanted) : text === wanted;
   });
@@ -470,7 +474,9 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           if (!pending) fail("choose: nothing pending");
           const actor = step.actor === undefined ? pending!.chooserSeat : str(at("actor"), "actor");
           if (pending!.chooserSeat !== actor) fail(`choose: expected ${actor} to choose, pending ${pending!.chooserSeat}`);
-          const options = step.options !== undefined ? at("options") as string[] : [str(at("option"), "option")];
+          // A number (a bound index or `$add` result) is sent as its text, as the original's `String(n)`.
+          const option = at("option");
+          const options = step.options !== undefined ? at("options") as string[] : [typeof option === "number" ? String(option) : str(option, "option")];
           run.result = run.command(actor, "submitChoice", { decisionId: pending!.decisionId, optionIds: options }, step.commandId === undefined ? undefined : at("commandId"));
           if (!run.result.ok && !step.allowError) fail(`choose ${options.join(",")} failed: ${run.result.error?.message}`);
           break;
