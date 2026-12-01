@@ -1,0 +1,2718 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-narn-character-actions.test.ts",
+  "tests": [
+    {
+      "name": "Narn Agitator native shared-boost scoring > executes native nonzero boosts and sustained-action teardown",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 8,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p1}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p2"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p2}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${p0}",
+            "${p1}",
+            "${p2}"
+          ],
+          "as": "people"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "for",
+          "over": {
+            "p": "$people"
+          },
+          "steps": [
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${p}"
+                },
+                {
+                  "$card": "owner:969"
+                },
+                "diplomacy",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "d"
+            },
+            {
+              "op": "expect",
+              "path": "$d",
+              "equals": 3
+            },
+            {
+              "op": "call",
+              "function": "stats.currentAbility",
+              "args": [
+                {
+                  "$ref": "state"
+                },
+                {
+                  "$ref": "state.instances.${p}"
+                },
+                {
+                  "$card": "owner:969"
+                },
+                "intrigue",
+                {
+                  "$catalog": true
+                }
+              ],
+              "as": "i"
+            },
+            {
+              "op": "expect",
+              "path": "$i",
+              "equals": 0
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "stopSustainedAbility",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${p0}"
+            },
+            {
+              "$card": "owner:969"
+            },
+            "diplomacy",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Narn Agitator native shared-boost scoring > rejects unavailable rotations without manufacturing a positive quote",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 8,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p1}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p2"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p2}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > caps native coupon savings at zero",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:750",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.diplomacy",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "defineCard",
+          "id": "discount-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "discount-recruit",
+            "personalityKey": "discount-recruit",
+            "printedCost": 1,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "intrigue": 10
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "discount-recruit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "held"
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.disruption"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q.recruits[cardRef=${held}]",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r.before[*influenceCost<1]",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "$r.before",
+          "some": {
+            "influenceCost": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$r.after[*influenceCost<0]",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "$r.after",
+          "some": {
+            "influenceCost": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > does not carry the banked coupon into another turn",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:750",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.diplomacy",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "defineCard",
+          "id": "discount-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "discount-recruit",
+            "personalityKey": "discount-recruit",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "intrigue": 10
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "discount-recruit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "held"
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.disruption"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "invoke",
+          "method": "expireEndOfTurn",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "discount-recruit"
+            }
+          ],
+          "as": "cost"
+        },
+        {
+          "op": "expect",
+          "path": "$cost",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > applies and consumes the native one-purchase coupon",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:750",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.diplomacy",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "defineCard",
+          "id": "discount-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "discount-recruit",
+            "personalityKey": "discount-recruit",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "intrigue": 10
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "discount-recruit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "held"
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.disruption"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "discount-recruit"
+            }
+          ],
+          "as": "cost1"
+        },
+        {
+          "op": "expect",
+          "path": "$cost1",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "finishSponsor",
+          "args": [
+            "seat-human",
+            "${held}",
+            "${amb}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${held}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "discount-recruit"
+            }
+          ],
+          "as": "cost2"
+        },
+        {
+          "op": "expect",
+          "path": "$cost2",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "private native character action forecasts > keeps Narn Agitator isolated, deterministic across restart and chooser-only",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 8,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p1}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p2"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p2}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*characterOpportunity].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options[*characterOpportunity].length",
+              "equals": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "private native character action forecasts > keeps Kha'Mak isolated, deterministic across restart and chooser-only",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:750",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.diplomacy",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "defineCard",
+          "id": "discount-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "discount-recruit",
+            "personalityKey": "discount-recruit",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "intrigue": 10
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "discount-recruit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "held"
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.disruption"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.passMarks",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[*characterOpportunity].length",
+          "greaterThan": 0
+        },
+        {
+          "op": "for",
+          "over": {
+            "seat": [
+              "seat-narn",
+              "spectator"
+            ]
+          },
+          "steps": [
+            {
+              "op": "expect",
+              "path": "view.${seat}.pending.decision.options[*characterOpportunity].length",
+              "equals": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "private native character action forecasts > shares a menu baseline without leaking mutations between character branches",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.dip-win-inf-1"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.dip-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 8,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p0"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p0}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p1"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p1}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "rotated": true
+          },
+          "as": "p2"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[0].commitments",
+          "value": {
+            "instanceId": "${p2}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-human",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:969",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "other"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:750",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "kh"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "one0"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${other}"
+            }
+          ],
+          "as": "one1"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${kh}"
+            }
+          ],
+          "as": "one2"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              },
+              {
+                "$ref": "state.instances.${other}"
+              },
+              {
+                "$ref": "state.instances.${kh}"
+              }
+            ]
+          ],
+          "as": "batch"
+        },
+        {
+          "op": "bind",
+          "path": "$batch.${source}",
+          "as": "b0"
+        },
+        {
+          "op": "bind",
+          "path": "$batch.${other}",
+          "as": "b1"
+        },
+        {
+          "op": "bind",
+          "path": "$batch.${kh}",
+          "as": "b2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${b0}",
+            "${b1}",
+            "${b2}"
+          ],
+          "as": "bs"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${one0}",
+            "${one1}",
+            "${one2}"
+          ],
+          "as": "one"
+        },
+        {
+          "op": "expect",
+          "path": "$bs",
+          "equals": "${one}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${kh}"
+              },
+              {
+                "$ref": "state.instances.${other}"
+              },
+              {
+                "$ref": "state.instances.${source}"
+              }
+            ]
+          ],
+          "as": "rev"
+        },
+        {
+          "op": "bind",
+          "path": "$rev.${source}",
+          "as": "r0"
+        },
+        {
+          "op": "bind",
+          "path": "$rev.${other}",
+          "as": "r1"
+        },
+        {
+          "op": "bind",
+          "path": "$rev.${kh}",
+          "as": "r2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${r0}",
+            "${r1}",
+            "${r2}"
+          ],
+          "as": "rs"
+        },
+        {
+          "op": "expect",
+          "path": "$rs",
+          "equals": "${one}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${other}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreviews",
+          "args": [
+            "seat-human",
+            [
+              {
+                "$ref": "state.instances.${source}"
+              },
+              {
+                "$ref": "state.instances.${other}"
+              },
+              {
+                "$ref": "state.instances.${kh}"
+              }
+            ]
+          ],
+          "as": "changed"
+        },
+        {
+          "op": "bind",
+          "path": "$changed.${source}",
+          "as": "c0"
+        },
+        {
+          "op": "bind",
+          "path": "$changed.${other}",
+          "as": "c1"
+        },
+        {
+          "op": "bind",
+          "path": "$changed.${kh}",
+          "as": "c2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${c0}",
+            "${c1}",
+            "${c2}"
+          ],
+          "as": "cs"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "ex0"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${other}"
+            }
+          ],
+          "as": "ex1"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${kh}"
+            }
+          ],
+          "as": "ex2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${ex0}",
+            "${ex1}",
+            "${ex2}"
+          ],
+          "as": "exs"
+        },
+        {
+          "op": "expect",
+          "path": "$cs",
+          "equals": "${exs}"
+        }
+      ]
+    },
+    {
+      "name": "private native character action forecasts > does not consult opponent hands or actual draw order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:750",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.diplomacy",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "defineCard",
+          "id": "discount-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "discount-recruit",
+            "personalityKey": "discount-recruit",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "intrigue": 10
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "discount-recruit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "held"
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.disruption"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1336"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1336"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "inst-25",
+            "inst-81",
+            "inst-55",
+            "inst-79",
+            "inst-9",
+            "inst-69",
+            "inst-31",
+            "inst-87",
+            "inst-11",
+            "inst-71",
+            "inst-83",
+            "inst-39",
+            "inst-33",
+            "inst-67",
+            "inst-41",
+            "inst-49",
+            "inst-47",
+            "inst-27",
+            "inst-85",
+            "inst-45",
+            "inst-21",
+            "inst-89",
+            "inst-75",
+            "inst-65",
+            "inst-35",
+            "inst-17",
+            "inst-73",
+            "inst-43",
+            "inst-51",
+            "inst-63",
+            "inst-29",
+            "inst-77",
+            "inst-57",
+            "inst-15",
+            "inst-53",
+            "inst-5",
+            "inst-13",
+            "inst-59",
+            "inst-19",
+            "inst-23",
+            "inst-61"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "private native character action forecasts > withholds a forecast on a concealed board",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 15
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=support].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*zone=innerCircle].$map:id",
+          "path": "state.instances.${item}.rotated",
+          "value": true
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:750",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "source"
+        },
+        {
+          "op": "invoke",
+          "method": "reconcileDirectRating",
+          "args": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Narn"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.diplomacy",
+          "value": -100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.intrigue",
+          "value": -100
+        },
+        {
+          "op": "defineCard",
+          "id": "discount-recruit",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "discount-recruit",
+            "personalityKey": "discount-recruit",
+            "printedCost": 3,
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "intrigue": 10
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "discount-recruit",
+          "zone": "hand",
+          "set": {
+            "marks": {}
+          },
+          "as": "held"
+        },
+        {
+          "op": "defineCard",
+          "id": "narn-income",
+          "from": "fixture.conflict.diplomacy",
+          "set": {
+            "identityKey": "narn-income",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "conflict.disruption"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "narn-income",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          },
+          "as": "income"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": "${income}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.disruption",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": 5,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 4,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          },
+          "as": "wc"
+        },
+        {
+          "op": "invoke",
+          "method": "characterOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Narn Agitator native shared-boost scoring > activates when multiple committed copies create reachable native income",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Narn Agitator native shared-boost scoring > chooses the immediately useful boost over a deferred recruit",
+      "reason": "HeuristicAgent decide chooses the command (computer-player decision, not an engine assertion)"
+    },
+    {
+      "name": "Narn Agitator native shared-boost scoring > does not pay an action for boosts that cannot improve the outcome",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Narn Agitator native shared-boost scoring > includes rival copies in the boost instead of crediting only our board",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Narn Agitator native shared-boost scoring > declines a boost that helps the rival's income",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Narn Agitator native shared-boost scoring > prices shared boosts at the native sustain boundary for seat-human copies",
+      "reason": "HeuristicAgent rank of the sustain option (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Narn Agitator native shared-boost scoring > prices shared boosts at the native sustain boundary for seat-narn copies",
+      "reason": "HeuristicAgent rank of the sustain option (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Narn Agitator native shared-boost scoring > crosses a native ready-character agenda victory threshold",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > prices a useful discounted purchase against the same native purchase without activation",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > banks the improving coupon before the useful purchase and then follows through",
+      "reason": "HeuristicAgent decide chooses the command (computer-player decision, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > declines without useful current income, despite holding a discounted card",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > prices the lost use of Kha'Mak's own eight Diplomacy",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > does not spend readiness on foreign-race recruits or fleets",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > does not promise a purchase with no ready legal sponsor",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > does not count one coupon for several purchases",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > declines an extra coupon when existing discounts already make the recruit free",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > recognizes a native purchase newly affordable after the coupon",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    },
+    {
+      "name": "Kha'Mak native discount opportunity scoring > preserves the influence-ten investment policy in discounted follow-ups",
+      "reason": "pairs an engine read with a HeuristicAgent score (computer-player scoring, not an engine assertion)"
+    }
+  ]
+}

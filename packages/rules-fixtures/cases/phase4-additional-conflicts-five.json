@@ -1,0 +1,4254 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-additional-conflicts-five.test.ts",
+  "tests": [
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > owner:754 declares an additional conflict without spending another normal declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].origin",
+          "equals": "character"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].initiationInfluenceCost",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].printedSource.generation",
+          "equals": "${gen}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > owner:890 declares an additional conflict without spending another normal declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:890",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:890",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.media-circus"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].origin",
+          "equals": "group"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].initiationInfluenceCost",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].printedSource.generation",
+          "equals": "${gen}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > owner:1285 declares an additional conflict without spending another normal declaration",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].cardInstanceId",
+          "equals": null
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].origin",
+          "equals": "character"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].initiationInfluenceCost",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].printedSource.generation",
+          "equals": "${gen}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > King Arthur is a participant supplying live Intrigue, not fixed automatic support",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].commitments",
+          "some": {
+            "instanceId": "${subject}",
+            "role": "support",
+            "sourceAbility": "intrigue"
+          }
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:754"
+            },
+            "intrigue",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "ability"
+        },
+        {
+          "op": "restart",
+          "as": "preview"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].support",
+          "equals": "${ability}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.intrigue",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].support",
+          "equals": 5
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > King Arthur's successful created conflict draws exactly once after his source leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handBefore"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "$handBefore.$size"
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$handAfter.$size",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > owner:754 cannot use this authority in the Action Round",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "finishPrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${target}"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > owner:890 cannot use this authority in the Action Round",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:890",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:890",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.media-circus"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "finishPrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${target}"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > owner:1285 cannot use this authority in the Action Round",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "finishPrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${target}"
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > rotated, neutralized, foreign and blanked sources are not eligible",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ],
+          "as": "mode-rotated"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ],
+          "as": "mode-neutralized"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ],
+          "as": "mode-foreign"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ],
+          "as": "mode-blanked"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Sebastian allows a zero-Destiny target and later scores current Destiny marks without a participant",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 0
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].commitments",
+          "length": 0
+        },
+        {
+          "op": "restart",
+          "as": "preview"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].support",
+          "equals": 0
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].support",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Sebastian's successful conflict purges one current Destiny Mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks.destiny",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.marks.destiny",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Sebastian's failed conflict discards its originating source and gives its target one Vorlon Mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "vorlon"
+          ],
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "$vorlon",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Sebastian's failed conflict does not discard a different entry of the same card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "gen2",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "vorlon"
+          ],
+          "as": "vorlon"
+        },
+        {
+          "op": "expect",
+          "path": "$vorlon",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Sebastian's specifically named rotation cost is not supplied by copied text",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "name": "Another character"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Media Circus targets Media characters and labels its generated conflict Media",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:890",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:890",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.media-circus"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "printedConflictTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "targets"
+        },
+        {
+          "op": "expect",
+          "path": "$targets.$map:id",
+          "equals": [
+            "${target}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].initiatingCardTraits",
+          "equals": [
+            "Media"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}].targetCardId",
+          "equals": "${target}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Media Circus uses highest base ability, not damaged current ability, for attack protection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:890",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:890",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.media-circus"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "bind",
+          "as": "tgen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${target}",
+            "entryGeneration": "${tgen}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "oppose",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "atk1"
+        },
+        {
+          "op": "expect",
+          "path": "$atk1.$map:id",
+          "notContains": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "attackTargets",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "atk2"
+        },
+        {
+          "op": "expect",
+          "path": "$atk2.$map:id",
+          "contains": "${target}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Media Circus success permanently raises the exact target's Diplomacy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:890",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:890",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.media-circus"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.printedDelta.diplomacy",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > a target selection serializes before source rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "bind",
+          "as": "restoredView",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${restoredView}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > an additional source used before the ordinary declaration leaves the ordinary card slot available",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "as": "diplomacyDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.diplomacy].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${diplomacyDef}",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-human"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare:${card}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > King Arthur's created conflict retains its reward even if the old source instance is hidden and replaced",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${subject}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].status",
+          "value": "resolved"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handBefore"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "$handBefore.$size"
+        },
+        {
+          "op": "invoke",
+          "method": "applyConflictCardRewards",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hand",
+          "args": [
+            "seat-human"
+          ],
+          "as": "handAfter"
+        },
+        {
+          "op": "expect",
+          "path": "$handAfter.$size",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Opportunity for Chaos applies its cost and five-Shadow requirement and grants declarations only next turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1042",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1042",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.opportunity-for-chaos"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "openConflictDeclarations",
+          "args": [],
+          "as": "open1"
+        },
+        {
+          "op": "expect",
+          "path": "$open1",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "openConflictDeclarations",
+          "args": [],
+          "as": "open2"
+        },
+        {
+          "op": "expect",
+          "path": "$open2",
+          "equals": true
+        },
+        {
+          "op": "restart",
+          "as": "restored"
+        },
+        {
+          "op": "invoke",
+          "method": "openConflictDeclarations",
+          "args": [],
+          "as": "open3"
+        },
+        {
+          "op": "expect",
+          "path": "$open3",
+          "equals": true
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "as": "turn2",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "openConflictDeclarations",
+          "args": [],
+          "as": "open4"
+        },
+        {
+          "op": "expect",
+          "path": "$open4",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Opportunity for Chaos does not admit four Shadow Marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1042",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1042",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.opportunity-for-chaos"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.turnRules",
+          "none": {
+            "kind": "open-conflict-declarations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > the open declaration round permits successive ordinary conflict cards without consuming a card-count quota",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "as": "turn0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "open-source-rule",
+              "kind": "open-conflict-declarations",
+              "sourceId": "${subject}",
+              "startTurn": "${turnNow}",
+              "endTurn": "${turnNow}",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "diplomacyDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.diplomacy].id"
+        },
+        {
+          "op": "bind",
+          "as": "resolveFirstDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.resolve-first].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${diplomacyDef}",
+          "zone": "hand",
+          "as": "first"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${resolveFirstDef}",
+          "zone": "hand",
+          "as": "second"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${first}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare:${second}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${second}"
+        },
+        {
+          "op": "bind",
+          "as": "ids",
+          "value": [
+            "${first}",
+            "${second}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[*cardInstanceId in ${ids}]",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Opportunity's once-per-non-card-source quota survives readying the same source",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "as": "turn0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "open-source-rule",
+              "kind": "open-conflict-declarations",
+              "sourceId": "${subject}",
+              "startTurn": "${turnNow}",
+              "endTurn": "${turnNow}",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "diplomacyDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=conflict.diplomacy].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "${diplomacyDef}",
+          "zone": "hand"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[printedSource.id=${subject}]",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[printedSource.id=${subject}].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "declarationSourceAvailable",
+          "args": [
+            "seat-narn",
+            "declare-printed:${subject}:${gen}"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.declarationSourceUses",
+          "contains": {
+            "actor": "seat-human",
+            "turn": "${turnNow}",
+            "key": "source:${subject}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Sebastian's native sponsorship requires three Vorlon Marks and consumes Unique once",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "bind",
+          "as": "idKey",
+          "path": "catalog.owner:1285.identityKey"
+        },
+        {
+          "op": "expect",
+          "path": "state.usedUnique",
+          "contains": "${idKey}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Opportunity's future permission is removed by a real event reversal",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1042",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1042",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.opportunity-for-chaos"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.shadow",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "nmtDef",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${nmtDef}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "bind",
+          "as": "turn0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "invoke",
+          "method": "openConflictDeclarations",
+          "args": [],
+          "as": "open"
+        },
+        {
+          "op": "expect",
+          "path": "$open",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > Opportunity keeps war available when an unrelated extra-card allowance is unspent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "as": "turn0",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn0}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "turnNow",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turnRules",
+          "value": [
+            {
+              "id": "open-source-rule",
+              "kind": "open-conflict-declarations",
+              "sourceId": "${subject}",
+              "startTurn": "${turnNow}",
+              "endTurn": "${turnNow}",
+              "passedSeats": []
+            }
+          ]
+        },
+        {
+          "op": "push",
+          "path": "state.relations",
+          "value": {
+            "id": "open-war",
+            "kind": "war",
+            "parties": [
+              "seat-human",
+              "seat-narn"
+            ],
+            "duringCivilWar": false
+          }
+        },
+        {
+          "op": "push",
+          "path": "state.turnRules",
+          "value": {
+            "id": "unspent-extra-card",
+            "kind": "extra-card-conflict",
+            "actorSeat": "seat-human",
+            "sourceId": "${subject}",
+            "startTurn": "${turnNow}",
+            "endTurn": "${turnNow}",
+            "passedSeats": []
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "extraCardConflictAvailable",
+          "args": [
+            "seat-human"
+          ],
+          "as": "extra"
+        },
+        {
+          "op": "expect",
+          "path": "$extra",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "declare-war"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-war"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts",
+          "some": {
+            "war": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "declarationSourceAvailable",
+          "args": [
+            "seat-human",
+            "declare-war"
+          ],
+          "as": "avail"
+        },
+        {
+          "op": "expect",
+          "path": "$avail",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > a replaced target cannot satisfy a saved additional-conflict choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "bind",
+          "as": "tgen",
+          "path": "state.instances.${target}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${tgen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > a replaced source cannot pay a saved additional-conflict rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1285",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1285",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.sebastian"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "as": "gen",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare-printed:${subject}:${gen}"
+        },
+        {
+          "op": "bind",
+          "as": "gen2",
+          "path": "state.instances.${subject}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen2}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state"
+        },
+        {
+          "op": "delete",
+          "path": "$before.receipts"
+        },
+        {
+          "op": "delete",
+          "path": "$after.receipts"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Additional conflicts five: printed source declarations (R1, R2:p88:e6,p103:e5) > the Shine in the Night prohibition also blocks printed additional sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:754",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:754",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.king-arthur"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.media.target",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.media.target",
+            "personalityKey": "fixture.media.target",
+            "name": "Media target",
+            "printedRace": "Narn",
+            "printedAbilities": {
+              "diplomacy": 2
+            },
+            "printedMarks": {},
+            "boldTraits": [
+              "Media"
+            ],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.media.target",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.onlyInitiatorMayDeclareUntilTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.onlyInitiatorMayDeclareSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "canDeclarePrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "finishPrintedConflict",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "throws": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

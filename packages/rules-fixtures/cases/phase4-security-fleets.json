@@ -1,0 +1,2401 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-security-fleets.test.ts",
+  "tests": [
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1303 executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1303"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "bind",
+          "as": "commit",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$commit",
+          "partial": {
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1304 executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "own"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": "${peer}"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${peer}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id=${peer}&normalDamage=1||id=${peer}&neutralized=true].length",
+          "atLeast": 1
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1305 executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1305"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:602",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": {
+            "$add": [
+              "${base}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1306 executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1306"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "bind",
+          "as": "commit",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${subject}]"
+        },
+        {
+          "op": "expect",
+          "path": "$commit",
+          "partial": {
+            "sourceAbility": "military",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1662 executes its complete printed behavior",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1662"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks",
+          "value": {
+            "vorlon": 3
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1662"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": 10
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1303 cannot be sponsored with only one active faction of its race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1303"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1304 cannot be sponsored with only one active faction of its race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1305 cannot be sponsored with only one active faction of its race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1305"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1306 cannot be sponsored with only one active faction of its race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1306"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Non-Aligned"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1303 does not count an eliminated faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1303"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1304 does not count an eliminated faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1305 does not count an eliminated faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1305"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1306 does not count an eliminated faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1306"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].eliminated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1303 uses Military for support, resolution, and incoming attacks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1303"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${subject}].asAbility",
+          "equals": "military"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1303"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleet"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].support",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.military",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "fixture.narn.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "damage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id=${subject}&normalDamage=${damage}||id=${subject}&neutralized=true].length",
+          "atLeast": 1
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1306 uses Military for support, resolution, and incoming attacks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1306"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].commitments[instanceId=${subject}].asAbility",
+          "equals": "military"
+        },
+        {
+          "op": "invoke",
+          "method": "scoreConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=wave-conflict-${cs}]"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1306"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "fleet"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs}].support",
+          "equals": "${fleet}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=wave-conflict-${cs}].status",
+          "value": "initiated"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.cruiser",
+          "zone": "support",
+          "as": "attacker"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attacker}.printedDelta.military",
+          "value": 1
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${attacker}"
+            },
+            {
+              "$card": "fixture.narn.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "damage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${attacker}:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances[*id=${subject}&normalDamage=${damage}||id=${subject}&neutralized=true].length",
+          "atLeast": 1
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1303 can oppose with Military but cannot use its special permission while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1303"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${subject}].sourceAbility",
+          "equals": "military"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1306 can oppose with Military but cannot use its special permission while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1306"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[0].commitments[instanceId=${subject}].sourceAbility",
+          "equals": "military"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1303 cannot use its Military permission for a different conflict type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1303"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > owner:1306 cannot use its Military permission for a different conflict type",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1306"
+            }
+          ]
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > the two-faction requirement is only a sponsorship gate",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1303"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].race",
+          "value": "Human"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "intrigue",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "diplomacy",
+                  "asAbility": "diplomacy"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Minbari Security Fleet counts a named fleet anywhere in play once, including neutralized/blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1305"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:602",
+          "zone": "support",
+          "as": "first"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": {
+            "$add": [
+              "${base}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:602",
+          "zone": "support",
+          "as": "second"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": {
+            "$add": [
+              "${base}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${first}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m3"
+        },
+        {
+          "op": "expect",
+          "path": "$m3",
+          "equals": "${base}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.zone",
+          "value": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "m4"
+        },
+        {
+          "op": "expect",
+          "path": "$m4",
+          "equals": "${base}"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Minbari Security Fleet rechecks its damage threshold when the named fleet leaves",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1305"
+            }
+          ]
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1305"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "base"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:602",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.normalDamage",
+          "value": {
+            "$add": [
+              "${base}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Warlock Destroyers requires membership or three actual marks; marks=0",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1662"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Warlock Destroyers requires membership or three actual marks; marks=1",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1662"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Warlock Destroyers requires membership or three actual marks; marks=2",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1662"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Warlock Destroyers requires membership or three actual marks; marks=3",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1662"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Warlock Destroyers accepts active ISA membership without marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1662"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.isa.exists",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.isa.members",
+          "value": [
+            "seat-human"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Warlock Destroyers does not double-count printed marks or count off-board marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1662"
+            },
+            false
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:69",
+          "zone": "support",
+          "as": "peer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks",
+          "value": {
+            "vorlon": 2
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "hand",
+          "as": "offboard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${offboard}.marks.vorlon",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Warlock Destroyers keeps working after its sponsorship condition disappears",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1662"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${sponsor}.marks.vorlon",
+          "value": 0
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.cruiser",
+          "seat": "seat-narn",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.zone",
+          "value": "support"
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.military",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${target}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:wave-conflict-${cs}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Human Security Fleet deals non-attack damage through armor",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 10
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Human Security Fleet rejects an illegal race and rechecks a departed target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "human"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.narn.ambassador",
+          "seat": "seat-narn",
+          "as": "nonHuman"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "${nonHuman}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${human}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${human}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Human Security Fleet cannot activate when blank",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Human Security Fleet cannot activate when neutralized-this-turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Human Security Fleet cannot activate when left-play",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Security Fleets / Warlock Destroyers: R1 sponsorship, used ability, C17 C20 C24 > Human Security Fleet resumes its target choice from a serialized snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "security-fleet-fixtures#securitySetup",
+          "args": [
+            {
+              "$card": "owner:1304"
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snapRaw"
+        },
+        {
+          "op": "invoke",
+          "method": "restore",
+          "args": [
+            {
+              "$jsonCopy": "$snapRaw"
+            }
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": []
+}

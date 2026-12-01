@@ -1,0 +1,3978 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-sponsor-source.test.ts",
+  "tests": [
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > rotates for an actual Chaos Token through the native action",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.instances.${subject}.chaos"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > offers and spends exactly 0 of its own tokens without rotating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sourceChaosDiscount",
+          "partial": {
+            "amount": 0,
+            "turn": "${turn}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > offers and spends exactly 1 of its own tokens without rotating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sourceChaosDiscount",
+          "partial": {
+            "amount": 1,
+            "turn": "${turn}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > offers and spends exactly 3 of its own tokens without rotating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sourceChaosDiscount",
+          "partial": {
+            "amount": 3,
+            "turn": "${turn}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > can bank while rotated, but not while neutralized or blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > rejects excessive token payment without spending",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "snapInstances",
+          "path": "state.instances"
+        },
+        {
+          "op": "bind",
+          "as": "snapPending",
+          "path": "state.pending"
+        },
+        {
+          "op": "bind",
+          "as": "snapVersion",
+          "path": "state.version"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "3",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances",
+          "equals": "${snapInstances}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "equals": "${snapPending}"
+        },
+        {
+          "op": "expect",
+          "path": "state.version",
+          "equals": "${snapVersion}"
+        }
+      ]
+    },
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > resumes a serialized count choice and accumulates payments this turn",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "save",
+          "name": "ck"
+        },
+        {
+          "op": "restore",
+          "name": "ck"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sourceChaosDiscount.amount",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > discounts only its own next Character Enhancement sponsorship and grants Irrevocable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-test-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source test enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "personalityKey": null,
+            "identityKey": "source-test-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.ethnocentric"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-test-enhancement",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "source-test-enhancement"
+            },
+            "${host}",
+            "${subject}"
+          ],
+          "as": "c1"
+        },
+        {
+          "op": "expect",
+          "path": "$c1",
+          "equals": 3
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "source-test-enhancement"
+            },
+            "${host}",
+            "${host}"
+          ],
+          "as": "c2"
+        },
+        {
+          "op": "expect",
+          "path": "$c2",
+          "equals": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${card}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${card}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sourceChaosDiscount",
+          "absent": true
+        },
+        {
+          "op": "call",
+          "function": "stats.cardIrrevocable",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${card}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "irr"
+        },
+        {
+          "op": "expect",
+          "path": "$irr",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Surgeon of Darkness owner:1432 / source token bank / R1 rotation and R2:p116:e7 > a non-character enhancement does not consume the bank; reentry and turn change expire it",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 2
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-test-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source test enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "personalityKey": null,
+            "identityKey": "source-test-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.ethnocentric"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-test-enhancement",
+          "zone": "hand",
+          "as": "card"
+        },
+        {
+          "op": "patchCard",
+          "id": "source-test-enhancement",
+          "set": {
+            "subtypes": [
+              "Faction"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sourceEnhancementDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "source-test-enhancement"
+            },
+            "${subject}"
+          ],
+          "as": "z1"
+        },
+        {
+          "op": "expect",
+          "path": "$z1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "support",
+            "seat-human",
+            "sponsor",
+            "seat-human",
+            "${subject}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sourceChaosDiscount.amount",
+          "equals": 2
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "dChar",
+          "path": "catalog.source-test-enhancement"
+        },
+        {
+          "op": "set",
+          "path": "$dChar.subtypes",
+          "value": [
+            "Character"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "sourceEnhancementDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            "${dChar}",
+            "${subject}"
+          ],
+          "as": "z2"
+        },
+        {
+          "op": "expect",
+          "path": "$z2",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.sourceChaosDiscount",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Wade owner:1649 / unique highest current racial Psi > uses the directed tension toward the unique highest total race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1649",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1649",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rival",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rival}.printedDelta.psi",
+          "value": 9
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "highestPsiRaceTension",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "ht"
+        },
+        {
+          "op": "expect",
+          "path": "$ht",
+          "equals": 4
+        },
+        {
+          "op": "invoke",
+          "method": "factionCostDelta",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:1649"
+            },
+            true,
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "fc"
+        },
+        {
+          "op": "expect",
+          "path": "$fc",
+          "equals": -4
+        }
+      ]
+    },
+    {
+      "name": "Wade owner:1649 / unique highest current racial Psi > gives no reduction for tied highest totals, including positive ties",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1649",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1649",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "rival",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${rival}.printedDelta.psi",
+          "value": 6
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": 6
+        },
+        {
+          "op": "invoke",
+          "method": "highestPsiRaceTension",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "ht"
+        },
+        {
+          "op": "expect",
+          "path": "$ht",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Underground Railroad owner:1583 / ready, teep and attack restrictions > discounts Neutral teep sponsorship and promotion only while ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1583",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1583",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.underground-railroad"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Neutral-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Neutral",
+            "printedRace": "Neutral",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Neutral-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Neutral-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "patchCard",
+          "id": "test-teep-Neutral-4",
+          "set": {
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "factionCostDelta",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "test-teep-Neutral-4"
+            },
+            true,
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "f1"
+        },
+        {
+          "op": "expect",
+          "path": "$f1",
+          "equals": -2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionCostDelta",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "test-teep-Neutral-4"
+            },
+            true,
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "f2"
+        },
+        {
+          "op": "expect",
+          "path": "$f2",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "factionCostDelta",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "test-teep-Neutral-4"
+            },
+            true,
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "f3"
+        },
+        {
+          "op": "expect",
+          "path": "$f3",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Underground Railroad owner:1583 / ready, teep and attack restrictions > counts a damaged teep by fully healed Psi; rejects a mundane or racial teep",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1583",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1583",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.underground-railroad"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Neutral-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Neutral",
+            "printedRace": "Neutral",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Neutral-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Neutral-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.normalDamage",
+          "value": 20
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "bind",
+          "as": "spec",
+          "path": "$beh.group.activated"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${spec}",
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "a1"
+        },
+        {
+          "op": "expect",
+          "path": "$a1",
+          "equals": true
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Human-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Human",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Human-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Human-4",
+          "zone": "support",
+          "as": "th"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${spec}",
+            {
+              "$ref": "state.instances.${th}"
+            }
+          ],
+          "as": "a2"
+        },
+        {
+          "op": "expect",
+          "path": "$a2",
+          "equals": false
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Neutral-0",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Neutral",
+            "printedRace": "Neutral",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 0,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Neutral-0",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Neutral-0",
+          "zone": "support",
+          "as": "tz"
+        },
+        {
+          "op": "invoke",
+          "method": "activatedTargetLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${spec}",
+            {
+              "$ref": "state.instances.${tz}"
+            }
+          ],
+          "as": "a3"
+        },
+        {
+          "op": "expect",
+          "path": "$a3",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Underground Railroad owner:1583 / ready, teep and attack restrictions > native activation protects the selected entry against Psi attacks until turn end",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1583",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1583",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.underground-railroad"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Neutral-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Neutral",
+            "printedRace": "Neutral",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Neutral-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Neutral-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.intrigue",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "abilityUseSources",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "psi",
+            "attack",
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "u1"
+        },
+        {
+          "op": "expect",
+          "path": "$u1",
+          "equals": []
+        },
+        {
+          "op": "invoke",
+          "method": "abilityUseSources",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "intrigue",
+            "attack",
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "u2"
+        },
+        {
+          "op": "expect",
+          "path": "$u2",
+          "contains": "intrigue"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "save",
+          "name": "s1"
+        },
+        {
+          "op": "restore",
+          "name": "s1"
+        },
+        {
+          "op": "invoke",
+          "method": "abilityUseSources",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "psi",
+            "attack",
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "u3"
+        },
+        {
+          "op": "expect",
+          "path": "$u3",
+          "equals": []
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.turn",
+          "value": {
+            "$add": [
+              "${turn}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "abilityUseSources",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "psi",
+            "attack",
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "u4"
+        },
+        {
+          "op": "expect",
+          "path": "$u4",
+          "contains": "psi"
+        }
+      ]
+    },
+    {
+      "name": "Underground Railroad owner:1583 / ready, teep and attack restrictions > discards when a controlled Psi Cop enters, even if the group is neutralized",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1583",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1583",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.underground-railroad"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Human-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Human",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Human-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Human-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "patchCard",
+          "id": "test-teep-Human-4",
+          "set": {
+            "boldTraits": [
+              "Psi Cop"
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Underground Railroad owner:1583 / ready, teep and attack restrictions > does not see another faction's Psi Cop and defers the check while blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1583",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1583",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.underground-railroad"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Human-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Human",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Human-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Human-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "patchCard",
+          "id": "test-teep-Human-4",
+          "set": {
+            "boldTraits": [
+              "Psi Cop"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Transfer Point Io owner:1559 / optional joint sponsorship rotation > offers a meaningful choice, pays the reduced cost and rotates both sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1559",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1559",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.transfer-point-io"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "named-trade-pact-fixture",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Trade Pact",
+            "primaryType": "conflict",
+            "printedAbilities": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "named-trade-pact-fixture",
+          "zone": "support"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-test-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source test enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "personalityKey": null,
+            "identityKey": "source-test-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.ethnocentric"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-test-enhancement",
+          "zone": "hand",
+          "as": "e"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${e}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "sponsor-location-discount"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "contains": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${e}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Transfer Point Io owner:1559 / optional joint sponsorship rotation > can decline while paying the ordinary cost and leaving the location ready",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1559",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1559",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.transfer-point-io"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "named-trade-pact-fixture",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Trade Pact",
+            "primaryType": "conflict",
+            "printedAbilities": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "named-trade-pact-fixture",
+          "zone": "support"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-test-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source test enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "personalityKey": null,
+            "identityKey": "source-test-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.ethnocentric"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-test-enhancement",
+          "zone": "hand",
+          "as": "e"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${e}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${e}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 5
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Transfer Point Io owner:1559 / optional joint sponsorship rotation > never offers the discount for a character or a rotated location",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1559",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1559",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.transfer-point-io"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "named-trade-pact-fixture",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Trade Pact",
+            "primaryType": "conflict",
+            "printedAbilities": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "named-trade-pact-fixture",
+          "zone": "support"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-test-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source test enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "personalityKey": null,
+            "identityKey": "source-test-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.ethnocentric"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-test-enhancement",
+          "zone": "hand",
+          "as": "e"
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Neutral-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Neutral",
+            "printedRace": "Neutral",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Neutral-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Neutral-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorDiscountLocations",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "l1"
+        },
+        {
+          "op": "expect",
+          "path": "$l1",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorDiscountLocations",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${e}"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            }
+          ],
+          "as": "l2"
+        },
+        {
+          "op": "expect",
+          "path": "$l2",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Transfer Point Io owner:1559 / optional joint sponsorship rotation > resumes a serialized joint rotation choice",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1559",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1559",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.transfer-point-io"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "named-trade-pact-fixture",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Trade Pact",
+            "primaryType": "conflict",
+            "printedAbilities": {},
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "named-trade-pact-fixture",
+          "zone": "support"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-test-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source test enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "personalityKey": null,
+            "identityKey": "source-test-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.ethnocentric"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-test-enhancement",
+          "zone": "hand",
+          "as": "e"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${e}"
+        },
+        {
+          "op": "save",
+          "name": "s2"
+        },
+        {
+          "op": "restore",
+          "name": "s2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${e}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Arms Race owner:88 / R2:p10:e3 > uses the target race's live fleets and leaves the other player's increase optional",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Arms fleet",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 4
+            },
+            "identityKey": "arms-fleet",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "printedMarks": {},
+            "subtypes": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "arms-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-foreign-fleet",
+          "from": "arms-fleet",
+          "set": {
+            "identityKey": "arms-foreign-fleet",
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "arms-foreign-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options.$map:id",
+          "equals": [
+            "decline",
+            "raise"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Arms Race owner:88 / R2:p10:e3 > serializes the optional response and records the actual directed increase",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Arms fleet",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 4
+            },
+            "identityKey": "arms-fleet",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "printedMarks": {},
+            "subtypes": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "arms-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-foreign-fleet",
+          "from": "arms-fleet",
+          "set": {
+            "identityKey": "arms-foreign-fleet",
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "arms-foreign-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "save",
+          "name": "s3"
+        },
+        {
+          "op": "restore",
+          "name": "s3"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "raise"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[-1].operationIds",
+          "length": 2
+        }
+      ]
+    },
+    {
+      "name": "Arms Race owner:88 / R2:p10:e3 > rejects insufficient tension or a rotated ambassador without payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Arms fleet",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 4
+            },
+            "identityKey": "arms-fleet",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "printedMarks": {},
+            "subtypes": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "arms-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-foreign-fleet",
+          "from": "arms-fleet",
+          "set": {
+            "identityKey": "arms-foreign-fleet",
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "arms-foreign-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Arms Race owner:88 / R2:p10:e3 > does not target its own race outside civil war",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Arms fleet",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 4
+            },
+            "identityKey": "arms-fleet",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "printedMarks": {},
+            "subtypes": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "arms-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-foreign-fleet",
+          "from": "arms-fleet",
+          "set": {
+            "identityKey": "arms-foreign-fleet",
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "arms-foreign-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Human\"]",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "armsRaceOptions",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "o"
+        },
+        {
+          "op": "expect",
+          "path": "$o",
+          "none": {
+            "race": "Human"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arms Race owner:88 / R2:p10:e3 > counts its own loyal fleets as an additional discount during civil war when targeting another race",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Arms fleet",
+            "primaryType": "fleet",
+            "printedRace": "Human",
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 4
+            },
+            "identityKey": "arms-fleet",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "printedMarks": {},
+            "subtypes": [],
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "arms-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "arms-foreign-fleet",
+          "from": "arms-fleet",
+          "set": {
+            "identityKey": "arms-foreign-fleet",
+            "printedRace": "Narn"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "arms-foreign-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "push",
+          "path": "state.civilWarRaces",
+          "value": "Human"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "arms-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Sponsor source batch regression and reversal > Arms Race reversal returns the same fleet entry, refunds effect payment and restores directed tension",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "source-peer-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source peer fleet",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "source-peer-fleet",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-peer-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-foreign-fleet",
+          "from": "source-peer-fleet",
+          "set": {
+            "identityKey": "source-foreign-fleet",
+            "printedRace": "Narn",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "source-foreign-fleet",
+          "zone": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "source-peer-fleet"
+            },
+            {
+              "$undefined": true
+            },
+            "${host}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$max": [
+              0,
+              {
+                "$add": [
+                  "${before}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "as": "opLast",
+          "path": "state.eventPlays[-1].operationIds[-1]"
+        },
+        {
+          "op": "bind",
+          "as": "opFirst",
+          "path": "state.eventPlays[-1].operationIds[0]"
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${opLast}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[id=${opFirst}]"
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.operations[sponsorActionReceipt.mode=arms-race].sponsorActionReceipt.characterId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${cid}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sponsor-source native boundaries > Wade's actual native sponsorship and promotion both pay the current highest-race discount",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1649",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1649",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "hand"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-peer-character",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source peer character",
+            "primaryType": "character",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "source-peer-character",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-peer-character",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.loyaltyRace",
+          "value": "Narn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.printedDelta.psi",
+          "value": 10
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 4
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": false
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "promote:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "Sponsor-source native boundaries > Io rejects a replaced source in a saved choice without rotating or paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1559",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1559",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "location.transfer-point-io"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "source-peer-conflict",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source peer conflict",
+            "primaryType": "conflict",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "boldTraits": [],
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "source-peer-conflict",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-peer-conflict",
+          "zone": "support",
+          "as": "pact"
+        },
+        {
+          "op": "patchCard",
+          "id": "source-peer-conflict",
+          "set": {
+            "name": "Trade Pact"
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "source-peer-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source peer enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "boldTraits": [],
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "source-peer-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-peer-enhancement",
+          "zone": "hand",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${target}"
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sponsor-source distinguishing interactions > Surgeon's paid bank survives source blanking but its newly sponsored enhancement gains no keyword",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "defineCard",
+          "id": "source-test-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source test enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "personalityKey": null,
+            "identityKey": "source-test-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.ethnocentric"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-test-enhancement",
+          "zone": "hand",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${target}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "stats.cardIrrevocable",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${target}"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "irr"
+        },
+        {
+          "op": "expect",
+          "path": "$irr",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sponsor-source distinguishing interactions > Underground Railroad's protection is attached to an entry rather than a reused instance id",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1583",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1583",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.underground-railroad"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Neutral-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Neutral",
+            "printedRace": "Neutral",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Neutral-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Neutral-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hasCombatRestriction",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "no-psi-attacks"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hasCombatRestriction",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "no-psi-attacks"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Sponsor-source distinguishing interactions > Arms Race leaves a sponsored fleet's own entry choice intact",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "source-peer-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source peer fleet",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "source-peer-fleet",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-peer-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "patchCard",
+          "id": "source-peer-fleet",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.combined"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            }
+          ],
+          "as": "fb"
+        },
+        {
+          "op": "expect",
+          "path": "$fb.fleet.sponsorModeChoice",
+          "defined": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "fleet-mode"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "leadership"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.fleetMode",
+          "equals": "leadership"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "arms-race-response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        }
+      ]
+    },
+    {
+      "name": "Underground Railroad / C03 and R2:p62:e6 conversion counterexamples > blocks both Psi used as Intrigue and Intrigue used as Psi while retaining ordinary Intrigue",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1583",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1583",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.underground-railroad"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Neutral-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Neutral",
+            "printedRace": "Neutral",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Neutral-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Neutral-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": 5
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.intrigue",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.abilityConversions",
+          "value": [
+            {
+              "source": "psi",
+              "as": "intrigue",
+              "untilTurn": "${turn}"
+            },
+            {
+              "source": "intrigue",
+              "as": "psi",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "abilityUseSources",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "intrigue",
+            "attack",
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "u1"
+        },
+        {
+          "op": "expect",
+          "path": "$u1",
+          "equals": [
+            "intrigue"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "abilityUseSources",
+          "args": [
+            {
+              "$ref": "state.instances.${host}"
+            },
+            "psi",
+            "attack",
+            {
+              "$undefined": true
+            },
+            {
+              "$ref": "state.instances.${target}"
+            }
+          ],
+          "as": "u2"
+        },
+        {
+          "op": "expect",
+          "path": "$u2",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Sponsor-source ongoing action disposition / R1 and ready-action decisions > cancels an unused paid bank without refunding tokens and can reverse that disposition",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1432",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1432",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.surgeon-of-darkness"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.chaos",
+          "value": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "bank-source-chaos:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "2"
+        },
+        {
+          "op": "defineCard",
+          "id": "source-test-enhancement",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source test enhancement",
+            "primaryType": "enhancement",
+            "subtypes": [
+              "Character"
+            ],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {},
+            "printedMarks": {},
+            "boldTraits": [],
+            "personalityKey": null,
+            "identityKey": "source-test-enhancement",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "enhancement.ethnocentric"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-test-enhancement",
+          "zone": "hand",
+          "as": "target"
+        },
+        {
+          "op": "invoke",
+          "method": "sourceEnhancementDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "source-test-enhancement"
+            },
+            "${subject}"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": 3
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.chaos",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "sourceEnhancementDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "source-test-enhancement"
+            },
+            "${subject}"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": 1
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ],
+          "as": "rv"
+        },
+        {
+          "op": "expect",
+          "path": "$rv",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "sourceEnhancementDiscount",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "source-test-enhancement"
+            },
+            "${subject}"
+          ],
+          "as": "d3"
+        },
+        {
+          "op": "expect",
+          "path": "$d3",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Sponsor-source ongoing action disposition / R1 and ready-action decisions > canceling the group's last action removes Psi protection without undoing its rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:1583",
+            "support"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1583",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "group.underground-railroad"
+            }
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "test-teep-Neutral-4",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Test teep Neutral",
+            "printedRace": "Neutral",
+            "printedCost": 5,
+            "printedAbilities": {
+              "psi": 4,
+              "intrigue": 3
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "identityKey": "test-teep-Neutral-4",
+            "identityClass": "multiple",
+            "personalityKey": null,
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.wade"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "test-teep-Neutral-4",
+          "zone": "support",
+          "as": "target"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "activate:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "hasCombatRestriction",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "no-psi-attacks"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": true
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.setActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false
+          ],
+          "as": "receipt"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "hasCombatRestriction",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "no-psi-attacks"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": false
+        },
+        {
+          "op": "call",
+          "function": "action-lifetime.reverseActionDisposition",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            "${receipt}"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "hasCombatRestriction",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "no-psi-attacks"
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Arms Race native event reversal > Not Meant to Be reverses the fleet entry and optional tension deltas together",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "power-basis-card-fixtures#powerSetup",
+          "args": [
+            "owner:88",
+            "hand"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:88",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.arms-race"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions[\"Human->Narn\"]",
+          "value": 4
+        },
+        {
+          "op": "defineCard",
+          "id": "source-peer-fleet",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "name": "Source peer fleet",
+            "primaryType": "fleet",
+            "subtypes": [],
+            "printedRace": "Neutral",
+            "raceRestricted": false,
+            "printedCost": 5,
+            "printedAbilities": {
+              "military": 4
+            },
+            "boldTraits": [],
+            "printedMarks": {},
+            "personalityKey": null,
+            "identityKey": "source-peer-fleet",
+            "identityClass": "multiple",
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "source-peer-fleet",
+          "zone": "hand",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "Narn:${fleet}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "raise"
+        },
+        {
+          "op": "bind",
+          "as": "recId",
+          "path": "state.eventPlays[-1].id"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "bind",
+          "as": "ntbId",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=event.not-meant-to-be].id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${ntbId}",
+          "zone": "hand",
+          "as": "event"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${event}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${recId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleet}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    }
+  ]
+}

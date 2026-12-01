@@ -1,0 +1,611 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-recovery.test.ts",
+  "tests": [
+    {
+      "name": "weighted ordinary recovery > uses native repair caps and does not offer unaffordable repairs",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:208",
+          "zone": "support",
+          "as": "cap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cap}.attachedTo",
+          "value": "${fleet}"
+        },
+        {
+          "op": "serial",
+          "as": "s1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "repair:${fleet}"
+          ],
+          "as": "ids1"
+        },
+        {
+          "op": "bind",
+          "path": "$opts1[*id in ${ids1}]",
+          "as": "picked1"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${s1}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked1}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[0].recoveryChoices[0].normalRemoved",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamageRemovedThisTurn",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "s2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "repair:${fleet}"
+          ],
+          "as": "ids2"
+        },
+        {
+          "op": "bind",
+          "path": "$opts2[*id in ${ids2}]",
+          "as": "picked2"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${s2}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamageRemovedThisTurn",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 12
+        },
+        {
+          "op": "serial",
+          "as": "s3"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts3"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "repair:${fleet}"
+          ],
+          "as": "ids3"
+        },
+        {
+          "op": "bind",
+          "path": "$opts3[*id in ${ids3}]",
+          "as": "picked3"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${s3}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked3}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > quotes healing taxes and permanent wounds from native rules",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1345",
+          "zone": "support",
+          "as": "shakat"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1081",
+          "zone": "support",
+          "as": "wound"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${wound}.attachedTo",
+          "value": "${shakat}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${shakat}.normalDamage",
+          "value": 4
+        },
+        {
+          "op": "serial",
+          "as": "s1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "heal:${shakat}",
+            "pass"
+          ],
+          "as": "ids1"
+        },
+        {
+          "op": "bind",
+          "path": "$opts1[*id in ${ids1}]",
+          "as": "picked1"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${s1}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked1}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=heal:${shakat}].recoveryChoices[0].normalRemoved",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[id=heal:${shakat}].recoveryChoices[0].influenceCost",
+          "equals": 3
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "heal:${shakat}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${shakat}.normalDamage",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "weighted ordinary recovery > quotes the remaining shared repair cap for free fortress repairs",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "find",
+          "definition": "fixture.human.ambassador",
+          "seat": "seat-human",
+          "as": "target"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 12
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "value": 0
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:527",
+          "zone": "support",
+          "as": "provider"
+        },
+        {
+          "op": "patchCard",
+          "id": "fixture.human.cruiser",
+          "set": {
+            "printedRace": "Drakh"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamage",
+          "value": 3
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:208",
+          "zone": "support",
+          "as": "cap"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cap}.attachedTo",
+          "value": "${fleet}"
+        },
+        {
+          "op": "bind",
+          "value": "free-repair:${fleet}:${provider}",
+          "as": "freeId"
+        },
+        {
+          "op": "serial",
+          "as": "s1"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts1"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${freeId}"
+          ],
+          "as": "ids1"
+        },
+        {
+          "op": "bind",
+          "path": "$opts1[*id in ${ids1}]",
+          "as": "picked1"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${s1}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked1}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options[0].recoveryChoices[0].normalRemoved",
+          "equals": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.normalDamageRemovedThisTurn",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "s2"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts2"
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${freeId}"
+          ],
+          "as": "ids2"
+        },
+        {
+          "op": "bind",
+          "path": "$opts2[*id in ${ids2}]",
+          "as": "picked2"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": {
+            "decisionId": "recovery-${s2}",
+            "chooserSeat": "seat-human",
+            "kind": "action",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Action",
+            "publicPrompt": "Action",
+            "min": 1,
+            "max": 1,
+            "resume": {
+              "flow": "action"
+            },
+            "options": "${picked2}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human.pending.decision.options",
+          "equals": []
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "weighted ordinary recovery > heals meaningful damage through the native action",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > preserves a ready character needed in a live conflict",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > distinguishes unneutralizing from severe damage progress: 0",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > distinguishes unneutralizing from severe damage progress: 2",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > repairs a damaged fleet using the offered full cost",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > ranks affordable repair amounts consistently after snapshot restore",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > chooses a doctor's useful healing mode and own injured target",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > removes severe damage with a doctor without claiming unneutralization",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > plays Rapid Recovery on a rotated character and chooses a useful payment",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > quotes Emergency Repairs but preserves influence when its price outweighs recovery",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > restores event payment previews without exposing choices to other seats",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > revives an undamaged neutralized character through Sarah's native mode",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > plans Stephen's severe healing and resumes its quantity choice from a snapshot",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > pays for a committed fleet only as far as a reachable threshold, denial=false",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > pays for a committed fleet only as far as a reachable threshold, denial=true",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for normal recovery",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for severe recovery",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > uses standard Doctor Franklin healing for revival recovery",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > weighs free fortress repairs against a live conflict: false",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > weighs free fortress repairs against a live conflict: true",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > partially repairs a committed fleet to survive a visible ordinary attack",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > heals a supporting character enough to survive a visible ordinary attack",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > weighs sustaining a leader when the fleet depends on it: false",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > weighs sustaining a leader when the fleet depends on it: true",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > plans healing then native participation and re-evaluates the second action",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > does not begin doctor healing without recoverable damage",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    },
+    {
+      "name": "weighted ordinary recovery > keeps recovery decisions invariant under hidden opponent changes",
+      "reason": "asserts a HeuristicAgent decision or score (computer player), not an engine behaviour; the case vocabulary has no agent op"
+    }
+  ]
+}

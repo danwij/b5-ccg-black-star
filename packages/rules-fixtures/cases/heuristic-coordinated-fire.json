@@ -1,0 +1,2079 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-coordinated-fire.test.ts",
+  "tests": [
+    {
+      "name": "native contextual Coordinated Fire scoring > retains both native return choices, damage, neutralization and paid rotations",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "value": [
+            "${a}",
+            "${b}"
+          ],
+          "as": "ab"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options.$map:quote",
+          "as": "outs"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[*!quote.responses]",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "$outs",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "$outs[0].losses",
+          "some": {
+            "ref": "${target}",
+            "neutralized": true,
+            "damage": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$outs[0].rotationRefs",
+          "contains": "${a}"
+        },
+        {
+          "op": "expect",
+          "path": "$outs[0].rotationRefs",
+          "contains": "${b}"
+        },
+        {
+          "op": "expect",
+          "path": "$outs[0].losses[*ref in ${ab}]",
+          "length": 1
+        },
+        {
+          "op": "expect",
+          "path": "$outs[1].losses",
+          "some": {
+            "ref": "${target}",
+            "neutralized": true,
+            "damage": 1
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$outs[1].rotationRefs",
+          "contains": "${a}"
+        },
+        {
+          "op": "expect",
+          "path": "$outs[1].rotationRefs",
+          "contains": "${b}"
+        },
+        {
+          "op": "expect",
+          "path": "$outs[1].losses[*ref in ${ab}]",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > matches native timing for first-strike flags false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              6
+            ],
+            [
+              false,
+              false,
+              true
+            ]
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "restart",
+          "as": "copy0"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[0].optionId",
+          "as": "opt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.normalDamage",
+          "as": "nd00"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.severeDamage",
+          "as": "sv00"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.neutralized",
+          "as": "nz00"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${a}].damage",
+          "equals": {
+            "$add": [
+              "${nd00}",
+              "${sv00}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${a}].neutralized",
+          "equals": "${nz00}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.normalDamage",
+          "as": "nd01"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.severeDamage",
+          "as": "sv01"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.neutralized",
+          "as": "nz01"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${b}].damage",
+          "equals": {
+            "$add": [
+              "${nd01}",
+              "${sv01}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${b}].neutralized",
+          "equals": "${nz01}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd02"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sv02"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "nz02"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${target}].damage",
+          "equals": {
+            "$add": [
+              "${nd02}",
+              "${sv02}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[0].quote.losses[ref=${target}].neutralized",
+          "equals": "${nz02}",
+          "default": false
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "restart",
+          "as": "copy1"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[1].optionId",
+          "as": "opt"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${opt}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.normalDamage",
+          "as": "nd10"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.severeDamage",
+          "as": "sv10"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.neutralized",
+          "as": "nz10"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${a}].damage",
+          "equals": {
+            "$add": [
+              "${nd10}",
+              "${sv10}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${a}].neutralized",
+          "equals": "${nz10}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.normalDamage",
+          "as": "nd11"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.severeDamage",
+          "as": "sv11"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${b}.neutralized",
+          "as": "nz11"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${b}].damage",
+          "equals": {
+            "$add": [
+              "${nd11}",
+              "${sv11}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${b}].neutralized",
+          "equals": "${nz11}",
+          "default": false
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.normalDamage",
+          "as": "nd12"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.severeDamage",
+          "as": "sv12"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.neutralized",
+          "as": "nz12"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${target}].damage",
+          "equals": {
+            "$add": [
+              "${nd12}",
+              "${sv12}"
+            ]
+          },
+          "default": 0
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[1].quote.losses[ref=${target}].neutralized",
+          "equals": "${nz12}",
+          "default": false
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > measures per-packet resistance natively",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": [
+            [
+              4,
+              3,
+              10
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.attackDamageResistUntilEot",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options.$map:quote",
+          "as": "outs"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[*!quote.responses]",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "$outs[0].losses[ref=${target}].damage",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "$outs[1].losses[ref=${target}].damage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > includes neutralized leaders in collateral",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.ambassador",
+          "zone": "support",
+          "as": "leader",
+          "set": {
+            "leaderOf": "${target}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options.$map:quote",
+          "as": "outs"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.options[*!quote.responses]",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "$outs[0].losses",
+          "some": {
+            "ref": "${leader}",
+            "neutralized": true
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$outs[1].losses",
+          "some": {
+            "ref": "${leader}",
+            "neutralized": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > keeps state and RNG isolated, deterministic across restart, and quotes private",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "snap"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${snap}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "cq"
+        },
+        {
+          "op": "expect",
+          "path": "$cq",
+          "equals": "${q}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursor"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursor}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn.pending.decision.options[*coordinatedFire]",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator.pending.decision.options[*coordinatedFire]",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > does not consult opponent hands or actual deck order",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${event}.definitionId",
+          "as": "evDef"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "${evDef}"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": [
+            "inst-25",
+            "inst-81",
+            "inst-55",
+            "inst-79",
+            "inst-9",
+            "inst-69",
+            "inst-31",
+            "inst-87",
+            "inst-11",
+            "inst-71",
+            "inst-83",
+            "inst-39",
+            "inst-33",
+            "inst-67",
+            "inst-41",
+            "inst-49",
+            "inst-47",
+            "inst-27",
+            "inst-85",
+            "inst-45",
+            "inst-21",
+            "inst-89",
+            "inst-75",
+            "inst-65",
+            "inst-35",
+            "inst-17",
+            "inst-73",
+            "inst-43",
+            "inst-51",
+            "inst-63",
+            "inst-29",
+            "inst-77",
+            "inst-57",
+            "inst-15",
+            "inst-53",
+            "inst-5",
+            "inst-13",
+            "inst-59",
+            "inst-19",
+            "inst-23",
+            "inst-61"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > withholds rather than truncates more than sixteen candidate joint attacks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.definitionId",
+          "as": "aDef"
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "${aDef}",
+              "zone": "support"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts.length",
+          "greaterThan": 16
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > retains public Ja'Doc negation with paid rotations and no invented damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=character.jadoc].id",
+          "as": "jadoc"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${jadoc}",
+          "zone": "support",
+          "as": "guard"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${guard}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn",
+          "value": {
+            "autoDeclineOptional": false
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${event}"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q[0].outcome.responses.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options[optionId~=${guard}]",
+          "as": "canceled"
+        },
+        {
+          "op": "expect",
+          "path": "$canceled",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$canceled.quote.losses",
+          "every": {
+            "ref": "${guard}",
+            "removed": true
+          }
+        },
+        {
+          "op": "expect",
+          "path": "$canceled.quote.responses",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$canceled.quote.rotationRefs",
+          "contains": "${a}"
+        },
+        {
+          "op": "expect",
+          "path": "$canceled.quote.rotationRefs",
+          "contains": "${b}"
+        },
+        {
+          "op": "bind",
+          "path": "$q[0].outcome.responses.options.$map:quote",
+          "as": "outs"
+        },
+        {
+          "op": "expect",
+          "path": "$outs.$json",
+          "contains": "\"ref\":\"${target}\""
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > rebuilds return forecasts only from public cards and rejects opaque continuation fields",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            {
+              "$undefined": true
+            },
+            {
+              "$undefined": true
+            },
+            "${a}"
+          ],
+          "as": "q1"
+        },
+        {
+          "op": "expect",
+          "path": "$q1",
+          "length": 1
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${event}.definitionId",
+          "as": "evDef"
+        },
+        {
+          "op": "set",
+          "each": "state.instances[*ownerSeat=seat-human&zone=hand||ownerSeat=seat-human&zone=deck].$map:id",
+          "path": "state.instances.${item}.definitionId",
+          "value": "${evDef}"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            {
+              "$undefined": true
+            },
+            {
+              "$undefined": true
+            },
+            "${a}"
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q1}"
+        },
+        {
+          "op": "set",
+          "path": "state.coordinatedAttack.contexts[0].attackBonus",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            {
+              "$undefined": true
+            },
+            {
+              "$undefined": true
+            },
+            "${a}"
+          ],
+          "as": "q3"
+        },
+        {
+          "op": "expect",
+          "path": "$q3",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after rotation changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "notEquals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after damage changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.normalDamage",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "notEquals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after neutralization changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "notEquals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after suppression changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after control changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "notEquals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after generation changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.entryGeneration",
+          "as": "gen"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.entryGeneration",
+          "value": {
+            "$add": [
+              "${gen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after departure changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "notEquals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after conversion changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.abilityConversions",
+          "value": [
+            {
+              "source": "military",
+              "as": "diplomacy",
+              "untilTurn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > refreshes participation forecasts after arguments changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.currentArgs",
+          "value": {
+            "sourceAbility": "psi",
+            "asAbility": "military"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "cached"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$cached",
+          "equals": "${cm}"
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > drops participation reads on exceptions and never caches ordinary command legality",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "throws": "stop",
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "participationTextAllows",
+              "args": [
+                {
+                  "$ref": "state.instances.${a}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${conflict.id}]"
+                }
+              ]
+            },
+            {
+              "op": "raise",
+              "message": "stop"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "participationAbilityValue",
+          "args": [
+            {
+              "$ref": "state.instances.${a}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            "support",
+            "military"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${a}.normalDamage",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "participationAbilityValue",
+          "args": [
+            {
+              "$ref": "state.instances.${a}"
+            },
+            {
+              "$ref": "state.conflicts[id=${conflict.id}]"
+            },
+            "support",
+            "military"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "lessThan": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "engine.participationReadScope",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > keeps leader restrictions even without cap enhancements and separates leader/body reads",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:567",
+          "zone": "support",
+          "as": "gneb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.narn.ambassador",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${gneb}.leaderOf",
+          "value": "${target}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${gneb}.rotated",
+          "value": true
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${conflict.id}].commitments",
+          "value": {
+            "instanceId": "${gneb}",
+            "seatId": "seat-narn",
+            "sideSeat": "seat-narn",
+            "role": "leader",
+            "leadingFleetId": "${target}",
+            "sourceAbility": "leadership",
+            "asAbility": "leadership"
+          }
+        },
+        {
+          "op": "scope",
+          "method": "withParticipationReadScope",
+          "args": [],
+          "steps": [
+            {
+              "op": "invoke",
+              "method": "participationTextAllows",
+              "args": [
+                {
+                  "$ref": "state.instances.${leader}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${conflict.id}]"
+                },
+                false
+              ],
+              "as": "r1"
+            },
+            {
+              "op": "expect",
+              "path": "$r1",
+              "equals": true
+            },
+            {
+              "op": "invoke",
+              "method": "participationTextAllows",
+              "args": [
+                {
+                  "$ref": "state.instances.${leader}"
+                },
+                {
+                  "$ref": "state.conflicts[id=${conflict.id}]"
+                },
+                true
+              ],
+              "as": "r2"
+            },
+            {
+              "op": "expect",
+              "path": "$r2",
+              "equals": false
+            },
+            {
+              "op": "expect",
+              "path": "engine.participationReadScope.entries.$size",
+              "equals": 1
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${gneb}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "withParticipationReadScope",
+          "args": [
+            {
+              "$fn": {
+                "$invoke": {
+                  "method": "participationTextAllows",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${leader}"
+                    },
+                    {
+                      "$ref": "state.conflicts[id=${conflict.id}]"
+                    },
+                    true
+                  ]
+                }
+              }
+            }
+          ],
+          "as": "r3"
+        },
+        {
+          "op": "expect",
+          "path": "$r3",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > shares native commitment reads under caps and refreshes after suppression",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "bind",
+          "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.internal-disruptions].id",
+          "as": "capDef"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "${capDef}",
+          "zone": "support",
+          "as": "cap"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].unrest",
+          "value": 4
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${a}.definitionId",
+          "as": "aDef"
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              0,
+              1,
+              2
+            ]
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "${aDef}",
+              "zone": "support",
+              "as": "c"
+            },
+            {
+              "op": "set",
+              "path": "state.instances.${c}.rotated",
+              "value": true
+            },
+            {
+              "op": "push",
+              "path": "state.conflicts[id=${conflict.id}].commitments",
+              "value": {
+                "instanceId": "${c}",
+                "seatId": "seat-human",
+                "sideSeat": "seat-human",
+                "role": "support",
+                "sourceAbility": "military",
+                "asAbility": "military"
+              }
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "withParticipationReadScope",
+          "args": [
+            {
+              "$fn": {
+                "$invoke": {
+                  "method": "participationTextAllows",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${a}"
+                    },
+                    {
+                      "$ref": "state.conflicts[id=${conflict.id}]"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "expect",
+          "path": "$r1",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFireMeasure",
+          "args": [
+            "seat-human"
+          ],
+          "as": "m"
+        },
+        {
+          "op": "invoke",
+          "method": "controlMeasure",
+          "args": [
+            "seat-human",
+            false,
+            false,
+            false
+          ],
+          "as": "cm"
+        },
+        {
+          "op": "expect",
+          "path": "$m",
+          "equals": "${cm}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${cap}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "withParticipationReadScope",
+          "args": [
+            {
+              "$fn": {
+                "$invoke": {
+                  "method": "participationTextAllows",
+                  "args": [
+                    {
+                      "$ref": "state.instances.${a}"
+                    },
+                    {
+                      "$ref": "state.conflicts[id=${conflict.id}]"
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "expect",
+          "path": "$r2",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "rebuilds public loyalty snapshots and refuses changed joint-attack provenance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "coordinated-fire-fixtures#coordinatedSetup",
+          "args": []
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${event}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${a}",
+            "${b}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "coordinated-return"
+        },
+        {
+          "op": "expect",
+          "path": "state.coordinatedAttack.contexts[0].attackerLoyalties",
+          "equals": [
+            "Human"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.coordinatedAttack.contexts[0].targetLoyalties",
+          "equals": [
+            "Narn"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            {
+              "$undefined": true
+            },
+            {
+              "$undefined": true
+            },
+            "${a}"
+          ],
+          "as": "q1"
+        },
+        {
+          "op": "expect",
+          "path": "$q1",
+          "length": 1
+        },
+        {
+          "op": "set",
+          "path": "state.coordinatedAttack.contexts[0].attackerLoyalties",
+          "value": [
+            "Shadow"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            {
+              "$undefined": true
+            },
+            {
+              "$undefined": true
+            },
+            "${a}"
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "absent": true
+        },
+        {
+          "op": "set",
+          "path": "state.coordinatedAttack.contexts[0].attackerLoyalties",
+          "value": [
+            "Human"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.coordinatedAttack.contexts[0].targetLoyalties",
+          "value": [
+            "Shadow"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "coordinatedFirePreviews",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${event}"
+            },
+            {
+              "$undefined": true
+            },
+            {
+              "$undefined": true
+            },
+            "${a}"
+          ],
+          "as": "q3"
+        },
+        {
+          "op": "expect",
+          "path": "$q3",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "native contextual Coordinated Fire scoring > uses the defender's least favorable public return rather than the attacker's best return",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > recomputes context after damage, resistance and suppression change",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > selects one legal pair atomically and carries native scores into target and return decisions",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > withholds forecasts on concealed boards",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > can favor a useful first-strike attack and decline a resisted exchange",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > chooses an entire supported pair when three fleets offer overlapping alternatives",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > shares repeated participation reads without changing any native forecast",
+      "reason": "replaces Engine.prototype methods and spies on participationTextAllowsUncached (vi.spyOn); its assertions are about the stub, not the engine"
+    },
+    {
+      "name": "native contextual Coordinated Fire scoring > still charges readiness needed by a different conflict",
+      "reason": "computer-player test: pairs an engine read with a HeuristicAgent rank, score or decision, so its assertions are about the agent"
+    }
+  ]
+}

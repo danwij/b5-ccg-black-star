@@ -1,0 +1,5803 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-contingency-teep-inspection-foundation.test.ts",
+ "tests": [
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > lets the player pool multiple teeps, rotates all costs and privately inspects the face-down target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${one}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${two}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.faceDown",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${target}].definitionId",
+     "equals": "owner:994"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.pending.decision",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > compares against both maxima separately, rather than summing the two",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > requires strictly greater current Psi, including damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${two}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rejects an insufficient chosen subset atomically while retaining the selection decision",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > permits choosing a sufficient subset and leaves unselected teeps ready",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsLarge"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.8.0.${nsLarge}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 8/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 8
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.8.0.${nsLarge}",
+     "zone": "support",
+     "as": "large"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${large}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${one}.rotated",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${two}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rejects an inspection source that becomes rotated before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rejects an inspection source that becomes neutralized before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rejects an inspection source that becomes suppressed before payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks a selected teep's generation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${one}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${one}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks a selected teep's control",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${one}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks a selected teep's rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${one}.rotated",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks a selected teep's zone",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${one}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks the contingency's generation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.entryGeneration",
+     "as": "gen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks the contingency's key",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${target}.secretKey",
+     "as": "key"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.secretKey",
+     "value": "${key}changed"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks the contingency's face-up",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.faceDown",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks the contingency's zone",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > recalculates faction maxima at payment rather than freezing an admission value",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsLate"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.8.0.${nsLate}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 8/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 8
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.8.0.${nsLate}",
+     "zone": "support",
+     "as": "late"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > uses controller rather than owner for faction maxima",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${psiMax}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${intrigueMax}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > does not leak contingency titles in a public target menu",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true
+     },
+     "as": "second"
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"owner:994\"].name",
+     "as": "targetName"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "activate-target"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[0].label",
+     "matches": "^Face-down contingency on "
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options[1].label",
+     "matches": "^Face-down contingency on "
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:label.$json",
+     "notContains": "${targetName}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rejects another chooser and duplicate selections without paying costs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.decisionId",
+     "as": "dec"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "command",
+     "actor": "seat-narn",
+     "kind": "submitChoice",
+     "args": {
+      "decisionId": "${dec}",
+      "optionIds": [
+       "${one}",
+       "${two}"
+      ]
+     },
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after1"
+    },
+    {
+     "op": "set",
+     "path": "$after1.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after1.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after1",
+     "equals": "${before}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${two}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after2"
+    },
+    {
+     "op": "set",
+     "path": "$after2.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after2.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > resumes the teep cost decision identically after a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "restoredState"
+    },
+    {
+     "op": "set",
+     "path": "$restoredState.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$restoredState.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "pHuman"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-narn",
+     "as": "pNarn"
+    },
+    {
+     "op": "bind",
+     "path": "view.spectator",
+     "as": "pSpectator"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "mainState"
+    },
+    {
+     "op": "set",
+     "path": "$mainState.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$mainState.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$restoredState",
+     "equals": "${mainState}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${pHuman}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${pNarn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${pSpectator}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > shows the native action only when an affordable sufficient pool exists",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "activate:${subject}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${two}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "promptAction",
+     "args": [
+      false
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "activate:${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > uses an affordable sufficient subset instead of requiring every available teep",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsLarge"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.8.0.${nsLarge}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 8/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 8
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.8.0.${nsLarge}",
+     "zone": "support",
+     "as": "large"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${one}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${two}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${large}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${one}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > charges native rotation taxes for the enhancement and each selected teep",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${subject}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${one}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${two}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rejects an unaffordable pool before costs or disclosure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${subject}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${one}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${two}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > rechecks total rotation costs after a tax arrives during the choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "expect",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies]",
+     "defined": true
+    },
+    {
+     "op": "bind",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.personal-enemies].id",
+     "as": "taxDef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${taxDef}",
+     "zone": "support",
+     "set": {
+      "attachedTo": "${one}"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "$before.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$before.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "path": "state",
+     "as": "after"
+    },
+    {
+     "op": "set",
+     "path": "$after.receipts",
+     "value": {}
+    },
+    {
+     "op": "set",
+     "path": "$after.currentArgs",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > keeps accepted private inspection available after the source departs",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.cards[viewRef=${target}].definitionId",
+     "equals": "owner:994"
+    },
+    {
+     "op": "choose",
+     "option": "done",
+     "actor": "seat-human"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.faceDown",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Psi Spies pooled inspection foundation (owner:1154 remains blocked) > records private knowledge as irreversible (REV03)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "power-basis-card-fixtures#powerSetup",
+     "args": [
+      "owner:1154"
+     ]
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1154",
+     "set": {
+      "behaviorRefsByRuleset": {
+       "published-original-v1": "enhancement.psi-spies"
+      }
+     }
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsOne"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.3.0.${nsOne}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 3/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 3
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.3.0.${nsOne}",
+     "zone": "support",
+     "as": "one"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsTwo"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 4/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 4
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.pool.seat-human.4.0.${nsTwo}",
+     "zone": "support",
+     "as": "two"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsPsiMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 5/0",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 0,
+       "leadership": 0,
+       "psi": 5
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.5.0.${nsPsiMax}",
+     "zone": "support",
+     "as": "psiMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.nextSerial",
+     "as": "nsIntrigueMax"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "from": "fixture.narn.diplomat",
+     "set": {
+      "name": "Pool 0/6",
+      "printedAbilities": {
+       "diplomacy": 0,
+       "intrigue": 6,
+       "leadership": 0,
+       "psi": 0
+      },
+      "behaviorRefsByRuleset": {}
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.pool.seat-narn.0.6.${nsIntrigueMax}",
+     "zone": "support",
+     "as": "intrigueMax"
+    },
+    {
+     "op": "bind",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+     "as": "otherAmbassador"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:994",
+     "zone": "support",
+     "set": {
+      "faceDown": true,
+      "attachedTo": "${otherAmbassador}"
+     },
+     "as": "target"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "activate:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "contingency-inspection-teep-cost"
+    },
+    {
+     "op": "push",
+     "path": "state.eventPlays",
+     "value": {
+      "sourceInstanceId": "${subject}"
+     }
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${one}",
+      "${two}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.eventPlays[-1].irreversibleReason",
+     "contains": "REV03"
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

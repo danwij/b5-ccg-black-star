@@ -1,0 +1,3702 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/heuristic-mary-valo.test.ts",
+  "tests": [
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > rejects a same-player directed pair",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "seat:seat-human",
+              "destinationFactionSeat": "seat-human",
+              "signedAmount": 1
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > honors existing native tension-increase protection",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "namb"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-narn",
+            {
+              "$ref": "state.instances.${namb}"
+            },
+            [
+              {
+                "op": "turnRule",
+                "kind": "avert-tension",
+                "race": "Narn"
+              }
+            ],
+            []
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "seat:seat-human",
+              "destinationFactionSeat": "seat-narn",
+              "signedAmount": 1
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].outcome.power",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].outcome.power.$map:after",
+          "as": "afterList"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].outcome.power.$map:before",
+          "equals": "${afterList}"
+        }
+      ]
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > uses native tension bound 1",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "seat:seat-human",
+              "destinationFactionSeat": "seat-narn",
+              "signedAmount": -1
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].outcome.power",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].outcome.power.$map:after",
+          "as": "afterList"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].outcome.power.$map:before",
+          "equals": "${afterList}"
+        }
+      ]
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > uses native tension bound 5",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "seat:seat-human",
+              "destinationFactionSeat": "seat-narn",
+              "signedAmount": 1
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].outcome.power",
+          "defined": true
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].outcome.power.$map:after",
+          "as": "afterList"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].outcome.power.$map:before",
+          "equals": "${afterList}"
+        }
+      ]
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > preserves same-race faction endpoints, civil war = false",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "Player 0",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "Player 1",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-2",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "Player 2",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-3",
+                "factionId": "faction-3",
+                "race": "Centauri",
+                "displayName": "Player 3",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.civilWarRaces",
+          "value": []
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-extra-2].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].factionId",
+          "as": "fromFaction"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-extra-2].factionId",
+          "as": "toFaction"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.${fromFaction}->${toFaction}",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "seat:seat-human",
+              "destinationFactionSeat": "seat-extra-2",
+              "signedAmount": 1
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].destinationFactionSeat",
+          "equals": "seat-extra-2"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-extra-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "delta:+1"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.${fromFaction}->${toFaction}",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > preserves same-race faction endpoints, civil war = true",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "helpers#newPhase3Engine",
+          "args": [
+            [
+              {
+                "seatId": "seat-human",
+                "factionId": "faction-0",
+                "race": "Human",
+                "displayName": "Player 0",
+                "designations": []
+              },
+              {
+                "seatId": "seat-narn",
+                "factionId": "faction-1",
+                "race": "Narn",
+                "displayName": "Player 1",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-2",
+                "factionId": "faction-2",
+                "race": "Minbari",
+                "displayName": "Player 2",
+                "designations": []
+              },
+              {
+                "seatId": "seat-extra-3",
+                "factionId": "faction-3",
+                "race": "Centauri",
+                "displayName": "Player 3",
+                "designations": []
+              }
+            ]
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.civilWarRaces",
+          "value": [
+            "Human"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-extra-2].race",
+          "value": "Human"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].factionId",
+          "as": "fromFaction"
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-extra-2].factionId",
+          "as": "toFaction"
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.${fromFaction}->${toFaction}",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "seat:seat-human",
+              "destinationFactionSeat": "seat-extra-2",
+              "signedAmount": 1
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].destinationFactionSeat",
+          "equals": "seat-extra-2"
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "activate:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-human"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat:seat-extra-2"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "delta:+1"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.${fromFaction}->${toFaction}",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > charges native rotation surcharges on both characters",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1084",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "attachedTo": "${source}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1084",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "attachedTo": "${target}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans[0].outcome.influenceCost",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > does not forecast an illegal rotated target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > does not forecast an illegal neutralized target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > does not forecast an illegal same-turn target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > does not forecast an illegal foreign target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > does not forecast an illegal self target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${source}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > does not forecast an illegal unmarked target",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > measures actual held recruitment unlocked by purging the last opposing mark",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "as": "amb"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.rotated",
+          "value": false
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-held-vorlon-mark",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "valo-held-vorlon-mark",
+            "personalityKey": "valo-held-vorlon-mark",
+            "printedMarks": {
+              "vorlon": 1
+            },
+            "marksGranted": {
+              "vorlon": 1
+            },
+            "printedCost": 3,
+            "printedAbilities": {
+              "diplomacy": 7
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-held-vorlon-mark",
+          "zone": "hand",
+          "as": "held",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].recruits[card.viewRef=${held}]",
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "$r.beforeCost",
+          "absent": true
+        },
+        {
+          "op": "expect",
+          "path": "$r.afterCost",
+          "typeOf": "number"
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > respects Ulkesh Kosh's native prohibition on purging Vorlon marks / R2 p66",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "vorlon": 1
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1573",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "vorlon"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        },
+        {
+          "op": "invoke",
+          "method": "turnOrder",
+          "args": [],
+          "as": "order"
+        },
+        {
+          "op": "bind",
+          "path": "$order.$indexOf:seat-human",
+          "as": "cursorIdx"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${cursorIdx}"
+        },
+        {
+          "op": "invoke",
+          "method": "promptAction",
+          "args": [
+            false
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state.pending.options[*id=pass||id=activate:${source}]",
+          "as": "kept"
+        },
+        {
+          "op": "set",
+          "path": "state.pending.options",
+          "value": "${kept}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending",
+          "defined": true
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "activate:${source}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > withholds an oversized target/mark forest without truncation",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "for",
+          "over": {
+            "n": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          },
+          "steps": [
+            {
+              "op": "inject",
+              "seat": "seat-human",
+              "definition": "fixture.human.diplomat",
+              "zone": "support",
+              "set": {
+                "marks": {
+                  "doom": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > recomputes after marks change and measures loss of a useful native power mark",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:608",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q"
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].outcome.power[seatId=seat-human].after",
+          "as": "after"
+        },
+        {
+          "op": "bind",
+          "path": "$q.plans[0].outcome.power[seatId=seat-human].before",
+          "as": "before"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "lessThan": "${before}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "destiny": 1
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "targetRef": "${target}",
+              "mark": "shadow"
+            }
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Mary Ann Cramer action forecast boundaries > does not alter authoritative state/RNG and survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "Mary Ann Cramer action forecast boundaries > does not inspect foreign hands or future draw order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1253",
+          "zone": "agenda",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 17
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1425",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human",
+          "as": "deckHuman"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${item}",
+          "at": 0,
+          "each": "$deckHuman"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "Mary Ann Cramer action forecast boundaries > withholds on a concealed board",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:873",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo action forecast boundaries > does not alter authoritative state/RNG and survives restart",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q.plans.length",
+          "greaterThan": 0
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${before}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo action forecast boundaries > does not inspect foreign hands or future draw order",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1002",
+          "zone": "support",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "target",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.marks",
+          "value": {
+            "shadow": 1,
+            "destiny": 1
+          }
+        },
+        {
+          "op": "defineCard",
+          "id": "valo-vorlon-fleet",
+          "from": "fixture.human.cruiser",
+          "set": {
+            "identityKey": "valo-vorlon-fleet",
+            "printedRace": "Vorlon",
+            "printedAbilities": {
+              "military": 3
+            },
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "valo-vorlon-fleet",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.conflict.military",
+          "zone": "support",
+          "as": "card",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cserial"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cserial}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": "${card}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.mil-win-inf-1",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.definitionId",
+          "value": "owner:1425",
+          "each": "state.instances[*ownerSeat=seat-narn&zone=hand||ownerSeat=seat-narn&zone=deck].$map:id"
+        },
+        {
+          "op": "bind",
+          "path": "state.deckOrder.seat-human",
+          "as": "deckHuman"
+        },
+        {
+          "op": "set",
+          "path": "state.deckOrder.seat-human",
+          "value": []
+        },
+        {
+          "op": "push",
+          "path": "state.deckOrder.seat-human",
+          "value": "${item}",
+          "at": 0,
+          "each": "$deckHuman"
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q2"
+        },
+        {
+          "op": "expect",
+          "path": "$q2",
+          "equals": "${q}"
+        }
+      ]
+    },
+    {
+      "name": "Lord Valo action forecast boundaries > withholds on a concealed board",
+      "steps": [
+        {
+          "op": "base",
+          "base": "action/human-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.status",
+          "value": "playing"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "action"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].influenceRating",
+          "value": 15,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=${item}].appliedInfluence",
+          "value": 0,
+          "each": "state.factions.$map:seatId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${item}.rotated",
+          "value": true,
+          "each": "state.instances[*zone=innerCircle||zone=support].$map:id"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:828",
+          "zone": "innerCircle",
+          "as": "source",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.rotated",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1664",
+          "zone": "support",
+          "set": {
+            "marks": {},
+            "faceDown": true
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOpportunityPreview",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {}
+          ],
+          "as": "q"
+        },
+        {
+          "op": "expect",
+          "path": "$q",
+          "absent": true
+        }
+      ]
+    }
+  ],
+  "outOfScope": [
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > models both players directions/signs and chooses an own-power threshold",
+      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > keeps all 24 four-player leaves and scores target, destination and sign consistently",
+      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > can lower another player's tension to deny current rival power",
+      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > declines a tension change with no current payoff",
+      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > withholds a five-seat forest over 32 outcomes without partial scoring",
+      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Mary Ann Cramer native directed tension scoring > chooses a legal signed option even when every mandatory outcome is negative",
+      "reason": "computer-player test: asserts the HeuristicAgent decision (decide) on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > values removing the mark that unlocks native fleet support and executes both rotations",
+      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > declines spending two rotations for a mark with no demonstrated benefit",
+      "reason": "computer-player test: asserts HeuristicAgent rank/score on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Lord Valo native two-character mark removal > preserves a useful mark when every mandatory purge is costly",
+      "reason": "computer-player test: asserts the HeuristicAgent decision (decide) on the same observation as the engine read; no agent op exists, so the test is out of scope"
+    },
+    {
+      "name": "Mary Ann Cramer action forecast boundaries > withholds an unsupported meaningful continuation",
+      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to inject a continuation or RNG advance; its assertions are about the stub, not the engine"
+    },
+    {
+      "name": "Mary Ann Cramer action forecast boundaries > withholds RNG-consuming native outcomes",
+      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to inject a continuation or RNG advance; its assertions are about the stub, not the engine"
+    },
+    {
+      "name": "Lord Valo action forecast boundaries > withholds an unsupported meaningful continuation",
+      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to inject a continuation or RNG advance; its assertions are about the stub, not the engine"
+    },
+    {
+      "name": "Lord Valo action forecast boundaries > withholds RNG-consuming native outcomes",
+      "reason": "replaces Engine.prototype.afterAction with vi.spyOn to inject a continuation or RNG advance; its assertions are about the stub, not the engine"
+    }
+  ]
+}
