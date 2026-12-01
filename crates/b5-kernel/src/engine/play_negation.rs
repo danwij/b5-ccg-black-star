@@ -13,7 +13,7 @@ use super::{
 use crate::model::{
     CardInstance, CardPlayWindow, CardPlayWindowEntry, CardPlayWindowMarkCost, CardPlayWindowKind, CardType,
     CharacterBehaviorEventNegation, CoincidenceOrPremonition, ContinuityCardPolicy,
-    MarkName, MonitoredEntryRef, MonitoredOpening, PremonitionReplays, PremonitionReplaysResumeStackType, ZoneName,
+    MarkName, PremonitionReplays, PremonitionReplaysResumeStackType, ZoneName,
     ContingencyBehaviorCardPlayNegation, EventBehavior, EventBehaviorTarget, IdGeneration, JsNumber,
     JsRecord, PendingChoice, ResponseCardPolicy, SupportOrOppose,
 };
@@ -733,54 +733,6 @@ impl Engine {
         )?;
         if let Some(frame) = self.state.card_play_window.as_mut() {
             frame.costs_paid = Some(true);
-        }
-        Ok(())
-    }
-
-    // ts: Engine.rotateMonitoredCost
-    fn rotate_monitored_cost(
-        &mut self,
-        actor: &str,
-        source_id: &str,
-        monitor_id: &str,
-    ) -> EngineResult<()> {
-        let source_generation = self.instance(source_id)?.entry_generation;
-        let monitor = self.instance(monitor_id)?;
-        let (generation, before) = (monitor.entry_generation, monitor.rotation_sequence);
-        let action = self
-            .latest_card_action(monitor_id, generation)
-            .map(|action| action.id.clone());
-        self.rotate_for_cost(monitor_id, actor)?;
-        let Some(sequence) = self
-            .instance(monitor_id)?
-            .rotation_sequence
-            .filter(|sequence| Some(*sequence) != before)
-        else {
-            return rejected("Monitored Deal requires a fresh paid character rotation.");
-        };
-        self.state.monitored_opening = Some(MonitoredOpening {
-            actor: actor.to_owned(),
-            source_id: source_id.to_owned(),
-            source_generation,
-            monitor: MonitoredEntryRef {
-                id: monitor_id.to_owned(),
-                generation,
-            },
-            rotation_sequence: sequence,
-            rotation_action_id: action,
-            operation_ids: Vec::new(),
-        });
-        // `queueMonitoredPsi`
-        for card in self.state.instances.values() {
-            guard(
-                self.in_play(card)
-                    && self.behavior(card)?.is_some_and(|b| {
-                        b.group
-                            .as_ref()
-                            .is_some_and(|g| g.psi_arbitrators == Some(true))
-                    }),
-                "queueMonitoredPsi",
-            )?;
         }
         Ok(())
     }

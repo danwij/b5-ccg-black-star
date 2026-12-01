@@ -4089,7 +4089,7 @@ impl<'a> Reader<'a> {
     }
 
     // ts: activeFreeTrade (stats.ts)
-    fn active_free_trade(&self, relation: &crate::model::Relations) -> EngineResult<bool> {
+    pub(crate) fn active_free_trade(&self, relation: &crate::model::Relations) -> EngineResult<bool> {
         let state = self.state;
         if !self.diplomatic_state_active(relation) {
             return Ok(false);

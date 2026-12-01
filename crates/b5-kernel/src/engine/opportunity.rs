@@ -1208,7 +1208,7 @@ impl Engine {
             .filter(|conflict| committed_to(conflict, fleet_id))
             .collect();
         if !committed.is_empty() {
-            self.committed_lead_guard(character, &committed)?;
+            self.committed_lead_guard(character)?;
         }
         let seat = faction(&self.state, actor)?;
         if self.host_rotate_influence_cost(character)? > self.payment_spendable(seat)? {
@@ -1231,11 +1231,7 @@ impl Engine {
 
     /// What a lead into a conflict could meet beyond joining it: the Irrelevant fee, Master
     /// Manipulation and Media permission prompts, and the leader's own participation text.
-    fn committed_lead_guard(
-        &self,
-        character: &CardInstance,
-        conflicts: &[&ConflictState],
-    ) -> EngineResult<()> {
+    fn committed_lead_guard(&self, character: &CardInstance) -> EngineResult<()> {
         guard(
             !self
                 .continuity_sources(ContinuityCardPolicy::MasterManipulation, false)?
@@ -1258,12 +1254,6 @@ impl Engine {
             });
             guard(media, "requestMediaPermission")?;
         }
-        guard(
-            conflicts
-                .iter()
-                .any(|conflict| conflict.feint_duty_id.is_some()),
-            "applyParticipationEntry: a feint duty",
-        )?;
         guard(
             !self.host_text_blanked(character)?
                 && self.behavior(character)?.is_some_and(|b| {

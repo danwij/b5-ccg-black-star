@@ -450,7 +450,9 @@ impl Engine {
                 "eventTensionTargetLegal",
             )?;
             guard(event.entry_economy.is_some(), "liberatingAmount")?;
-            guard(set(event.pushed_to_war), "pushedWarLegal")?;
+            if set(event.pushed_to_war) && !self.pushed_war_legal(actor, &seat_id)? {
+                continue;
+            }
             if set(event.require_faction_enhancement)
                 && self.player_enhancements(&seat_id)?.is_empty()
             {
@@ -817,7 +819,15 @@ impl Engine {
         }
         guard(event.conflict_control.is_some(), "conflictControlTargetLegal")?;
         guard(set(event.choose_species), "finishPlay: a species choice")?;
-        guard(set(event.pushed_to_war), "pushedWarLegal")?;
+        if set(event.pushed_to_war) {
+            let legal = match target_id {
+                Some(id) => self.pushed_war_legal(actor, &self.target_seat(&[id], actor))?,
+                None => false,
+            };
+            if !legal {
+                return rejected("Choose a faction meeting the directed tension requirement.");
+            }
+        }
         let conflict = target_id.and_then(|id| self.state.conflicts.iter().find(|c| c.id == id));
         if set(event.require_opposable_conflict)
             && !conflict.is_some_and(|c| {
@@ -997,16 +1007,20 @@ impl Engine {
         guard(set(event.sortie), "sortieConflicts")?;
         let variable = choices.variable_amount;
         if event.choose_influence.is_some() && variable.is_none() {
-            self.prompt_event_chosen_influence(actor, card_id, event, target_id, influence)?;
+            let rotation = choices.rotation_cost_id.as_deref();
+            self.prompt_event_chosen_influence(
+                actor, card_id, event, target_id, influence, rotation,
+            )?;
             return Ok(None);
         }
-        guard(
-            event.choose_influence.is_some()
-                && choices.rotation_cost_id.as_deref().is_some_and(|id| !id.is_empty()),
-            "finishPlay: a chosen influence after a rotation",
-        )?;
         if let Some(mode) = event.choose_influence {
-            self.chosen_influence_checks(actor, mode, variable.unwrap_or_default(), influence)?;
+            self.chosen_influence_checks(
+                actor,
+                mode,
+                variable.unwrap_or_default(),
+                influence,
+                choices.rotation_cost_id.as_deref(),
+            )?;
         }
         guard(set(event.solo_flight), "finishPlay: Solo Flight")?;
         let strength = match event.conflict_strength.as_ref() {
@@ -1167,6 +1181,16 @@ impl Engine {
         Ok(false)
     }
 
+    /// The Intrigue of the character Hire Raiders rotates.
+    fn rotation_intrigue(&self, rotation_cost_id: Option<&str>) -> EngineResult<f64> {
+        let card = self.instance(
+            rotation_cost_id.ok_or(EngineError::Invariant("Hire Raiders without a character"))?,
+        )?;
+        let definition = self.def(card)?;
+        self.reader()
+            .current_ability(card, &definition, AbilityName::Intrigue)
+    }
+
     /// The checks of `finishPlay` on a chosen influence amount.
     fn chosen_influence_checks(
         &self,
@@ -1174,6 +1198,7 @@ impl Engine {
         mode: EventBehaviorChooseInfluence,
         amount: f64,
         influence: f64,
+        rotation_cost_id: Option<&str>,
     ) -> EngineResult<()> {
         let mode = wire(mode)?;
         guard(
@@ -1184,11 +1209,19 @@ impl Engine {
                     | "next-turn-investment"
                     | "aid-shadow"
                     | "aid-vorlon"
+                    | "over-brink"
+                    | "hire-raiders"
             ),
             "finishPlay: a chosen influence",
         )?;
         if mode == "fireball" && amount > self.techno_mage_count(actor)? {
             return rejected("The payment exceeds your Techno-mage count.");
+        }
+        if mode == "over-brink" && !self.brink_payment_legal(amount)? {
+            return rejected("That payment cannot start the Shadow War.");
+        }
+        if mode == "hire-raiders" && amount > self.rotation_intrigue(rotation_cost_id)? {
+            return rejected("The payment exceeds the character's Intrigue.");
         }
         let seat = faction(&self.state, actor)?;
         if amount.fract() != 0.0
@@ -1562,7 +1595,11 @@ impl Engine {
         {
             return Ok(false);
         }
-        guard(event.ready_action.is_some(), "readyTargetLegal")?;
+        if let Some(spec) = event.ready_action.as_ref()
+            && !self.ready_target_legal(actor, spec, target)?
+        {
+            return Ok(false);
+        }
         guard(
             set(event.rotation_source_different_from_target),
             "eventRotationCandidates",
@@ -1679,6 +1716,7 @@ impl Engine {
         event: &EventBehavior,
         target_id: Option<&str>,
         influence_paid: f64,
+        rotation_cost_id: Option<&str>,
     ) -> EngineResult<()> {
         let mode = event
             .choose_influence
@@ -1690,8 +1728,6 @@ impl Engine {
                 "per-player-inspection"
                     | "first-one"
                     | "restore-services"
-                    | "hire-raiders"
-                    | "over-brink"
                     | "draw-return"
                     | "reveal-agendas"
                     | "return-half"
@@ -1700,10 +1736,10 @@ impl Engine {
             "finishPlay: a chosen influence",
         )?;
         let seat = faction(&self.state, actor)?;
-        let limit = if mode == "fireball" {
-            self.techno_mage_count(actor)?
-        } else {
-            f64::INFINITY
+        let limit = match mode.as_str() {
+            "fireball" => self.techno_mage_count(actor)?,
+            "hire-raiders" => self.rotation_intrigue(rotation_cost_id)?,
+            _ => f64::INFINITY,
         };
         let spendable = (self.payment_spendable(seat)? - influence_paid).floor();
         let maximum = js::max(0.0, js::min(spendable, limit));
@@ -1716,12 +1752,20 @@ impl Engine {
                     "Apply {amount} influence: {} elder influence",
                     amount.div_euclid(2)
                 ),
+                "hire-raiders" => format!("Apply {amount} influence: {amount} fleet damage"),
+                "over-brink" => format!(
+                    "Apply {amount} influence: {} elder influence",
+                    amount.div_euclid(4)
+                ),
                 "military-strength" => format!(
                     "Apply {amount} influence: {} Military strength",
                     amount.div_euclid(2)
                 ),
                 _ => format!("Apply {amount} influence: {} influence next turn", amount.div_euclid(3)),
             };
+            if mode == "over-brink" && !self.brink_payment_legal(amount as f64)? {
+                continue;
+            }
             options.push(json!({ "id": amount.to_string(), "label": label }));
         }
         if options.is_empty() {
@@ -1743,6 +1787,15 @@ impl Engine {
         // An undefined rotation cost leaves no `rotationCostId` or `rotationGeneration`.
         let mut resume = Map::new();
         resume.insert("flow".to_owned(), Value::from("event-chosen-influence"));
+        if let Some(rotation) = rotation_cost_id {
+            resume.insert("rotationCostId".to_owned(), Value::from(rotation));
+            if !rotation.is_empty() {
+                resume.insert(
+                    "rotationGeneration".to_owned(),
+                    Value::from(self.instance(rotation)?.entry_generation),
+                );
+            }
+        }
         resume.insert("instanceId".to_owned(), Value::from(card_id));
         resume.insert("sourceGeneration".to_owned(), Value::from(generation));
         resume.insert(
@@ -2025,7 +2078,9 @@ impl Engine {
         if let Some(error) = self.reaction_card_payment(actor, card_id, influence)? {
             return rejected(error);
         }
-        guard(set(event.require_free_trade), "activeFreeTrade")?;
+        if set(event.require_free_trade) && !self.has_free_trade(actor)? {
+            return rejected("Requires a state of Free Trade.");
+        }
         guard(
             event.require_tension_toward_target.is_some() && target_id.is_some(),
             "eventTensionTargetLegal",
@@ -2070,9 +2125,12 @@ impl Engine {
                     .ok_or(EngineError::Invariant("a rotated ambassador is missing"))?;
                 self.rotate_for_cost(&ambassador, actor)?;
             }
-            guard(set(event.monitored_deal), "rotateMonitoredCost")?;
-            let controller = self.instance(cost)?.controller_seat.clone();
-            self.rotate_for_cost(cost, &controller)?;
+            if set(event.monitored_deal) {
+                self.rotate_monitored_cost(actor, card_id, cost)?;
+            } else {
+                let controller = self.instance(cost)?.controller_seat.clone();
+                self.rotate_for_cost(cost, &controller)?;
+            }
         }
         let reversal = is_reversal(event);
         if reversal {
@@ -2200,7 +2258,9 @@ impl Engine {
         guard(event.foreign_action.is_some(), "promptForeignCharacterAction")?;
         self.note_chance(actor, true)?;
         self.defer(actor, true, PremonitionReplaysResumeStackType::AfterAction)?;
-        guard(set(event.monitored_deal), "promptMonitoredOpening")?;
+        if set(event.monitored_deal) {
+            return self.prompt_monitored_opening();
+        }
         guard(event.required_draw_cards.is_some(), "continueDrawAwards")?;
         guard(
             self.state.pending_discard_retrieval.is_some(),
@@ -2345,7 +2405,9 @@ impl Engine {
             self.apply_damage_event(actor, card_id, kind, targets, choices)?;
         }
         if let Some(mode) = event.choose_influence {
-            self.apply_chosen_influence(actor, card_id, mode, variable.unwrap_or_default())?;
+            let paid = variable.unwrap_or_default();
+            let rotation = choices.rotation_cost_id.as_deref();
+            self.apply_chosen_influence(actor, card_id, mode, paid, targets, rotation)?;
         }
         self.apply_ops(actor, card_id, &event.ops, targets)
     }
@@ -2487,8 +2549,30 @@ impl Engine {
         card_id: &str,
         mode: EventBehaviorChooseInfluence,
         paid: f64,
+        targets: &[String],
+        rotation_cost_id: Option<&str>,
     ) -> EngineResult<()> {
         match wire(mode)?.as_str() {
+            "hire-raiders" => {
+                let damage = literal(json!({
+                    "op": "dealDamage",
+                    "amount": whole(paid, "a hired raid")?,
+                    "attack": false,
+                }))?;
+                self.apply_ops(actor, card_id, &[damage], targets)?;
+                let doom = literal(json!({ "op": "addMark", "mark": "doom", "amount": 1 }))?;
+                let payer = rotation_cost_id
+                    .ok_or(EngineError::Invariant("Hire Raiders without a character"))?;
+                self.apply_ops(actor, card_id, &[doom], &[payer.to_owned()])
+            }
+            "over-brink" => {
+                let amount = whole((paid / 4.0).floor(), "elder influence")?;
+                let ops = [
+                    literal(json!({ "op": "gainShadowInfluence", "amount": amount }))?,
+                    literal(json!({ "op": "gainVorlonInfluence", "amount": amount }))?,
+                ];
+                self.apply_ops(actor, card_id, &ops, &[])
+            }
             "next-turn-investment" => {
                 let op = literal(json!({
                     "op": "scheduleTemporaryInfluence",

@@ -847,6 +847,48 @@ impl Engine {
             .find(|action| action.source_id == id && action.generation == generation)
     }
 
+    // ts: Engine.unitedFleetAttackBonus
+    fn united_fleet_attack_bonus(
+        &self,
+        attacker: &CardInstance,
+        target: &CardInstance,
+    ) -> EngineResult<f64> {
+        if self.def(attacker)?.primary_type != CardType::Fleet
+            || self.def(target)?.primary_type != CardType::Fleet
+            || attacker.neutralized
+            || self.host_text_blanked(attacker)?
+            || self.united_fleet(attacker)?
+                != Some(crate::model::FleetBehaviorUnitedFleet::ElderMarkAttackDamage)
+        {
+            return Ok(0.0);
+        }
+        let seat = faction(&self.state, &target.controller_seat)?;
+        Ok(self.faction_mark_total(seat, crate::model::MarkName::Shadow)?
+            + self.faction_mark_total(seat, crate::model::MarkName::Vorlon)?)
+    }
+
+    // ts: Engine.applyParticipationEntry, its feint duty
+    /// The first of the initiator's cards to join a reinitiated conflict is remembered.
+    fn note_feint_first(&mut self, index: usize, id: &str) -> EngineResult<()> {
+        let card = self.attack_card(id)?;
+        let generation = card.entry_generation;
+        let controller = &card.controller_seat;
+        let conflict = self.conflict_at(index)?;
+        let first = conflict.feint_duty_id.is_some()
+            && conflict.feint_first.is_none()
+            && *controller == conflict.initiator_seat
+            && conflict.commitments.iter().any(|entry| {
+                entry.instance_id == id
+                    && entry.entry_generation.is_none_or(|g| g == generation)
+                    && super::helpers::action_active(&self.state, entry.card_action_id.as_deref())
+            });
+        if first {
+            let first = super::helpers::literal(serde_json::json!({ "id": id, "generation": generation }))?;
+            self.conflict_at_mut(index)?.feint_first = Some(first);
+        }
+        Ok(())
+    }
+
     // ts: Engine.applyParticipationEntry, for a card that just rotated to attack, support or
     // oppose, and for a leader joining a fleet (`role` none)
     pub(crate) fn apply_participation_entry(
@@ -855,16 +897,13 @@ impl Engine {
         id: &str,
         role: Option<CommitmentRole>,
     ) -> EngineResult<()> {
+        self.note_feint_first(index, id)?;
         let card = self.attack_card(id)?;
         let generation = card.entry_generation;
         let controller = card.controller_seat.clone();
         let definition = self.def(card)?;
         let fleet = definition.primary_type == CardType::Fleet;
         let conflict = self.conflict_at(index)?;
-        guard(
-            conflict.feint_duty_id.is_some(),
-            "applyParticipationEntry: a feint duty",
-        )?;
         let rule = get_behavior(Some(&conflict.behavior_id))?.and_then(|b| b.conflict.clone());
         guard(
             conflict.declaration_blanked_at_reveal != Some(true)
@@ -976,7 +1015,6 @@ impl Engine {
             .latest_card_action(id, generation)
             .map(|action| action.id.clone());
         let conflict_id = conflict.id.clone();
-        let turn = self.state.turn;
         let conflict = self.conflict_at_mut(index)?;
         if let Some(action) = round_support {
             conflict
@@ -1064,6 +1102,18 @@ impl Engine {
                     )?);
             }
         }
+        self.note_participation_history(id, generation, &conflict_id, supported)
+    }
+
+    // ts: Engine.noteParticipationHistory
+    pub(crate) fn note_participation_history(
+        &mut self,
+        id: &str,
+        generation: i64,
+        conflict_id: &str,
+        supported: bool,
+    ) -> EngineResult<()> {
+        let turn = self.state.turn;
         let ledger = self.state.participation_history.get_or_insert_default();
         let found = ledger.iter().position(|entry| {
             entry.source_id == id
@@ -1774,7 +1824,8 @@ impl Engine {
         };
         let mut outgoing = self.outgoing_damage(attacker, attack_source)?
             + self.strife_attack_damage(attacker, Some(target))?
-            + self.attack_outgoing_bonus(attacker)?;
+            + self.attack_outgoing_bonus(attacker)?
+            + self.united_fleet_attack_bonus(attacker, target)?;
         let attacker_definition = self.def(attacker)?;
         let target_definition = self.def(target)?;
         let fleets = attacker_definition.primary_type == CardType::Fleet
@@ -1794,12 +1845,6 @@ impl Engine {
                     "agendaFleetAttackBonus",
                 )?;
             }
-            guard(
-                self.behavior(attacker)?.is_some_and(|b| {
-                    b.fleet.as_ref().is_some_and(|f| f.united_fleet.is_some())
-                }),
-                "unitedFleetAttackBonus",
-            )?;
         }
         // `sameRaceAttackBonus` and `rabbleAttackBonus`
         guard(

@@ -6,25 +6,36 @@
 //! effects, admissions, conflict modifiers, Master Manipulation, the special
 //! conflicts and the guarded printed card texts) is absent after it. The other card-specific
 //! branches are guarded where a source of the mechanism is present at all, which is stricter than
-//! TypeScript, never looser. The participation prompts (a choice of ability or side) are not
-//! translated.
+//! TypeScript, never looser. The prompt for a choice of side is not translated.
 
 use super::{
     Engine,
     error::{EngineError, EngineResult},
     helpers::{controlled, literal},
     monitored_contracts::{Action, wire},
-    participation::{Chosen, ability_text, conflict_part, printed_conflict, role_text},
+    participation::{
+        Chosen, ability_named, ability_text, conflict_part, printed_conflict, role_text,
+    },
     stat_reads::led_fleet_ids,
 };
 use crate::model::{
     AftermathBehaviorRecoveryService, CardInstance, CardType, CombatSearchPolicy, Commitment,
     CommitmentRole, ConflictBehaviorInspectionReward, ConflictState,
     ContingencyBehaviorRecoveryService, ContinuityCardPolicy, EventBehaviorRoundEvent, IdGeneration,
-    MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PhaseName,
+    MonitoredPsi, MonitoredPsiEntries, NativeCharacterActionKind, PendingActiveSeat, PendingChoice, PhaseName,
     SupportOrOppose, TurnRuleKind, ZoneName,
 };
 use serde_json::{Map, Value, json};
+
+/// The option id of a participation permission.
+fn permission_key(permission: Chosen) -> String {
+    format!(
+        "{}:{}:{}",
+        ability_text(permission.counts_as),
+        ability_text(permission.source),
+        if permission.half { "half" } else { "full" }
+    )
+}
 
 fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
@@ -50,6 +61,16 @@ impl Engine {
     // resolution reaction or a silent join
     /// The option is `role:instance:conflict`.
     pub(crate) fn participate(&mut self, actor: &str, option: &str) -> EngineResult<()> {
+        self.participate_with(actor, option, None)
+    }
+
+    /// `participate`, with the ability a `participation-ability` answer selected.
+    fn participate_with(
+        &mut self,
+        actor: &str,
+        option: &str,
+        selected: Option<Chosen>,
+    ) -> EngineResult<()> {
         let mut parts = option.split(':');
         let role = match parts.next() {
             Some("support") => SupportOrOppose::Support,
@@ -91,7 +112,7 @@ impl Engine {
                 payment_key: None,
             };
             return self.with_native_character_actor(performer, None, |engine| {
-                engine.participate(actor, option)
+                engine.participate_with(actor, option, selected)
             });
         }
         let card = self.state.instances.get(&id);
@@ -125,7 +146,17 @@ impl Engine {
         // `ensureMasterPermission`: without a Master Manipulation source, which `canParticipate`
         // refused, its strict check is the one that just passed.
         self.media_permission_guard(actor, &conflict)?;
-        let mut ability = self.participation_choice(&card, &conflict, role)?;
+        let permissions = self.contextual_participation_options(&card, &conflict, role)?;
+        let mut ability = match selected {
+            Some(selected) => {
+                self.selected_permission_check(&card, &conflict, role, selected, &permissions)?;
+                selected
+            }
+            None if permissions.len() > 1 => {
+                return self.prompt_participation_ability(actor, &card, option, &permissions);
+            }
+            None => self.participation_choice(&card, &conflict, role, &permissions)?,
+        };
         if !self.ability_use_allowed(&card, ability.source, role, &conflict, ability.counts_as)? {
             return rejected("That ability cannot be used for this participation.");
         }
@@ -224,10 +255,9 @@ impl Engine {
         card: &CardInstance,
         conflict: &ConflictState,
         role: SupportOrOppose,
+        permissions: &[Chosen],
     ) -> EngineResult<Chosen> {
-        let permissions = self.contextual_participation_options(card, conflict, role)?;
-        guard(permissions.len() > 1, "participate: a choice of ability")?;
-        let effective = super::participation::ability_named(&conflict.r#type);
+        let effective = ability_named(&conflict.r#type);
         let default = match permissions.first() {
             Some(permission) => *permission,
             None => self.participation_ability(card, conflict, role)?,
@@ -260,6 +290,121 @@ impl Engine {
             counts_as: effective,
             half: false,
         })
+    }
+
+    // ts: Engine.participate, its choice of ability
+    fn prompt_participation_ability(
+        &mut self,
+        actor: &str,
+        card: &CardInstance,
+        option: &str,
+        permissions: &[Chosen],
+    ) -> EngineResult<()> {
+        let options: Vec<Value> = permissions
+            .iter()
+            .map(|permission| {
+                let source = ability_text(permission.source);
+                let counts = ability_text(permission.counts_as);
+                let half = if permission.half { "Half " } else { "" };
+                let label = if source == counts {
+                    format!("{half}{source}")
+                } else {
+                    format!("{half}{source} as {counts}")
+                };
+                json!({ "id": permission_key(*permission), "label": label })
+            })
+            .collect();
+        let name = self.name(actor);
+        let partial = json!({
+            "chooserSeat": actor,
+            "kind": "list",
+            "optional": false,
+            "visibility": "public",
+            "prompt": "Choose the ability used in this conflict.",
+            "publicPrompt": format!("{name} is choosing a participation ability."),
+            "options": options,
+            "min": 1,
+            "max": 1,
+        });
+        let mut resume = Map::new();
+        resume.insert("flow".to_owned(), Value::from("participation-ability"));
+        resume.insert("instanceId".to_owned(), Value::from(card.id.as_str()));
+        resume.insert("generation".to_owned(), Value::from(card.entry_generation));
+        resume.insert("action".to_owned(), Value::from(option));
+        let choice = self.choice(partial, resume)?;
+        self.prompt(choice);
+        Ok(())
+    }
+
+    /// A selected ability must still be offered, or be the one the card would use unasked.
+    fn selected_permission_check(
+        &self,
+        card: &CardInstance,
+        conflict: &ConflictState,
+        role: SupportOrOppose,
+        selected: Chosen,
+        permissions: &[Chosen],
+    ) -> EngineResult<()> {
+        if permissions.contains(&selected) {
+            return Ok(());
+        }
+        let definition = self.def(card)?;
+        let usable = permissions.is_empty()
+            && self
+                .reader()
+                .current_ability(card, &definition, selected.source)?
+                > 0.0
+            && (selected == self.participation_ability(card, conflict, role)?
+                || !selected.half
+                    && ability_text(selected.counts_as) == conflict.r#type
+                    && self
+                        .conversion_sources(card, selected.counts_as)?
+                        .contains(&selected.source));
+        if usable {
+            Ok(())
+        } else {
+            rejected("That participation ability is no longer legal.")
+        }
+    }
+
+    // ts: Engine.resolveOptionNative, participation-ability
+    pub(crate) fn finish_participation_ability(
+        &mut self,
+        actor: &str,
+        option: &str,
+        pending: &PendingChoice,
+    ) -> EngineResult<()> {
+        let resume = &pending.resume;
+        guard(
+            resume.get("grant").is_some(),
+            "participation-ability: a participation grant",
+        )?;
+        let field = |name: &str| resume.get(name).and_then(Value::as_str).unwrap_or("");
+        let generation = resume.get("generation").and_then(Value::as_i64);
+        if self
+            .state
+            .instances
+            .get(field("instanceId"))
+            .map(|card| card.entry_generation)
+            != generation
+        {
+            return rejected("That participant entry changed.");
+        }
+        let mut parts = option.split(':');
+        let counts_as = parts.next().and_then(ability_named);
+        let source = parts.next().and_then(ability_named);
+        let half = parts.next() == Some("half");
+        guard(parts.next().is_some(), "participation-ability: the highest ability")?;
+        let (Some(counts_as), Some(source)) = (counts_as, source) else {
+            return Err(EngineError::Unsupported("participation-ability: another option"));
+        };
+        let action = field("action").to_owned();
+        let selected = Chosen {
+            source,
+            counts_as,
+            half,
+        };
+        self.participate_with(actor, &action, Some(selected))
     }
 
     /// `roundSneakInterrupt`: a supporting fleet's own seat may answer with Sneak Attack.

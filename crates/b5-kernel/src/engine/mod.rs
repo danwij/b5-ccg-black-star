@@ -75,6 +75,7 @@ mod participation_mechanisms;
 mod payments;
 mod play_answers;
 mod play_command;
+mod play_legality;
 mod play_fees;
 mod play_negation;
 mod play_rotation;

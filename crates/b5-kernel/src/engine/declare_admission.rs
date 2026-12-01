@@ -1361,12 +1361,13 @@ impl Engine {
     // ts: Engine.isaTradeAdmission
     fn isa_trade_admission(&self) -> EngineResult<bool> {
         let members = self.active_isa_members();
-        if self.state.relations.iter().any(|r| {
-            r.kind == "free-trade"
-                && r.parties.len() == 2
-                && r.parties.iter().all(|seat| members.contains(seat))
-        }) {
-            return unsupported("activeFreeTrade");
+        for relation in &self.state.relations {
+            if self.reader().active_free_trade(relation)?
+                && relation.parties.len() == 2
+                && relation.parties.iter().all(|seat| members.contains(seat))
+            {
+                return Ok(true);
+            }
         }
         Ok(false)
     }

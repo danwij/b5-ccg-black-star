@@ -1773,7 +1773,10 @@ impl Engine {
             }
         }
         if behavior.choose_influence == Some(EventBehaviorChooseInfluence::OverBrink) {
-            return unsupported("brinkPaymentLegal");
+            let spare = self.actor_spendable(actor)? - self.event_influence_cost(actor, card, None)?;
+            if !self.brink_payment_legal(js::max(0.0, spare.floor()))? {
+                return Ok(false);
+            }
         }
         if behavior.require_ready_own_fleet.unwrap_or(false) {
             let targets = self.targets_for(actor, "fleet")?;
@@ -1877,11 +1880,8 @@ impl Engine {
             }
             return unsupported("hiddenPressureOptions");
         }
-        if behavior.require_free_trade.unwrap_or(false) {
-            if self.state.relations.is_empty() {
-                return Ok(false);
-            }
-            return unsupported("activeFreeTrade");
+        if behavior.require_free_trade.unwrap_or(false) && !self.has_free_trade(actor)? {
+            return Ok(false);
         }
         if behavior.require_tension_toward_target.is_some() {
             if !self.turn_order().iter().any(|seat| seat != actor) {
