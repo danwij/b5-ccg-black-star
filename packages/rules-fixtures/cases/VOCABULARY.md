@@ -39,7 +39,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `x["a.b"]` | an object key containing dots, written whole: `state.instances["matrix-fixture.fleet-result-1-267"].zone` |
 | `x[key=value]` | the first array element whose `key` equals `value` (compared as strings) |
 | `x[a=1&b.c=2]` | the first element matching every condition; keys may be nested |
-| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring; `@` is the element itself (arrays of strings). With `[*…]` and `length`, a filtered count |
+| `x[name~=Forced]`, `log[*@~=Forced&@~=Impairment]` | `~=` matches a substring, `^=` a prefix (`options[*id^=support:]`), `$=` a suffix; `@` is the element itself (arrays of strings): `delete` `state.deckOrder.seat-human[@=${id}]` removes that ID. With `[*…]` and `length`, a filtered count |
 | `state.operations[*id in ${ids}]` | `in`: the key equals one of a bound list's values (`ids.includes(x.id)`), for "the entries this play lists by ID" |
 | `x[*a=1][-1]` | the last matching element (`filter(…).at(-1)`) |
 | `state.instances[*ownerSeat=seat-human&zone=hand]` | on an object (a record), filters search its values: with `length`, a count of instances |
@@ -62,8 +62,8 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | Op | Fields | Does |
 |---|---|---|
 | `base` | `fixture` + `args?`, or `base`; `as?` | Starts an engine from a base board and makes it current. Binds the base's names. `as` names the engine (default `main`). |
-| `use` | `engine` | Makes a named engine current. |
-| `restart` | `as?`, `state?` | A new engine from a JSON copy of the current one's snapshot (or of a bound `state`), sharing its catalog (as `restart()` / `serviceRestart()` in the fixtures). It becomes current. |
+| `use` | `engine` | Makes a named engine current: a `base` / `restart` `as` name, or `$name` for an engine a `call` with `live: true` returned (`sampleContinuation(...)`), so its `invoke`, `view` and `state` paths read it without the extra engine a `restart` would add. |
+| `restart` | `as?`, `state?` | A new engine from a JSON copy of the current one's snapshot (or of a bound `state`), sharing its catalog (as `restart()` / `serviceRestart()` in the fixtures). It becomes current. Without `as` it takes the name `main`; give it its own `as` when a later `use` must still reach the engine it was restarted from. |
 | `save` / `restore` | `name` | `engine.snapshot()` / `engine.restore()`. |
 
 **Fixture bases (the usual case).** `{"op": "base", "fixture": "<module>#<function>", "args": [...]}` runs that function from `packages/rules-fixtures/src/<module>.ts` once, with those arguments, and stores the result as a snapshot under `cases/bases/fixture/` (`npm run cases:verify` does this for you). The function must return an Engine, or a bag with an `engine` or `e` field, as the setup helpers do. Arguments are JSON, plus `{"$card": "<card id>"}` for a catalog definition (`serviceSetup(id, peer)` with a peer card) and `{"$deck": "<race>"}` for a starter deck. Use the setup function the original test calls, with the same arguments: `serviceSetup("owner:275")` is `{"op": "base", "fixture": "ongoing-twenty-fixtures#serviceSetup", "args": ["owner:275"]}`. The base's bindings are the bag's fields (strings as is; instances by `id`; factions by `seatId`). A setup the test calls with changing state in between is not a base: call the setup, then translate what the test does afterwards.
@@ -108,7 +108,7 @@ Open a base file to see its exact bindings and state.
 | `inject` | `seat`, `definition`, `zone?`, `set?`, `as?` | `injectCard(engine, seat, catalog.get(definition), zone ?? "support")`, then `Object.assign(card, set)`. Binds the instance ID. |
 | `find` | `definition`, `seat?`, `zone?`, `index?`, `as` | Binds the ID of the `index`-th (default 0) instance like `cards(state, seat, definition, zone)`. |
 | `bind` | `path` or `value`, `as`, `default?` | Binds a copy of the value at `path`; `default` when it holds nothing (`x ?? 0`). `value` binds a literal instead, such as a lookup table standing in for an oracle the original computed. |
-| `for` | `over`, `steps` | The original's nested `for` loops: `over` maps names to lists (literal, or a path such as `"$seats"`); the nested `steps` (expectations included) run once per combination, in key order with the last key varying fastest. Gate 3 changes each nested expectation once (it fails in every iteration); gate 4 counts the expectations as they run. Write a loop instead of unrolling it. |
+| `for` | `over`, `steps` | The original's nested `for` loops: `over` maps names to lists (literal, or a path such as `"$seats"`); the nested `steps` (expectations included) run once per combination, in key order with the last key varying fastest. Gate 3 changes each nested expectation once (it fails in every iteration); gate 4 counts the expectations as they run. Write a loop instead of unrolling it. A loop that runs zero times checks nothing, so gate 3 reports its expectations as surviving: leave out a loop whose list is empty in this run, as the original asserts nothing there. To loop over pairs (a zip), give one list of objects: `"over": {"pair": [{"id": "owner:1", "behavior": "x"}, …]}`, read as `${pair.id}`. |
 | `defineCard` | `id`, `from?`, `set` | `catalog.set(id, { ...catalog.get(from), ...set, id })`. |
 | `patchCard` | `id`, `set?`, `merge?` | Replaces fields of a definition; `merge` merges one level into object fields (`coverageByRuleset`, `behaviorRefsByRuleset`). |
 
@@ -134,7 +134,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `{"$card": "<card id>"}` | the card definition from the engine's catalog (`currentAbility(state, card, def, ability, catalog)` takes one) |
 | `{"$catalogValues": true}` | `catalog.values()` |
 | `{"$min": [a, b]}` / `{"$max": [a, b]}` | the smallest / largest: `Math.min(5, before + 1)` is `{"$min": [5, {"$add": ["${before}", 1]}]}` |
-| `{"$add": [a, b]}` / `{"$mul": [a, b]}` | the sum / product of numbers or `${name}` reads, anywhere a value goes (also `set` values and `invoke` arguments): `{"equals": {"$add": ["${before}", 2]}}` for `toBe(before + 2)`. Prefer it to a hand-computed literal. |
+| `{"$add": [a, b]}` / `{"$mul": [a, b]}` | the sum / product of numbers or `${name}` reads, anywhere a value goes (also `set` values and `invoke` arguments): `{"equals": {"$add": ["${before}", 2]}}` for `toBe(before + 2)`. Prefer it to a hand-computed literal. Arithmetic goes on the expected side: `expect(a - b).toBe(3)` is `{"path": "<a>", "equals": {"$add": ["${b}", 3]}}`. |
 | `{"$in": [value, list]}` | whether the list holds the value (as text): `{"equals": {"$in": ["${prefix}:${id}", "${covered}"]}}` checks a lookup against a sparse table of the `true` cases |
 | `{"$floorDiv": [a, b]}` / `{"$ceilDiv": [a, b]}` | `Math.floor(a / b)` / `Math.ceil(a / b)`: `Math.ceil(military / 5)` is `{"$ceilDiv": ["${mil}", 5]}` |
 | `{"$number": "NaN"}` | a number JSON cannot hold (`NaN`, `Infinity`, `-Infinity`), anywhere a value goes |

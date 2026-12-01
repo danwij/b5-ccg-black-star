@@ -142,9 +142,10 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
                 Some(Value::Array(_) | Value::Object(_)) => true,
             };
         };
-        let (key, contains) = match key.strip_suffix('~') {
-            Some(key) => (key, true),
-            None => (key, false),
+        // `~=` contains, `^=` starts with, `$=` ends with.
+        let (key, mode) = match key.chars().last().filter(|mark| "~^$".contains(*mark)) {
+            Some(mark) => (&key[..key.len() - 1], Some(mark)),
+            None => (key, None),
         };
         let mut found = Some(item);
         if key != "@" {
@@ -154,7 +155,12 @@ fn filter_matches(item: &Value, conditions: &str) -> bool {
         }
         found.is_some_and(|value| {
             let text = as_text(value);
-            !value.is_null() && if contains { text.contains(wanted) } else { text == wanted }
+            !value.is_null() && match mode {
+                Some('~') => text.contains(wanted),
+                Some('^') => text.starts_with(wanted),
+                Some('$') => text.ends_with(wanted),
+                Some(_) | None => text == wanted,
+            }
         })
     })
 }

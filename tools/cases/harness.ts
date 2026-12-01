@@ -96,12 +96,13 @@ const filterMatcher = (conditions: string) => {
     const among = / in (.*)$/.exec(condition);
     if (among) {
       const key = condition.slice(0, among.index), list = among[1].startsWith("[") ? (JSON.parse(among[1]) as unknown[]).map(String) : among[1].split(",");
-      return { keys: key === "@" ? [] : key.split("."), wanted: "", contains: false, list, truthy: false };
+      return { keys: key === "@" ? [] : key.split("."), wanted: "", contains: "", list, truthy: false };
     }
     const at = condition.indexOf("=");
     // A bare key: that field is truthy (`find(a => a.boost)`).
-    if (at < 0) return { keys: condition.split("."), wanted: "", contains: false, list: undefined as string[] | undefined, truthy: true };
-    const contains = condition[at - 1] === "~";
+    if (at < 0) return { keys: condition.split("."), wanted: "", contains: "", list: undefined as string[] | undefined, truthy: true };
+    // `~=` contains, `^=` starts with, `$=` ends with (`options[*id^=support:]`).
+    const contains = "~^$".includes(condition[at - 1] ?? "") ? condition[at - 1] : "";
     const key = condition.slice(0, contains ? at - 1 : at);
     return { keys: key === "@" ? [] : key.split("."), wanted: condition.slice(at + 1), contains, list: undefined as string[] | undefined, truthy: false };
   });
@@ -111,7 +112,8 @@ const filterMatcher = (conditions: string) => {
     if (truthy) return Boolean(found);
     if (found === undefined || found === null) return false;
     if (list) return list.includes(String(found));
-    return contains ? String(found).includes(wanted) : String(found) === wanted;
+    const text = String(found);
+    return contains === "~" ? text.includes(wanted) : contains === "^" ? text.startsWith(wanted) : contains === "$" ? text.endsWith(wanted) : text === wanted;
   });
 };
 const descend = (value: unknown, segment: string): unknown => {
@@ -265,7 +267,7 @@ class Run {
         if (typeof engine[method] !== "function") throw new Error(`no engine method ${method}`);
         const result = engine[method].apply(this.engine, (args ?? []).map(item => this.argument(item)));
         // `path`: one part of the result (`behavior(x)?.agenda?.major` is `"path": "agenda.major"`).
-        return path === undefined ? result : segments(path).reduce(descend, result);
+        return path === undefined ? result : this.segments(path).reduce(descend, result);
       }
     }
     return this.substitute(arg);
@@ -428,7 +430,14 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
       if (step.each !== undefined) run.bindings.set("item", structuredClone(item));
       switch (step.op) {
         case "base": { const ref = baseRef(step), base = readBase(ref); setEngine(newEngineFromBase(run, ref), typeof step.as === "string" ? step.as : "main", base.skipCommands, undefined, base.discardedEngines ?? 0); break; }
-        case "use": { const engine = run.engines.get(str(step.engine, "engine")); if (!engine) fail(`no engine ${String(step.engine)}`); run.engine = engine!; break; }
+        case "use": {
+          // A name from `base`/`restart` `as`, or `$name`: an engine a `call` with `live: true` returned (`sampleContinuation`).
+          const name = str(step.engine, "engine");
+          const engine = name.startsWith("$") ? run.bindings.get(name.slice(1)) : run.engines.get(name);
+          if (!(engine instanceof Engine)) fail(`no engine ${name}`);
+          run.engine = engine as Engine;
+          break;
+        }
         case "restart": {
           // `state`: start from a bound state instead (`new Engine(…, JSON.parse(saved))`).
           const snapshot = JSON.parse(JSON.stringify(step.state === undefined ? run.engine.snapshot() : at("state"))) as kernel.MatchState;

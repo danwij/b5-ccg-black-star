@@ -22,7 +22,10 @@ it("new expectation kinds pass and their mutations fail", async () => {
     { op: "expect", path: "state.version", typeOf: "number" },
     { op: "expect", path: "state.nothingHere", none: { zone: "deck" } },
     { op: "expect", path: "state.nothingHere", typeOf: "undefined" },
-  ] } as unknown as CaseTest, 4);
+    // Prefix and suffix filters.
+    { op: "expect", path: "state.factions[*seatId^=seat-]", length: 2 },
+    { op: "expect", path: "state.factions[*seatId$=narn]", length: 1 },
+  ] } as unknown as CaseTest, 6);
 });
 
 it("scope runs nested steps inside an engine method's or a module function's callback", async () => {
