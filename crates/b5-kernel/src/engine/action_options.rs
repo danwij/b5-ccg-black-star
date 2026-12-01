@@ -530,6 +530,7 @@ impl Engine {
         self.entry_and_special_actions_guard(actor)?;
         self.board_action_guards(actor)?;
         self.zone_actions(actor, &mut collected)?;
+        self.character_retrieval_options(actor, &mut collected)?;
         self.character_recovery_plans_guard(actor)?;
         self.hand_options(actor, seat, &mut collected)?;
         self.duty_options(actor, &mut collected)?;
@@ -1166,20 +1167,44 @@ impl Engine {
         })
     }
 
-    /// The character and enhancement plans from card retrieval to discard recovery actions.
+    // ts: Engine.collectActionOptions, the retrieval actions
+    fn character_retrieval_options(
+        &self,
+        actor: &str,
+        collected: &mut Collected,
+    ) -> EngineResult<()> {
+        for source in self.character_action_sources(actor, None)? {
+            if !self.character_retrieval_legal(actor, source)? {
+                continue;
+            }
+            let option = json!({
+                "id": format!("retrieve-card:{}:{}", source.id, source.entry_generation),
+                "label": format!("{}: {}", self.def(source)?.name, self.retrieval_label(source)?),
+            });
+            self.character_action_offer(
+                collected,
+                source,
+                option,
+                NativeCharacterActionKind::Effect,
+                None,
+            )?;
+        }
+        Ok(())
+    }
+
+    /// The character and enhancement plans from restored race stats to discard recovery actions.
     fn character_recovery_plans_guard(&self, actor: &str) -> EngineResult<()> {
-        // characterRetrievalLegal, restoreRaceStatPlans and the disaffected or fixed price plans
+        // restoreRaceStatPlans and the disaffected or fixed price plans
         for source in self.character_action_sources(actor, None)? {
             guard(
                 self.behaves(source, |b| {
                     b.character.as_ref().is_some_and(|c| {
-                        c.retrieval_action.is_some()
-                            || c.restore_race_turn_stats.is_some()
+                        c.restore_race_turn_stats.is_some()
                             || (source.zone == ZoneName::InnerCircle
                                 && c.disaffected_sponsor_race.is_some())
                     })
                 })?,
-                "characterRetrievalLegal",
+                "restoreRaceStatPlans",
             )?;
         }
         for card in controlled(&self.state.instances, actor) {
@@ -2103,7 +2128,53 @@ impl Engine {
                     None,
                 )?;
             }
-            self.special_attack_guard(attacker)?;
+            for target in self.outside_targets_of(attacker, actor, Some(false))? {
+                let cost = self
+                    .special_attack_spec(attacker, false)?
+                    .and_then(|spec| spec.cost)
+                    .map_or(0.0, |cost| cost.0);
+                let option = json!({
+                    "id": format!("attack:{}:{}:special", attacker.id, target.id),
+                    "label": format!(
+                        "Special attack {} with {} (apply {cost} influence).",
+                        self.def(target)?.name,
+                        self.def(attacker)?.name
+                    ),
+                });
+                self.character_action_offer(
+                    collected,
+                    attacker,
+                    option,
+                    NativeCharacterActionKind::Attack,
+                    None,
+                )?;
+            }
+            let inherent = !self.host_text_blanked(attacker)?
+                && self.behaves(attacker, |b| {
+                    b.character
+                        .as_ref()
+                        .is_some_and(|c| c.special_attack.is_some())
+                })?;
+            if !inherent {
+                continue;
+            }
+            for target in self.outside_targets_of(attacker, actor, Some(true))? {
+                let option = json!({
+                    "id": format!("attack:{}:{}:granted", attacker.id, target.id),
+                    "label": format!(
+                        "Granted special attack {} with {} (discard after attack).",
+                        self.def(target)?.name,
+                        self.def(attacker)?.name
+                    ),
+                });
+                self.character_action_offer(
+                    collected,
+                    attacker,
+                    option,
+                    NativeCharacterActionKind::Attack,
+                    None,
+                )?;
+            }
         }
         for assistant in self.state.instances.values() {
             for ambassador in self.assistable_targets(actor, assistant)? {
@@ -2121,40 +2192,6 @@ impl Engine {
             }
         }
         Ok(())
-    }
-
-    /// Special and granted attacks are not translated: a ready attacker with one finds no target
-    /// only without an opposing card.
-    fn special_attack_guard(&self, attacker: &CardInstance) -> EngineResult<()> {
-        let kind = self.def(attacker)?.primary_type;
-        if !matches!(kind, CardType::Character | CardType::Fleet)
-            || !self.in_play(attacker)
-            || self.character_action_rotated(attacker)?
-            || attacker.neutralized
-            || attacker.neutralized_at_turn == Some(self.state.turn)
-            || self.action_banned(attacker, "attack")?
-        {
-            return Ok(());
-        }
-        let opposed = self.state.instances.values().any(|target| {
-            self.in_play(target)
-                && !target.neutralized
-                && (target.controller_seat != attacker.controller_seat
-                    || target.uncontrolled_global == Some(true))
-        });
-        if !opposed {
-            return Ok(());
-        }
-        let behavior = self.behavior(attacker)?;
-        guard(
-            self.state.tactical_attack.is_some()
-                || attacker.granted_special_attack.is_some()
-                || behavior
-                    .as_ref()
-                    .and_then(|b| b.character.as_ref())
-                    .is_some_and(|c| c.special_attack.is_some()),
-            "specialAttackAbilities",
-        )
     }
 
     /// The `Mercenary` bids.

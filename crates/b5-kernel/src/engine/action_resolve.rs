@@ -167,6 +167,37 @@ impl Engine {
             }
             return self.begin_activate(actor, id);
         }
+        if option.starts_with("retrieve-card:") {
+            self.next_action_duties_guard(actor)?;
+            self.participation_bans_guard(actor)?;
+            if self.action_option_banned(option)? {
+                return Err(EngineError::Rejected(
+                    "That canceled action cannot be repeated this turn.".to_owned(),
+                ));
+            }
+            if self.bogged_down(actor) {
+                return Err(EngineError::Rejected(
+                    "You can only pass for the rest of this turn (Bogged Down).".to_owned(),
+                ));
+            }
+            let source = self
+                .character_action_sources(actor, None)?
+                .into_iter()
+                .find(|card| {
+                    option == format!("retrieve-card:{}:{}", card.id, card.entry_generation)
+                })
+                .map(|card| card.id.clone());
+            let legal = match source.as_ref().and_then(|id| self.state.instances.get(id)) {
+                Some(card) => self.character_retrieval_legal(actor, card)?,
+                None => false,
+            };
+            let Some(source) = source.filter(|_| legal) else {
+                return Err(EngineError::Rejected(
+                    "That retrieval is unavailable.".to_owned(),
+                ));
+            };
+            return self.begin_character_retrieval(actor, &source, None);
+        }
         if option != "pass" {
             return self.resolve_minor_action(actor, option);
         }

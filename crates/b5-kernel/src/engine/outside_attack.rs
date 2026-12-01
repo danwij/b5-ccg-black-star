@@ -1,7 +1,7 @@
 //! Which cards a ready character or fleet may attack outside a conflict:
 //! `outsideAttackTargets` without a special attack (gameplay spine, milestone 15). Foreign payers,
-//! retaliation grants, Mindwalker retaliations and the protections `attack.rs` leaves out are
-//! reported as untranslated. Special attacks are the caller's guard.
+//! Mindwalker retaliations and the protections `attack.rs` leaves out are reported as untranslated.
+//! Special and granted attacks (milestone 40) use `special_attack.rs`.
 
 use super::{
     Engine,
@@ -16,6 +16,25 @@ fn unsupported<T>(path: &'static str) -> EngineResult<T> {
     Err(EngineError::Unsupported(path))
 }
 
+/// The retaliation abilities special attacks have granted against `target`.
+fn retaliation_grants<'a>(
+    attacker: &'a CardInstance,
+    target: &'a CardInstance,
+) -> impl Iterator<Item = AbilityName> + 'a {
+    target
+        .special_retaliations
+        .iter()
+        .flatten()
+        .filter(|grant| {
+            grant.generation == target.entry_generation
+                && grant
+                    .seat
+                    .as_deref()
+                    .is_none_or(|seat| seat.is_empty() || seat == attacker.controller_seat)
+        })
+        .map(|grant| grant.ability)
+}
+
 impl Engine {
     // ts: Engine.outsideAttackTargets, with Engine.calculateOutsideAttackTargets
     /// The ordinary (not special) targets, in instance order. The character action quote only
@@ -25,12 +44,30 @@ impl Engine {
         attacker: &CardInstance,
         rotation_payer: &str,
     ) -> EngineResult<Vec<&CardInstance>> {
+        self.outside_targets_of(attacker, rotation_payer, None)
+    }
+
+    /// `special` is `None` for an ordinary attack, else whether the special one is granted.
+    pub(crate) fn outside_targets_of(
+        &self,
+        attacker: &CardInstance,
+        rotation_payer: &str,
+        special: Option<bool>,
+    ) -> EngineResult<Vec<&CardInstance>> {
         if !self.in_play(attacker)
             || self.character_action_rotated(attacker)?
             || attacker.neutralized
             || attacker.neutralized_at_turn == Some(self.state.turn)
             || self.action_banned(attacker, "attack")?
             || self.cannot_declare_attack(attacker, None)?
+        {
+            return Ok(Vec::new());
+        }
+        if let Some(granted) = special
+            && let Some(cards) = self
+                .special_attack_spec(attacker, granted)?
+                .and_then(|spec| spec.discard_hand)
+            && cards.0 > self.hand(rotation_payer)?.len() as f64
         {
             return Ok(Vec::new());
         }
@@ -46,10 +83,23 @@ impl Engine {
             {
                 continue;
             }
-            if !self
-                .retaliation_attack_abilities(attacker, target, rotation_payer)?
-                .is_empty()
-            {
+            let attackable = match special {
+                None => !self
+                    .retaliation_attack_abilities(attacker, target, rotation_payer)?
+                    .is_empty(),
+                Some(_) => match self.outside_attack_ability(
+                    attacker,
+                    target,
+                    special,
+                    rotation_payer,
+                )? {
+                    Some(ability) => !self
+                        .attack_use_sources(attacker, ability, target)?
+                        .is_empty(),
+                    None => false,
+                },
+            };
+            if attackable {
                 targets.push(target);
             }
         }
@@ -63,18 +113,21 @@ impl Engine {
         target: &CardInstance,
         actor: &str,
     ) -> EngineResult<Vec<AbilityName>> {
-        let baseline = self.outside_attack_ability(attacker, target, actor)?;
-        if self.def(attacker)?.primary_type == CardType::Character
-            && self.def(target)?.primary_type == CardType::Character
-            && target.special_retaliations.iter().flatten().any(|grant| {
-                grant.generation == target.entry_generation
-            })
-        {
-            return unsupported("outsideAttackAbility: a retaliation grant");
-        }
+        let baseline = self.outside_attack_ability(attacker, target, None, actor)?;
         let mut abilities: Vec<AbilityName> = baseline.into_iter().collect();
-        if self.personal_quest_exposed(target)? && !abilities.contains(&AbilityName::Intrigue) {
-            abilities.push(AbilityName::Intrigue);
+        let characters = self.def(attacker)?.primary_type == CardType::Character
+            && self.def(target)?.primary_type == CardType::Character;
+        let grants = characters
+            .then(|| retaliation_grants(attacker, target))
+            .into_iter()
+            .flatten();
+        let quest = self
+            .personal_quest_exposed(target)?
+            .then_some(AbilityName::Intrigue);
+        for ability in grants.chain(quest) {
+            if !abilities.contains(&ability) {
+                abilities.push(ability);
+            }
         }
         let mut usable = Vec::new();
         for ability in abilities {
@@ -85,25 +138,38 @@ impl Engine {
         Ok(usable)
     }
 
-    // ts: Engine.outsideAttackAbility, without a special attack
-    fn outside_attack_ability(
+    // ts: Engine.outsideAttackAbility
+    pub(crate) fn outside_attack_ability(
         &self,
         attacker: &CardInstance,
         target: &CardInstance,
+        special: Option<bool>,
         rotation_payer: &str,
     ) -> EngineResult<Option<AbilityName>> {
         if self.diplomatic_attack_banned(attacker, target)? {
             return Ok(None);
         }
-        if let Some(ability) = self.condition_outside_ability(attacker, target)? {
+        if special.is_none()
+            && let Some(ability) = self.condition_outside_ability(attacker, target)?
+        {
             return Ok(Some(ability));
         }
         let kind = self.def(attacker)?.primary_type;
         let target_kind = self.def(target)?.primary_type;
+        if let Some(granted) = special
+            && kind == CardType::Character
+            && (target_kind == CardType::Character
+                || target_kind == CardType::Fleet
+                    && self
+                        .special_attack_spec(attacker, granted)?
+                        .is_some_and(|spec| spec.target_fleets == Some(true)))
+        {
+            return self.special_outside_ability(attacker, target, granted, rotation_payer);
+        }
         if kind == CardType::Character && target_kind == CardType::Character {
             return self.outside_character_ability(attacker, target);
         }
-        if kind != CardType::Fleet || target_kind != CardType::Fleet {
+        if special.is_some() || kind != CardType::Fleet || target_kind != CardType::Fleet {
             return Ok(None);
         }
         let acting = if self.defense_treaty_authority(rotation_payer, attacker)? {
@@ -148,6 +214,11 @@ impl Engine {
                 )? > 0.0;
             if allowed {
                 return Ok(Some(permission.ability));
+            }
+        }
+        for ability in retaliation_grants(attacker, target) {
+            if !self.unopposed_attack_sources(attacker, ability)?.is_empty() {
+                return Ok(Some(ability));
             }
         }
         Ok(self

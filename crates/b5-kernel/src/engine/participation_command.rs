@@ -3,7 +3,7 @@
 //! offer a monitored fulfillment's rotation queues. A monitored fulfillment submits this path.
 //!
 //! `canParticipate` runs first, so every mechanism its scope guard refuses (participation
-//! effects and policies, admissions, conflict modifiers, Master Manipulation, the special
+//! effects, admissions, conflict modifiers, Master Manipulation, the special
 //! conflicts and the guarded printed card texts) is absent after it. The other card-specific
 //! branches are guarded where a source of the mechanism is present at all, which is stricter than
 //! TypeScript, never looser. The participation prompts (a choice of ability or side) are not
@@ -125,7 +125,7 @@ impl Engine {
         // `ensureMasterPermission`: without a Master Manipulation source, which `canParticipate`
         // refused, its strict check is the one that just passed.
         self.media_permission_guard(actor, &conflict)?;
-        let ability = self.participation_choice(&card, &conflict, role)?;
+        let mut ability = self.participation_choice(&card, &conflict, role)?;
         if !self.ability_use_allowed(&card, ability.source, role, &conflict, ability.counts_as)? {
             return rejected("That ability cannot be used for this participation.");
         }
@@ -145,9 +145,17 @@ impl Engine {
                 && rule.is_some_and(|rule| rule.choose_supported_side == Some(true)),
             "participate: a choice of supported side",
         )?;
-        // The trace, bank and media bindings of an extraordinary ability need ability admissions
-        // or participant policies, which `canParticipate` refused.
+        // The trace binding of an extraordinary ability needs ability admissions, which
+        // `canParticipate` refused.
+        self.bind_participant_policies(&card, &conflict, role, ability)?;
         self.round_sneak_guard(actor, &card, role)?;
+        if ability.half && self.snapshot_half_psi(&card.id, ability.counts_as)? {
+            ability = Chosen {
+                source: ability.counts_as,
+                counts_as: ability.counts_as,
+                half: false,
+            };
+        }
         self.rotate_participant(&card.id, actor, role, &conflict)?;
         let fleet = self.def(&card)?.primary_type == CardType::Fleet;
         let rotated = self.joiner(&card.id)?;

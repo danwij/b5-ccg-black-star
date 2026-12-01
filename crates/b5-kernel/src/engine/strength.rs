@@ -15,7 +15,7 @@ use crate::model::{
     AbilityName, BehaviorIsaAftermathPolicy, CardInstance, CardType, Commitment, CommitmentRole,
     ConflictState, ConflictStateRecurringKind, ConflictStateStatus, ContinuityCardPolicy,
     EnhancementOrContingencyOrAftermath, MarkName, OngoingCardPolicy, PhaseName, ShadowOrVorlon,
-    SupportOrOppose, TurnRuleKind, ZoneName,
+    ParticipationPolicyKind, SupportOrOppose, TurnRuleKind, ZoneName,
     js::{self, number_to_string},
 };
 
@@ -165,8 +165,16 @@ impl Engine {
             filled(&conflict.politics_double),
             "conflictStrength: a doubled character",
         )?;
+        // Only these policies change what a participant contributes.
         guard(
-            !self.active_participant_policies().is_empty(),
+            self.active_participant_policies().iter().any(|policy| {
+                matches!(
+                    policy.kind,
+                    ParticipationPolicyKind::FullAbility
+                        | ParticipationPolicyKind::AboveItAll
+                        | ParticipationPolicyKind::Vip
+                )
+            }),
             "conflictStrength: participant policies",
         )?;
         guard(

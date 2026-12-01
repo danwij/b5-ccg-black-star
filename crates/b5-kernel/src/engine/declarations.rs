@@ -820,6 +820,10 @@ impl Engine {
                     | "card-play-negation"
                     | "conscript-entry"
                     | "event-mode"
+                    | "special-attack-ability"
+                    | "fleet-withdrawal"
+                    | "character-retrieval-cost"
+                    | "character-retrieval-search"
             )
         ) {
             return unsupported(match flow {
@@ -879,6 +883,15 @@ impl Engine {
             return self.finish_activation_choice(actor, &option, pending);
         }
         match flow {
+            Some("special-attack-ability") => {
+                return self.finish_special_attack_ability(actor, &option, pending);
+            }
+            Some("fleet-withdrawal") => {
+                return self.finish_fleet_withdrawal(actor, pending, &option);
+            }
+            Some("character-retrieval-cost" | "character-retrieval-search") => {
+                return self.finish_character_retrieval(actor, &option, pending);
+            }
             Some("response-card" | "continuity-card") => {
                 return self.finish_card_effect_choice(actor, &option, pending);
             }

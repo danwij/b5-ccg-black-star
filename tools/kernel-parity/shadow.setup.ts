@@ -156,7 +156,7 @@ if (setting) {
   const structuralEvery = every("STRUCTURAL_EVERY", 1, 20);
   // Gameplay commands that also run on the structural engine: "action" (default) for those
   // answering an Action Round prompt, "all", or "0" for none.
-  const structuralGameplay = knob("STRUCTURAL_GAMEPLAY", "action,aftermath,discard,buy,forfeit-pick,discard-command-order,declare,faction-conflict-target,character-conflict-target,location-conflict-target,any-in-play-conflict-target,race-conflict-target,bluff-target,war-target,faction-pair-conflict-target");
+  const structuralGameplay = knob("STRUCTURAL_GAMEPLAY", "action,aftermath,discard,buy,forfeit-pick,discard-command-order,declare,faction-conflict-target,character-conflict-target,location-conflict-target,any-in-play-conflict-target,race-conflict-target,bluff-target,war-target,faction-pair-conflict-target,target,response,response-card,continuity-card,activate-choice,card-play-negation,event-mode,conscript-entry,fleet-withdrawal,special-attack-ability,character-retrieval-cost,character-retrieval-search");
   // The computer players' hypothetical worlds. They run under wall-clock budgets, which the
   // structural comparison would exhaust, so their gameplay commands are counted and not compared.
   const PLANNER_SANDBOXES = new Set(["turn-planning", "public-simulation", "public-state-analysis"]);

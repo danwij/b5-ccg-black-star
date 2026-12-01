@@ -754,7 +754,13 @@ impl Engine {
             "settleCouncilConflictPenalties",
         )?;
         guard(
-            !self.active_participant_policies().is_empty(),
+            self.active_participant_policies().iter().any(|policy| {
+                matches!(
+                    policy.kind,
+                    crate::model::ParticipationPolicyKind::LeadershipRisk
+                        | crate::model::ParticipationPolicyKind::SacrificePlay
+                )
+            }),
             "settleLeadershipRisk",
         )?;
         let won = truthy(conflict.won);
