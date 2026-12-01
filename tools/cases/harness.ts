@@ -240,8 +240,12 @@ class Run {
       if (typeof arg.$ref === "string") return this.rawValue(this.segments(arg.$ref));
       // `{"$out": name}`: a new array the callee fills (an out-parameter), bound as `name`.
       if (typeof arg.$out === "string") { const out: unknown[] = []; this.bindings.set(arg.$out, out); return out; }
-      // `{"$fn": <argument>}`: a callback that evaluates that argument each time it is called.
-      if (arg.$fn !== undefined) { const body = arg.$fn as Json; return () => this.argument(body); }
+      // `{"$fn": <argument>}`: a callback that evaluates that argument each time it is called. With
+      // `"param": "card"` its first argument is bound as `card` first (a predicate such as `card => …`).
+      if (arg.$fn !== undefined) {
+        const body = arg.$fn as Json, param = typeof arg.param === "string" ? arg.param : undefined;
+        return (value?: unknown) => { if (param) this.bindings.set(param, cloneOrKeep(plain(value))); return this.argument(body); };
+      }
       if (arg.$newMap === true) return new Map();
       if (typeof arg.$path === "string") return structuredClone(this.value(arg.$path));
       // `JSON.parse(JSON.stringify(x))` in the original: functions and undefined fields drop out.
@@ -551,9 +555,20 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
           const fn = callable(name);
           if (typeof fn !== "function") fail(`call: no function ${name}`);
           const args = ((step.args ?? []) as Json[]).map(arg => run.argument(arg));
-          const result = (fn as (...a: unknown[]) => unknown)(...args);
+          let result: unknown;
+          try {
+            result = (fn as (...a: unknown[]) => unknown)(...args);
+          } catch (error) {
+            // `throws`, as on `invoke`: the call must throw that error (a case-insensitive regex, or `true`).
+            if (step.throws === undefined) throw error;
+            const message = error instanceof Error ? error.message : String(error);
+            const ok = step.throws === true || new RegExp(String(at("throws")), "i").test(message);
+            expectations.push({ step: index, op: "call", ok, detail: ok ? undefined : `expected /${String(step.throws)}/, threw ${message}` });
+            break;
+          }
+          if (step.throws !== undefined) { expectations.push({ step: index, op: "call", ok: false, detail: `expected ${name} to throw /${String(step.throws)}/, it returned` }); break; }
           // `live: true` binds the result itself, so `{"$ref": "$name.part"}` passes the same object on.
-          run.bindings.set(str(step.as, "as"), step.live === true ? result : cloneOrKeep(plain(result)));
+          if (typeof step.as === "string") run.bindings.set(step.as, step.live === true ? result : cloneOrKeep(plain(result)));
           break;
         }
         case "save": run.saved.set(str(step.name, "name"), run.engine.snapshot()); break;
@@ -617,7 +632,7 @@ export function mutated(test: CaseTest, n: number): CaseTest {
   const copy = structuredClone(test);
   let seen = -1;
   for (const step of flatSteps(copy.steps)) {
-    if ((step.op === "invoke" || step.op === "scope") && step.throws !== undefined && ++seen === n) { step.throws = "^\u0000never$"; return copy; }
+    if ((step.op === "invoke" || step.op === "scope" || step.op === "call") && step.throws !== undefined && ++seen === n) { step.throws = "^\u0000never$"; return copy; }
     if (step.op !== "expect" || ++seen !== n) continue;
     const kind = EXPECTATION_KINDS.find(entry => entry in step)!;
     const value = step[kind];
@@ -650,4 +665,4 @@ function* flatSteps(steps: Step[]): Generator<Step> {
 }
 
 export const expectationCount = (test: CaseTest): number =>
-  [...flatSteps(test.steps)].filter(step => step.op === "expect" || ((step.op === "invoke" || step.op === "scope") && step.throws !== undefined)).length;
+  [...flatSteps(test.steps)].filter(step => step.op === "expect" || ((step.op === "invoke" || step.op === "scope" || step.op === "call") && step.throws !== undefined)).length;

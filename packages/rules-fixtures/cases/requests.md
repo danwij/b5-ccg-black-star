@@ -10,14 +10,14 @@
 All requests below "## Open" from the 8-file batch are decided; none remain open.
 
 - Gate 2 naming: command IDs are named per engine and through restart lineage (fixtures reuse IDs across engines). Tool fix, not vocabulary.
-- `$sum:<field>` path segment; arithmetic in `set` values stays literal.
+- `$sum:<field>` path segment. (Superseded: `$add` / `$mul` / `$floorDiv` / `$ceilDiv` now work in `set` values and arguments too; see VOCABULARY.md.)
 - `notEquals` expectation; fixture-object assertions (`expect(s.engine).toBe(engine)`) become notes.
 - `commandId` on `command` / `choose` / `action`.
 - `action`: free-form `prefix`, `phase`, `opportunitySeat`.
 - `throws: true` for any error.
 - `{"$catalogValues": true}` and `{"$jsonCopy": "<path>"}` arguments; results holding functions are bound live.
 - Whole `${name}` values are copies (no aliasing on `push`).
-- Not adopted: "every / count matching" expectations (split into `some` / `none` / exact `partial` instead), `undefined` arguments (pass `null`; the TypeScript methods treat both the same in the cases seen).
+- Not adopted then: "every / count matching" expectations (superseded: `every` and `for` now exist; see VOCABULARY.md), `undefined` arguments (pass `null`; the TypeScript methods treat both the same in the cases seen).
 
 ## Original requests
 

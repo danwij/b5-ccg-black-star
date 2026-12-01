@@ -117,7 +117,7 @@ Open a base file to see its exact bindings and state.
 | Op | Fields | Does |
 |---|---|---|
 | `invoke` | `method`, `args?`, `as?`, `flags?`, `throws?` | Calls an engine method by its TypeScript name, private ones included (`resolveDeclare`, `scoreConflict`). `flags` sets engine fields for the call only (`{"bypassDamageProtection": true}`). `throws` is a case-insensitive regex the call must throw, or `true` for any error, and counts as an expectation. `live: true` binds the result itself instead of a copy, for code that compares objects by identity (pass a part on with `{"$ref": "$beh.conflict"}`). |
-| `call` | `function`, `args?`, `as`, `live?` | Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`), or `card-behaviors.<function>` from the rule-content package (`card-behaviors.getBehavior`). |
+| `call` | `function`, `args?`, `as?`, `live?`, `throws?` | `throws` works as on `invoke` (the call must throw that error; it counts as an expectation). Calls a function and binds its result: a name exported by `@b5/engine-kernel` (`deckKnowledgeFor`), or `<module>.<function>` from `packages/engine-kernel/src/<module>.ts` (`stats.currentAbility`, `stats.powerOf`, `action-lifetime.setActionDisposition`), or `card-behaviors.<function>` from the rule-content package (`card-behaviors.getBehavior`). |
 
 Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"from": {"$ref": "state.factions[0]"}}` passes a live faction):
 
@@ -128,7 +128,7 @@ Arguments of `invoke` and `call` (also inside plain objects and arrays, so `{"fr
 | `{"$path": "<path>"}` | a copy of any path's value (`{"$path": "view.seat-human"}`) |
 | `{"$set": [...]}` or `{"$set": "${ids}"}` | a `Set` (of a literal or a bound list) |
 | `{"$invoke": {"method": "...", "args": [...]}}` | the live result of another engine method (`drawOne(seat, deck(seat))`); `"path": "agenda.major"` reads one part of it (`behavior(x)?.agenda?.major`) |
-| `{"$fn": <argument>}` | a callback that evaluates that argument each time it is called (`() => engine.behavior(x)?.agenda?.major` is `{"$fn": {"$invoke": {…, "path": "agenda.major"}}}`) |
+| `{"$fn": <argument>}` | a callback that evaluates that argument each time it is called (`() => engine.behavior(x)?.agenda?.major` is `{"$fn": {"$invoke": {…, "path": "agenda.major"}}}`). With `"param": "card"` the callback binds its first argument as `card` first: the predicate `card => characterIds.includes(card.definitionId)` is `{"$fn": {"$in": ["${card.definitionId}", "${characterIds}"]}, "param": "card"}`. TypeScript only. |
 | `{"$out": "rows"}` | a new empty array the callee fills (an out-parameter), bound as `rows` for later steps (`$rows.$sum:amount`) |
 | `{"$newMap": true}` | a new empty `Map` |
 | `{"$card": "<card id>"}` | the card definition from the engine's catalog (`currentAbility(state, card, def, ability, catalog)` takes one) |
