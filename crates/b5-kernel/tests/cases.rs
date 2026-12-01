@@ -343,6 +343,7 @@ impl Run<'_> {
                     self.slot()?.catalog.get(&id).cloned().unwrap_or(Value::Null)
                 }
             },
+            "engine" => return unsupported("engine fields outside the state (`engine.`)"),
             "view" => return unsupported("seat views (`view.<seat>`): the structural engine has no `project` yet"),
             other => match other.strip_prefix('$') {
                 Some(name) => match self.bindings.get(name) {
@@ -838,6 +839,8 @@ impl Run<'_> {
             "invoke" => self.invoke(index, step)?,
             "engineFlag" => return unsupported(format!("engine flag {}", as_text(&field("name")))),
             "call" => return unsupported(format!("`call` of the TypeScript helper {}", as_text(&field("function")))),
+            "scope" => return unsupported("`scope`: steps inside a TypeScript callback"),
+            "raise" => return unsupported("`raise`: an error thrown inside a TypeScript callback"),
             "expect" => {
                 let outcome = self.check(step)?;
                 self.expectations.push((index, outcome));

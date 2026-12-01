@@ -55,10 +55,10 @@ export const readBase = (ref: BaseRef): Base => {
 
 /** Modules `call` may reach by `<module>.<function>`: engine-kernel source files, loaded by `prepare`. */
 const modules = new Map<string, Record<string, unknown>>();
-/** Load the modules a case file's `call` steps name. Run before `runTest`. */
+/** Load the modules a case file's `call` and `scope` steps name. Run before `runTest`. */
 export async function prepare(cases: CaseFile): Promise<void> {
-  for (const test of cases.tests) for (const step of test.steps) {
-    if (step.op !== "call" || typeof step.function !== "string" || !step.function.includes(".")) continue;
+  for (const test of cases.tests) for (const step of flatSteps(test.steps)) {
+    if ((step.op !== "call" && step.op !== "scope") || typeof step.function !== "string" || !step.function.includes(".")) continue;
     const module = step.function.slice(0, step.function.lastIndexOf("."));
     if (modules.has(module)) continue;
     if (!/^[a-z0-9-]+$/.test(module)) throw new Error(`bad module name ${module}`);
@@ -176,6 +176,8 @@ class Run {
     let value: unknown;
     if (root === "state") value = this.engine.state;
     else if (root === "result") value = this.result;
+    // The engine object itself, for fields that are not state (`discardOrigins`, `discardBatch`).
+    else if (root === "engine") value = this.engine;
     else if (root === "view") { value = this.engine.project(rest.shift() ?? ""); }
     else if (root === "catalog") {
       const first = rest[0] ?? "";
@@ -405,8 +407,8 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
   const run = new Run();
   const expectations: Outcome[] = [];
   const setEngine = (engine: Engine, name = "main", skip = 0, parent?: Engine, discarded = 0) => { run.engine = engine; run.engines.set(name, engine); onEngine?.(engine, skip, parent, discarded); };
-  for (const [index, step] of test.steps.entries()) {
-    try {
+  // One step; `scope` runs its nested steps through this too, inside the callback it passes.
+  const exec = (step: Step, index: number): void => {
       const at = (key: string) => run.substitute(step[key] ?? null);
       // `each`: run the step once per element of that list (usually IDs), with the element bound as `item`.
       if (step.each !== undefined && (step.op === "expect" || step.throws !== undefined)) fail("`each` is for steps that change or read the board, not for expectations");
@@ -549,9 +551,35 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
         case "save": run.saved.set(str(step.name, "name"), run.engine.snapshot()); break;
         case "restore": { const saved = run.saved.get(str(step.name, "name")); if (!saved) fail(`restore: nothing saved as ${String(step.name)}`); run.engine.restore(saved!); break; }
         case "expect": { const detail = check(run, step); expectations.push({ step: index, op: "expect", ok: !detail, detail }); break; }
+        case "scope": {
+          // The original's `withX(…, () => { … })`: an engine method (`method`) or a module function
+          // (`function`), called with `args` and then a callback that runs the nested `steps`.
+          const body = () => { for (const inner of (step.steps ?? []) as Step[]) exec(inner, index); };
+          const args = [...((step.args ?? []) as Json[]).map(arg => run.argument(arg)), body];
+          const name = typeof step.method === "string" ? step.method : str(step.function, "function");
+          const target = typeof step.method === "string" ? (run.engine as unknown as Record<string, unknown>)[step.method] : callable(name);
+          if (typeof target !== "function") fail(`scope: no ${typeof step.method === "string" ? "engine method" : "function"} ${name}`);
+          try {
+            (target as (...args: unknown[]) => unknown).apply(typeof step.method === "string" ? run.engine : undefined, args);
+            // `throws`, as on `invoke`: the scope must end with that error (a case-insensitive regex, or `true`).
+            if (step.throws !== undefined) expectations.push({ step: index, op: "scope", ok: false, detail: `expected ${name} to throw /${String(step.throws)}/, it returned` });
+          } catch (error) {
+            if (step.throws === undefined) throw error;
+            const message = error instanceof Error ? error.message : String(error);
+            const ok = step.throws === true || new RegExp(String(at("throws")), "i").test(message);
+            expectations.push({ step: index, op: "scope", ok, detail: ok ? undefined : `expected /${String(step.throws)}/, threw ${message}` });
+          }
+          break;
+        }
+        // The original's own `throw new Error(message)` inside a callback, so a `scope` with `throws` can end on it.
+        case "raise": throw new Error(str(at("message"), "message"));
         default: fail(`unknown op ${step.op}`);
       }
       }
+  };
+  for (const [index, step] of test.steps.entries()) {
+    try {
+      exec(step, index);
     } catch (error) {
       return { expectations, error: { step: index, op: step.op, message: error instanceof Error ? error.message : String(error) } };
     }
@@ -564,8 +592,8 @@ export function runTest(test: CaseTest, onEngine?: (engine: Engine, skip: number
 export function mutated(test: CaseTest, n: number): CaseTest {
   const copy = structuredClone(test);
   let seen = -1;
-  for (const step of copy.steps) {
-    if (step.op === "invoke" && step.throws !== undefined && ++seen === n) { step.throws = "^\u0000never$"; return copy; }
+  for (const step of flatSteps(copy.steps)) {
+    if ((step.op === "invoke" || step.op === "scope") && step.throws !== undefined && ++seen === n) { step.throws = "^\u0000never$"; return copy; }
     if (step.op !== "expect" || ++seen !== n) continue;
     const kind = EXPECTATION_KINDS.find(entry => entry in step)!;
     const value = step[kind];
@@ -589,5 +617,13 @@ export function mutated(test: CaseTest, n: number): CaseTest {
   throw new Error(`no expectation ${n}`);
 }
 
+/** Every step in run order, a `scope`'s nested steps in its place. */
+function* flatSteps(steps: Step[]): Generator<Step> {
+  for (const step of steps) {
+    yield step;
+    if (step.op === "scope") yield* flatSteps((step.steps ?? []) as Step[]);
+  }
+}
+
 export const expectationCount = (test: CaseTest): number =>
-  test.steps.filter(step => step.op === "expect" || (step.op === "invoke" && step.throws !== undefined)).length;
+  [...flatSteps(test.steps)].filter(step => step.op === "expect" || ((step.op === "invoke" || step.op === "scope") && step.throws !== undefined)).length;

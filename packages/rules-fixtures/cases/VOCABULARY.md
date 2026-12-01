@@ -31,6 +31,7 @@ Used by `set`, `merge`, `push`, `delete`, `bind`, `expect` and `$ref` / `$path` 
 | `state.a.b` | the match state (`engine.state`) |
 | `result.ok` | the last `command` / `choose` result |
 | `view.<seat>.hand` | `engine.project(<seat>)`; `view.spectator` for a non-seat |
+| `engine.discardOrigins.<id>.race` | an engine field outside the state (`engine["discardOrigins"]`); a Map reads by key. TypeScript only. |
 | `catalog.<card id>.printedCost` | a card definition |
 | `$x.a` | a bound value |
 | `x[3]`, `x[-1]` | array index, `-1` is the last |
@@ -101,6 +102,7 @@ Open a base file to see its exact bindings and state.
 | `push` | `path`, `value` | Appends; an array `value` appends each element. A missing array is created first (`x ??= []`). `at` inserts at that index (`0` = the front, as `unshift`). |
 | `delete` | `path` | Removes a key or array element. |
 | any op but `expect`: `each` | a path to a list | Runs the step once per element, bound as `${item}`. Iterate over IDs: `"each": "state.instances[*zone=deck&definitionId in ${drakhIds}].$map:id"` with `"path": "state.instances.${item}.zone"`, or `invoke` `removeInstance` with `{"$ref": "state.instances.${item}"}` (the original's `for (const card of …) …`). Pick definitions by card field with `catalog[*printedRace=Drakh].$map:id`. |
+| `scope` | `method` or `function`, `args?`, `steps` | The original's `withX(…, () => { … })`: calls the engine method (`withDiscardBatch`) or module function (`stats.withProjectionStatCache`) with `args` and then a callback that runs the nested `steps` (expectations included). `throws` works as on `invoke` (the scope must end with that error) and counts as an expectation. A nested `{"op": "raise", "message": "abort"}` is the original's own `throw new Error("abort")` inside the callback. Prefer `engineFlag` when the original only reads a field the scope sets. TypeScript only. |
 | `engineFlag` | `name`, `value` | Sets an engine field that stays set for the following steps (`recordingEventEffects`); `invoke` `flags` last for one call only. `value` is an argument (below), so a scope a method opens around a callback is written as the field it sets: `{"state": {"$ref": "state"}, "text": {"$newMap": true}, "entries": {"$newMap": true}}`, then `null` to close it. |
 | `serial` | `as` | Binds `state.nextSerial` and increments it (fixtures that name things `x-${engine.state.nextSerial++}`). |
 | `inject` | `seat`, `definition`, `zone?`, `set?`, `as?` | `injectCard(engine, seat, catalog.get(definition), zone ?? "support")`, then `Object.assign(card, set)`. Binds the instance ID. |
