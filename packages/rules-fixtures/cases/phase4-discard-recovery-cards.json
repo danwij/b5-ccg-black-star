@@ -1,0 +1,3847 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-discard-recovery-cards.test.ts",
+  "tests": [
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:91 pays the correct recovery cost through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:91"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:91",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.as-it-was-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "recovery:${subject}:recover"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "notContains": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:452 pays the correct recovery cost through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "recovery:${subject}:recover"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "notContains": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 7
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:941 pays the correct recovery cost through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "recovery:${subject}:recover"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "notContains": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta.military",
+          "equals": -1
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:1344 pays the correct recovery cost through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "recovery:${subject}:recover"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "notContains": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.destiny",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:1716 pays the correct recovery cost through commands",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "actionOptions",
+          "args": [
+            "seat-human"
+          ],
+          "as": "opts"
+        },
+        {
+          "op": "expect",
+          "path": "$opts",
+          "some": {
+            "id": "recovery:${subject}:recover"
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.discardOrder.seat-human",
+          "notContains": "${target}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 48
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:91 rejects changed chronological eligibility without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:91"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:91",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.as-it-was-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:452 rejects changed chronological eligibility without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:941 rejects changed chronological eligibility without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:1344 rejects changed chronological eligibility without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:1716 rejects changed chronological eligibility without paying",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:91 rejects blank sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:91"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:91",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.as-it-was-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:91 rejects neutralized sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:91"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:91",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.as-it-was-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:91 rejects departed sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:91"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:91",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.as-it-was-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:452 rejects blank sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:452 rejects neutralized sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:452 rejects departed sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:941 rejects blank sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:941 rejects neutralized sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:941 rejects departed sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:1344 rejects blank sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:1344 rejects neutralized sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > owner:1344 rejects departed sources",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > As It Was Meant To Be counts characters once, including neutralized ones, not marks",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:91"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:91",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.as-it-was-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.destiny",
+          "value": 5
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterMarks"
+        },
+        {
+          "op": "expect",
+          "path": "$afterMarks",
+          "equals": "${before}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.diplomat",
+          "zone": "support",
+          "as": "character"
+        },
+        {
+          "op": "merge",
+          "path": "state.instances.${character}.marks",
+          "value": {
+            "destiny": 2
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${character}.neutralized",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterCharacter"
+        },
+        {
+          "op": "expect",
+          "path": "$afterCharacter",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "afterSuppressed"
+        },
+        {
+          "op": "expect",
+          "path": "$afterSuppressed",
+          "equals": {
+            "$add": [
+              "${before}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > a revealed Major agenda prevents Standard Victory even blanked; a Hidden Major does not (R2:p49:e12)",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:91"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:91",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.as-it-was-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blockedA"
+        },
+        {
+          "op": "expect",
+          "path": "$blockedA",
+          "equals": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blockedB"
+        },
+        {
+          "op": "expect",
+          "path": "$blockedB",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "agenda"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.faceDown",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "standardVictoryBlocked",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            }
+          ],
+          "as": "blockedC"
+        },
+        {
+          "op": "expect",
+          "path": "$blockedC",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > As It Was Meant To Be gains a permanent ambassador mark for each initiated win",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:91"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:91",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.as-it-was-meant-to-be"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${host}.marks.destiny",
+          "as": "before"
+        },
+        {
+          "op": "serial",
+          "as": "c0"
+        },
+        {
+          "op": "serial",
+          "as": "c1"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${c0}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "strengthAdjustments": [
+                {
+                  "id": "win-0",
+                  "sourceInstanceId": "${subject}",
+                  "amount": 5,
+                  "role": "support",
+                  "sideSeat": "seat-human"
+                }
+              ]
+            },
+            {
+              "id": "wave-conflict-${c1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "diplomacy",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "strengthAdjustments": [
+                {
+                  "id": "win-1",
+                  "sourceInstanceId": "${subject}",
+                  "amount": 5,
+                  "role": "support",
+                  "sideSeat": "seat-human"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "removed"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.destiny",
+          "equals": {
+            "$add": [
+              "${before}",
+              2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Empire Builder's Leadership aura applies only to controlled Inner Circle characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "auraBase"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "auraBlanked"
+        },
+        {
+          "op": "expect",
+          "path": "$auraBlanked",
+          "equals": {
+            "$add": [
+              "${auraBase}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.zone",
+          "value": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${host}"
+            },
+            {
+              "$card": "fixture.human.ambassador"
+            },
+            "leadership",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "auraOutside"
+        },
+        {
+          "op": "expect",
+          "path": "$auraOutside",
+          "equals": {
+            "$add": [
+              "${auraBase}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Empire Builder rotates the ambassador, not the agenda, for a legal tension-five war",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:war"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "racesAtWar",
+          "args": [
+            "Human",
+            "Narn"
+          ],
+          "as": "war"
+        },
+        {
+          "op": "expect",
+          "path": "$war",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Empire Builder cannot recover a participation-restricted military conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1699",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Mother Ship Alpha cannot spend current Military instead of printed Military",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.military",
+          "value": -4
+        },
+        {
+          "op": "push",
+          "path": "state.instances.${subject}.continuous",
+          "value": {
+            "ability": "military",
+            "amount": 10,
+            "sourceId": "${host}",
+            "until": "endOfTurn",
+            "createsPsi": false
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Mother Ship Alpha orders five discarded hand cards before gaining printed Military",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h4"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:grow"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${h0}",
+            "${h1}",
+            "${h2}",
+            "${h3}",
+            "${h4}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard-command-order"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta.military",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h4}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h3}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h2}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${h1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta.military",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Shai chooses a non-Doom mark and keeps meaningful choices through a fresh Engine",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "discard-recovery-payment"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": {
+              "$matches": "\\|doom$"
+            }
+          }
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "clone"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${subject}|strife",
+              "commandId": "shai-purge"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "mainState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "mainNarn"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${mainState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mainNarn}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.destiny",
+          "equals": 1
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > You Have No Power Here must pay a full two rating without crossing the minimum three",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 4
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 5
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > You Have No Power Here remains in play until expiry and does not change real power",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 15
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Empire Builder cannot be sponsored by a faction with Vorlon marks, including neutralized characters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.vorlon",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "can"
+        },
+        {
+          "op": "expect",
+          "path": "$can",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Mother Ship Alpha requires four Conspiracy marks when sponsored",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 3
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "canThree"
+        },
+        {
+          "op": "expect",
+          "path": "$canThree",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.conspiracy",
+          "value": 4
+        },
+        {
+          "op": "invoke",
+          "method": "canSponsor",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "canFour"
+        },
+        {
+          "op": "expect",
+          "path": "$canFour",
+          "equals": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 9
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Shai replaces Alyt Neroon with all attachments and marks, but never while Shadow marks would enter a Ranger faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:67",
+          "zone": "support",
+          "as": "alyt"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${alyt}.marks",
+          "value": {
+            "strife": 2
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:94",
+          "zone": "support",
+          "as": "attachment"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${attachment}.attachedTo",
+          "value": "${alyt}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${alyt}.marks.shadow",
+          "value": 1
+        },
+        {
+          "op": "invoke",
+          "method": "canNamedReplace",
+          "args": [
+            {
+              "$ref": "state.instances.${alyt}"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            }
+          ],
+          "as": "canReplace"
+        },
+        {
+          "op": "expect",
+          "path": "$canReplace",
+          "equals": false
+        },
+        {
+          "op": "delete",
+          "path": "state.instances.${alyt}.marks.shadow"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${alyt}:${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${alyt}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "support"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${attachment}.attachedTo",
+          "equals": "${subject}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Shai's three live discounts are alternatives and disappear when blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].race",
+          "value": "Minbari"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.discount-fleet",
+          "from": "owner:602",
+          "set": {
+            "name": "Fixture plain fleet",
+            "identityKey": "fixture.discount-fleet"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:602"
+            }
+          ],
+          "as": "costBase"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:602"
+            }
+          ],
+          "as": "costBlank"
+        },
+        {
+          "op": "expect",
+          "path": "$costBlank",
+          "equals": {
+            "$add": [
+              "${costBase}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.discount-fleet",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:602"
+            }
+          ],
+          "as": "costLeader"
+        },
+        {
+          "op": "expect",
+          "path": "$costLeader",
+          "equals": {
+            "$add": [
+              "${costBase}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleet}.definitionId",
+          "value": "owner:602"
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:602"
+            }
+          ],
+          "as": "costBoth"
+        },
+        {
+          "op": "expect",
+          "path": "$costBoth",
+          "equals": {
+            "$add": [
+              "${costBase}",
+              -3
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.leaderOf",
+          "value": null
+        },
+        {
+          "op": "invoke",
+          "method": "sponsorCost",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-human]"
+            },
+            {
+              "$card": "owner:602"
+            }
+          ],
+          "as": "costNone"
+        },
+        {
+          "op": "expect",
+          "path": "$costNone",
+          "equals": "${costBase}"
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > You Have No Power Here reverses for a normal target and discards its continuing event",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[-1].id",
+          "as": "recordId"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "published.not-meant-to-be",
+          "zone": "hand",
+          "as": "counter"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${counter}"
+        },
+        {
+          "op": "expect",
+          "path": "state.eventPlays[id=${recordId}].reversed",
+          "equals": true
+        },
+        {
+          "op": "invoke",
+          "method": "activeTurnRules",
+          "args": [
+            "ignore-player-power"
+          ],
+          "as": "rules"
+        },
+        {
+          "op": "expect",
+          "path": "$rules",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].appliedInfluence",
+          "equals": 15
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > You Have No Power Here is irrevocable while targeting a Drakh player",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].drakh",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "bind",
+          "path": "state.eventPlays[-1].id",
+          "as": "recordId"
+        },
+        {
+          "op": "invoke",
+          "method": "eligibleReversiblePlays",
+          "args": [
+            "seat-narn"
+          ],
+          "as": "eligible"
+        },
+        {
+          "op": "expect",
+          "path": "$eligible",
+          "none": {
+            "id": "${recordId}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "reverseEventPlay",
+          "args": [
+            "seat-narn",
+            "${recordId}"
+          ],
+          "throws": "Irrevocable"
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > R2:p140:e6 mutually ignored tied factions both win in one victory check",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${item}"
+            },
+            "discard"
+          ],
+          "each": "state.instances[*zone=agenda].$map:id"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:1716",
+          "zone": "hand",
+          "as": "otherEvent"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "play:${otherEvent}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 25
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 25
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "pass"
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "pass"
+        },
+        {
+          "op": "expect",
+          "path": "state.winners.$map:seatId",
+          "equals": [
+            "seat-human",
+            "seat-narn"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > a player's ignored rival retains full power for everyone else's victory comparisons",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn]",
+          "as": "third"
+        },
+        {
+          "op": "set",
+          "path": "$third.seatId",
+          "value": "third"
+        },
+        {
+          "op": "set",
+          "path": "$third.influenceRating",
+          "value": 30
+        },
+        {
+          "op": "set",
+          "path": "$third.displayName",
+          "value": "Third"
+        },
+        {
+          "op": "push",
+          "path": "state.factions",
+          "value": "${third}"
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.third",
+          "value": {
+            "autoDeclineOptional": true
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${narnAmb}"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 25
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.winners.$map:seatId",
+          "equals": [
+            "seat-narn"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.powerOf",
+          "args": [
+            {
+              "$ref": "state.factions[seatId=seat-narn]"
+            },
+            {
+              "$ref": "state"
+            },
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "narnPower"
+        },
+        {
+          "op": "expect",
+          "path": "$narnPower",
+          "equals": 50
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > ignoring one's own power cannot manufacture a Babylon 5 victory",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1716"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1716",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "event.you-have-no-power-here"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "play:${subject}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.babylon5Influence",
+          "value": 20
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].powerBonus",
+          "value": -40
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].powerBonus",
+          "value": -50
+        },
+        {
+          "op": "invoke",
+          "method": "checkVictory",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.winners",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > a changed saved mark payer or selected discard rejects atomically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.destiny",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.purgedPrintedMarks",
+          "value": {
+            "destiny": 1
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|destiny",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${target}.entryGeneration",
+          "as": "tg"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${target}.entryGeneration",
+          "value": {
+            "$add": [
+              "${tg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|destiny",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        },
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "bind",
+          "path": "state.instances.${subject}.entryGeneration",
+          "as": "sg"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.entryGeneration",
+          "value": {
+            "$add": [
+              "${sg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${subject}|destiny",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.marks.strife",
+          "equals": 1
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Mother Ship Alpha's private hand choice and simultaneous discard payment resume identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h4"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:grow"
+        },
+        {
+          "op": "restart",
+          "as": "clone"
+        },
+        {
+          "op": "for",
+          "over": {
+            "e": [
+              "main",
+              "clone"
+            ]
+          },
+          "steps": [
+            {
+              "op": "use",
+              "engine": "${e}"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "options": [
+                "${h0}",
+                "${h1}",
+                "${h2}",
+                "${h3}",
+                "${h4}"
+              ],
+              "commandId": "grow-snapshot"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${h0}",
+              "commandId": "grow-order-0"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${h1}",
+              "commandId": "grow-order-1"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${h2}",
+              "commandId": "grow-order-2"
+            },
+            {
+              "op": "choose",
+              "actor": "seat-human",
+              "option": "${h3}",
+              "commandId": "grow-order-3"
+            }
+          ]
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "bind",
+          "path": "state",
+          "as": "mainState"
+        },
+        {
+          "op": "bind",
+          "path": "view.seat-narn",
+          "as": "mainNarn"
+        },
+        {
+          "op": "use",
+          "engine": "clone"
+        },
+        {
+          "op": "expect",
+          "path": "state",
+          "equals": "${mainState}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${mainNarn}"
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Mother Ship Alpha rejects a stale selected hand entry without spending or rotating",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h0"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h1"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h2"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h3"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.event.gain-one",
+          "zone": "hand",
+          "as": "h4"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:grow"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${h0}.secretKey",
+          "value": "changed"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "options": [
+            "${h0}",
+            "${h1}",
+            "${h2}",
+            "${h3}",
+            "${h4}"
+          ],
+          "commandId": "stale-hand-five",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta",
+          "equals": {}
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Mother Ship Alpha does not mistake another Psi Corps fleet for a Black Omega fleet",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:941",
+          "zone": "discard"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta",
+          "equals": {}
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Empire Builder rejects Show the Colors and does not require that an eligible conflict was played",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:452"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:452",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "agenda.empire-builder"
+            }
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1358",
+          "zone": "discard",
+          "as": "card"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${card}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > R2:p108:e14 a temporary Strife mark is a valid Shai recovery payment",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.purgedPrintedMarks",
+          "value": {
+            "destiny": 1
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.temporaryMarkGrants",
+          "value": [
+            {
+              "id": "r2-thug-strife",
+              "mark": "strife",
+              "amount": 1,
+              "turn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "strifeTotal"
+        },
+        {
+          "op": "expect",
+          "path": "$strifeTotal",
+          "equals": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Shai transfers unpurged printed marks and temporary marks without copying ability changes",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:1344"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:1344",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "character.shai-alyt-neroon"
+            }
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:67",
+          "zone": "support",
+          "as": "alyt"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${alyt}.marks",
+          "value": {}
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${alyt}.printedDelta.diplomacy",
+          "value": 5
+        },
+        {
+          "op": "bind",
+          "path": "state.turn",
+          "as": "turn"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${alyt}.temporaryMarkGrants",
+          "value": [
+            {
+              "id": "temporary-replace",
+              "mark": "strife",
+              "amount": 1,
+              "turn": "${turn}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "replace:${alyt}:${subject}"
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "destiny"
+          ],
+          "as": "destiny"
+        },
+        {
+          "op": "expect",
+          "path": "$destiny",
+          "equals": 2
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "$strife",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta",
+          "equals": {}
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.temporaryMarkGrants",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > Lost Opportunities can remove a recovering card while leaving the action payment spent",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:833",
+          "zone": "support",
+          "as": "contingency"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": "${narnAmb}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.kind",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "reveal:${contingency}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "removed"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta.military",
+          "equals": -1
+        }
+      ]
+    },
+    {
+      "name": "paid discard recovery / R1 Owner, Discarding, Marks; R2 Empire Builder and Shai > a retrieval response cannot take a later entry of the selected physical card",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "discard-recovery-card-fixtures#recoverySetup",
+          "args": [
+            "owner:941"
+          ]
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:941",
+          "merge": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "fleet.mother-ship-alpha"
+            }
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "bind",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId",
+          "as": "narnAmb"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "owner:833",
+          "zone": "support",
+          "as": "contingency"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${contingency}.attachedTo",
+          "value": "${narnAmb}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "recovery:${subject}:recover"
+        },
+        {
+          "op": "invoke",
+          "method": "moveZone",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "hand"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "enterPlay",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "support",
+            "seat-human",
+            "returnToPlay"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "removeInstance",
+          "args": [
+            {
+              "$ref": "state.instances.${target}"
+            },
+            "discard"
+          ]
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${target}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.printedDelta.military",
+          "equals": -1
+        }
+      ]
+    }
+  ]
+}

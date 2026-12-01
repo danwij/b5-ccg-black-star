@@ -1,0 +1,3098 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-ordered-combat.test.ts",
+  "tests": [
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:76: sponsored source and authoritative command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "cs1"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${ability}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${ability}",
+                  "asAbility": "${ability}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.${ability}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${subject}:wave-conflict-${cs1}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:76: unavailable source rejects without new damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:76: departure prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:76: neutralization prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:76: snapshot and repeated command reproduce the same complete outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "bind",
+          "as": "firstOk",
+          "path": "result.ok"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "outcome",
+          "value": [
+            "${s1}",
+            "${s2}",
+            "${s3}",
+            "${s4}",
+            "${s5}"
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": "${firstOk}"
+        },
+        {
+          "op": "bind",
+          "as": "t1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "value": [
+            "${t1}",
+            "${t2}",
+            "${t3}",
+            "${t4}",
+            "${t5}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${outcome}"
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:231: sponsored source and authoritative command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.leadership",
+          "value": 50
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "pdoom",
+          "path": "catalog[\"owner:231\"].printedMarks.doom",
+          "default": 0
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": {
+            "$add": [
+              "${before}",
+              {
+                "$add": [
+                  2,
+                  "${pdoom}"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:231: unavailable source rejects without new damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:231: departure prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:231: neutralization prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:231: snapshot and repeated command reproduce the same complete outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "bind",
+          "as": "firstOk",
+          "path": "result.ok"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "outcome",
+          "value": [
+            "${s1}",
+            "${s2}",
+            "${s3}",
+            "${s4}",
+            "${s5}"
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": "${firstOk}"
+        },
+        {
+          "op": "bind",
+          "as": "t1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "value": [
+            "${t1}",
+            "${t2}",
+            "${t3}",
+            "${t4}",
+            "${t5}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${outcome}"
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: sponsored source and authoritative command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: unavailable source rejects without new damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: departure prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: neutralization prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: snapshot and repeated command reproduce the same complete outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "bind",
+          "as": "firstOk",
+          "path": "result.ok"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "outcome",
+          "value": [
+            "${s1}",
+            "${s2}",
+            "${s3}",
+            "${s4}",
+            "${s5}"
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": "${firstOk}"
+        },
+        {
+          "op": "bind",
+          "as": "t1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "value": [
+            "${t1}",
+            "${t2}",
+            "${t3}",
+            "${t4}",
+            "${t5}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${outcome}"
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1618: sponsored source and authoritative command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1618"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "lost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lost}.neutralized",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lost}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "bind",
+          "as": "lostGen",
+          "path": "state.instances.${lost}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lost}.neutralizedAtGeneration",
+          "value": "${lostGen}"
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "before"
+        },
+        {
+          "op": "call",
+          "function": "currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$card": "owner:1618"
+            },
+            "${ability}",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "cur"
+        },
+        {
+          "op": "expect",
+          "path": "$before",
+          "equals": {
+            "$add": [
+              "${cur}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lost}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": {
+            "$add": [
+              "${before}",
+              -2
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1618: unavailable source rejects without new damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1618"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1618: departure prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1618"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1618: neutralization prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1618"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1618: snapshot and repeated command reproduce the same complete outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1618"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "bind",
+          "as": "firstOk",
+          "path": "result.ok"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "outcome",
+          "value": [
+            "${s1}",
+            "${s2}",
+            "${s3}",
+            "${s4}",
+            "${s5}"
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": "${firstOk}"
+        },
+        {
+          "op": "bind",
+          "as": "t1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "value": [
+            "${t1}",
+            "${t2}",
+            "${t3}",
+            "${t4}",
+            "${t5}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${outcome}"
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: sponsored source and authoritative command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.rotated",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: unavailable source rejects without new damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.rotated",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: departure prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.zone",
+          "value": "discard"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: neutralization prevents participation and attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.neutralized",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "bind",
+          "as": "ambBefore",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": "${ambBefore}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: snapshot and repeated command reproduce the same complete outcome",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "save",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "bind",
+          "as": "firstOk",
+          "path": "result.ok"
+        },
+        {
+          "op": "bind",
+          "as": "s1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "s3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "s5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "outcome",
+          "value": [
+            "${s1}",
+            "${s2}",
+            "${s3}",
+            "${s4}",
+            "${s5}"
+          ]
+        },
+        {
+          "op": "restore",
+          "name": "snap"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": "${firstOk}"
+        },
+        {
+          "op": "bind",
+          "as": "t1",
+          "path": "state.instances.${subject}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t2",
+          "path": "state.instances.${peer}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "t3",
+          "path": "state.instances.${subject}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t4",
+          "path": "state.instances.${peer}.neutralized"
+        },
+        {
+          "op": "bind",
+          "as": "t5",
+          "path": "state.instances.${amb}.normalDamage"
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "value": [
+            "${t1}",
+            "${t2}",
+            "${t3}",
+            "${t4}",
+            "${t5}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${outcome}"
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: first damage reduces the surviving opponent's return strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: neutralizing the opponent prevents all return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pd",
+          "path": "state.instances.${subject}.printedDelta.${ability}",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.${ability}",
+          "value": {
+            "$add": [
+              "${pd}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: defending first striker damages attacker before its attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs1"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${ability}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${ability}",
+                  "asAbility": "${ability}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.${ability}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${subject}:wave-conflict-${cs1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: blanking changes the exchange to normal simultaneous damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: first damage reduces the surviving opponent's return strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: neutralizing the opponent prevents all return damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "pd",
+          "path": "state.instances.${subject}.printedDelta.${ability}",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.${ability}",
+          "value": {
+            "$add": [
+              "${pd}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: defending first striker damages attacker before its attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "cs1"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${ability}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${ability}",
+                  "asAbility": "${ability}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.${ability}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${subject}:wave-conflict-${cs1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: blanking changes the exchange to normal simultaneous damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:403: Strife adds damage to the weakened survivor's return",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:403"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.leadership",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > owner:1648: Strife adds damage to the weakened survivor's return",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.strife",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.leadership",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Vree Scouts / Alexander: two first-strike effects deal simultaneous damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1648"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.enhancement.alexander-combat",
+          "zone": "support",
+          "as": "enhanced",
+          "set": {
+            "attachedTo": "${peer}"
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.narn.ambassador",
+          "zone": "innerCircle",
+          "as": "leader",
+          "set": {
+            "leaderOf": "${peer}"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.printedDelta.leadership",
+          "value": 8
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 4
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Andre: Doom on attacker forbids the attack; purging it permits the attack",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "cs1"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${ability}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${ability}",
+                  "asAbility": "${ability}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.${ability}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${subject}:wave-conflict-${cs1}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "serial",
+          "as": "cs2"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs2}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${ability}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${ability}",
+                  "asAbility": "${ability}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.${ability}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${subject}:wave-conflict-${cs2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Andre: attacking a Doom character prevents return damage, but ordinary targets damage him",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Andre: blanking removes Doom-based protection",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:76"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "serial",
+          "as": "cs1"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${ability}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${ability}",
+                  "asAbility": "${ability}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.${ability}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${subject}:wave-conflict-${cs1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Chen: support, opposition and attack each damage the current controller's ambassador",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ],
+          "as": "r0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.leadership",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ],
+          "as": "r1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.leadership",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "oppose:${subject}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": 3
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ],
+          "as": "r2"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${amb}.printedDelta.leadership",
+          "value": 20
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "attack:${subject}:${peer}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": 3
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Chen: blanking suppresses the trigger and zero Doom inflicts zero damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ],
+          "as": "b0"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.purgedPrintedMarks",
+          "value": {
+            "doom": 1
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": 0
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ],
+          "as": "b1"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Chen: leading an already participating fleet triggers participation damage",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.leadership",
+          "value": 2
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "serial",
+          "as": "cs1"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${fleet}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.military"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Chen: an existing leader joins when its fleet participates, without a second rotation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:231"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks.doom",
+          "value": 1
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.leadership",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": []
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "lead:${subject}:${fleet}"
+        },
+        {
+          "op": "serial",
+          "as": "cs2"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs2}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "military",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${peer}",
+                  "seatId": "seat-narn",
+                  "sideSeat": "seat-narn",
+                  "role": "oppose",
+                  "sourceAbility": "military",
+                  "asAbility": "military"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.military"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:wave-conflict-${cs2}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=wave-conflict-${cs2}].commitments",
+          "some": {
+            "instanceId": "${subject}",
+            "role": "leader"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${amb}.normalDamage",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Vengeance: live other-fleet count excludes prior turns, foreign fleets and departed cards",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1618"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "base0"
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:164",
+          "zone": "support",
+          "as": "vpeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "bind",
+          "as": "vgen",
+          "path": "state.instances.${vpeer}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.neutralizedAtGeneration",
+          "value": "${vgen}"
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "d1"
+        },
+        {
+          "op": "expect",
+          "path": "$d1",
+          "equals": {
+            "$add": [
+              "${base0}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.neutralized",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "d2"
+        },
+        {
+          "op": "expect",
+          "path": "$d2",
+          "equals": {
+            "$add": [
+              "${base0}",
+              2
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "d3"
+        },
+        {
+          "op": "expect",
+          "path": "$d3",
+          "equals": "${base0}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.controllerSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.neutralizedAtTurn",
+          "value": {
+            "$add": [
+              "${turn}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "d4"
+        },
+        {
+          "op": "expect",
+          "path": "$d4",
+          "equals": "${base0}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.entryGeneration",
+          "value": {
+            "$add": [
+              "${vgen}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "d5"
+        },
+        {
+          "op": "expect",
+          "path": "$d5",
+          "equals": "${base0}"
+        }
+      ]
+    },
+    {
+      "name": "combat order and participation / R1 attacks, R2 Draal 1998-07-01 > Vengeance: damage bonus applies on defense too and is blankable",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1618"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:164",
+          "zone": "support",
+          "as": "vpeer"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${vpeer}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.printedDelta.military",
+          "value": 20
+        },
+        {
+          "op": "bind",
+          "as": "pm",
+          "path": "catalog[\"fixture.narn.cruiser\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${peer}.printedDelta.military",
+          "value": {
+            "$add": [
+              40,
+              {
+                "$mul": [
+                  "${pm}",
+                  -1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs1"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs1}",
+              "origin": "card",
+              "initiatorSeat": "seat-human",
+              "type": "${ability}",
+              "cardInstanceId": null,
+              "revealedCardId": null,
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [
+                {
+                  "instanceId": "${subject}",
+                  "seatId": "seat-human",
+                  "sideSeat": "seat-human",
+                  "role": "oppose",
+                  "sourceAbility": "${ability}",
+                  "asAbility": "${ability}"
+                }
+              ],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": [],
+              "behaviorId": "conflict.${ability}"
+            }
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-narn",
+          "option": "attack:${peer}:${subject}:wave-conflict-${cs1}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${peer}.normalDamage",
+          "equals": 25
+        },
+        {
+          "op": "base",
+          "fixture": "ordered-combat-fixtures#orderedSetup",
+          "args": [
+            "owner:1618"
+          ],
+          "as": "t"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "bind",
+          "as": "turn",
+          "path": "state.turn"
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:164",
+          "zone": "support",
+          "as": "lost"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${lost}.neutralizedAtTurn",
+          "value": "${turn}"
+        },
+        {
+          "op": "invoke",
+          "method": "outgoingDamage",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            "${ability}"
+          ],
+          "as": "amount"
+        },
+        {
+          "op": "expect",
+          "path": "$amount",
+          "equals": 4
+        }
+      ]
+    }
+  ]
+}

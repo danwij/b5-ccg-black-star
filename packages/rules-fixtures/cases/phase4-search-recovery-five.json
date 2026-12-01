@@ -1,0 +1,6246 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-search-recovery-five.test.ts",
+ "tests": [
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:1 completes its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${payer}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:72 completes its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:425 completes its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:425.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:991 completes its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:991.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:1085 completes its full native mechanism",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ],
+     "as": "first"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > 50 Credits uses deck order, skips repeated types and excludes events",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1",
+     "zone": "deck",
+     "as": "event"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${event}"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:1",
+     "set": {
+      "boldTraits": [
+       "Nightwatch"
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "lastDeck",
+     "path": "state.deckOrder.seat-human[-1]"
+    },
+    {
+     "op": "delete",
+     "path": "state.deckOrder.seat-human[@=${lastDeck}]"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${lastDeck}",
+     "at": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${hcIds}]",
+     "every": {
+      "zone": "hand"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[definitionId=owner:1318&ownerSeat=seat-human].zone",
+     "equals": "deck"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > 50 Credits rejects without a ready Nightwatch character before paying",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${payer}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > 50 Credits retrieves fewer matches and still shuffles",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${hc0}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${hc1}"
+      },
+      "removed"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "deck",
+     "as": "dip"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${dip}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.randomLog.length"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.randomLog.length",
+     "greaterThan": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > 50 Credits is irreversible because its search shuffles",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "eventIrreversibleReason",
+     "args": [
+      {
+       "$ref": "state.eventPlays[-1]"
+      }
+     ],
+     "as": "reason"
+    },
+    {
+     "op": "expect",
+     "path": "$reason",
+     "contains": "shuffle"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:72 allows recovering zero cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${hcIds}]",
+     "every": {
+      "zone": "discard"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:425 allows recovering zero cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:425.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": []
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${hcIds}]",
+     "every": {
+      "zone": "discard"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:72 preserves selection snapshots and recipient observations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "aftermath-recovery"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "finh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "finn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "fins",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${finh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${finn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${fins}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:425 preserves selection snapshots and recipient observations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:425.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "aftermath-recovery"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "finh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "finn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "fins",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${finh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${finn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${fins}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:991 preserves selection snapshots and recipient observations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:991.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "aftermath-recovery"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "finh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "finn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "fins",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${finh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${finn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${fins}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:1085 preserves selection snapshots and recipient observations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "aftermath-recovery"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "finh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "finn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "fins",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${finh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${finn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${fins}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Crystal requires both a qualifying conflict and own qualifying character participation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatingCardTraits",
+     "value": [
+      "Corporate"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].recoveryParticipants",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Crystal does not require winning its Participant conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].won",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${hcIds}]",
+     "every": {
+      "zone": "hand"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > EVA requires a Won Military conflict initiated by its player",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].won",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].type",
+     "value": "diplomacy"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > EVA preserves casualties after healing and source departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "for",
+     "over": {
+      "e": "state.conflicts[id=${cid}].recoveryNeutralizations"
+     },
+     "steps": [
+      {
+       "op": "set",
+       "path": "state.instances.${e.id}.neutralized",
+       "value": false
+      },
+      {
+       "op": "set",
+       "path": "state.instances.${e.id}.severeDamage",
+       "value": 0
+      },
+      {
+       "op": "invoke",
+       "method": "removeInstance",
+       "args": [
+        {
+         "$ref": "state.instances.${e.id}"
+        },
+        "removed"
+       ]
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:425.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${hcIds}]",
+     "every": {
+      "zone": "hand"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > EVA keeps character and fleet limits separate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "discard",
+     "as": "second"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:425.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${second}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${second}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > New Uniforms rejects a faction target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetFactionSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > New Uniforms rejects a race target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetRace",
+     "value": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > New Uniforms rejects a card target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetCardId",
+     "value": "${receiver}"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > New Uniforms rejects a location target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].targetLocationId",
+     "value": "${receiver}"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > New Uniforms rejects a true gainInfluence reward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": {
+      "id": "reward",
+      "kind": "gainInfluence",
+      "amount": 1,
+      "seatId": "seat-human",
+      "conflictId": "${cid}",
+      "reversible": true,
+      "reversed": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > New Uniforms rejects a true powerBonus reward",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": {
+      "id": "reward",
+      "kind": "powerBonus",
+      "amount": 1,
+      "seatId": "seat-human",
+      "conflictId": "${cid}",
+      "reversible": true,
+      "reversed": false
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > New Uniforms ignores unrelated event gains and zero conflict gains",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "push",
+     "path": "state.operations",
+     "value": [
+      {
+       "id": "event",
+       "kind": "gainInfluence",
+       "amount": 2,
+       "seatId": "seat-human",
+       "reversible": true,
+       "reversed": false
+      },
+      {
+       "id": "zero",
+       "kind": "gainInfluence",
+       "amount": 0,
+       "seatId": "seat-human",
+       "conflictId": "${cid}",
+       "reversible": true,
+       "reversed": false
+      }
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:991.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Personal Growth searches without performing replacement or charging its cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.instances.${receiver}.zone"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${receiver}.zone",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Personal Growth cannot be used twice on the same target for the same conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1085",
+     "zone": "hand",
+     "as": "second"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${second}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Personal Growth requires an own participant with a known replacement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": []
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:72 rejects changed source and selected entry generations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pre",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$pre.receipts",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "post",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$post.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": "${pre}"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${hc0}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hc0}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pre",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$pre.receipts",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "post",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$post.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": "${pre}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:425 rejects changed source and selected entry generations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:425.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pre",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$pre.receipts",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "post",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$post.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": "${pre}"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:425.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${hc0}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hc0}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pre",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$pre.receipts",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "post",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$post.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": "${pre}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:991 rejects changed source and selected entry generations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:991.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pre",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$pre.receipts",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "post",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$post.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": "${pre}"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:991.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${hc0}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hc0}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pre",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$pre.receipts",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "post",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$post.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": "${pre}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:1085 rejects changed source and selected entry generations",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${subject}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pre",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$pre.receipts",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "post",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$post.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": "${pre}"
+    },
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${hc0}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hc0}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "pre",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$pre.receipts",
+     "value": {}
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "bind",
+     "as": "post",
+     "path": "state"
+    },
+    {
+     "op": "set",
+     "path": "$post.receipts",
+     "value": {}
+    },
+    {
+     "op": "expect",
+     "path": "$post",
+     "equals": "${pre}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Crystal limits recovery to two distinct enhancement entries",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1543",
+     "zone": "discard",
+     "as": "third"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}",
+      "${third}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > a discard recovery cannot select an opponent-owned card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:433",
+     "zone": "discard",
+     "as": "foreign"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "${foreign}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > EVA counts each entry once even if it is healed and neutralized again",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "as": "cardId",
+     "path": "state.conflicts[id=${cid}].recoveryNeutralizations[type=character].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${cardId}.neutralized",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${host}"
+      },
+      [
+       {
+        "op": "neutralizeTarget"
+       }
+      ],
+      [
+       "${cardId}"
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].recoveryNeutralizations[*id=${cardId}]",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > EVA uses the controller when neutralized, excluding its own casualty",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "bind",
+     "as": "rg",
+     "path": "state.instances.${receiver}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": {
+      "instanceId": "${receiver}",
+      "entryGeneration": "${rg}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "military",
+      "asAbility": "military"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${host}"
+      },
+      [
+       {
+        "op": "neutralizeTarget"
+       }
+      ],
+      [
+       "${receiver}"
+      ]
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "enemy",
+     "path": "state.conflicts[id=${cid}].recoveryNeutralizations[0].id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${enemy}.controllerSeat",
+     "value": "seat-human"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathRecoverySpec",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      },
+      []
+     ],
+     "as": "spec"
+    },
+    {
+     "op": "expect",
+     "path": "$spec.quotas.character",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > unrelated nonparticipant neutralization does not add an EVA quota",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:425"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "extra"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${host}"
+      },
+      [
+       {
+        "op": "neutralizeTarget"
+       }
+      ],
+      [
+       "${extra}"
+      ]
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${cid}].recoveryNeutralizations",
+     "none": {
+      "id": "${extra}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Crystal retains qualifying participation after its character leaves play",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathLegal",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${hcIds}]",
+     "every": {
+      "zone": "hand"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:991 keeps deck selection private from opponent and spectator",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:991.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision",
+     "notEquals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.legalActions",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > owner:1085 keeps deck selection private from opponent and spectator",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human.pending.decision",
+     "notEquals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.legalActions",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > a completed deck search renews all remaining concealed keys",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.instances.${hc1}.secretKey"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:991.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc1}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc1}.secretKey",
+     "notEquals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Personal Growth still rejects Chief Allan's Human-controller replacement requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "invoke",
+     "method": "recoveryReplacement",
+     "args": [
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$ref": "state.instances.${hc0}"
+      }
+     ],
+     "as": "rep"
+    },
+    {
+     "op": "expect",
+     "path": "$rep",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Personal Growth may now find Mister Allan for a Narn-controlled Zack, excluding Chief Allan",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].race",
+     "value": "Narn"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:928",
+     "zone": "deck",
+     "as": "mister"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${mister}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${mister}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${hcIds}]",
+     "every": {
+      "zone": "deck"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${receiver}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Personal Growth rejects a changed host before committing the chosen search",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:1085"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:1085.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "rg",
+     "path": "state.instances.${receiver}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${receiver}.entryGeneration",
+     "value": {
+      "$add": [
+       "${rg}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}"
+     ],
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > New Uniforms does not search Neutral or another race's characters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:991"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "deck",
+     "as": "foreign"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${foreign}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:85",
+     "zone": "deck",
+     "as": "neutral"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-human",
+     "value": "${neutral}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:991.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${foreign}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${neutral}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Crystal serializes two separate Lost Opportunities response occurrences, reveal=false",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.doom",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-narn.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "loDef",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=contingency.lost-opportunities].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${loDef}",
+     "zone": "support",
+     "as": "contingency"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${contingency}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "otherAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${contingency}.attachedTo",
+     "value": "${otherAmb}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.trigger",
+     "equals": "discardRetrieve"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.aftermathRecoveryQueue",
+     "absent": true
+    },
+    {
+     "op": "bind",
+     "as": "finh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "finn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "fins",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${finh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${finn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${fins}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > Crystal serializes two separate Lost Opportunities response occurrences, reveal=true",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.doom",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.preferences.seat-narn.autoDeclineOptional",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "loDef",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=contingency.lost-opportunities].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${loDef}",
+     "zone": "support",
+     "as": "contingency"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${contingency}.faceDown",
+     "value": true
+    },
+    {
+     "op": "bind",
+     "as": "otherAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${contingency}.attachedTo",
+     "value": "${otherAmb}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "card-play-negation"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.trigger",
+     "equals": "discardRetrieve"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "bind",
+     "as": "vh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "vn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "vs",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${vh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${vn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${vs}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "reveal:${contingency}"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "reveal:${contingency}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "decline"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "removed"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc1}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.aftermathRecoveryQueue",
+     "absent": true
+    },
+    {
+     "op": "bind",
+     "as": "finh",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "finn",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "fins",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${finh}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${finn}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${fins}"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > retrieval reversal recognizes the actual returned hand entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "key",
+     "path": "state.instances.${hc0}.secretKey"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[kind=discardRetrieval&targetInstanceId=${hc0}].retrievalHandKey",
+     "equals": "${key}"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=discardRetrieval&targetInstanceId=${hc0}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc1}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > retrieval reversal cannot affect a later concealed return of the same physical card",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${hc0}"
+      },
+      "deck"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hc0}.secretKey",
+     "value": "later-deck-entry"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${hc0}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${hc0}.secretKey",
+     "value": "later-hand-entry"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[kind=discardRetrieval&targetInstanceId=${hc0}]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${hc0}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Search recovery five / R1 Aftermaths and deck search; R2:p87:e11-e12 > In the Spotlight reverses Crystal's actual recoveries without recovering the other player's cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "search-recovery-five-fixtures#recoverySetup",
+     "args": [
+      "owner:72"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hc0",
+     "value": "${handCandidates[0].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hc1",
+     "value": "${handCandidates[1].id}"
+    },
+    {
+     "op": "bind",
+     "as": "hcIds",
+     "value": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "value": "${conflict.id}"
+    },
+    {
+     "op": "bind",
+     "as": "defName",
+     "path": "catalog.owner:72.name"
+    },
+    {
+     "op": "serial",
+     "as": "rs"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "recovery-${rs}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${subject}",
+        "label": "${defName}"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${subject}"
+    },
+    {
+     "op": "choose",
+     "options": [
+      "${hc0}",
+      "${hc1}"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "otherAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.marks.vorlon",
+     "value": 3
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": {
+      "instanceId": "${otherAmb}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy"
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${otherAmb}.printedDelta.diplomacy",
+     "value": 50
+    },
+    {
+     "op": "bind",
+     "as": "spot",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=aftermath.in-the-spotlight].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${spot}",
+     "zone": "hand",
+     "as": "spotlight"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "spotlight-recovery",
+      "chooserSeat": "seat-narn",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${spotlight}",
+        "label": "In the Spotlight"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "aftermath:${spotlight}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${hcIds}]",
+     "every": {
+      "zone": "discard"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.aftermathRecoveryQueue",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.aftermathPlays[definitionId=owner:72].reversed",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

@@ -1,0 +1,2894 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-scoped-events.test.ts",
+ "tests": [
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:52: actual play and complete printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:52: insufficient payment rejects before applying effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:52: departed event cannot be played",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:52: snapshot replay reproduces the settled outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:52: Not Meant to Be reverses only effect text and retains the printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$mul": [
+       "${paid}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:590: actual play and complete printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.textSuppressions",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:590: insufficient payment rejects before applying effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:590: departed event cannot be played",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:590: snapshot replay reproduces the settled outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:590: Not Meant to Be reverses only effect text and retains the printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$mul": [
+       "${paid}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.textSuppressions",
+     "length": 0,
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:766: actual play and complete printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:766"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       6
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:766: insufficient payment rejects before applying effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:766"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:766: departed event cannot be played",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:766"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:766: snapshot replay reproduces the settled outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:766"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:766: Not Meant to Be reverses only effect text and retains the printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:766"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$mul": [
+       "${paid}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:924: actual play and complete printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "destiny"
+     ],
+     "as": "mark_destiny"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_destiny",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "conspiracy"
+     ],
+     "as": "mark_conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_conspiracy",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "mark_strife"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_strife",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "shadow"
+     ],
+     "as": "mark_shadow"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_shadow",
+     "equals": 0
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "mark_vorlon"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_vorlon",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:924: insufficient payment rejects before applying effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:924: departed event cannot be played",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:924: snapshot replay reproduces the settled outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:924: Not Meant to Be reverses only effect text and retains the printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "marks",
+     "path": "state.instances.${target}.marks"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$mul": [
+       "${paid}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks",
+     "equals": "${marks}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:1389: actual play and complete printed outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "bind",
+     "as": "narnHand",
+     "path": "state.instances[*ownerSeat=seat-narn&zone=hand]"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": {
+      "$add": [
+       "${before}",
+       {
+        "$floorDiv": [
+         "${narnHand.length}",
+         3
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:1389: insufficient payment rejects before applying effects",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 0
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:1389: departed event cannot be played",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:1389: snapshot replay reproduces the settled outcome",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "first"
+    },
+    {
+     "op": "delete",
+     "path": "$first.receipts"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "invoke",
+     "method": "snapshot",
+     "args": [],
+     "as": "second"
+    },
+    {
+     "op": "delete",
+     "path": "$second.receipts"
+    },
+    {
+     "op": "expect",
+     "path": "$second",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:1389: Not Meant to Be reverses only effect text and retains the printed cost",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "before",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "bind",
+     "as": "paid",
+     "path": "state.factions[seatId=seat-human].appliedInfluence"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": {
+      "$mul": [
+       "${paid}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:590: target leaving during a pending choice rejects without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1528",
+     "zone": "support",
+     "as": "extra"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:924: target leaving during a pending choice rejects without payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.zone",
+     "value": "discard"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:766: payment is capped at ordinary plus temporary availability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:766"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:766: self-targeting is a real choice and includes the event's own payment first",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:766"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "humanAmb",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${humanAmb}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${humanAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:1389: payment is capped at ordinary plus temporary availability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "value": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "value": 4
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "value": 1
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].influenceRating",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].temporaryInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > owner:1389: self-targeting is a real choice and includes the event's own payment first",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "humanAmb",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "some": {
+      "id": "${humanAmb}"
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${humanAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "discard"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Squandered Chances: uses completed groups of three, not rounding up",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${item.id}.zone",
+     "value": "discard",
+     "each": "state.instances[*ownerSeat=seat-narn&zone=hand].$from:2"
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Airlock: act-as assistant is excluded, actual Assistant takes damage even while rotated",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52",
+      {
+       "$card": "owner:85"
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1437",
+     "zone": "support",
+     "as": "assistant"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.leadership",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.rotated",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${assistant}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Airlock: below-ten influence gains one, ten influence gains none",
+   "steps": [
+    {
+     "op": "for",
+     "over": {
+      "rating": [
+       9,
+       10
+      ]
+     },
+     "steps": [
+      {
+       "op": "base",
+       "fixture": "scoped-event-fixtures#scopedSetup",
+       "args": [
+        "owner:52"
+       ]
+      },
+      {
+       "op": "set",
+       "path": "state.factions[seatId=seat-human].influenceRating",
+       "value": "${rating}"
+      },
+      {
+       "op": "action",
+       "actor": "seat-human",
+       "option": "play:${subject}"
+      },
+      {
+       "op": "expect",
+       "path": "state.factions[seatId=seat-human].influenceRating",
+       "equals": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Airlock: reversal removes normal damage without undoing secondary neutralization",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.printedDelta",
+     "value": {
+      "diplomacy": -2,
+      "intrigue": -1,
+      "leadership": -2
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "bind",
+     "as": "severe",
+     "path": "state.instances.${target}.severeDamage"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.neutralized",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.severeDamage",
+     "equals": "${severe}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Misdirected Force: purges one of every repeated type and preserves single marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {
+      "destiny": 2,
+      "doom": 1,
+      "vorlon": 4,
+      "strife": 3
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.marks",
+     "equals": {
+      "destiny": 1,
+      "doom": 1,
+      "vorlon": 3,
+      "strife": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Misdirected Force: no mark source can be chosen; later loss still removes a mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {}
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1059",
+     "zone": "support",
+     "as": "first",
+     "set": {
+      "marks": {},
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1059",
+     "zone": "support",
+     "as": "second",
+     "set": {
+      "marks": {},
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "total_before"
+    },
+    {
+     "op": "expect",
+     "path": "$total_before",
+     "equals": 2
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "total_after"
+    },
+    {
+     "op": "expect",
+     "path": "$total_after",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${first}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "total_removed"
+    },
+    {
+     "op": "expect",
+     "path": "$total_removed",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Misdirected Force: reversal restores an aggregate grant without creating a permanent mark",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.marks",
+     "value": {}
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1059",
+     "zone": "support",
+     "as": "first",
+     "set": {
+      "marks": {},
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1059",
+     "zone": "support",
+     "as": "second",
+     "set": {
+      "marks": {},
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "total_reversed"
+    },
+    {
+     "op": "expect",
+     "path": "$total_reversed",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${first}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "total_one"
+    },
+    {
+     "op": "expect",
+     "path": "$total_one",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${second}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "total_none"
+    },
+    {
+     "op": "expect",
+     "path": "$total_none",
+     "equals": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1059",
+     "zone": "support",
+     "as": "fresh",
+     "set": {
+      "marks": {},
+      "attachedTo": "${target}"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "total_fresh"
+    },
+    {
+     "op": "expect",
+     "path": "$total_fresh",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Squandered Chances: a self-targeting event is no longer counted in its owner's hand",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:1389"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${item}.zone",
+     "value": "discard",
+     "each": "state.instances[*ownerSeat=seat-human&zone=hand].$map:id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.zone",
+     "value": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "hand"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.event.gain-one",
+     "zone": "hand"
+    },
+    {
+     "op": "bind",
+     "as": "humanAmb",
+     "path": "state.factions[seatId=seat-human].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${humanAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 1
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Airlock: blanking does not erase a boldface Assistant designation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Glitch: Irrevocable enhancements are never offered or accepted",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:671",
+     "zone": "support",
+     "as": "protectedCard"
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:671.irrevocable",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "targetsFor",
+     "args": [
+      "seat-human",
+      "enhancement"
+     ],
+     "as": "candidates"
+    },
+    {
+     "op": "expect",
+     "path": "$candidates",
+     "none": {
+      "id": "${protectedCard}"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${protectedCard}.textSuppressions",
+     "absent": true
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Glitch / Forced Impairment: a conflict remaining as an enhancement is a legal target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590",
+      {
+       "$card": "owner:543"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "catalog.owner:543",
+     "defined": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.textSuppressions",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Glitch: saving during target choice resumes with identical effect state",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:1528",
+     "zone": "support",
+     "as": "extra"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "save",
+     "name": "snapshot"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "target"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "bind",
+     "as": "first",
+     "path": "state.instances.${target}.textSuppressions"
+    },
+    {
+     "op": "restore",
+     "name": "snapshot"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.textSuppressions",
+     "equals": "${first}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Labor Strike: unrest is evaluated when the target choice resolves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:766"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "narnAmb",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 5
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${narnAmb}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Glitch: a reentered target does not inherit an older generation's suppression",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "bind",
+     "as": "gen",
+     "path": "state.instances.${target}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.entryGeneration",
+     "value": {
+      "$add": [
+       "${gen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "bind",
+     "as": "hostId",
+     "path": "state.instances.${target}.attachedTo"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      {
+       "$card": "fixture.narn.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "rating"
+    },
+    {
+     "op": "expect",
+     "path": "$rating",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.textSuppressions",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Airlock: attack resistance cannot prevent its nonattack damage",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:52"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.attackDamageResistUntilEot",
+     "value": 100
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.normalDamage",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Glitch: suppression expires without discarding the enhancement or changing identity",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "hostId",
+     "path": "state.instances.${target}.attachedTo"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      {
+       "$card": "fixture.narn.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      {
+       "$card": "fixture.narn.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       -1
+      ]
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "call",
+     "function": "stats.currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${hostId}"
+      },
+      {
+       "$card": "fixture.narn.cruiser"
+      },
+      "military",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "expired"
+    },
+    {
+     "op": "expect",
+     "path": "$expired",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "scoped events / R1 influence; R2 Airlock 2000-05-02, Misdirected 1998-01-01, REV 1999-07-30 > Glitch: overlapping suppressions reverse independently",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:590"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:590",
+     "zone": "hand",
+     "as": "subject2"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.textSuppressions",
+     "length": 2
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 30
+    },
+    {
+     "op": "set",
+     "path": "state.lastChanceSequence.seat-human",
+     "value": -1
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "published.not-meant-to-be",
+     "zone": "hand",
+     "as": "reversal"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${reversal}"
+    },
+    {
+     "op": "bind",
+     "as": "firstPlay",
+     "path": "state.eventPlays[definitionId=owner:590&!reversed].id"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${firstPlay}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${target}.textSuppressions",
+     "length": 1
+    }
+   ]
+  },
+  {
+   "name": "Misdirected Force respects Ulkesh's Vorlon prohibition; blanked=false (R2:p128:e3/e7)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924",
+      {
+       "$card": "owner:1573"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.suppressed",
+     "value": false
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "mark_vorlon"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_vorlon",
+     "equals": 2
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "destiny"
+     ],
+     "as": "mark_destiny"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_destiny",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "mark_strife"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_strife",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "conspiracy"
+     ],
+     "as": "mark_conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_conspiracy",
+     "equals": 2
+    }
+   ]
+  },
+  {
+   "name": "Misdirected Force respects Ulkesh's Vorlon prohibition; blanked=true (R2:p128:e3/e7)",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "scoped-event-fixtures#scopedSetup",
+     "args": [
+      "owner:924",
+      {
+       "$card": "owner:1573"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${target}.suppressed",
+     "value": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "play:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${target}"
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "vorlon"
+     ],
+     "as": "mark_vorlon"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_vorlon",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "destiny"
+     ],
+     "as": "mark_destiny"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_destiny",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "doom"
+     ],
+     "as": "mark_doom"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_doom",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "strife"
+     ],
+     "as": "mark_strife"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_strife",
+     "equals": 1
+    },
+    {
+     "op": "invoke",
+     "method": "markTotal",
+     "args": [
+      {
+       "$ref": "state.instances.${target}"
+      },
+      "conspiracy"
+     ],
+     "as": "mark_conspiracy"
+    },
+    {
+     "op": "expect",
+     "path": "$mark_conspiracy",
+     "equals": 2
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

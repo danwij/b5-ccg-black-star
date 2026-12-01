@@ -1,0 +1,3402 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-qualification-five.test.ts",
+ "tests": [
+  {
+   "name": "Qualification five > owner:1179 preserves the selected redirect through snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "serial",
+     "as": "redirectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "redirect-${redirectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Play aftermath"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "bind",
+     "as": "viewH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "viewN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "viewS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewS}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}"
+    },
+    {
+     "op": "bind",
+     "as": "mainH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mainN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "mainS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mainH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mainN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${mainS}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:983 preserves the selected redirect through snapshots",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "serial",
+     "as": "redirectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "redirect-${redirectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Play aftermath"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "bind",
+     "as": "viewH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "viewN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "viewS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewS}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}"
+    },
+    {
+     "op": "bind",
+     "as": "mainH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mainN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "mainS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mainH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mainN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${mainS}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:1179 rechecks a blanked permission before committing the redirect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "serial",
+     "as": "redirectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "redirect-${redirectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Play aftermath"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${receiver}.printedDelta.diplomacy",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:983 rechecks a blanked permission before committing the redirect",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "serial",
+     "as": "redirectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "redirect-${redirectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Play aftermath"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${receiver}.printedDelta.diplomacy",
+     "equals": 0,
+     "default": 0
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${aftermath}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Quality Leadership keeps a real ambassador option and excludes foreign characters",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "owner:313",
+     "zone": "support",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "serial",
+     "as": "redirectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "redirect-${redirectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Play aftermath"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "contains": "${host}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "notContains": "${foreign}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Quality Leadership does not redirect Bread and Circuses / R2:p95:e8",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "bind",
+     "as": "bcRef",
+     "path": "catalog[\"owner:169\"].behaviorRefsByRuleset.published-original-v1"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "${bcRef}"
+     ],
+     "as": "bcBeh"
+    },
+    {
+     "op": "bind",
+     "as": "bcEffect",
+     "path": "$bcBeh.aftermath"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      },
+      "${bcEffect.target}",
+      {
+       "$undefined": true
+      },
+      "${bcEffect}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${receiver}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Quality Leadership does not waive Natural Born Leader's target Destiny requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "aftermath.natural-born-leader"
+     ],
+     "as": "nbl"
+    },
+    {
+     "op": "bind",
+     "as": "nblEffect",
+     "path": "$nbl.aftermath"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${receiver}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      },
+      "${nblEffect.target}",
+      {
+       "$undefined": true
+      },
+      "${nblEffect}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${receiver}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Neroon retains Natural Born Leader's extra target requirements",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "aftermath.natural-born-leader"
+     ],
+     "as": "nbl"
+    },
+    {
+     "op": "bind",
+     "as": "nblEffect",
+     "path": "$nbl.aftermath"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      },
+      "${nblEffect.target}",
+      {
+       "$undefined": true
+      },
+      "${nblEffect}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "notContains": "${receiver}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${receiver}.marks.destiny",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      },
+      "${nblEffect.target}",
+      {
+       "$undefined": true
+      },
+      "${nblEffect}"
+     ],
+     "as": "targets2"
+    },
+    {
+     "op": "expect",
+     "path": "$targets2",
+     "contains": "${receiver}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > A default-faction or non-targeting effect does not gain a character target from redirection",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "ambassadorAftermathRedirects",
+     "args": [
+      "seat-human",
+      {
+       "needsWon": true,
+       "target": "none"
+      }
+     ],
+     "as": "redirects"
+    },
+    {
+     "op": "expect",
+     "path": "$redirects",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Dissent permits actual payment before any blanking / R2:p32:e6",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 3
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 3
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Dissent can be declined even with sufficient influence and zero unrest",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "pay",
+      "blank"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "blank"
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "$b",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Dissent preserves its payment opportunity across a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "viewH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "viewN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "viewS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${viewN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${viewS}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay"
+    },
+    {
+     "op": "use",
+     "engine": "main"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay"
+    },
+    {
+     "op": "bind",
+     "as": "mainH",
+     "path": "view.seat-human"
+    },
+    {
+     "op": "bind",
+     "as": "mainN",
+     "path": "view.seat-narn"
+    },
+    {
+     "op": "bind",
+     "as": "mainS",
+     "path": "view.spectator"
+    },
+    {
+     "op": "use",
+     "engine": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${mainH}"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn",
+     "equals": "${mainN}"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator",
+     "equals": "${mainS}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Dissent rejects changed cost, host entry or Ready boundary without spending",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "unrestNow",
+     "path": "state.factions[seatId=seat-human].unrest"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].unrest",
+     "value": {
+      "$add": [
+       "${unrestNow}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "as": "agendaGen",
+     "path": "state.instances.${agenda}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.entryGeneration",
+     "value": {
+      "$add": [
+       "${agendaGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    },
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Dissent blanking persists after source departure and expires at turn end",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "blank"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "b1"
+    },
+    {
+     "op": "expect",
+     "path": "$b1",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "expireEndOfTurn",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "b2"
+    },
+    {
+     "op": "expect",
+     "path": "$b2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Reservations ignores resources and ready sponsors / R2:p100:e4",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1238"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "bind",
+     "as": "rating",
+     "path": "state.factions[seatId=seat-human].influenceRating"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": "${rating}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${item}.rotated",
+     "value": true,
+     "each": "state.instances[*controllerSeat=seat-human&zone=innerCircle].$map:id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "$b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Reservations enforces printed faction-mark admission and retains the turn-long blank",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1238"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "$b",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Reservations preserves the published Limited-already-in-play restriction",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1238"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1458",
+     "zone": "agenda",
+     "as": "limited",
+     "set": {
+      "faceDown": false
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${limited}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "$b",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Rogue uses fully healed Psi and accepts a neutralized Neutral telepath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1261",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${receiver}.neutralized",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${receiver}.normalDamage",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      }
+     ],
+     "as": "legal1"
+    },
+    {
+     "op": "expect",
+     "path": "$legal1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${receiver}.loyaltyRace",
+     "value": "Human"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      }
+     ],
+     "as": "legal2"
+    },
+    {
+     "op": "expect",
+     "path": "$legal2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Rogue distinguishes Corps faction initiation from a Corps character target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1261"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].psiCorps",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].type",
+     "value": "psi"
+    },
+    {
+     "op": "bind",
+     "as": "recvGen",
+     "path": "state.instances.${receiver}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": [
+      {
+       "instanceId": "${receiver}",
+       "entryGeneration": "${recvGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-narn",
+       "role": "oppose",
+       "sourceAbility": "psi",
+       "asAbility": "psi"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].psiCorps",
+     "value": false
+    },
+    {
+     "op": "bind",
+     "as": "ambNarn",
+     "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+    },
+    {
+     "op": "bind",
+     "as": "genNarn",
+     "path": "state.instances.${ambNarn}.entryGeneration"
+    },
+    {
+     "op": "bind",
+     "as": "genHost",
+     "path": "state.instances.${host}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${ambNarn}.acquiredTraits",
+     "value": [
+      {
+       "id": "corps",
+       "trait": "Psi Corps",
+       "generation": "${genNarn}",
+       "sourceId": "${host}",
+       "sourceGeneration": "${genHost}"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after1"
+    },
+    {
+     "op": "expect",
+     "path": "$after1",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].psiCorps",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after2"
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments[0].role",
+     "value": "support"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after3"
+    },
+    {
+     "op": "expect",
+     "path": "$after3",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Rogue's Psi bonus disappears on blanking and departure",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1261"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].psiCorps",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].type",
+     "value": "psi"
+    },
+    {
+     "op": "bind",
+     "as": "recvGen",
+     "path": "state.instances.${receiver}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": [
+      {
+       "instanceId": "${receiver}",
+       "entryGeneration": "${recvGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-narn",
+       "role": "oppose",
+       "sourceAbility": "psi",
+       "asAbility": "psi"
+      }
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after1"
+    },
+    {
+     "op": "expect",
+     "path": "$after1",
+     "equals": "${before}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after2"
+    },
+    {
+     "op": "expect",
+     "path": "$after2",
+     "equals": {
+      "$add": [
+       "${before}",
+       2
+      ]
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after3"
+    },
+    {
+     "op": "expect",
+     "path": "$after3",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Rogue blocks the actual Psi Cops sponsorship without blocking unrelated character entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1261"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].psiCorps",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.conspiracy",
+     "value": 8
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:34",
+     "zone": "hand",
+     "as": "cops"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${cops}"
+      }
+     ],
+     "as": "can1"
+    },
+    {
+     "op": "expect",
+     "path": "$can1",
+     "equals": true
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${cops}"
+      }
+     ],
+     "as": "can2"
+    },
+    {
+     "op": "expect",
+     "path": "$can2",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Rogue prevents Psi Corps designation and Join the Corps admission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1261"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "bind",
+     "as": "joinDef",
+     "path": "catalog[behaviorRefsByRuleset.published-original-v1=enhancement.join-the-corps].id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "${joinDef}",
+     "zone": "hand",
+     "as": "join"
+    },
+    {
+     "op": "invoke",
+     "method": "enhancementAttachmentLegal",
+     "args": [
+      {
+       "$ref": "state.instances.${join}"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      }
+     ],
+     "as": "legal"
+    },
+    {
+     "op": "expect",
+     "path": "$legal",
+     "equals": false
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${host}"
+      },
+      [
+       {
+        "op": "grantTrait",
+        "trait": "Psi Corps"
+       }
+      ],
+      [
+       "${receiver}"
+      ]
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "instancePsiCorps",
+     "args": [
+      {
+       "$ref": "state.instances.${receiver}"
+      }
+     ],
+     "as": "psiCorps"
+    },
+    {
+     "op": "expect",
+     "path": "$psiCorps",
+     "equals": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${receiver}.acquiredTraits",
+     "equals": [],
+     "default": []
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:385 enters through a legal sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "bind",
+     "as": "cost",
+     "path": "catalog[\"owner:385\"].printedCost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:983 enters through a legal sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "bind",
+     "as": "cost",
+     "path": "catalog[\"owner:983\"].printedCost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:1179 enters through a legal sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "bind",
+     "as": "cost",
+     "path": "catalog[\"owner:1179\"].printedCost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:1238 enters through a legal sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1238",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "bind",
+     "as": "cost",
+     "path": "catalog[\"owner:1238\"].printedCost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:1261 enters through a legal sponsor command",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1261",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "bind",
+     "as": "cost",
+     "path": "catalog[\"owner:1261\"].printedCost"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.zone",
+     "equals": "support"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": "${cost}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Quality Leadership handles simple ambassador-target templates with a generic character descriptor",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "aftermath.amb-lose-dip-2"
+     ],
+     "as": "alb"
+    },
+    {
+     "op": "bind",
+     "as": "albEffect",
+     "path": "$alb.aftermath"
+    },
+    {
+     "op": "expect",
+     "path": "$albEffect.simpleAmbassadorTarget",
+     "equals": true
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      },
+      "${albEffect.target}",
+      {
+       "$undefined": true
+      },
+      "${albEffect}"
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets",
+     "contains": "${receiver}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Neroon does not redirect faction effects or another controller's aftermath",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "invoke",
+     "method": "ambassadorAftermathRedirects",
+     "args": [
+      "seat-human",
+      {
+       "target": "none"
+      }
+     ],
+     "as": "redirectsH"
+    },
+    {
+     "op": "expect",
+     "path": "$redirectsH",
+     "equals": []
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "aftermath.amb-destiny"
+     ],
+     "as": "ad"
+    },
+    {
+     "op": "bind",
+     "as": "adEffect",
+     "path": "$ad.aftermath"
+    },
+    {
+     "op": "invoke",
+     "method": "ambassadorAftermathRedirects",
+     "args": [
+      "seat-narn",
+      "${adEffect}"
+     ],
+     "as": "redirectsN"
+    },
+    {
+     "op": "expect",
+     "path": "$redirectsN",
+     "equals": []
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Quality Leadership retains the original ambassador choice after the permission leaves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "serial",
+     "as": "redirectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "redirect-${redirectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Play aftermath"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${host}"
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${host}"
+      },
+      {
+       "$card": "fixture.human.ambassador"
+      },
+      "diplomacy",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": {
+      "$add": [
+       "${before}",
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Neroon redirection retains participant requirements for Personal Sacrifice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "call",
+     "function": "card-behaviors.getBehavior",
+     "args": [
+      "aftermath.personal-sacrifice"
+     ],
+     "as": "ps"
+    },
+    {
+     "op": "bind",
+     "as": "psEffect",
+     "path": "$ps.aftermath"
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      },
+      "${psEffect.target}",
+      {
+       "$undefined": true
+      },
+      "${psEffect}"
+     ],
+     "as": "targets1"
+    },
+    {
+     "op": "expect",
+     "path": "$targets1",
+     "notContains": "${receiver}"
+    },
+    {
+     "op": "bind",
+     "as": "recvGen",
+     "path": "state.instances.${receiver}.entryGeneration"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": {
+      "instanceId": "${receiver}",
+      "entryGeneration": "${recvGen}",
+      "seatId": "seat-human",
+      "sideSeat": "seat-human",
+      "role": "support",
+      "sourceAbility": "diplomacy",
+      "asAbility": "diplomacy"
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "aftermathTargets",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.conflicts[id=${cid}]"
+      },
+      "${psEffect.target}",
+      {
+       "$undefined": true
+      },
+      "${psEffect}"
+     ],
+     "as": "targets2"
+    },
+    {
+     "op": "expect",
+     "path": "$targets2",
+     "contains": "${receiver}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Dissent charges the agenda controller rather than its owner or enhancement controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${agenda}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].unrest",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.chooserSeat",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "pay"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Reservations is a boundary check and does not retroactively blank a later-disqualified agenda",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1238"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.vorlon",
+     "value": 1
+    },
+    {
+     "op": "invoke",
+     "method": "pump",
+     "args": []
+    },
+    {
+     "op": "invoke",
+     "method": "hostTextBlanked",
+     "args": [
+      {
+       "$ref": "state.instances.${agenda}"
+      }
+     ],
+     "as": "b"
+    },
+    {
+     "op": "expect",
+     "path": "$b",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Rogue admission does not create Psi after a qualifying Latent Telepath leaves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1261"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "patchCard",
+     "id": "owner:313",
+     "merge": {
+      "printedAbilities": {
+       "psi": 0
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:778",
+     "zone": "support",
+     "as": "latent"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${latent}.attachedTo",
+     "value": "${receiver}"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-narn].psiCorps",
+     "value": true
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].initiatorSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].type",
+     "value": "psi"
+    },
+    {
+     "op": "bind",
+     "as": "recvGen",
+     "path": "state.instances.${receiver}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${cid}].commitments",
+     "value": [
+      {
+       "instanceId": "${receiver}",
+       "entryGeneration": "${recvGen}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-narn",
+       "role": "oppose",
+       "sourceAbility": "psi",
+       "asAbility": "psi"
+      }
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "before"
+    },
+    {
+     "op": "expect",
+     "path": "$before",
+     "equals": 5
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${latent}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "call",
+     "function": "currentAbility",
+     "args": [
+      {
+       "$ref": "state"
+      },
+      {
+       "$ref": "state.instances.${receiver}"
+      },
+      {
+       "$card": "owner:313"
+      },
+      "psi",
+      {
+       "$catalog": true
+      }
+     ],
+     "as": "after"
+    },
+    {
+     "op": "expect",
+     "path": "$after",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:1179 rejects a changed target entry rather than applying to its replacement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "serial",
+     "as": "redirectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "redirect-${redirectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Play aftermath"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "bind",
+     "as": "recvGen",
+     "path": "state.instances.${receiver}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${receiver}.entryGeneration",
+     "value": {
+      "$add": [
+       "${recvGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${receiver}.printedDelta.diplomacy",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > owner:983 rejects a changed target entry rather than applying to its replacement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.substep",
+     "value": "aftermath"
+    },
+    {
+     "op": "serial",
+     "as": "redirectSerial"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "redirect-${redirectSerial}",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${aftermath}",
+        "label": "Play aftermath"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${aftermath}"
+    },
+    {
+     "op": "bind",
+     "as": "recvGen",
+     "path": "state.instances.${receiver}.entryGeneration"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${receiver}.entryGeneration",
+     "value": {
+      "$add": [
+       "${recvGen}",
+       1
+      ]
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${receiver}.printedDelta.diplomacy",
+     "equals": 0,
+     "default": 0
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > A persistent redirected aftermath remains on the chosen host after Quality Leadership leaves",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:1179"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1593",
+     "zone": "hand",
+     "as": "united"
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${aftermath}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.resolvingConflictId",
+     "value": "${cid}"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": {
+      "decisionId": "united",
+      "chooserSeat": "seat-human",
+      "kind": "aftermath",
+      "optional": false,
+      "visibility": "public",
+      "prompt": "Aftermath",
+      "publicPrompt": "Aftermath",
+      "options": [
+       {
+        "id": "aftermath:${united}",
+        "label": "United Front"
+       }
+      ],
+      "min": 1,
+      "max": 1,
+      "resume": {
+       "flow": "aftermath"
+      }
+     }
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "aftermath:${united}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${receiver}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${united}.attachedTo",
+     "equals": "${receiver}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${united}.attachedTo",
+     "equals": "${receiver}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${united}.zone",
+     "equals": "support"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > A reversed enhancement discard restores Dissent's already-paid Ready checkpoint",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:385"
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "ready"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "leaveReady",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "pay"
+    },
+    {
+     "op": "bind",
+     "as": "round",
+     "path": "state.instances.${subject}.agendaQualificationReadyRound"
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "applyOps",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${host}"
+      },
+      [
+       {
+        "op": "discardEnhancementReversibly"
+       }
+      ],
+      [
+       "${subject}"
+      ]
+     ]
+    },
+    {
+     "op": "engineFlag",
+     "name": "recordingEventEffects",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[*kind=eventZoneChange&targetInstanceId=${subject}][-1]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.agendaQualificationReadyRound",
+     "equals": "${round}"
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Neroon retains personality identity with owner:982",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:982",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Neroon retains personality identity with owner:67",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:67",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Qualification five > Neroon retains personality identity with owner:1344",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "qualification-five-fixtures#qualificationSetup",
+     "args": [
+      "owner:983",
+      true
+     ]
+    },
+    {
+     "op": "bind",
+     "as": "cid",
+     "path": "$conflict.id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "owner:1344",
+     "zone": "support"
+    },
+    {
+     "op": "invoke",
+     "method": "canSponsor",
+     "args": [
+      {
+       "$ref": "state.factions[seatId=seat-human]"
+      },
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}

@@ -1,0 +1,4094 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-resolution-reactions-five.test.ts",
+  "tests": [
+    {
+      "name": "owner:282 full printing command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:282"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:282"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 10
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:370 full printing command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:370"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:777 full printing command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:777"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.resolutionDiscards",
+          "length": 1
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1376 full printing command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:1376"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "some": {
+            "instanceId": "${host}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1560 full printing command path",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:1560"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[0]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "ct"
+        },
+        {
+          "op": "expect",
+          "path": "$ct",
+          "equals": 0
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:282 snapshots the actual reveal opportunity and continues identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:282"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:370 snapshots the actual reveal opportunity and continues identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:777 snapshots the actual reveal opportunity and continues identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1376 snapshots the actual reveal opportunity and continues identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:1560 snapshots the actual reveal opportunity and continues identically",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "bind",
+          "as": "nv",
+          "path": "view.seat-narn"
+        },
+        {
+          "op": "bind",
+          "as": "sv",
+          "path": "view.spectator"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-narn",
+          "equals": "${nv}"
+        },
+        {
+          "op": "expect",
+          "path": "view.spectator",
+          "equals": "${sv}"
+        }
+      ]
+    },
+    {
+      "name": "owner:282 cannot reveal after its host reenters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:282"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:370 cannot reveal after its host reenters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:777 cannot reveal after its host reenters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:1376 cannot reveal after its host reenters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:1560 cannot reveal after its host reenters",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.entryGeneration",
+          "value": {
+            "$add": [
+              "${hg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "support"
+        }
+      ]
+    },
+    {
+      "name": "owner:282 cannot reveal while its own text is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:282"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "owner:370 cannot reveal while its own text is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "owner:777 cannot reveal while its own text is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "owner:1376 cannot reveal while its own text is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "owner:1560 cannot reveal while its own text is blanked",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${source}.suppressed",
+          "value": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corporate Connections snapshots 8 before the protected build and adds a separate reversible gain",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:282"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[kind=buildInfluence].reversible",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[*kind=gainInfluence][-1].amount",
+          "equals": 1
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[*kind=gainInfluence][-1]"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 9
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": 2
+        }
+      ]
+    },
+    {
+      "name": "Corporate Connections responds to its controller's different builder",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:282"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "pw"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.window-peer-${pw}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.window-peer-${pw}",
+            "personalityKey": "fixture.window-peer-${pw}",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 3,
+              "leadership": 1,
+              "psi": 6
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.window-peer-${pw}",
+          "zone": "support",
+          "as": "host",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "value": 8
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${host}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "build"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 10
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Corporate Connections does not trigger above eight or for another faction",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:282"
+          ]
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${ambassador}"
+        },
+        {
+          "op": "bind",
+          "as": "ag",
+          "path": "state.instances.${ambassador}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.buildingInfluence",
+          "value": {
+            "actor": "seat-human",
+            "ratingBefore": 9,
+            "builderId": "${ambassador}",
+            "generation": "${ag}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyMatchesTrigger",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "buildInfluence"
+          ],
+          "as": "m1"
+        },
+        {
+          "op": "expect",
+          "path": "$m1",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.buildingInfluence.actor",
+          "value": "seat-narn"
+        },
+        {
+          "op": "set",
+          "path": "state.buildingInfluence.ratingBefore",
+          "value": 7
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyMatchesTrigger",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            "buildInfluence"
+          ],
+          "as": "m2"
+        },
+        {
+          "op": "expect",
+          "path": "$m2",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "owner:370 requires an owned Techno-mage when placing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$path": "$beh.contingency"
+            }
+          ],
+          "as": "hosts1"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts1",
+          "none": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mgx"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.reaction-mage-${mgx}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.reaction-mage-${mgx}",
+            "personalityKey": "fixture.reaction-mage-${mgx}",
+            "boldTraits": [
+              "Techno-mage"
+            ],
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 3,
+              "leadership": 1,
+              "psi": 6
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.reaction-mage-${mgx}",
+          "zone": "support",
+          "as": "mage",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mage}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$path": "$beh.contingency"
+            }
+          ],
+          "as": "hosts2"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts2",
+          "none": {
+            "id": "${mage}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "owner:1376 requires an owned Techno-mage when placing",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "behavior",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            }
+          ],
+          "as": "beh"
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$path": "$beh.contingency"
+            }
+          ],
+          "as": "hosts1"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts1",
+          "none": {
+            "id": "${ambassador}"
+          }
+        },
+        {
+          "op": "serial",
+          "as": "mgx"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.reaction-mage-${mgx}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.reaction-mage-${mgx}",
+            "personalityKey": "fixture.reaction-mage-${mgx}",
+            "boldTraits": [
+              "Techno-mage"
+            ],
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 3,
+              "leadership": 1,
+              "psi": 6
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.reaction-mage-${mgx}",
+          "zone": "support",
+          "as": "mage",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mage}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "contingencyHosts",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$path": "$beh.contingency"
+            }
+          ],
+          "as": "hosts2"
+        },
+        {
+          "op": "expect",
+          "path": "$hosts2",
+          "none": {
+            "id": "${mage}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dire Consequences rejects tie",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "opp",
+          "path": "state.conflicts[id=${cid}].resolvedOppositionBySeat.seat-human"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].resolvedOppositionBySeat.seat-narn",
+          "value": "${opp}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionReactionEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "hostConflictResolved"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Dire Consequences rejects unrelated-card-target",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "as": "nam",
+          "path": "state.factions[seatId=seat-narn].ambassadorInstanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetCardId",
+          "value": "${nam}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionReactionEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "hostConflictResolved"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Dire Consequences rejects own-conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiatorSeat",
+          "value": "seat-human"
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionReactionEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "hostConflictResolved"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Dire Consequences rejects won",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].won",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionReactionEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "hostConflictResolved"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Dire Consequences pays both factions through ordinary influence receipts",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              -1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Something Always Happens offers support and opposition without spending another action chance",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "cursor",
+          "path": "state.cursor"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "label": {
+              "$matches": "^[Ss]upport"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "label": {
+              "$matches": "^[Oo]ppose"
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "opp",
+          "path": "state.pending.options[*label^=oppose][-1].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opp}"
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${opp}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.rotated",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[0].role",
+          "equals": "oppose"
+        },
+        {
+          "op": "expect",
+          "path": "state.cursor",
+          "equals": "${cursor}"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        }
+      ]
+    },
+    {
+      "name": "Something Always Happens cannot rotate an already rotated host",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.rotated",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionReactionEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "hostConflictResolving"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Something Always Happens retains From the Sidelines supply-only semantics",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "tn",
+          "path": "state.turn"
+        },
+        {
+          "op": "push",
+          "path": "state.participationEffects",
+          "value": {
+            "id": "sidelines",
+            "kind": "supply-only",
+            "targetId": "${host}",
+            "generation": "${hg}",
+            "sourceSeat": "seat-human",
+            "turn": "${tn}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "length": 0
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].suppliedStrength",
+          "length": 1
+        }
+      ]
+    },
+    {
+      "name": "Last Ditch cannot designate the ambassador, a support-row or neutralized character",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "mem",
+          "path": "state.conflicts[id=${cid}].commitments[0].instanceId"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mem}.neutralized",
+          "value": true
+        },
+        {
+          "op": "invoke",
+          "method": "lastDitchTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "t1"
+        },
+        {
+          "op": "expect",
+          "path": "$t1",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mem}.neutralized",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mem}.zone",
+          "value": "support"
+        },
+        {
+          "op": "invoke",
+          "method": "lastDitchTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "t2"
+        },
+        {
+          "op": "expect",
+          "path": "$t2",
+          "equals": []
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mem}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].ambassadorInstanceId",
+          "value": "${mem}"
+        },
+        {
+          "op": "invoke",
+          "method": "lastDitchTargets",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "t3"
+        },
+        {
+          "op": "expect",
+          "path": "$t3",
+          "equals": []
+        }
+      ]
+    },
+    {
+      "name": "Last Ditch offers every supported side in a multiside conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].multiSide",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiationAutomaticSupport",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].strengthAdjustments",
+          "value": [
+            {
+              "id": "rival",
+              "role": "support",
+              "sideSeat": "seat-narn",
+              "amount": 8,
+              "sourceInstanceId": "${host}"
+            }
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "length": 2
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": {
+              "$matches": "\\|seat-human$"
+            }
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "some": {
+            "id": {
+              "$matches": "\\|seat-narn$"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Last Ditch defers its mandatory discard until Resolution ends and never discards a reentered copy",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "tgt",
+          "path": "state.conflicts[id=${cid}].commitments[0].instanceId"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tgt}.zone",
+          "equals": "innerCircle"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "as": "rq",
+          "path": "state.resolutionQueue.$size"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${rq}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tgt}.zone",
+          "equals": "discard"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "bind",
+          "as": "tg",
+          "path": "state.instances.${tgt}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${tgt}.entryGeneration",
+          "value": {
+            "$add": [
+              "${tg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "bind",
+          "as": "rq2",
+          "path": "state.resolutionQueue.$size"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": "${rq2}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${tgt}.zone",
+          "equals": "innerCircle"
+        }
+      ]
+    },
+    {
+      "name": "Last Ditch rechecks designation generations after restart",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "serial",
+          "as": "pws"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.window-peer-${pws}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.window-peer-${pws}",
+            "personalityKey": "fixture.window-peer-${pws}",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 3,
+              "leadership": 1,
+              "psi": 6
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.window-peer-${pws}",
+          "zone": "support",
+          "as": "second",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.zone",
+          "value": "innerCircle"
+        },
+        {
+          "op": "bind",
+          "as": "sg",
+          "path": "state.instances.${second}.entryGeneration"
+        },
+        {
+          "op": "bind",
+          "as": "cpy",
+          "path": "state.conflicts[id=${cid}].commitments[0]"
+        },
+        {
+          "op": "set",
+          "path": "$cpy.instanceId",
+          "value": "${second}"
+        },
+        {
+          "op": "set",
+          "path": "$cpy.entryGeneration",
+          "value": "${sg}"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": "${cpy}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].strengthAdjustments[0].amount",
+          "value": 8
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "bind",
+          "as": "mem",
+          "path": "state.conflicts[id=${cid}].commitments[0].instanceId"
+        },
+        {
+          "op": "bind",
+          "as": "p0",
+          "path": "state.pending.options[0].id"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mem}.entryGeneration",
+          "value": {
+            "$add": [
+              "${sg}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${p0}",
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "expect",
+          "path": "state.resolutionDiscards",
+          "absent": true
+        }
+      ]
+    },
+    {
+      "name": "Treachery suppresses every own participant but preserves independent supplied strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "serial",
+          "as": "pws"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.window-peer-${pws}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.window-peer-${pws}",
+            "personalityKey": "fixture.window-peer-${pws}",
+            "printedAbilities": {
+              "diplomacy": 2,
+              "intrigue": 3,
+              "leadership": 1,
+              "psi": 6
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.window-peer-${pws}",
+          "zone": "support",
+          "as": "second",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "sg",
+          "path": "state.instances.${second}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "value": {
+            "instanceId": "${second}",
+            "entryGeneration": "${sg}",
+            "seatId": "seat-human",
+            "sideSeat": "seat-narn",
+            "role": "support",
+            "sourceAbility": "diplomacy",
+            "asAbility": "diplomacy"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "c0",
+          "path": "state.conflicts[id=${cid}].commitments[0]"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].suppliedStrength",
+          "value": [
+            "${c0}"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[0]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "k1"
+        },
+        {
+          "op": "expect",
+          "path": "$k1",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[-1]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "k2"
+        },
+        {
+          "op": "expect",
+          "path": "$k2",
+          "equals": 0
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].suppliedStrength[0]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "k3"
+        },
+        {
+          "op": "expect",
+          "path": "$k3",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 40
+        }
+      ]
+    },
+    {
+      "name": "Treachery lets only the initiator decide directional tension, with snapshot continuation",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "restart",
+          "as": "copy"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.chooserSeat",
+          "equals": "seat-narn"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "increase"
+        },
+        {
+          "op": "bind",
+          "as": "hv",
+          "path": "view.seat-human"
+        },
+        {
+          "op": "use",
+          "engine": "copy"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "increase"
+        },
+        {
+          "op": "expect",
+          "path": "view.seat-human",
+          "equals": "${hv}"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions[\"Narn->Human\"]",
+          "equals": 3
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        }
+      ]
+    },
+    {
+      "name": "Treachery's support suppression has an independent reversible receipt",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.operations[kind=participationEffect&sourceInstanceId=${source}]",
+          "defined": true
+        },
+        {
+          "op": "invoke",
+          "method": "reverseBenefit",
+          "args": [
+            {
+              "$ref": "state.operations[kind=participationEffect&sourceInstanceId=${source}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "contribution",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}].commitments[0]"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ],
+          "as": "k1"
+        },
+        {
+          "op": "expect",
+          "path": "$k1",
+          "equals": 6
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.zone",
+          "equals": "discard"
+        }
+      ]
+    },
+    {
+      "name": "Resolution previews do not pay actual rewards or mutate the original snapshot",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "before"
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionPreview",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            }
+          ]
+        },
+        {
+          "op": "invoke",
+          "method": "snapshot",
+          "args": [],
+          "as": "after"
+        },
+        {
+          "op": "expect",
+          "path": "$after",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Corporate Connections exempts its type during real opening selection without allowing duplicate physical cards",
+      "steps": [
+        {
+          "op": "base",
+          "base": "new/human-narn",
+          "as": "main"
+        },
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:282"
+          ],
+          "as": "discarded"
+        },
+        {
+          "op": "use",
+          "engine": "main"
+        },
+        {
+          "op": "patchCard",
+          "id": "owner:282",
+          "set": {
+            "behaviorRefsByRuleset": {
+              "published-original-v1": "contingency.corporate-connections"
+            },
+            "coverageByRuleset": {
+              "published-original-v1": "enabled"
+            }
+          }
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "acknowledge"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "submitDeck",
+          "args": {
+            "deck": {
+              "factionRace": "Human",
+              "cards": [
+                {
+                  "definitionId": "fixture.human.ambassador",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.diplomat",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.cruiser",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.officer",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.veteran",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.zero-cost",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.ability-four",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.outpost",
+                  "count": 2
+                },
+                {
+                  "definitionId": "fixture.human.ministry",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.aide",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.human.training",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.gain-one",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.spend-three",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.lose-two",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.transfer-one",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.direct-damage-five",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.boost",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.double",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.strife",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.reverse-gain",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.reverse-build",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.power",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.babylon",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.shadow-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.trade",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.vote",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.isa",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.civil-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.end-civil-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.force-war",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.replace",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.event.cancel",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.diplomacy",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.military",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.conflict.first",
+                  "count": 1
+                },
+                {
+                  "definitionId": "fixture.aftermath.won",
+                  "count": 1
+                },
+                {
+                  "definitionId": "owner:282",
+                  "count": 3
+                }
+              ]
+            }
+          }
+        },
+        {
+          "op": "bind",
+          "as": "amb",
+          "path": "state.instances[*definitionId=fixture.human.ambassador][0].id"
+        },
+        {
+          "op": "bind",
+          "as": "copies",
+          "path": "state.instances[*definitionId=owner:282].$map:id"
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${amb}",
+            "otherIds": [
+              "${copies[0]}",
+              "${copies[0]}",
+              "${copies[0]}"
+            ]
+          },
+          "allowError": true
+        },
+        {
+          "op": "expect",
+          "path": "result.ok",
+          "equals": false
+        },
+        {
+          "op": "command",
+          "actor": "seat-human",
+          "kind": "selectOpening",
+          "args": {
+            "ambassadorId": "${amb}",
+            "otherIds": "${copies}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copies[0]}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copies[1]}.zone",
+          "equals": "hand"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${copies[2]}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Treachery can reveal through a leading character and removes that faction's fleet support [R2:p127:e1]",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#setup",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "serial",
+          "as": "mgx"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.reaction-mage-${mgx}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.reaction-mage-${mgx}",
+            "personalityKey": "fixture.reaction-mage-${mgx}",
+            "boldTraits": [
+              "Techno-mage"
+            ],
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 3,
+              "leadership": 1,
+              "psi": 6
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.reaction-mage-${mgx}",
+          "zone": "support",
+          "as": "mage",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.human.cruiser",
+          "zone": "support",
+          "as": "fleet",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.conflict.diplomacy",
+          "zone": "support",
+          "as": "cardc",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "serial",
+          "as": "cs"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts",
+          "value": [
+            {
+              "id": "wave-conflict-${cs}",
+              "origin": "card",
+              "initiatorSeat": "seat-narn",
+              "type": "military",
+              "cardInstanceId": "${cardc}",
+              "revealedCardId": null,
+              "behaviorId": "conflict.diplomacy",
+              "faceDown": false,
+              "status": "initiated",
+              "resolveFirst": false,
+              "rewardMargin": null,
+              "multiSide": false,
+              "war": false,
+              "automaticOpposition": 0,
+              "targetLocationId": null,
+              "targetFactionSeat": null,
+              "targetCardId": null,
+              "alternateParticipationAbilities": [],
+              "participantHalfDamageSeats": [],
+              "commitments": [],
+              "won": null,
+              "rewardThresholdMet": null,
+              "contested": null,
+              "support": 0,
+              "opposition": 0,
+              "sides": {},
+              "declarationOrder": 0,
+              "immediateAftermaths": [],
+              "selectedFilter": null,
+              "locationsCapturedIds": [],
+              "locationsNeutralizedIds": []
+            }
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-narn",
+          "definition": "fixture.aftermath.won",
+          "zone": "hand",
+          "as": "won"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${mage}.leaderOf",
+          "value": "${fleet}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "place:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${mage}"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${mage}"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${cid}"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[0].automaticOpposition",
+          "value": 2
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-human.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.preferences.seat-narn.autoDeclineOptional",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${cid}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${cid}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments",
+          "some": {
+            "instanceId": "${mage}",
+            "role": "leader"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].support",
+          "equals": 0
+        }
+      ]
+    },
+    {
+      "name": "Something Always Happens cannot reveal another copy for the same conflict",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "serial",
+          "as": "mgx"
+        },
+        {
+          "op": "defineCard",
+          "id": "fixture.reaction-mage-${mgx}",
+          "from": "fixture.human.diplomat",
+          "set": {
+            "identityKey": "fixture.reaction-mage-${mgx}",
+            "personalityKey": "fixture.reaction-mage-${mgx}",
+            "boldTraits": [
+              "Techno-mage"
+            ],
+            "printedAbilities": {
+              "diplomacy": 6,
+              "intrigue": 3,
+              "leadership": 1,
+              "psi": 6
+            },
+            "printedMarks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "fixture.reaction-mage-${mgx}",
+          "zone": "support",
+          "as": "mage",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:1376",
+          "zone": "support",
+          "as": "second",
+          "set": {
+            "marks": {}
+          }
+        },
+        {
+          "op": "bind",
+          "as": "mg",
+          "path": "state.instances.${mage}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.faceDown",
+          "value": true
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.attachedTo",
+          "value": "${mage}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${second}.contingencyHostGeneration",
+          "value": "${mg}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.revealedThisTrigger",
+          "contains": "owner:1376"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.options",
+          "none": {
+            "id": "reveal:${second}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${second}.faceDown",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Last Ditch does not reveal when the conflict is currently winning",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:777"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].initiationAutomaticSupport",
+          "value": 10
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionReactionEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "hostConflictResolving"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Treachery does not accept a host that only supplied strength",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1560"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "bind",
+          "as": "c0",
+          "path": "state.conflicts[id=${cid}].commitments[0]"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].suppliedStrength",
+          "value": [
+            "${c0}"
+          ]
+        },
+        {
+          "op": "delete",
+          "path": "state.conflicts[id=${cid}].commitments[instanceId=${host}]"
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionReactionEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "hostConflictResolving"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Something Always Happens spends a native one-conflict highest-ability permission",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.printedDelta.psi",
+          "value": 2
+        },
+        {
+          "op": "bind",
+          "as": "tn",
+          "path": "state.turn"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "push",
+          "path": "state.participationPolicies",
+          "value": {
+            "id": "highest-once",
+            "kind": "highest",
+            "oneConflict": true,
+            "actorSeat": "seat-human",
+            "turn": "${tn}",
+            "sourceId": "${source}",
+            "targetId": "${host}",
+            "generation": "${hg}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.plans",
+          "some": {
+            "source": "psi",
+            "role": "support"
+          }
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "0"
+        },
+        {
+          "op": "expect",
+          "path": "state.participationPolicies[id=highest-once].conflictId",
+          "equals": "${cid}"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${cid}].commitments[0].sourceAbility",
+          "equals": "psi"
+        }
+      ]
+    },
+    {
+      "name": "Something Always Happens does not offer rotation after the host changes controller",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:1376"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.controllerSeat",
+          "value": "seat-narn"
+        },
+        {
+          "op": "invoke",
+          "method": "resolutionReactionEligible",
+          "args": [
+            {
+              "$ref": "state.instances.${source}"
+            },
+            {
+              "$ref": "state.conflicts[id=${cid}]"
+            },
+            "hostConflictResolving"
+          ],
+          "as": "r"
+        },
+        {
+          "op": "expect",
+          "path": "$r",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Dire Consequences recognizes an own-card target under C49 You/Your",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "resolution-reactions-five-fixtures#prepareReaction",
+          "args": [
+            "owner:370"
+          ]
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.faceDown",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${source}.attachedTo",
+          "equals": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "cid",
+          "path": "state.conflicts[0].id"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetFactionSeat",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetCardId",
+          "value": "${host}"
+        },
+        {
+          "op": "bind",
+          "as": "hg",
+          "path": "state.instances.${host}.entryGeneration"
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${cid}].targetCardGeneration",
+          "value": "${hg}"
+        },
+        {
+          "op": "expect",
+          "path": "state.pending.resume.flow",
+          "equals": "response"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "reveal:${source}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": 41
+        }
+      ]
+    }
+  ]
+}
