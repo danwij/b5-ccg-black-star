@@ -1120,6 +1120,47 @@ The overall time estimate in section 5 is unchanged. Phase 1 grows from 3–4 da
   - The added flows: 248 of 313 match. `response` 175 of 200, `target` 57 of 67, `activate-choice` 9 of 25, `fleet-withdrawal` 5 of 5, `conscript-entry` 2 of 2, `card-play-negation` 0 of 9, `event-mode` 0 of 3, `continuity-card` 0 of 2. No sample command answers `response-card`, `special-attack-ability` or a retrieval prompt.
 - **Still open:** the three differences milestone 40 found outside the sample (`Found, not ours` above); the `card-matrix` files are too slow under the shadow and should stay out of targeted selections.
 
+**Phase 2 gameplay spine, milestone 42 (play legality, ready actions, the monitored rotation and participation choices), done (2026-12-01):** built on `1999a1f6`, in parallel with milestone 41 (response answers, play negation settlement, activate-choice effect ops). Code commit `d88b3b51`.
+
+- **Translated** (new `engine/play_legality.rs` unless named):
+  - Legality: `pushedWarLegal`, `brinkPaymentLegal`, the `activeFreeTrade` checks of event listing, `finishPlay` and `isaTradeAdmission`.
+  - Chosen influence (`play_command.rs`): the Hire Raiders and Over the Brink prompts, checks and effects, and a chosen amount after a paid rotation.
+  - Ready actions: `readyTargetLegal`, `readyActionCost`, `beginReadyAction`, `finishReadyAction` and the `readyAction` op.
+  - Monitored Deal: `rotateMonitoredCost`, the `monitoredDealContext` op and the `promptMonitoredOpening` prompt.
+  - Participation: the feint duty's first joiner, the United Fleet elder block and attack bonus, the choice of ability prompt and the `participation-ability` answer.
+- **Guarded, by name:** `participantTacticPlans` (Marked Out needs the whole participant tactic flow); `protectEnhancementDiscard` (the offer needs command replay); `finishReadyAction: a sustained ability`; a ready cost (`ready_cost_guard`'s names, so the `ready-action-cost` prompt never opens); `participation-ability: a participation grant`, `: the highest ability` and `: another option`; the chosen-influence modes per-player-inspection, first-one, restore-services, draw-return, reveal-agendas, return-half and retributive. The `monitored-deal-start` answer is not translated (0 of 10 in the targeted run).
+- **Result** (`.b5-experiments/spine-20261125/spine42-20261201/wide1` in the main checkout's experiments folder, the same 54 files and default flows, pinned to the performance cores, every 50th state probed; build 145 s, run 396 s):
+  - setup 9,349 of 9,351; match starts 1,831 of 1,833; gameplay **7,431 of 7,689** (was 7,389); 0 command divergences, projections included; no probe diverged and no Rust error; 2,118 of 2,118 tests passed;
+  - against `merge39-40-20261201/wide1`, command by command: 42 moved to match and none stopped matching. `play` 353 of 376 (was 327), `support` 167 of 181 (158), `attack` 908 of 951 (905);
+  - of the stops targeted, in this sample: monitored rotation 6 of 6, chosen influence 5 of 5, ready target 5 of 5, choice of ability 5 of 5, Brink 4 of 4, feint duty 4 of 4, free trade 3 of 3, United Fleet 3 of 3, Pushed to War 3 of 5 (the two negation answers now stop at `applyOps: card targets`). `participantTacticPlans` (4) and `protectEnhancementDiscard` (9) are unchanged;
+  - the `ts-stubbed` count is 1,070 against 1,037; the difference is all in `turn-planning-agent`.
+- **Targeted.** The selector (`--base spine-41-42-base --max-files 50`) without the card-matrix files, plus the files with the stops: 81 files (`targeted-files.txt` in the run folder), with `participation-ability`, `event-chosen-influence` and `monitored-deal-start` added to the flows. `targeted1`: 80 files and 2,679 tests passed; one worker crashed. Gameplay 8,619 of 10,901 with 8 divergences:
+  - 5 were ours (the key order of the chosen-influence prompt's `resume`), fixed and rerun in `fix1`;
+  - the other 3 and the crash are listed under "Found, not ours".
+  - Added answers: `event-chosen-influence` 66 of 73, `participation-ability` 11 of 63 (the rest stop mostly at `participation: special conflict`, `participate: a choice of supported side` and `conflictStrength: a special conflict`).
+- **Run times** (probe build; vitest wall time pinned to threads 0-15):
+
+  | Run | Files | Build | Tests |
+  | --- | --- | --- | --- |
+  | targeted1 | 81 | 1,370 s (first build of the worktree) | 469 s |
+  | base1 (previous merge's addon) | 2 | none | 55 s |
+  | fix1 | 6 | 110 s | 82 s |
+  | mutation2 | 8 | 259 s | 146 s |
+  | mutation3 | 4 | 112 s | 74 s |
+  | wide1 | 54 | 145 s | **396 s** |
+
+- **Validation.** Planted errors, restored with `git checkout` and touched before `wide1`:
+  - `mutation2` (eight; `mutation1` did not compile): reported were the free trade check, the Brink threshold, the ready action's disposition, the monitored rotation sequence, Hire Raiders' Doom amount, the feint first joiner and the ability prompt. A Pushed to War threshold of 4 instead of 5 was **not** reported;
+  - `mutation3` (four): reported were a Pushed to War threshold of 6, the ability answer's half flag and the United Fleet attack bonus. The United Fleet elder block was **not** reported.
+  - `cargo check --features node`, clippy (plain and `--all-targets`, `-D warnings`) and `cargo test` (155) pass on the committed code.
+- **Unverified.** The elder block has no comparison that exercises it. No run is known to compare a Pushed to War target at tension 4, the elder-mark discounts of its threshold, a ready action that withdraws, preserves only one conflict, adds a participation guard or creates the missing action record, `halfPrintedCost`, the Monitored Deal prompt after an earlier monitor action (`rotationActionId`) or an ISA trade admission with an active relation. No probe was added. Rejection messages were not compared. No full gate ran, the card-matrix files were not run, and `--all-features -D warnings` was not run.
+- **Found, not ours** (not fixed):
+  - `phase4-participation-growth-five`, "Vorlon cannot attack an unrestricted ordinary conflict but Renegade can": the attack diverges at the attacker's `continuous` entry, the same on the previous merge's addon (`base1`). The Rust attack path appears to lack the `snapshotHalfPsi` step TypeScript's `attack` has; not confirmed by a fix.
+  - `phase4-selective-conflicts-five`: the Vitest worker exits unexpectedly under the shadow, also on the previous merge's addon (`base1`); the cause is unknown and its commands are not compared.
+  - The two `phase4-agenda-victory-five` `events[0].seatId` divergences milestone 40 reported.
+- **Overlaps with milestone 41** (from its branch): `attack_command.rs`, `conflict_rewards.rs` (its card-target list and `apply_reward_op`), `declarations.rs` (the answered-flow list) and this file. Its settlement of declared costs should call `rotate_monitored_cost` for a Monitored Deal, as `commitDeclaredCosts` does.
+- **Proposed next parts:** the Renegade attack divergence and the worker crash; `participation: special conflict`; the participant tactic flow; `protectEnhancementDiscard` with command replay; the `monitored-deal-start` answer; `participation-ability` in the shadow's default flows.
+
 
 Step 1 implemented this design:
 
