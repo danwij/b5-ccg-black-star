@@ -1,0 +1,2299 @@
+{
+  "schema": "b5.engine-case.v1",
+  "source": "packages/rules-fixtures/src/phase4-fleet-policies-five.test.ts",
+  "tests": [
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:1038 native effect and cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetConflictSetup",
+          "args": [
+            "owner:1038"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflictId}",
+          "prefix": "resolution-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments",
+          "some": {
+            "instanceId": "${fleet}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "$strife",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "other",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflictId}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflictId}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${other}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:1038 resumes serialized choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetConflictSetup",
+          "args": [
+            "owner:1038"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleet}:${conflictId}",
+          "prefix": "resolution-action"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments",
+          "some": {
+            "instanceId": "${fleet}"
+          }
+        },
+        {
+          "op": "invoke",
+          "method": "markTotal",
+          "args": [
+            {
+              "$ref": "state.instances.${fleet}"
+            },
+            "strife"
+          ],
+          "as": "strife"
+        },
+        {
+          "op": "expect",
+          "path": "$strife",
+          "equals": 1
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "other",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflictId}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflictId}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${other}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.zone",
+          "equals": "hand"
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:1040 native effect and cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetConflictSetup",
+          "args": [
+            "owner:1040"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:678",
+          "zone": "hand",
+          "as": "priorSubject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${priorSubject}"
+        },
+        {
+          "op": "bind",
+          "as": "multiConflict",
+          "path": "state.conflicts[cardInstanceId=${priorSubject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${priorSubject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${victim}:${multiConflict}",
+          "prefix": "resolution-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${multiConflict}].commitments",
+          "some": {
+            "instanceId": "${victim}",
+            "role": "support",
+            "sideSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${multiConflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${multiConflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 12
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${multiConflict}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflictId}",
+          "prefix": "resolution-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments",
+          "some": {
+            "instanceId": "${member}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "other",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflictId}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflictId}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${other}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "gainInfluence",
+                "amount": 4
+              }
+            ],
+            []
+          ],
+          "flags": {
+            "conflictRewardContextId": "${conflictId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${after}"
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:1040 resumes serialized choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetConflictSetup",
+          "args": [
+            "owner:1040"
+          ]
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "owner:678",
+          "zone": "hand",
+          "as": "priorSubject"
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${priorSubject}"
+        },
+        {
+          "op": "bind",
+          "as": "multiConflict",
+          "path": "state.conflicts[cardInstanceId=${priorSubject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${priorSubject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${victim}:${multiConflict}",
+          "prefix": "resolution-action"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "seat-narn"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${multiConflict}].commitments",
+          "some": {
+            "instanceId": "${victim}",
+            "role": "support",
+            "sideSeat": "seat-narn"
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${multiConflict}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${multiConflict}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": 12
+        },
+        {
+          "op": "invoke",
+          "method": "cleanupConflict",
+          "args": [
+            {
+              "$ref": "state.conflicts[id=${multiConflict}]"
+            }
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "conflict"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-human].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "set",
+          "path": "state.factions[seatId=seat-narn].conflictDeclared",
+          "value": false
+        },
+        {
+          "op": "invoke",
+          "method": "promptConflict",
+          "args": []
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "declare:${subject}"
+        },
+        {
+          "op": "bind",
+          "as": "conflictId",
+          "path": "state.conflicts[cardInstanceId=${subject}].id"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[cardInstanceId=${subject}].status",
+          "equals": "initiated"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${member}:${conflictId}",
+          "prefix": "resolution-action"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "intrigue:intrigue:full"
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].commitments",
+          "some": {
+            "instanceId": "${member}"
+          }
+        },
+        {
+          "op": "bind",
+          "as": "before",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "bind",
+          "as": "other",
+          "path": "state.factions[seatId=seat-narn].influenceRating"
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflictId}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflictId}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflictId}].won",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": {
+            "$add": [
+              "${before}",
+              1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-narn].influenceRating",
+          "equals": {
+            "$add": [
+              "${other}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "bind",
+          "as": "after",
+          "path": "state.factions[seatId=seat-human].influenceRating"
+        },
+        {
+          "op": "invoke",
+          "method": "applyOps",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            [
+              {
+                "op": "gainInfluence",
+                "amount": 4
+              }
+            ],
+            []
+          ],
+          "flags": {
+            "conflictRewardContextId": "${conflictId}"
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].influenceRating",
+          "equals": "${after}"
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:875 native effect and cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetHostSetup",
+          "args": [
+            "owner:875"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fleetHostId}"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleetHostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${before}"
+        },
+        {
+          "op": "bind",
+          "as": "b5",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "bind",
+          "as": "tension",
+          "path": "state.tensions.Narn->Human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleetHostId}:${conflict.id}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": {
+            "$add": [
+              "${before}",
+              10
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${tension}",
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "read1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "read2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "read3"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:875 resumes serialized choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetHostSetup",
+          "args": [
+            "owner:875"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "${fleetHostId}"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleetHostId}"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              5
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": "${before}"
+        },
+        {
+          "op": "bind",
+          "as": "b5",
+          "path": "state.babylon5Influence"
+        },
+        {
+          "op": "bind",
+          "as": "tension",
+          "path": "state.tensions.Narn->Human"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleetHostId}:${conflict.id}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": {
+            "$add": [
+              "${before}",
+              10
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.tensions.Narn->Human",
+          "equals": {
+            "$min": [
+              5,
+              {
+                "$add": [
+                  "${tension}",
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "read1"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "read2"
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "read3"
+        },
+        {
+          "op": "expect",
+          "path": "state.babylon5Influence",
+          "equals": {
+            "$add": [
+              "${b5}",
+              -1
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now3"
+        },
+        {
+          "op": "expect",
+          "path": "$now3",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:1338 native effect and cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetHostSetup",
+          "args": [
+            "owner:1338"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleetHostId}"
+        },
+        {
+          "op": "bind",
+          "as": "cruiserCost",
+          "path": "catalog[\"fixture.human.cruiser\"].printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$mul": [
+                  2,
+                  "${cruiserCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "cruiserMilitary",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cruiserMilitary}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:1338 resumes serialized choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetHostSetup",
+          "args": [
+            "owner:1338"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${subject}.attachedTo",
+          "equals": "${fleetHostId}"
+        },
+        {
+          "op": "bind",
+          "as": "cruiserCost",
+          "path": "catalog[\"fixture.human.cruiser\"].printedCost"
+        },
+        {
+          "op": "expect",
+          "path": "state.factions[seatId=seat-human].appliedInfluence",
+          "equals": {
+            "$add": [
+              "${paid}",
+              {
+                "$mul": [
+                  2,
+                  "${cruiserCost}"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${host}.marks.shadow",
+          "equals": 0,
+          "default": 0
+        },
+        {
+          "op": "bind",
+          "as": "cruiserMilitary",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military",
+          "default": 0
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now1"
+        },
+        {
+          "op": "expect",
+          "path": "$now1",
+          "equals": {
+            "$add": [
+              "${before}",
+              "${cruiserMilitary}"
+            ]
+          }
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.suppressed",
+          "value": true
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "now2"
+        },
+        {
+          "op": "expect",
+          "path": "$now2",
+          "equals": "${before}"
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:668 native effect and cost",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetHostSetup",
+          "args": [
+            "owner:668"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "defineCard",
+          "id": "hyach-leader",
+          "from": "fixture.human.officer",
+          "set": {
+            "identityKey": "hyach-leader",
+            "name": "Hyach test leader",
+            "printedAbilities": {
+              "leadership": 30
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "hyach-leader",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${fleetHostId}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleetHostId}.normalDamage",
+          "value": {
+            "$add": [
+              {
+                "$mul": [
+                  2,
+                  "${before}"
+                ]
+              },
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleetHostId}:${conflict.id}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict.id}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].hyachChecked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleetHostId}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > owner:668 resumes serialized choices",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetHostSetup",
+          "args": [
+            "owner:668"
+          ]
+        },
+        {
+          "op": "call",
+          "function": "stats.currentAbility",
+          "args": [
+            {
+              "$ref": "state"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            },
+            {
+              "$card": "fixture.human.cruiser"
+            },
+            "military",
+            {
+              "$catalog": true
+            }
+          ],
+          "as": "before"
+        },
+        {
+          "op": "bind",
+          "as": "paid",
+          "path": "state.factions[seatId=seat-human].appliedInfluence"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${subject}.marks",
+          "value": {}
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "sponsor:${subject}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-human",
+          "option": "decline"
+        },
+        {
+          "op": "restart"
+        },
+        {
+          "op": "choose",
+          "actor": "seat-narn",
+          "option": "decline"
+        },
+        {
+          "op": "defineCard",
+          "id": "hyach-leader",
+          "from": "fixture.human.officer",
+          "set": {
+            "identityKey": "hyach-leader",
+            "name": "Hyach test leader",
+            "printedAbilities": {
+              "leadership": 30
+            },
+            "printedMarks": {},
+            "boldTraits": [],
+            "behaviorRefsByRuleset": {}
+          }
+        },
+        {
+          "op": "inject",
+          "seat": "seat-human",
+          "definition": "hyach-leader",
+          "zone": "support",
+          "as": "leader"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${leader}.leaderOf",
+          "value": "${fleetHostId}"
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${fleetHostId}.normalDamage",
+          "value": {
+            "$add": [
+              {
+                "$mul": [
+                  2,
+                  "${before}"
+                ]
+              },
+              1
+            ]
+          }
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${fleetHostId}:${conflict.id}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "set",
+          "path": "state.conflicts[id=${conflict.id}].type",
+          "value": "diplomacy"
+        },
+        {
+          "op": "action",
+          "actor": "seat-human",
+          "option": "support:${subject}:${conflict.id}",
+          "prefix": "modifier",
+          "phase": "action",
+          "opportunitySeat": true
+        },
+        {
+          "op": "set",
+          "path": "state.pending",
+          "value": null
+        },
+        {
+          "op": "set",
+          "path": "state.phase",
+          "value": "resolution"
+        },
+        {
+          "op": "set",
+          "path": "state.substep",
+          "value": "resolve"
+        },
+        {
+          "op": "set",
+          "path": "state.cursor",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "path": "state.resolutionQueue",
+          "value": [
+            "${conflict.id}"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.resolvingConflictId",
+          "value": "${conflict.id}"
+        },
+        {
+          "op": "invoke",
+          "method": "resolveNextConflict",
+          "args": []
+        },
+        {
+          "op": "invoke",
+          "method": "pump",
+          "args": []
+        },
+        {
+          "op": "expect",
+          "path": "state.conflicts[id=${conflict.id}].hyachChecked",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${fleetHostId}.neutralized",
+          "equals": true
+        },
+        {
+          "op": "expect",
+          "path": "state.instances.${leader}.neutralized",
+          "equals": true
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > Open Aggression requires every other race at tension three",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetConflictSetup",
+          "args": [
+            "owner:1038"
+          ]
+        },
+        {
+          "op": "set",
+          "path": "state.tensions.Human->Narn",
+          "value": 2
+        },
+        {
+          "op": "invoke",
+          "method": "cardConflictOfferLegal",
+          "args": [
+            "seat-human",
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            false,
+            false
+          ],
+          "as": "offer"
+        },
+        {
+          "op": "expect",
+          "path": "$offer",
+          "equals": false
+        }
+      ]
+    },
+    {
+      "name": "Fleet policies / R1 costs, conflict income and neutralization; R2 Mass Drivers > Shadow Tech requires strictly greater Shadow influence and a purgeable mark",
+      "steps": [
+        {
+          "op": "base",
+          "fixture": "fleet-policies-five-fixtures#fleetHostSetup",
+          "args": [
+            "owner:1338"
+          ]
+        },
+        {
+          "op": "bind",
+          "as": "cruiserMilitary",
+          "path": "catalog[\"fixture.human.cruiser\"].printedAbilities.military"
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": "${cruiserMilitary}"
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            }
+          ],
+          "as": "legalA"
+        },
+        {
+          "op": "expect",
+          "path": "$legalA",
+          "equals": false
+        },
+        {
+          "op": "set",
+          "path": "state.shadowInfluence",
+          "value": 100
+        },
+        {
+          "op": "set",
+          "path": "state.instances.${host}.marks",
+          "value": {}
+        },
+        {
+          "op": "invoke",
+          "method": "enhancementAttachmentLegal",
+          "args": [
+            {
+              "$ref": "state.instances.${subject}"
+            },
+            {
+              "$ref": "state.instances.${fleetHostId}"
+            }
+          ],
+          "as": "legalB"
+        },
+        {
+          "op": "expect",
+          "path": "$legalB",
+          "equals": false
+        }
+      ]
+    }
+  ]
+}

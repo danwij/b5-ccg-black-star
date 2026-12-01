@@ -1,0 +1,8499 @@
+{
+ "schema": "b5.engine-case.v1",
+ "source": "packages/rules-fixtures/src/phase4-follow-inspection-five.test.ts",
+ "tests": [
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1124: legal native whole-card effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "follow-discard"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewMain"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewMain}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1464: legal native whole-card effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "follow-discard"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewMain"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewMain}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1626: legal native whole-card effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "deck",
+     "as": "card"
+    },
+    {
+     "op": "push",
+     "path": "state.deckOrder.seat-narn",
+     "value": "${card}",
+     "at": 0
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${card}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-165"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-103"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-111"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-171"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-97"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-145"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-135"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-131"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "follow-discard"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewMain"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewMain}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1587: legal native whole-card effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587",
+      false
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${card}.definitionId",
+     "as": "cdef"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "${cdef}",
+     "zone": "support",
+     "as": "face"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${face}.faceDown",
+     "value": false
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${subjGen}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": true
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "inst-93"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "follow-discard"
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewMain"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewMain}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1513: legal native whole-card effect and snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ],
+     "as": "discarded"
+    },
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513",
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "card"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].payer.id",
+     "as": "payerId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${payerId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${assistant}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${card}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${card}.zone",
+     "equals": "deck"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    },
+    {
+     "op": "bind",
+     "path": "view.seat-human",
+     "as": "viewMain"
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-human",
+     "equals": "${viewMain}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Precision Strike requires three faction Shadow marks",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.marks.shadow",
+     "value": 2
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options",
+     "none": {
+      "id": "declare:${subject}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Precision Strike may inspect a different player's hand than the declared target",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-human"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.cards.$map:id",
+     "as": "rev"
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.cards.length",
+     "as": "revN"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*ownerSeat=seat-human&id in ${rev}]",
+     "length": "${revN}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Precision Strike still inspects at a margin below five and discards no cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.intrigue",
+     "value": -2
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hBefore"
+    },
+    {
+     "op": "bind",
+     "path": "$hBefore.$map:id",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].support",
+     "equals": 4
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hAfter"
+    },
+    {
+     "op": "expect",
+     "path": "$hAfter.$map:id",
+     "equals": "${before}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan uses the first rotated character's base Psi, not its damaged current score or a later supporter",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "x1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "x2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "x3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "x4"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 8
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].firstRotatedSupporter.id",
+     "equals": "${assistant}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions in Time allows ordinary Psi participants / R2:p133:e8",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.human.diplomat",
+     "zone": "support",
+     "as": "normal"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${normal}.printedDelta.psi",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${normal}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      },
+      "support"
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions highest-ability permission is distinct from the normal Psi route",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${assistant}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "contains": {
+      "source": "psi",
+      "as": "psi"
+     }
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "contains": {
+      "source": "intrigue",
+      "as": "intrigue",
+      "highest": true
+     }
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "k1"
+    },
+    {
+     "op": "expect",
+     "path": "$k1",
+     "equals": 6
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "k2"
+    },
+    {
+     "op": "expect",
+     "path": "$k2",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions protects Seeress participants only from attacks in this conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.printedDelta.intrigue",
+     "value": 8
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "targets"
+    },
+    {
+     "op": "expect",
+     "path": "$targets.$map:id",
+     "notContains": "${assistant}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth costs four to inspect and allows declining the extra event payment",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-narn",
+     "as": "before"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].payer.id",
+     "as": "payerId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${payerId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn",
+     "equals": "${before}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources uses a cardless Intrigue conflict and preserves the ordinary declaration",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${subjGen}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].type",
+     "equals": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].cardInstanceId",
+     "equals": null
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1124: failure grants no private information",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].inspectionRewardDone",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "follow-hand-player"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1464: failure grants no private information",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].inspectionRewardDone",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "follow-hand-player"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1626: failure grants no private information",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].inspectionRewardDone",
+     "absent": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "follow-hand-player"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Precision Strike discards floor(margin/5), capped by the inspected hand",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.intrigue",
+     "value": 9
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].support",
+     "equals": 15
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${f1}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${f1}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${f2}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Precision Strike's empty chosen hand resumes the aftermath filter exactly once",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].inspectionRewardDone",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Precision Strike target selection survives restart without revealing another hand",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "hand-inspection"
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.cards",
+     "none": {
+      "zone": "hand"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Precision Strike rejects a card whose inspected hand entry changed",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${f1}.secretKey",
+     "as": "sk"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${f1}.secretKey",
+     "value": "${sk}changed"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${f1}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${f2}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan does not use a foreign player's earlier supporting character",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "foreign"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${foreign}.printedDelta.psi",
+     "value": 8
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "support:${foreign}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].firstRotatedSupporter",
+     "absent": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].firstRotatedSupporter.id",
+     "equals": "${assistant}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan keeps the first rotation reference after withdrawal",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f5"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f6"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f7"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f8"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f9"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f10"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].commitments",
+     "value": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 8
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan reads the current healed/ready base of the same first entry at resolution",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f5"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f6"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f7"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f8"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f9"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f10"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.psi",
+     "value": 2
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "length": 6
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan does not substitute a new incarnation for its first supporter",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f5"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f6"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f7"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f8"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f9"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f10"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${assistant}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "enterPlay",
+     "args": [
+      {
+       "$ref": "state.instances.${assistant}"
+      },
+      "support",
+      "seat-human",
+      "returnToPlay",
+      "seat-human"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.psi",
+     "value": 20
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 6
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "length": 4
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan with no character rotated by its initiator reveals nothing",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${assistant}.entryGeneration",
+     "as": "assistantGen"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].commitments",
+     "value": [
+      {
+       "instanceId": "${assistant}",
+       "seatId": "seat-human",
+       "sideSeat": "seat-human",
+       "role": "support",
+       "sourceAbility": "psi",
+       "asAbility": "psi",
+       "entryGeneration": "${assistantGen}"
+      }
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan discards exactly one of the random revealed cards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f5"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f6"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f7"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f8"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f9"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f10"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+     "as": "cardIds"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "length": 4
+    },
+    {
+     "op": "bind",
+     "path": "state.pending.resume.cards.$map:id",
+     "as": "inspected"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "matrix-fixture.narn.diplomat-269",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${inspected[2]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${cardIds}&zone=discard]",
+     "length": 1
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources ignores face-down cards and checks current controller instead of owner",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+     "as": "cardIds"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "face"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${face}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${face}.faceDown",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${subjGen}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${face}.faceDown",
+     "value": false
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${f1}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${f2}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${cardIds}&zone=discard]",
+     "length": 3
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources leaves cards matching only face-down cards in the hand",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+     "as": "cardIds"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "face"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${face}.faceDown",
+     "value": true
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${subjGen}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${cardIds}&zone=hand]",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources is independent of its enhancement after initiation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+     "as": "cardIds"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "face"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${subjGen}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${f1}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${cardIds}&zone=discard]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].origin",
+     "equals": "enhancement"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources rotated cannot initiate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canDeclarePsiInspection",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources neutralized cannot initiate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canDeclarePsiInspection",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources suppressed cannot initiate",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "canDeclarePsiInspection",
+     "args": [
+      "seat-human",
+      {
+       "$ref": "state.instances.${subject}"
+      }
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources pending hand review recovers before mandatory duplicate discards",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances[*ownerSeat=seat-narn&zone=hand].$map:id",
+     "as": "cardIds"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "face"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${subjGen}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${f1}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances[*id in ${cardIds}&zone=discard]",
+     "length": 2
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth sponsors only onto its ambassador's actual assistant",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513",
+      true
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "sponsor:${subject}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${subject}.attachedTo",
+     "equals": "${assistant}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth may use its beneficiary's assistant even under foreign control / R1 Assistants",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].payer.id",
+     "as": "payerId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${payerId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${assistant}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 4
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 0
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth cannot start with less than four influence",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 3
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${assistant}.rotated",
+     "equals": false
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth can inspect with exactly four while keeping the optional Event in hand",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].influenceRating",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].payer.id",
+     "as": "payerId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${payerId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "notEquals": "inspection-hand-top"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth excludes race-specific Events, Irrevocable text and non-Events from its top-deck choice",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.truth-racial",
+     "from": "fixture.event.spend-three",
+     "set": {
+      "identityKey": "fixture.truth-racial",
+      "raceRestricted": true,
+      "printedRace": "Human"
+     }
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.truth-irrevocable",
+     "from": "fixture.event.spend-three",
+     "set": {
+      "identityKey": "fixture.truth-irrevocable",
+      "effectiveTextByRuleset": {
+       "published-original-v1": "This effect is Irrevocable."
+      }
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.truth-racial",
+     "zone": "hand",
+     "as": "a"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.truth-irrevocable",
+     "zone": "hand",
+     "as": "b"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "c3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "allowed"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].payer.id",
+     "as": "payerId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${payerId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.options.$map:id",
+     "equals": [
+      "decline",
+      "${allowed}"
+     ]
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${allowed}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[0]",
+     "equals": "${allowed}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${a}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${b}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${c3}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth rechecks the optional influence payment after review",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].payer.id",
+     "as": "payerId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${payerId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "value": 40
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${event}",
+     "allowError": true
+    },
+    {
+     "op": "expect",
+     "path": "result.ok",
+     "equals": false
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${event}.zone",
+     "equals": "hand"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth's rotated host cannot pay the rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.rotated",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth's neutralized host cannot pay the rotation",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.neutralized",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "expect",
+     "path": "$plans",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth's blanked or departed source grants no action",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": true
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans1"
+    },
+    {
+     "op": "expect",
+     "path": "$plans1",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.suppressed",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans2"
+    },
+    {
+     "op": "expect",
+     "path": "$plans2",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions may discard zero, then reorders only the inspected top ten",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.deckOrder.seat-narn",
+     "as": "before"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.remaining",
+     "equals": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-143"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-155"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-131"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-135"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-145"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-97"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-171"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-111"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-103"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[0]",
+     "equals": "${before[9]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[1]",
+     "equals": "${before[8]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[2]",
+     "equals": "${before[7]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[3]",
+     "equals": "${before[6]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[4]",
+     "equals": "${before[5]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[5]",
+     "equals": "${before[4]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[6]",
+     "equals": "${before[3]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[7]",
+     "equals": "${before[2]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[8]",
+     "equals": "${before[1]}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[9]",
+     "equals": "${before[0]}"
+    },
+    {
+     "op": "bind",
+     "path": "$before.$from:10",
+     "as": "restBefore"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn.$from:10",
+     "equals": "${restBefore}"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions counts a dual-trait supporting character once and never counts an opposing trait holder",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${assistant}.entryGeneration",
+     "as": "assistantGen"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjectGen"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.acquiredTraits",
+     "value": [
+      {
+       "id": "test-mage",
+       "trait": "Techno-mage",
+       "generation": "${assistantGen}",
+       "sourceId": "${subject}",
+       "sourceGeneration": "${subjectGen}"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.follow-assistant",
+     "zone": "support",
+     "as": "other"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${other}.entryGeneration",
+     "as": "otherGen"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts[id=${c}].commitments",
+     "value": {
+      "instanceId": "${other}",
+      "seatId": "seat-narn",
+      "sideSeat": "seat-narn",
+      "role": "oppose",
+      "sourceAbility": "psi",
+      "asAbility": "psi",
+      "entryGeneration": "${otherGen}"
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.remaining",
+     "equals": 1
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "inst-165"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.inst-165.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspection-order"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions doubling follows reviewed D01: current contribution after damage, only during resolution",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.normalDamage",
+     "value": 1
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "k1"
+    },
+    {
+     "op": "expect",
+     "path": "$k1",
+     "equals": 5
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "k2"
+    },
+    {
+     "op": "expect",
+     "path": "$k2",
+     "equals": 10
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions permits the ordinary Psi route without silently granting highest-ability doubling",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "psi:psi:full"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].commitments[0].highestTraitAbility",
+     "absent": true
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "k1"
+    },
+    {
+     "op": "expect",
+     "path": "$k1",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions private deck choice survives source departure and snapshot recovery",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:1"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:2"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "page:3"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "decline"
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "inspection-order"
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.pending.decision",
+     "equals": null
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions permits a Seeress with zero Psi to use her highest non-Psi ability",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.psi",
+     "value": -4
+    },
+    {
+     "op": "invoke",
+     "method": "canParticipate",
+     "args": [
+      {
+       "$ref": "state.instances.${assistant}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      },
+      "support"
+     ],
+     "as": "can"
+    },
+    {
+     "op": "expect",
+     "path": "$can",
+     "equals": true
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].commitments[0].sourceAbility",
+     "equals": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].commitments[0].highestTraitAbility",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions grants the same permission to a Techno-Mage without Seeress",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "defineCard",
+     "id": "fixture.follow-mage",
+     "from": "fixture.follow-assistant",
+     "set": {
+      "identityKey": "fixture.follow-mage",
+      "boldTraits": [
+       "Techno-Mage"
+      ]
+     }
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.follow-mage",
+     "zone": "support",
+     "as": "mage"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${mage}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "invoke",
+     "method": "contribution",
+     "args": [
+      {
+       "$ref": "state.conflicts[id=${c}].commitments[0]"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "k1"
+    },
+    {
+     "op": "expect",
+     "path": "$k1",
+     "equals": 12
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions retains ordinary ability-conversion choices alongside its special permission",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.abilityConversions",
+     "value": [
+      {
+       "source": "diplomacy",
+       "as": "psi",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${assistant}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts",
+     "contains": {
+      "source": "diplomacy",
+      "as": "psi"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions highest-ability ties preserve distinct meaningful ability choices",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.diplomacy",
+     "value": 4
+    },
+    {
+     "op": "invoke",
+     "method": "contextualParticipationOptions",
+     "args": [
+      {
+       "$ref": "state.instances.${assistant}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      },
+      "support"
+     ],
+     "as": "opts"
+    },
+    {
+     "op": "expect",
+     "path": "$opts[*highest=true].$map:source",
+     "equals": [
+      "diplomacy",
+      "intrigue"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan preserves the last known base when the first supporter returns to hand",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f5"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f6"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f7"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f8"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f9"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f10"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.psi",
+     "value": 2
+    },
+    {
+     "op": "invoke",
+     "method": "moveZone",
+     "args": [
+      {
+       "$ref": "state.instances.${assistant}"
+      },
+      "hand"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${host}.printedDelta.psi",
+     "value": 8
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${host}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.cards",
+     "length": 6
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Underutilized Resources applies its mandatory discard to the current hand after review",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "face"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${subjGen}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "added"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${f1}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${added}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[*conflictId=${c}&kind=handDiscard]",
+     "length": 2
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth's assistant designation is a placement requirement, not a continuous action requirement",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "bind",
+     "path": "catalog[\"fixture.follow-assistant\"].boldTraits",
+     "as": "bold"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.suppressedBoldTraits",
+     "value": "${bold}"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].payer.id",
+     "as": "payerId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${payerId}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${assistant}.rotated",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth's controller chooses and pays the action even when the enhancement changes controller",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.controllerSeat",
+     "value": "seat-narn"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plansH"
+    },
+    {
+     "op": "expect",
+     "path": "$plansH",
+     "none": {
+      "source": {
+       "id": "${subject}"
+      }
+     }
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "plansN"
+    },
+    {
+     "op": "bind",
+     "path": "$plansN[source.id=${subject}].id",
+     "as": "planN"
+    },
+    {
+     "op": "bind",
+     "path": "$plansN[source.id=${subject}].payer.id",
+     "as": "payerN"
+    },
+    {
+     "op": "expect",
+     "path": "$plansN[source.id=${subject}].actor",
+     "equals": "seat-narn"
+    },
+    {
+     "op": "action",
+     "actor": "seat-narn",
+     "option": "ability-permission:${planN}:${payerN}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${assistant}.rotated",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-narn].appliedInfluence",
+     "equals": 4
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Visions attack immunity distinguishes the same participant in a different conflict",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1626",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "intrigue:intrigue:full:highest"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support",
+     "as": "attacker"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${attacker}.printedDelta.intrigue",
+     "value": 8
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      },
+      {
+       "$ref": "state.conflicts[id=${c}]"
+      }
+     ],
+     "as": "t1"
+    },
+    {
+     "op": "expect",
+     "path": "$t1.$map:id",
+     "notContains": "${assistant}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[id=${c}]",
+     "as": "cCopy"
+    },
+    {
+     "op": "set",
+     "path": "$cCopy.id",
+     "value": "fixture.other-conflict"
+    },
+    {
+     "op": "set",
+     "path": "$cCopy.behaviorId",
+     "value": "fixture.conflict.psi"
+    },
+    {
+     "op": "push",
+     "path": "state.conflicts",
+     "value": "${cCopy}"
+    },
+    {
+     "op": "invoke",
+     "method": "attackTargets",
+     "args": [
+      {
+       "$ref": "state.instances.${attacker}"
+      },
+      {
+       "$ref": "state.conflicts[-1]"
+      }
+     ],
+     "as": "t2"
+    },
+    {
+     "op": "expect",
+     "path": "$t2.$map:id",
+     "contains": "${assistant}"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan distinguishes using Intrigue as Psi from possessing a base Psi score / C17",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.printedDelta.psi",
+     "value": -4
+    },
+    {
+     "op": "bind",
+     "path": "state.turn",
+     "as": "turn"
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${assistant}.abilityConversions",
+     "value": [
+      {
+       "source": "intrigue",
+       "as": "psi",
+       "untilTurn": "${turn}"
+      }
+     ]
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].commitments[0].sourceAbility",
+     "equals": "intrigue"
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].firstRotatedSupporter.basePsi",
+     "equals": 0
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "state.conflicts[id=${c}].won",
+     "equals": true
+    },
+    {
+     "op": "expect",
+     "path": "state.pending.resume.flow",
+     "equals": "filter"
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Truth's accepted optional Event choice survives source departure and a snapshot",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1513"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.event.spend-three",
+     "zone": "hand",
+     "as": "event"
+    },
+    {
+     "op": "invoke",
+     "method": "abilityActionPlans",
+     "args": [
+      "seat-human"
+     ],
+     "as": "plans"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].id",
+     "as": "planId"
+    },
+    {
+     "op": "bind",
+     "path": "$plans[source.id=${subject}].payer.id",
+     "as": "payerId"
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "ability-permission:${planId}:${payerId}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${subject}"
+      },
+      "discard"
+     ]
+    },
+    {
+     "op": "restart",
+     "as": "restored"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.deckOrder.seat-narn[0]",
+     "equals": "${event}"
+    },
+    {
+     "op": "expect",
+     "path": "state.factions[seatId=seat-human].appliedInfluence",
+     "equals": 5
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > Telepathic Scan tells the showing player which cards were shown without telling spectators",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f4"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f5"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f6"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f7"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f8"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f9"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f10"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "expect",
+     "path": "view.seat-narn.log",
+     "some": {
+      "summary": {
+       "$includes": "You show Human:"
+      }
+     }
+    },
+    {
+     "op": "expect",
+     "path": "view.spectator.log",
+     "none": {
+      "summary": {
+       "$includes": "You show Human:"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1124: reversing one actual hand-discard receipt restores only that entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1124",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "discard",
+     "as": "unrelated"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "faction-target:seat-narn"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "seat-narn"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${f1}"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[conflictId=${c}&kind=handDiscard].targetInstanceId",
+     "as": "restoredId"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${restoredId}.secretKey",
+     "as": "key"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[conflictId=${c}&kind=handDiscard]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.secretKey",
+     "notEquals": "${key}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${unrelated}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.shadow",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[conflictId=${c}&kind=handDiscard].reversed",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1464: reversing one actual hand-discard receipt restores only that entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1464",
+      true
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "discard",
+     "as": "unrelated"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare:${subject}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.instances.${subject}.faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "${f3}"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[conflictId=${c}&kind=handDiscard].targetInstanceId",
+     "as": "restoredId"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${restoredId}.secretKey",
+     "as": "key"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[conflictId=${c}&kind=handDiscard]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.secretKey",
+     "notEquals": "${key}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${unrelated}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.shadow",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[conflictId=${c}&kind=handDiscard].reversed",
+     "equals": true
+    }
+   ]
+  },
+  {
+   "name": "Follow-on inspection five whole-card rules > owner:1587: reversing one actual hand-discard receipt restores only that entry",
+   "steps": [
+    {
+     "op": "base",
+     "fixture": "follow-inspection-five-fixtures#followSetup",
+     "args": [
+      "owner:1587",
+      false
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "hand",
+     "args": [
+      "seat-narn"
+     ],
+     "as": "hNow"
+    },
+    {
+     "op": "invoke",
+     "method": "removeInstance",
+     "args": [
+      {
+       "$ref": "state.instances.${item}"
+      },
+      "discard"
+     ],
+     "each": "$hNow.$map:id"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f1"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f2"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "hand",
+     "as": "f3"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "discard",
+     "as": "unrelated"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-narn",
+     "definition": "fixture.narn.diplomat",
+     "zone": "support"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.conflict.diplomacy",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "conflict"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.factions[seatId=seat-human].conflictDeclared",
+     "value": false
+    },
+    {
+     "op": "invoke",
+     "method": "promptConflict",
+     "args": []
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${subject}.entryGeneration",
+     "as": "subjGen"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "declare-inspection:${subject}:${subjGen}"
+    },
+    {
+     "op": "bind",
+     "path": "state.conflicts[-1].id",
+     "as": "c"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].status",
+     "value": "initiated"
+    },
+    {
+     "op": "set",
+     "path": "state.conflicts[id=${c}].faceDown",
+     "value": false
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "action"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "action",
+     "actor": "seat-human",
+     "option": "support:${assistant}:${c}"
+    },
+    {
+     "op": "inject",
+     "seat": "seat-human",
+     "definition": "fixture.aftermath.destined",
+     "zone": "hand"
+    },
+    {
+     "op": "set",
+     "path": "state.pending",
+     "value": null
+    },
+    {
+     "op": "set",
+     "path": "state.phase",
+     "value": "resolution"
+    },
+    {
+     "op": "set",
+     "path": "state.cursor",
+     "value": 0
+    },
+    {
+     "op": "set",
+     "path": "state.resolutionQueue",
+     "value": [
+      "${c}"
+     ]
+    },
+    {
+     "op": "invoke",
+     "method": "resolveNextConflict",
+     "args": []
+    },
+    {
+     "op": "choose",
+     "actor": "seat-human",
+     "option": "done"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${f1}"
+    },
+    {
+     "op": "choose",
+     "actor": "seat-narn",
+     "option": "${f2}"
+    },
+    {
+     "op": "bind",
+     "path": "state.operations[conflictId=${c}&kind=handDiscard].targetInstanceId",
+     "as": "restoredId"
+    },
+    {
+     "op": "bind",
+     "path": "state.instances.${restoredId}.secretKey",
+     "as": "key"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "invoke",
+     "method": "reverseBenefit",
+     "args": [
+      {
+       "$ref": "state.operations[conflictId=${c}&kind=handDiscard]"
+      }
+     ]
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.zone",
+     "equals": "hand"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${restoredId}.secretKey",
+     "notEquals": "${key}"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${unrelated}.zone",
+     "equals": "discard"
+    },
+    {
+     "op": "expect",
+     "path": "state.instances.${host}.marks.shadow",
+     "equals": 3
+    },
+    {
+     "op": "expect",
+     "path": "state.operations[conflictId=${c}&kind=handDiscard].reversed",
+     "equals": true
+    }
+   ]
+  }
+ ],
+ "outOfScope": []
+}
